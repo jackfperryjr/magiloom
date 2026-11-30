@@ -136,7 +136,6 @@ interface AppSettings {
   loginArtHolidays?: boolean
 }
 
-
 interface CharSettings {
   functionKeys: Record<string, string>
   quickActions: QuickAction[]
@@ -262,7 +261,8 @@ interface DrAPI {
     getChar:        ()               => Promise<string>
     disconnect:     ()               => Promise<void>
     send:           (d: string)      => Promise<void>
-    onData:         (cb: (r: string) => void) => () => void
+    /** `replayed` (web): scrollback re-sent on attach, not live output. */
+    onData:         (cb: (r: string, replayed?: boolean) => void) => () => void
     onSent:         (cb: (cmd: string) => void) => () => void
     onConnected:    (cb: () => void)           => () => void
     onDisconnected: (cb: () => void)           => () => void
@@ -280,6 +280,16 @@ interface DrAPI {
   // Account inventory — every character's last INVENTORY LIST / VAULT report. On the
   // web it belongs to the signed-in Magiloom account and follows it everywhere; on
   // the desktop there is no account, so it is one file for the machine.
+  // GitHub → profiles sync. Web only (the push lands on magiserver), so absent on
+  // the desktop; `available` is false when not signed in to a Magiloom account.
+  profileSync?: {
+    status:      () => Promise<ProfileSyncStatus>
+    setEnabled:  (on: boolean) => Promise<ProfileSyncStatus>
+    /** Mints a new token (the old one stops working); shown once, never stored client-side. */
+    rotateToken: () => Promise<{ token: string }>
+    revokeToken: () => Promise<ProfileSyncStatus>
+    onChanged:   (cb: (s: ProfileSyncStatus) => void) => () => void
+  }
   holdings: {
     get:    () => Promise<import('./lib/holdings').HoldingsDoc>
     /** Replace one report; resolves to the whole document as it now stands. */
@@ -406,6 +416,19 @@ declare global {
   type AccountAuthResult =
     | { ok: true; account: MagiloomAccount; token: string }
     | { ok: false; error: string }
-  interface WatchSession { conn: string; charName: string; connected: boolean; current: boolean }
+  /** GitHub → profiles sync status (magiserver profile-sync-store.ts). */
+  interface ProfileSyncStatus {
+    available:       boolean
+    enabled:         boolean
+    hasToken:        boolean
+    tokenHint?:      string
+    tokenCreatedAt?: number
+    lastSync?:       { at: number; commit?: string; repo?: string; files: string[] }
+    /** Profile file names currently owned by the repo (read-only in Lantern). */
+    managed:         string[]
+    /** HTTP origin the workflow posts to. */
+    server:          string
+  }
+  interface WatchSession { conn: string; charName: string; connected: boolean; current: boolean; /** this device's own session */ own: boolean }
 }
 export {}

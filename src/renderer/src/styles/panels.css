@@ -570,19 +570,6 @@
 /* Drop the login screen's own opaque gradient here so the blurred game shows
    through; the login card keeps its own background. */
 .reconnect-overlay .login-screen { flex: 1; min-height: 0; background: transparent; }
-.reconnect-close {
-  position: fixed;
-  top: 12px; right: 16px;
-  z-index: 301;
-  background: transparent;
-  border: none;
-  color: var(--text-dim);
-  font-size: 22px;
-  line-height: 1;
-  cursor: pointer;
-  -webkit-app-region: no-drag;
-}
-.reconnect-close:hover { color: var(--text-bright); }
 
 /* An empty hand in the Inventory panel summary. See EmptyHand in PanelContent.
    (The HUD bar's pinned hands slot was removed as a duplicate of that summary,

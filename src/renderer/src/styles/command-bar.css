@@ -573,6 +573,9 @@
   bottom: calc(100% + 8px);
   left: 8px;
   min-width: 300px;
+  /* Scrolls on short phones: the running-session list can outgrow the screen. */
+  max-height: calc(100dvh - 90px);
+  overflow-y: auto;
   padding: 10px 8px 8px;
   background: var(--bg-panel);
   border: none;
@@ -655,6 +658,13 @@
 .char-menu-check { margin-left: auto; color: var(--accent); }
 .char-menu-sep { height: 1px; margin: 4px 6px; background: var(--border-soft); }
 .char-menu-cloud { font-size: 15px; line-height: 1; width: 15px; text-align: center; flex-shrink: 0; }
+
+/* Running sessions: pick which of the account's live characters is on screen. */
+.char-menu-section { padding: 4px 10px 2px; }
+.char-menu-sessions { max-height: 180px; overflow-y: auto; }
+.char-menu-item:disabled { cursor: default; background: transparent; color: var(--text-bright); }
+.char-menu-session-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.char-menu-session-own { flex-shrink: 0; font-size: 11px; color: var(--text-dim); }
 
 /* Magiloom account row (signed in): email on the left, a Sign out link on the right. */
 .char-menu-account {

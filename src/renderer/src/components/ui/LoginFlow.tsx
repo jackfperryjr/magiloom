@@ -6,7 +6,14 @@ import { MaintenanceBanner, useMaintenance } from './MaintenanceBanner'
 import { loginProgress, STALL_MS } from '../../lib/loginProgress'
 
 interface LoginFlowProps {
-  onEnterGame: (characterName: string, accountName: string, watching?: boolean) => void
+  onEnterGame: (characterName: string, accountName: string) => void
+  /** Show another of the account's running sessions (web, paid). */
+  onViewSession: (s: WatchSession) => void
+  /** In-game overlay only: back out of the login. `dropped` means the session being
+   *  switched away from had already been ended, so it can't simply be returned to. */
+  onCancel?: (dropped: boolean) => void
+  /** The character behind the overlay. */
+  currentChar?: string
   onOpenSettings: () => void
 }
 
@@ -52,7 +59,10 @@ const sortBeacons = (b: LoginPath[]): LoginPath[] =>
 // mascot slides from top-centre to the top-left corner, and the wordmark gives
 // its place to the screen's own heading. All of it is CSS on .login-card-wide,
 // so the same elements animate between the two states.
-function Shell({ children, tabs, wide, notice }: { children: React.ReactNode; tabs?: React.ReactNode; wide?: boolean; notice?: React.ReactNode }) {
+function Shell({ children, tabs, wide, notice, cancel }: {
+  children: React.ReactNode; tabs?: React.ReactNode; wide?: boolean; notice?: React.ReactNode
+  cancel?: { label: string; busy: boolean; run: () => void }
+}) {
   return (
     <div className={'login-screen' + (notice ? ' has-notice' : '')}>
       <LoginArt />
@@ -63,6 +73,11 @@ function Shell({ children, tabs, wide, notice }: { children: React.ReactNode; ta
         {/* The card is a fixed size, so screens never resize it as you switch
             tabs or step through the flow — the body scrolls instead. */}
         <div className="login-body">{children}</div>
+        {cancel && (
+          <button className="login-btn-secondary login-cancel" onClick={cancel.run} disabled={cancel.busy}>
+            ✕ {cancel.label}
+          </button>
+        )}
       </div>
       <LoginUpdate />
       {notice}
@@ -835,7 +850,7 @@ function WatchSelectScreen({ onWatch, onBack }: {
 }
 
 // ─── Root controller ──────────────────────────────────────────────────────────
-export function LoginFlow({ onEnterGame, onOpenSettings }: LoginFlowProps) {
+export function LoginFlow({ onEnterGame, onViewSession, onCancel, currentChar, onOpenSettings }: LoginFlowProps) {
   // Mandatory sign-in gate (web only; desktop has no `account` API). When the server
   // requires an account and we're not signed in, open straight on the Magiloom
   // account screen with no way to skip it — every other screen needs a live WS the
@@ -921,13 +936,6 @@ export function LoginFlow({ onEnterGame, onOpenSettings }: LoginFlowProps) {
     await refreshSettings()
   }
 
-  // Watch a running session: attach to it (reconnects with ?watch=) and enter game
-  // mirroring it. We know the character from the picker; the server replays its state.
-  const onWatchSession = (s: WatchSession) => {
-    window.dr.account?.watch(s.conn)
-    onEnterGame(s.charName, '', true)   // watch mode → enables the "Leave session" menu item
-  }
-
   // Account footer shown on the entry screens: sync status + (paid) a watch entry.
   const accountFooter = (
     <>
@@ -947,6 +955,51 @@ export function LoginFlow({ onEnterGame, onOpenSettings }: LoginFlowProps) {
     window.dr.settings.patch({ connectWithLich: on })
   }
 
+  // Subscribed once; App passes a new callback every render.
+  const onEnterGameRef = useRef(onEnterGame)
+  onEnterGameRef.current = onEnterGame
+
+  // ── Backing out (in-game overlay) ──────────────────────────────────────────
+  // Until a character is picked nothing has touched the running session, so this just
+  // closes. Once one has, the old session is being (or has been) ended: let the request
+  // settle, stop the new login, and tell App there's nothing left behind the overlay.
+  const cancelledRef  = useRef(false)
+  const connectRef    = useRef<Promise<unknown> | null>(null)
+  const [cancelling, setCancelling] = useState(false)
+  const cancel = async () => {
+    if (!onCancel || cancelledRef.current) return
+    cancelledRef.current = true
+    if (!connectRef.current) { onCancel(false); return }
+    setCancelling(true)
+    let dropped = true
+    try {
+      await Promise.race([connectRef.current, new Promise(r => setTimeout(r, 10_000))]).catch(() => {})
+      const [status, char] = await Promise.all([window.dr.game.getStatus(), window.dr.game.getChar()])
+      // Refused before anything was torn down (e.g. "Session expired").
+      dropped = !(status === 'connected' && !!currentChar && char?.toLowerCase() === currentChar.toLowerCase())
+      if (dropped) { await window.dr.game.disconnect(); await window.dr.lich.stop() }
+    } catch { /* link down, so the session can't be asked about: treat it as dropped */ }
+    onCancel(dropped)
+  }
+  const cancelRef = useRef(cancel)
+  cancelRef.current = cancel
+  const canCancel = !!onCancel
+  useEffect(() => {
+    if (!canCancel) return
+    const onKey = (e: KeyboardEvent) => {
+      // Settings can be open on top of this; that Escape is its own.
+      if (e.key === 'Escape' && !e.defaultPrevented && !document.querySelector('.modal-overlay')) void cancelRef.current()
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [canCancel])
+
+  const selectCharacter = (char: SGECharacter, account: string, lich: boolean) => {
+    const p = window.dr.auth.selectCharacter(char.id, char.name, account, lich)
+    connectRef.current = p
+    return p
+  }
+
   // Keep a ref of the active account so the connection listeners (registered
   // once) always read the current value rather than a stale closure.
   useEffect(() => { activeAccountRef.current = activeAccount }, [activeAccount])
@@ -955,18 +1008,27 @@ export function LoginFlow({ onEnterGame, onOpenSettings }: LoginFlowProps) {
     // Which character/account to enter as. A fresh login has selectedCharRef set (the
     // user just picked); a cold resume falls back to the last-played identity so the
     // reconnect lands back in-game as the right character.
-    const resumeName = () => selectedCharRef.current?.name ?? lastCharNameRef.current
     const resumeAcct = () => activeAccountRef.current || lastAccountRef.current
+    let gone = false
+    // With no character picked here, the session was already running: ask which
+    // character it is. The saved name may not have loaded yet (this event can land
+    // first, which entered the game nameless) and may be another character's anyway.
+    const enter = async () => {
+      if (cancelledRef.current) return
+      const name = selectedCharRef.current?.name
+        ?? ((await window.dr.game.getChar().catch(() => '')) || lastCharNameRef.current)
+      if (!gone && !cancelledRef.current) onEnterGameRef.current(name, resumeAcct())
+    }
     const unsubs = [
-      window.dr.lich.onStatus((s: string) => { if (s === 'ready') onEnterGame(resumeName(), resumeAcct()) }),
-      window.dr.game.onConnected(() => onEnterGame(resumeName(), resumeAcct())),
+      window.dr.lich.onStatus((s: string) => { if (s === 'ready') void enter() }),
+      window.dr.game.onConnected(() => void enter()),
       window.dr.lich.onError((msg: string) => setError(msg)),
       window.dr.lich.onLog((l: string) =>
         setLogLines(prev => [...prev.slice(-99), l.trimEnd()])
       )
     ]
-    return () => unsubs.forEach(fn => fn())
-  }, [onEnterGame])
+    return () => { gone = true; unsubs.forEach(fn => fn()) }
+  }, [])
 
   const refreshSettings = async () => {
     const s = await window.dr.settings.getAll()
@@ -1036,6 +1098,7 @@ export function LoginFlow({ onEnterGame, onOpenSettings }: LoginFlowProps) {
     // character still standing in the world on it. Give the game a moment to
     // notice before signing the same character in again.
     if (created) await new Promise(r => setTimeout(r, 1500))
+    if (cancelledRef.current) return
 
     const login = await window.dr.auth.login(b.account, pw)
     if (!login.ok) { setLoading(false); setError(login.error); return }
@@ -1056,9 +1119,11 @@ export function LoginFlow({ onEnterGame, onOpenSettings }: LoginFlowProps) {
       return
     }
 
+    // Backed out while signing in: the running session hasn't been touched yet.
+    if (cancelledRef.current) return
     selectedCharRef.current = char
     setUseLich(b.lich); useLichRef.current = b.lich
-    const result = await window.dr.auth.selectCharacter(char.id, char.name, b.account, b.lich)
+    const result = await selectCharacter(char, b.account, b.lich)
     setLoading(false)
     if (!result.ok) setError(result.error ?? 'Failed to connect.')
     else await lightBeacon({ code: b.instance, name: b.instanceName }, char, b.account, b.lich)
@@ -1124,7 +1189,7 @@ export function LoginFlow({ onEnterGame, onOpenSettings }: LoginFlowProps) {
     selectedCharRef.current = char
     setLoading(true); setError(''); setLogLines([])
     setScreen('connecting')
-    const result = await window.dr.auth.selectCharacter(char.id, char.name, activeAccount, useLichRef.current)
+    const result = await selectCharacter(char, activeAccount, useLichRef.current)
     setLoading(false)
     if (!result.ok) { setError(result.error ?? 'Failed to connect.'); return }
     // The path worked — remember it so it's one click next time.
@@ -1155,6 +1220,7 @@ export function LoginFlow({ onEnterGame, onOpenSettings }: LoginFlowProps) {
 
   return (
     <Shell wide={screen === 'chargen'}
+      cancel={onCancel && { label: cancelling ? 'Cancelling…' : currentChar ? `Back to ${currentChar}` : 'Cancel', busy: cancelling, run: () => void cancel() }}
       // Not over the character creator: its card is wide enough to fill the scene.
       notice={screen === 'chargen' ? undefined
         : maint.state?.notice ? <MaintenanceBanner variant="pill" m={maint} />
@@ -1180,7 +1246,7 @@ export function LoginFlow({ onEnterGame, onOpenSettings }: LoginFlowProps) {
         />
       )}
       {screen === 'watch-select' && (
-        <WatchSelectScreen onWatch={onWatchSession} onBack={() => setScreen('credentials')} />
+        <WatchSelectScreen onWatch={onViewSession} onBack={() => setScreen('credentials')} />
       )}
       {screen === 'credentials' && (
         <CredentialsScreen

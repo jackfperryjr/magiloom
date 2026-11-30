@@ -24,7 +24,7 @@ import {
 import { MessagesPanel } from './components/layout/MessagesPanel'
 import { useMessaging } from './hooks/useMessaging'
 import { useSessionSnapshot } from './hooks/useSessionSnapshot'
-import { useAutoReconnect } from './hooks/useAutoReconnect'
+import { useAutoReconnect, signBackIn } from './hooks/useAutoReconnect'
 import { MapPanel } from './components/map/MapPanel'
 import { CalendarPanel } from './components/layout/CalendarPanel'
 import { BodyPanel, BodyFull } from './components/game/BodyPanel'
@@ -42,6 +42,7 @@ import {
   classStatesAtom, disabledClassesAtom, setGagSubRules,
   logonLinesAtom, appendLogonAtom,
   lichScriptsAtom, beginLichListAtom,
+  connectionStatusAtom,
 } from './store/game'
 import { quickActionCommand, quickActionLabel, type QuickAction } from './lib/quickActions'
 import { DEFAULT_HIGHLIGHTS, type Highlight } from './lib/themes'
@@ -265,7 +266,7 @@ function ColResize({ onDrag }: { onDrag: (dx: number) => void }) {
 
 
 // ── Game layout ───────────────────────────────────────────────────────────────
-function GameLayout({ charName, accountName, watching, resumed, loginOpen, onLeaveWatch, onOpenSettings, onRequestConnect, onSwitchCharacter, updateSlot }: { charName: string; accountName: string; watching: boolean; resumed: boolean; loginOpen: boolean; onLeaveWatch: () => void; onOpenSettings: () => void; onRequestConnect: () => void; onSwitchCharacter: () => void; updateSlot: React.ReactNode }) {
+function GameLayout({ charName, accountName, watching, resumed, loginOpen, onLeaveWatch, onViewSession, onOpenSettings, onRequestConnect, onSwitchCharacter, updateSlot }: { charName: string; accountName: string; watching: boolean; resumed: boolean; loginOpen: boolean; onLeaveWatch: () => void; onViewSession: (s: WatchSession) => void; onOpenSettings: () => void; onRequestConnect: () => void; onSwitchCharacter: () => void; updateSlot: React.ReactNode }) {
   // Automapper: records rooms into the shared world map (movement is captured
   // universally via dr.game.onSent inside the hook).
   const automap = useAutomapper()
@@ -629,6 +630,7 @@ function GameLayout({ charName, accountName, watching, resumed, loginOpen, onLea
               status={status}
               watching={watching}
               onLeaveWatch={onLeaveWatch}
+              onViewSession={onViewSession}
               onHighlights={() => setShowHighlights(true)}
               onHoldings={() => setShowHoldings(true)}
               onSettings={onOpenSettings}
@@ -689,6 +691,12 @@ function ResumeSplash() {
   )
 }
 
+/** The DR account `name` was last played on; the last-used account when unknown. */
+function accountOf(s: Awaited<ReturnType<typeof window.dr.settings.getAll>>, name: string): string {
+  const hit = name && s.accounts?.find(a => a.lastCharacter?.toLowerCase() === name.toLowerCase())
+  return (hit ? hit.name : s.lastAccount) ?? ''
+}
+
 function AppInner() {
   const [inGame,        setInGame]        = useState(false)
   const [watching,      setWatching]      = useState(false)   // viewing another device's session
@@ -743,16 +751,76 @@ function AppInner() {
   // path below), which is the one case where the game will never re-announce the
   // room/exp/hands it pushed before we reloaded. Gates the snapshot restore.
   const [resumedSession, setResumedSession] = useState(false)
+  const resetSession = useSetAtom(resetSessionAtom)
+  const say          = useSetAtom(appendSystemLineAtom)
+  const status       = useAtomValue(connectionStatusAtom)
+  // Remounts the game layout when a DIFFERENT running session is put on screen, so
+  // nothing of the last one (restore flags, timers, capture state) carries over.
+  const [viewKey, setViewKey] = useState(0)
+  const viewSeq = useRef(0)
   const enterGame = (name: string, account: string, watch = false, resumed = false) => { setCharName(name); setAccountName(account); setWatching(watch); setResumedSession(resumed); setInGame(true); setShowReconnect(false) }
-  const closeReconnect = () => setShowReconnect(false)
   // Open the reconnect overlay on the first sign-in screen. "Switch character" uses
   // it too, so you can change DR accounts or take a Beacon, not just pick another
   // character on the same account. The game keeps running behind it until a new
-  // character is chosen, and ✕ backs out.
-  const openConnect = () => setShowReconnect(true)
-  // Leave a watched session: detach (reconnect to our own bucket) and return to the
-  // login screen WITHOUT disconnecting DR — the session keeps running for its owner.
-  const leaveWatch = () => { window.dr.account?.unwatch(); setWatching(false); setInGame(false) }
+  // character is chosen, and the card's Back button (or Escape) backs out.
+  const liveAtOpen = useRef(false)
+  const openConnect = () => { liveAtOpen.current = status === 'connected'; setShowReconnect(true) }
+  // Changed their mind. If the switch had already ended the old session, log the
+  // character that was being played back in rather than leaving them offline.
+  const cancelConnect = (dropped: boolean) => {
+    setShowReconnect(false)
+    if (!dropped || !liveAtOpen.current || watching || !charName) return
+    say(`[switch] Cancelled. Signing ${charName} back in.`)
+    void signBackIn(charName, accountName)
+      .catch((e: unknown) => ({ error: e instanceof Error ? e.message : String(e) }))
+      .then(r => say(r.error
+        ? `[switch] Could not sign ${charName} back in: ${r.error}. Use Connect in the character menu.`
+        : `[switch] ${charName} is back.`))
+  }
+  const toLogin = () => {
+    viewSeq.current++
+    window.dr.account?.unwatch()
+    resetSession()
+    setWatching(false)
+    setInGame(false)
+  }
+  // Put another of this account's running sessions on screen: another device's
+  // (watching) or our own. Nothing is disconnected; the one we leave keeps running.
+  // The name comes from the list so the layout is up before the replay arrives, then
+  // the server is asked what we actually landed on: a watched session that ended in
+  // between silently falls back to our own.
+  const viewSession = (target: WatchSession) => {
+    const api = window.dr.account
+    if (!api) return
+    const seq = ++viewSeq.current
+    resetSession()
+    setViewKey(k => k + 1)
+    if (target.own) api.unwatch(); else api.watch(target.conn)
+    enterGame(target.charName, '', !target.own, target.own)
+    void (async () => {
+      const cur = (await api.sessions()).find(s => s.current)
+      if (!cur || seq !== viewSeq.current) return
+      if (cur.own && !cur.connected) { toLogin(); return }
+      if (cur.own && !target.own) { viewSession(cur); return }
+      if (!cur.charName) return
+      const account = cur.own ? accountOf(await window.dr.settings.getAll(), cur.charName) : ''
+      if (seq !== viewSeq.current) return
+      setCharName(cur.charName)
+      setAccountName(account)
+    })().catch(() => { /* link down: the transport reconnects and re-attaches */ })
+  }
+  // Leave a watched session WITHOUT disconnecting it (it keeps running for its owner):
+  // back to our own character if it is still up, else to the login screen.
+  const leaveWatch = async () => {
+    const seq = viewSeq.current
+    const list = await Promise.race([
+      window.dr.account?.sessions().catch(() => []),
+      new Promise<WatchSession[]>(r => window.setTimeout(() => r([]), 3000)),
+    ])
+    if (seq !== viewSeq.current) return   // switched somewhere else meanwhile
+    const own = list?.find(s => s.own && s.connected)
+    if (own) viewSession(own); else toLogin()
+  }
 
   // Resume decision (web). The freshly-loaded page reconnects with its persisted
   // connId; the server re-attaches to a still-live session for that conn. We ASK the
@@ -794,10 +862,7 @@ function AppInner() {
         const name = serverChar || (s.accounts?.find(a => a.name === s.lastAccount)?.lastCharacter ?? '')
         // Resolve the owning account (for labels + the switch-character shortcut) from
         // the resolved character; fall back to the last-used account.
-        const account = name
-          ? (s.accounts?.find(a => a.lastCharacter?.toLowerCase() === name.toLowerCase())?.name ?? s.lastAccount ?? '')
-          : (s.lastAccount ?? '')
-        settle({ name, account })
+        settle({ name, account: accountOf(s, name) })
       } catch {
         settle()   // socket closed / server unreachable → fall through to login
       }
@@ -816,13 +881,12 @@ function AppInner() {
     <>
       {!inGame && <div className="app-titlebar-shell">{updateSlot}<WindowControls /></div>}
       {!inGame
-        ? <LoginFlow onEnterGame={enterGame} onOpenSettings={() => setShowSettings(true)} />
-        : <GameLayout charName={charName} accountName={accountName} watching={watching} resumed={resumedSession} loginOpen={showReconnect} onLeaveWatch={leaveWatch} onOpenSettings={() => setShowSettings(true)} onRequestConnect={openConnect} onSwitchCharacter={openConnect} updateSlot={updateSlot} />
+        ? <LoginFlow onEnterGame={enterGame} onViewSession={viewSession} onOpenSettings={() => setShowSettings(true)} />
+        : <GameLayout key={viewKey} charName={charName} accountName={accountName} watching={watching} resumed={resumedSession} loginOpen={showReconnect} onLeaveWatch={() => void leaveWatch()} onViewSession={viewSession} onOpenSettings={() => setShowSettings(true)} onRequestConnect={openConnect} onSwitchCharacter={openConnect} updateSlot={updateSlot} />
       }
       {inGame && showReconnect && (
         <div className="reconnect-overlay">
-          <button className="reconnect-close" onClick={closeReconnect} aria-label="Cancel">✕</button>
-          <LoginFlow onEnterGame={enterGame} onOpenSettings={() => setShowSettings(true)} />
+          <LoginFlow onEnterGame={enterGame} onViewSession={viewSession} onCancel={cancelConnect} currentChar={charName} onOpenSettings={() => setShowSettings(true)} />
         </div>
       )}
       {showSettings && (

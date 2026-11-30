@@ -6,6 +6,7 @@ import { setOutputBuffer } from '../game/GameOutput'
 import { loadCharAppearance, saveCharAppearance, applyAppearance } from '../../lib/charSettings'
 import { DEFAULT_NOTIF, DEFAULT_PUSH, makeNameRule, type NotifSettings, type NotifRule, type PushSettings } from './Notifications'
 import { LichFilesEditor } from './LichFilesEditor'
+import { GitHubSyncSettings } from './GitHubSyncSettings'
 import { LogFilesViewer } from './LogFilesViewer'
 import { LichLogsViewer } from './LichLogsViewer'
 import { useTierLimits } from './RetentionNotice'
@@ -606,6 +607,7 @@ export function SettingsModal({ charName = '', onClose }: SettingsModalProps) {
                   </SettingRow>
                 )}
                 {exportErr && <div className="lf-error">{exportErr}</div>}
+                <GitHubSyncSettings />
                 <LichFilesEditor charName={charName} />
                 <LichLogsViewer />
               </div>

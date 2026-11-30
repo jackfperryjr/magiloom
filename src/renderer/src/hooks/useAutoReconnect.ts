@@ -33,7 +33,7 @@ function untilConnected(): Promise<boolean> {
  * Returns an error string, or '' once the connection is up. `fatal` marks a failure
  * that retrying can't fix (nothing saved to log in with).
  */
-async function signBackIn(charName: string, accountName: string): Promise<{ error: string; fatal?: boolean }> {
+export async function signBackIn(charName: string, accountName: string): Promise<{ error: string; fatal?: boolean }> {
   const s = await window.dr.settings.getAll()
   const lc = (v: string): string => v.toLowerCase()
   const path = [...(s.loginPaths ?? [])]
@@ -74,6 +74,10 @@ export function useAutoReconnect(charName: string, accountName: string, blocked:
   const say  = useSetAtom(appendSystemLineAtom)
   // Bumped to abandon whatever run is in flight; a run checks it after every wait.
   const runRef     = useRef(0)
+  // The drop already on record when this mounted is an earlier view's: the layout
+  // remounts on a session switch, and acting on it would log a live character in
+  // over itself.
+  const seenRef    = useRef(drop?.seq ?? 0)
   const blockedRef = useRef(blocked)
 
   useEffect(() => {
@@ -89,7 +93,7 @@ export function useAutoReconnect(charName: string, accountName: string, blocked:
   useEffect(() => () => { runRef.current++ }, [charName])
 
   useEffect(() => {
-    if (!drop) return
+    if (!drop || drop.seq === seenRef.current) return
     const run = ++runRef.current
     const live = (): boolean => run === runRef.current && !blockedRef.current
     if (!shouldReconnect(drop.cause) || !charName || !live()) return
