@@ -224,6 +224,9 @@
 /* Bottom-anchored: with a fixed-height card, Back sits on the card's bottom edge
    rather than floating wherever the content happens to end. */
 .login-body > .login-back { margin-top: auto; }
+/* In-game overlay: the way out, on the card where a phone can reach it. Outside the
+   scrolling body, so it stays put on every screen. */
+.login-cancel { flex-shrink: 0; }
 
 /* Narrow windows (phone-width PWA): centre it and use the full width. */
 @media (max-width: 620px) {

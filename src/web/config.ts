@@ -113,7 +113,13 @@ let _watchConn: string | null = null
 export function watchConn(): string { return _watchConn ?? '' }
 export function setWatch(conn: string | null): void { _watchConn = conn }
 
-/** Full gateway URL: wss://host/ws?user=<device>&conn=<page>&token=<token>[&auth=…][&watch=…]. */
+// One-shot: the next connection wants the session's recent output. Set when switching
+// back to our OWN session (the screen was cleared to show another one); an ordinary
+// reconnect keeps its screen, so the transport clears this once the socket opens.
+let _replay = false
+export function setReplay(on: boolean): void { _replay = on }
+
+/** Full gateway URL: wss://host/ws?user=<device>&conn=<page>&token=<token>[&auth=…][&watch=…][&replay=1]. */
 export function wsUrl(): string {
   const params = new URLSearchParams({ user: deviceId(), conn: connId() })
   const t = token()
@@ -122,5 +128,6 @@ export function wsUrl(): string {
   if (a) params.set('auth', a)   // account identity → server keys the session to it
   const w = watchConn()
   if (w) params.set('watch', w)  // attach to another of this account's sessions
+  if (_replay) params.set('replay', '1')
   return `${serverBase()}/ws?${params.toString()}`
 }

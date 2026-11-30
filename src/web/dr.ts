@@ -1,4 +1,4 @@
-import { wsUrl, setWatch, requireAccount, httpBase, authToken } from './config'
+import { wsUrl, setWatch, setReplay, connId, requireAccount, httpBase, authToken } from './config'
 import * as account from './auth'
 import { enablePush } from './push'
 import { webUpdater } from './updater'
@@ -24,16 +24,19 @@ class Transport {
   private listeners = new Map<string, Set<AnyFn>>()
   private queue: string[] = []          // invokes buffered until the socket opens
   private opens = 0
+  private retry: ReturnType<typeof setTimeout> | null = null
   /** When the socket last had to be RE-opened (epoch ms); 0 until the first drop. */
   reopenedAt = 0
 
   constructor() { this.connect() }
 
   private connect(): void {
+    this.retry = null
     let ws: WebSocket
-    try { ws = new WebSocket(wsUrl()) } catch { setTimeout(() => this.connect(), 1500); return }
+    try { ws = new WebSocket(wsUrl()) } catch { this.retry = setTimeout(() => this.connect(), 1500); return }
     this.ws = ws
     ws.onopen = () => {
+      setReplay(false)
       if (this.opens++ > 0) this.reopenedAt = Date.now()
       for (const m of this.queue) ws.send(m); this.queue = []
     }
@@ -48,7 +51,7 @@ class Transport {
       // were sent anyway on the next open — answers nobody was waiting for, and
       // e.g. a stale game:send landing in a fresh session.
       this.queue = []
-      setTimeout(() => this.connect(), 1500)
+      this.retry = setTimeout(() => this.connect(), 1500)
     }
     ws.onerror = () => { /* onclose fires next */ }
   }
@@ -91,7 +94,11 @@ class Transport {
   reconnect(): void {
     const ws = this.ws
     this.ws = null
-    if (ws) { ws.onclose = null; try { ws.close() } catch { /* already closing */ } }
+    // Silence the old socket completely: it keeps delivering until the close completes,
+    // and after a session switch those lines belong to a different character.
+    if (ws) { ws.onopen = ws.onmessage = ws.onclose = null; try { ws.close() } catch { /* already closing */ } }
+    // A retry already pending would open a second socket beside the one below.
+    if (this.retry) { clearTimeout(this.retry); this.retry = null }
     for (const [, p] of this.pending) p.reject(new Error('reconnecting'))
     this.pending.clear()
     this.queue = []   // see onclose: these invokes' callers were just rejected
@@ -246,7 +253,7 @@ export function installDr(): void {
       getChar:    () => t.invoke('game:get-char'),
       disconnect: () => t.invoke('game:disconnect'),
       send:       (d: string) => t.invoke('game:send', d),
-      onData:         (cb: (r: string) => void)   => t.on('game:data', cb),
+      onData:         (cb: (r: string, replayed?: boolean) => void) => t.on('game:data', cb),
       onSent:         (cb: (cmd: string) => void) => t.on('game:sent', cb),
       onConnected:    (cb: () => void)            => t.on('game:connected', cb),
       onDisconnected: (cb: () => void)            => t.on('game:disconnected', cb),
@@ -260,6 +267,15 @@ export function installDr(): void {
       clear:      () => t.invoke('map:clear'),
       export:     (content: string, defaultName: string) => downloadFile(content, defaultName),
       onZoneChanged: (cb: (zone: unknown) => void) => t.on('map:zone-changed', cb),
+    },
+    // GitHub → profiles sync (magiserver profile-sync-route.ts). `server` is added
+    // here because only the web client knows the HTTP origin the workflow must call.
+    profileSync: {
+      status:      async () => ({ ...(await t.invoke('profile-sync:status') as object), server: httpBase() }),
+      setEnabled:  async (on: boolean) => ({ ...(await t.invoke('profile-sync:set-enabled', on) as object), server: httpBase() }),
+      rotateToken: () => t.invoke('profile-sync:rotate-token'),
+      revokeToken: async () => ({ ...(await t.invoke('profile-sync:revoke-token') as object), server: httpBase() }),
+      onChanged:   (cb: (s: unknown) => void) => t.on('profile-sync:changed', (s: unknown) => cb({ ...(s as object), server: httpBase() })),
     },
     holdings: {
       get:    () => t.invoke('holdings:get'),
@@ -337,9 +353,10 @@ export function installDr(): void {
       // Paid watch mode: list this account's live sessions, and attach to / detach
       // from one (reconnects the socket with ?watch=, so the server mirrors that
       // session's stream to this client too instead of starting a fresh one).
-      sessions: () => t.invoke('session:list'),
-      watch:   (conn: string) => { setWatch(conn); t.reconnect() },
-      unwatch: () => { setWatch(null); t.reconnect() },
+      // `own` marks this device's own session, which is NOT `current` while watching.
+      sessions: async () => (await t.invoke('session:list') as { conn: string }[]).map(s => ({ ...s, own: s.conn === connId() })),
+      watch:   (conn: string) => { setWatch(conn); setReplay(true); t.reconnect() },
+      unwatch: () => { setWatch(null); setReplay(true); t.reconnect() },
       // Storage plan — drives the retention control and the "download before this
       // expires" notice. Enforced server-side; this is only what to display.
       limits:  () => t.invoke('account:limits'),

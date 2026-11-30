@@ -20,7 +20,7 @@ const MonacoEditor = lazy(() => import('./MonacoEditor'))
 // row and the numbers stay aligned; long lines scroll horizontally instead. The
 // gutter and textarea MUST share font/line-height/top-padding for the numbers to
 // line up (see .code-editor in modals.css).
-function PlainCodeEditor({ value, onChange, onSave, placeholder, spellCheck = false }: CodeEditorProps) {
+function PlainCodeEditor({ value, onChange, onSave, placeholder, spellCheck = false, readOnly = false }: CodeEditorProps) {
   const taRef     = useRef<HTMLTextAreaElement>(null)
   const gutterRef = useRef<HTMLDivElement>(null)
 
@@ -45,6 +45,7 @@ function PlainCodeEditor({ value, onChange, onSave, placeholder, spellCheck = fa
         className="code-textarea"
         spellCheck={spellCheck}
         wrap="off"
+        readOnly={readOnly}
         placeholder={placeholder}
         value={value}
         onChange={e => onChange(e.target.value)}

@@ -193,9 +193,11 @@ export interface CodeEditorProps {
   onSave?:      () => void
   placeholder?: string
   spellCheck?:  boolean
+  /** View-only (e.g. a setup file owned by GitHub sync). */
+  readOnly?:    boolean
 }
 
-export default function MonacoEditor({ value, onChange, path = '', onSave }: CodeEditorProps) {
+export default function MonacoEditor({ value, onChange, path = '', onSave, readOnly = false }: CodeEditorProps) {
   const hostRef   = useRef<HTMLDivElement>(null)
   const editorRef = useRef<monaco.editor.IStandaloneCodeEditor | null>(null)
   // Latest props, for callbacks Monaco holds on to for the editor's whole life.
@@ -260,6 +262,8 @@ export default function MonacoEditor({ value, onChange, path = '', onSave }: Cod
       editorRef.current = null
     }
   }, [])
+
+  useEffect(() => { editorRef.current?.updateOptions({ readOnly, domReadOnly: readOnly }) }, [readOnly])
 
   // One model per file, so switching files doesn't let Ctrl+Z walk back into the
   // previous one.

@@ -173,7 +173,7 @@ const ModeIcon  = ({ mode, size }: { mode: ThemeMode; size: number }) =>
 
 function CharacterMenu({
   status, presenceMode, onSetPresence, onEditAvatar, avatar, crop, initial, charName, profile,
-  onDisconnect, onConnect, onSwitchCharacter, magiAccount, onSignIn, onSignOut, watching, onLeaveWatch, onClose, showActions, onBroadcast, onHighlights, onHoldings, onSettings,
+  onDisconnect, onConnect, onSwitchCharacter, magiAccount, onSignIn, onSignOut, watching, onLeaveWatch, sessions, onViewSession, onClose, showActions, onBroadcast, onHighlights, onHoldings, onSettings,
   themeMode,
 }: {
   status:        ConnectionStatus
@@ -193,6 +193,8 @@ function CharacterMenu({
   onSignOut:     () => void
   watching?:     boolean
   onLeaveWatch?: () => void
+  sessions:      WatchSession[]
+  onViewSession?: (s: WatchSession) => void
   onClose:       () => void
   showActions:   boolean        // mobile: quick actions live here instead of the bar
   onBroadcast:   () => void
@@ -272,6 +274,25 @@ function CharacterMenu({
             <IconSwitch size={15} /> Switch character
           </button>
         )}
+        {onViewSession && sessions.length > 1 && (
+          // Every character running on this Magiloom account, our own included. Picking
+          // one only changes which is on screen; none of them disconnects.
+          <>
+            <div className="char-menu-sep" />
+            <div className="char-menu-account-label char-menu-section">Running sessions</div>
+            <div className="char-menu-sessions">
+              {sessions.map(s => (
+                <button key={s.conn} className="char-menu-item" disabled={s.current}
+                  aria-current={s.current} onClick={run(() => onViewSession(s))}>
+                  <span className="char-menu-dot status-online" />
+                  <span className="char-menu-session-name">{s.charName || 'Connecting…'}</span>
+                  {s.own && <span className="char-menu-session-own">this device</span>}
+                  {s.current && <span className="char-menu-check">✓</span>}
+                </button>
+              ))}
+            </div>
+          </>
+        )}
         {/* Magiloom account (web only — desktop's preload has no `account` API).
             Signing in/out here re-buckets the connection in place, so the DR session
             keeps running. Create-account lives inside the sign-in modal. */}
@@ -306,13 +327,14 @@ function CharacterMenu({
 }
 
 export function CharacterBar({
-  charName, accountName, status, watching = false, onLeaveWatch, onHighlights, onHoldings, onSettings, onDisconnect, onConnect, onSwitchCharacter,
+  charName, accountName, status, watching = false, onLeaveWatch, onViewSession, onHighlights, onHoldings, onSettings, onDisconnect, onConnect, onSwitchCharacter,
 }: {
   charName:     string
   accountName:  string
   status:       ConnectionStatus
   watching?:    boolean
   onLeaveWatch?: () => void
+  onViewSession?: (s: WatchSession) => void
   onHighlights: () => void
   onHoldings:   () => void
   onSettings:   () => void
@@ -331,6 +353,17 @@ export function CharacterBar({
     if (window.dr.account?.isSignedIn()) window.dr.account.current().then(a => setMagiAccount(a))
   }, [])
   const onSignOut = () => { window.dr.account?.signOut(); setMagiAccount(null) }
+  // Other running sessions to switch to (paid, web): re-read each time the menu opens.
+  const [sessions, setSessions] = useState<WatchSession[]>([])
+  const canWatch = magiAccount?.tier === 'paid'
+  useEffect(() => {
+    if (!menuOpen || !canWatch) return
+    let stale = false
+    window.dr.account?.sessions()
+      .then(l => { if (!stale) setSessions(l.filter(s => s.connected || s.current)) })
+      .catch(() => { if (!stale) setSessions([]) })
+    return () => { stale = true }
+  }, [menuOpen, canWatch])
   const isMobile = useIsMobile()
   const linkMode = useAtomValue(linkModeAtom)
   const receive  = useAtomValue(broadcastReceiveAtom)
@@ -514,6 +547,8 @@ export function CharacterBar({
           onSignOut={onSignOut}
           watching={watching}
           onLeaveWatch={onLeaveWatch}
+          sessions={canWatch ? sessions : []}
+          onViewSession={onViewSession}
           onClose={() => setMenuOpen(false)}
           showActions={isMobile}
           onBroadcast={() => setShowBroadcast(true)}

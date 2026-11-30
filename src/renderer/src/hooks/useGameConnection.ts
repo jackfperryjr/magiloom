@@ -255,7 +255,10 @@ export function useGameConnection(charName = '', loginOpen = false) {
       window.dr.game.onDisconnected(()    => { setStatus('disconnected'); dropped() }),
       window.dr.game.onError((e: string)  => { setStatus('error'); dropped(e || 'unknown error') }),
       window.dr.game.onSent((cmd: string) => { lastSentRef.current = { cmd, at: Date.now() } }),
-      window.dr.game.onData((raw: string) => { parseLine(raw).forEach(dispatch); runTriggers(raw) })
+      window.dr.game.onData((raw: string, replayed?: boolean) => {
+        parseLine(raw).forEach(dispatch)
+        if (!replayed) runTriggers(raw)   // old lines must not send commands again
+      })
     ]
     return () => { window.clearTimeout(injuryTimer); unsubs.forEach(fn => fn()) }
   }, [dispatch, setStatus, appendDisconnectNotice, setLastDrop, runTriggers])

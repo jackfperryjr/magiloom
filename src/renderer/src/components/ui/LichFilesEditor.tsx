@@ -42,6 +42,28 @@ export function LichFilesEditor({ charName }: { charName?: string }) {
   }, [])
   useEffect(() => { void refresh() }, [refresh])
 
+  // GitHub sync (web only): files the repo owns are read-only here. A push landing
+  // (from the repo's workflow) refreshes the list and any clean open file.
+  const [managed, setManaged] = useState<string[]>([])
+  const selectedRef = useRef<{ rel: string | null; dirty: boolean }>({ rel: null, dirty: false })
+  useEffect(() => { selectedRef.current = { rel: selected, dirty } }, [selected, dirty])
+  useEffect(() => {
+    const api = window.dr.profileSync
+    if (!api) return
+    void api.status().then(s => setManaged(s.managed)).catch(() => {})
+    return api.onChanged(s => {
+      setManaged(s.managed)
+      void refresh()
+      const cur = selectedRef.current
+      if (cur.rel && !cur.dirty) void open(cur.rel)
+    })
+  }, [refresh])
+  const isSynced = (rel: string) => {
+    const m = /^profiles\/(.+)$/.exec(rel)
+    return !!m && managed.some(n => n.toLowerCase() === m[1]!.toLowerCase())
+  }
+  const locked = selected !== null && isSynced(selected)
+
   const open = async (rel: string) => {
     try {
       const res = await window.dr.lich.readFile(rel)
@@ -141,7 +163,11 @@ export function LichFilesEditor({ charName }: { charName?: string }) {
           return (
             <div key={rel} className={'lf-item' + (selected === rel ? ' active' : '')}>
               <span className="lf-item-name" onClick={() => void open(rel)}>{f.name}</span>
-              {confirmDelete === rel ? (
+              {isSynced(rel) ? (
+                <Tooltip text="Synced from GitHub — edit it in your repo">
+                  <span className="lf-synced-badge">GitHub</span>
+                </Tooltip>
+              ) : confirmDelete === rel ? (
                 <span className="lf-confirm">
                   <button className="lf-mini lf-danger" onClick={() => void remove(rel)}>Delete</button>
                   <button className="lf-mini" onClick={() => setConfirmDelete(null)}>×</button>
@@ -173,12 +199,18 @@ export function LichFilesEditor({ charName }: { charName?: string }) {
           ) : selected ? <>
             <div className="lf-editor-bar">
               <span className="lf-editor-name">{selected}{dirty ? ' •' : ''}</span>
-              <span className="lf-editor-actions">
-                {!isMobile && <PopoutButton className="lf-mini" label="Edit in its own window" onClick={popOut} />}
-                <button className="login-btn" style={{ width: 'auto', padding: '5px 14px' }} disabled={!dirty} onClick={() => void save()}>Save</button>
-              </span>
+              {locked ? (
+                <span className="lf-editor-actions lf-synced-note">Synced from GitHub · read-only</span>
+              ) : (
+                <span className="lf-editor-actions">
+                  {!isMobile && <PopoutButton className="lf-mini" label="Edit in its own window" onClick={popOut} />}
+                  <button className="login-btn" style={{ width: 'auto', padding: '5px 14px' }} disabled={!dirty} onClick={() => void save()}>Save</button>
+                </span>
+              )}
             </div>
-            <CodeEditor path={selected} value={content} onChange={v => { setContent(v); setDirty(true) }} onSave={() => void save()} />
+            <CodeEditor path={selected} value={content} readOnly={locked}
+              onChange={v => { if (!locked) { setContent(v); setDirty(true) } }}
+              onSave={() => { if (!locked) void save() }} />
           </> : <div className="lf-empty">Select a file to edit, or use + / ↑ to create or upload one.</div>}
         </div>
       </div>
