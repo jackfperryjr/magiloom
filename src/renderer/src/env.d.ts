@@ -357,6 +357,8 @@ interface DrAPI {
     sessions: () => Promise<WatchSession[]>
     watch:    (conn: string) => void
     unwatch:  () => void
+    /** Make a session this device's own (by conn), or start a fresh one (no conn). */
+    adopt?:   (conn?: string) => void
     // Storage plan for the signed-in account, used by the log panels to say how long
     // logs survive. Null on desktop — those files are on the user's own disk and
     // nothing prunes them, so any retention warning there would be false.

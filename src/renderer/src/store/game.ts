@@ -1253,6 +1253,16 @@ export const dispatchGameEventAtom = atom(
         // line onto its own stream (see lichOutput in lib/sge-parser.ts) so Lich
         // chatter can be styled apart from game text. Gating this on 'main' meant it
         // never ran at all — the reply was neither parsed nor suppressed.
+        //
+        // A list reply nobody HERE typed is always someone's background poll — another
+        // client on this session, most often the owner's Scripts panel while we're
+        // watching it (this client opened no window for it). It still refreshes our
+        // Scripts panel, but never reaches the game panel: only a hand-typed `;list`
+        // (window open, nothing silent queued) is shown.
+        if (event.stream === 'lich' && _lichListWait === 0) {
+          const list = parseLichList(event.text)
+          if (list) { set(lichScriptsAtom, list); return }
+        }
         if (event.stream === 'lich' && _lichListWait > 0) {
           const list = parseLichList(event.text)
           if (list) {

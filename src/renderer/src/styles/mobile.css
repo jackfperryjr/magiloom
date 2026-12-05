@@ -12,6 +12,12 @@
   /* Hide the desktop title/status bar — empty in the browser and reclaims space. */
   .status-bar { display: none; }
 
+  /* iOS paints a soft blur under the translucent status bar that reaches a little
+     PAST the safe-area inset, over the top of the game panel and the rail icons.
+     The page can't switch it off, so clear it: a bit of extra room under the inset.
+     min() keeps the extra to zero where there's no inset (Android, desktop). */
+  .app-shell { padding-top: calc(env(safe-area-inset-top) + min(16px, env(safe-area-inset-top))); }
+
   /* Drop the panel list + its resize handle; keep the rail, game fills the width. */
   .col-resize-handle { display: none; }
   .panel-sidebar-wrap { flex: none; }

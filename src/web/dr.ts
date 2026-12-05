@@ -1,4 +1,4 @@
-import { wsUrl, setWatch, setReplay, connId, requireAccount, httpBase, authToken } from './config'
+import { wsUrl, setWatch, setReplay, connId, setConnId, requireAccount, httpBase, authToken } from './config'
 import * as account from './auth'
 import { enablePush } from './push'
 import { webUpdater } from './updater'
@@ -357,6 +357,10 @@ export function installDr(): void {
       sessions: async () => (await t.invoke('session:list') as { conn: string }[]).map(s => ({ ...s, own: s.conn === connId() })),
       watch:   (conn: string) => { setWatch(conn); setReplay(true); t.reconnect() },
       unwatch: () => { setWatch(null); setReplay(true); t.reconnect() },
+      // Make another session this device's own — an existing one by conn, or (no conn)
+      // a fresh, empty one — WITHOUT touching the one on screen, which keeps running.
+      // How a second DR account gets its own session instead of replacing the first.
+      adopt:   (conn?: string) => { setConnId(conn ?? null); setWatch(null); setReplay(!!conn); t.reconnect() },
       // Storage plan — drives the retention control and the "download before this
       // expires" notice. Enforced server-side; this is only what to display.
       limits:  () => t.invoke('account:limits'),

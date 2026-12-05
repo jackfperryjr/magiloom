@@ -15,6 +15,23 @@ interface LoginFlowProps {
   /** The character behind the overlay. */
   currentChar?: string
   onOpenSettings: () => void
+  /** In-game overlay, web: move this device onto another of its sessions (conn) or a
+   *  fresh one (null) before a login for a different DR account, so the session on
+   *  screen keeps running. */
+  onRouteLogin?: (conn: string | null) => void
+  /** Go back to a session a cancelled, routed login moved away from. */
+  onReturnTo?: (s: WatchSession) => void
+}
+
+/** The DR account a character was last signed in from, or '' when nothing says. */
+function accountForChar(s: Awaited<ReturnType<typeof window.dr.settings.getAll>>, name: string): string {
+  const lc = (v: string): string => v.toLowerCase()
+  if (!name) return ''
+  const path = [...(s.loginPaths ?? [])]
+    .sort((x, y) => (y.usedAt ?? 0) - (x.usedAt ?? 0))
+    .find(b => lc(b.charName) === lc(name))
+  if (path) return path.account
+  return s.accounts?.find(a => a.lastCharacter && lc(a.lastCharacter) === lc(name))?.name ?? ''
 }
 
 type Screen =
@@ -850,7 +867,7 @@ function WatchSelectScreen({ onWatch, onBack }: {
 }
 
 // ─── Root controller ──────────────────────────────────────────────────────────
-export function LoginFlow({ onEnterGame, onViewSession, onCancel, currentChar, onOpenSettings }: LoginFlowProps) {
+export function LoginFlow({ onEnterGame, onViewSession, onCancel, currentChar, onOpenSettings, onRouteLogin, onReturnTo }: LoginFlowProps) {
   // Mandatory sign-in gate (web only; desktop has no `account` API). When the server
   // requires an account and we're not signed in, open straight on the Magiloom
   // account screen with no way to skip it — every other screen needs a live WS the
@@ -969,6 +986,18 @@ export function LoginFlow({ onEnterGame, onViewSession, onCancel, currentChar, o
   const cancel = async () => {
     if (!onCancel || cancelledRef.current) return
     cancelledRef.current = true
+    // This login moved to its own session: the one we came from was never touched, so
+    // stop whatever started here and go back to it.
+    const from = routedFromRef.current
+    if (from && onReturnTo) {
+      if (connectRef.current) {
+        setCancelling(true)
+        await Promise.race([connectRef.current, new Promise(r => setTimeout(r, 10_000))]).catch(() => {})
+        try { await window.dr.game.disconnect(); await window.dr.lich.stop() } catch { /* link down */ }
+      }
+      onReturnTo(from)
+      return
+    }
     if (!connectRef.current) { onCancel(false); return }
     setCancelling(true)
     let dropped = true
@@ -994,6 +1023,35 @@ export function LoginFlow({ onEnterGame, onViewSession, onCancel, currentChar, o
     return () => window.removeEventListener('keydown', onKey)
   }, [canCancel])
 
+  // ── One session per DR account (web, paid) ────────────────────────────────
+  // Signing in a character on a DIFFERENT DR account from the live session on screen
+  // must not replace it — both accounts can be online at once. So before the first
+  // SGE call, move this device onto the session already holding that account, or a
+  // fresh one, and leave the other running (it stays in Running sessions). Same DR
+  // account → reuse the session in place: DR allows one character per account anyway,
+  // so the old one is going either way. Free/anonymous sessions aren't held once left,
+  // so they keep the old replace-in-place behaviour.
+  const routedFromRef = useRef<WatchSession | null>(null)
+  const routeForAccount = async (account: string) => {
+    const api = window.dr.account
+    if (!onRouteLogin || !api?.adopt || magiAccount?.tier !== 'paid') return
+    try {
+      const [list, s] = await Promise.all([api.sessions(), window.dr.settings.getAll()])
+      const cur = list.find(x => x.current)
+      if (!cur?.connected) return                         // nothing live here to protect
+      const lc = (v: string): string => v.toLowerCase()
+      const curAcct = accountForChar(s, cur.charName)
+      if (curAcct && lc(curAcct) === lc(account)) return  // same DR account: replace in place
+      const holder = list.find(x => !x.current && x.connected && lc(accountForChar(s, x.charName)) === lc(account))
+      routedFromRef.current = routedFromRef.current ?? cur
+      onRouteLogin(holder ? holder.conn : null)
+      // Wait for the socket to land on the new session: its attach replay (game
+      // connected/disconnected) is delivered before this answer, so none of it can be
+      // mistaken for the login below completing.
+      await api.sessions().catch(() => {})
+    } catch { /* couldn't ask: fall back to signing in on the session we're on */ }
+  }
+
   const selectCharacter = (char: SGECharacter, account: string, lich: boolean) => {
     const p = window.dr.auth.selectCharacter(char.id, char.name, account, lich)
     connectRef.current = p
@@ -1015,6 +1073,9 @@ export function LoginFlow({ onEnterGame, onViewSession, onCancel, currentChar, o
     // first, which entered the game nameless) and may be another character's anyway.
     const enter = async () => {
       if (cancelledRef.current) return
+      // Moved to another session for this login: that session's attach replay isn't
+      // our login finishing. Only a connect after the character was picked counts.
+      if (routedFromRef.current && !connectRef.current) return
       const name = selectedCharRef.current?.name
         ?? ((await window.dr.game.getChar().catch(() => '')) || lastCharNameRef.current)
       if (!gone && !cancelledRef.current) onEnterGameRef.current(name, resumeAcct())
@@ -1099,6 +1160,8 @@ export function LoginFlow({ onEnterGame, onViewSession, onCancel, currentChar, o
     // notice before signing the same character in again.
     if (created) await new Promise(r => setTimeout(r, 1500))
     if (cancelledRef.current) return
+    if (!created) await routeForAccount(b.account)
+    if (cancelledRef.current) return
 
     const login = await window.dr.auth.login(b.account, pw)
     if (!login.ok) { setLoading(false); setError(login.error); return }
@@ -1152,6 +1215,8 @@ export function LoginFlow({ onEnterGame, onViewSession, onCancel, currentChar, o
   // Step 1: credentials → instance list
   const handleCredentials = async (account: string, password: string) => {
     setLoading(true); setError(''); setLogLines([])
+    await routeForAccount(account)
+    if (cancelledRef.current) return
     const result = await window.dr.auth.login(account, password)
     setLoading(false)
     if (!result.ok) { setError(result.error); return }
