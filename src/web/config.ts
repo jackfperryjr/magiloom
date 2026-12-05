@@ -88,6 +88,15 @@ export function connId(): string {
   return id
 }
 
+/** Point this client at a different session of its own: an existing one's conn (it
+ *  becomes this device's session) or, with null, a brand-new one. Takes effect on the
+ *  next socket open. The session left behind keeps running on the server. */
+export function setConnId(conn: string | null): void {
+  const store: Storage = persistentSession() ? localStorage : sessionStorage
+  const id = conn || (crypto.randomUUID?.() ?? Math.random().toString(36).slice(2) + Date.now().toString(36))
+  store.setItem('magiloom-conn-id', id)
+}
+
 // Magiloom-account auth token + id, if the user has signed in. Kept separate from
 // the shared bearer `token()`. When present, the server keys this client's DATA
 // bucket (and, for paid, its live session) to the account instead of the device.

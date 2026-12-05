@@ -789,25 +789,43 @@ function AppInner() {
   // The name comes from the list so the layout is up before the replay arrives, then
   // the server is asked what we actually landed on: a watched session that ended in
   // between silently falls back to our own.
-  const viewSession = (target: WatchSession) => {
+  //
+  // `adopt` makes the target this device's own session rather than watching it (used
+  // to go back to the session a cancelled login moved away from).
+  const viewSession = (target: WatchSession, adopt = false) => {
     const api = window.dr.account
     if (!api) return
     const seq = ++viewSeq.current
     resetSession()
     setViewKey(k => k + 1)
-    if (target.own) api.unwatch(); else api.watch(target.conn)
-    enterGame(target.charName, '', !target.own, target.own)
+    const own = target.own || (adopt && !!api.adopt)
+    if (adopt && api.adopt) api.adopt(target.conn)
+    else if (target.own) api.unwatch(); else api.watch(target.conn)
+    enterGame(target.charName, '', !own, own)
     void (async () => {
       const cur = (await api.sessions()).find(s => s.current)
       if (!cur || seq !== viewSeq.current) return
       if (cur.own && !cur.connected) { toLogin(); return }
-      if (cur.own && !target.own) { viewSession(cur); return }
+      if (cur.own && !own) { viewSession(cur); return }
       if (!cur.charName) return
       const account = cur.own ? accountOf(await window.dr.settings.getAll(), cur.charName) : ''
       if (seq !== viewSeq.current) return
       setCharName(cur.charName)
       setAccountName(account)
     })().catch(() => { /* link down: the transport reconnects and re-attaches */ })
+  }
+  // A login for a DIFFERENT DR account than the session on screen: move this device
+  // onto the session already holding that account (conn) or a fresh one (null) BEFORE
+  // signing in, so the session on screen keeps running instead of being replaced.
+  // The layout remounts empty behind the login card; the login fills it.
+  const routeLogin = (conn: string | null) => {
+    const api = window.dr.account
+    if (!api?.adopt) return
+    viewSeq.current++
+    resetSession()
+    setViewKey(k => k + 1)
+    setWatching(false)
+    api.adopt(conn ?? undefined)
   }
   // Leave a watched session WITHOUT disconnecting it (it keeps running for its owner):
   // back to our own character if it is still up, else to the login screen.
@@ -886,7 +904,8 @@ function AppInner() {
       }
       {inGame && showReconnect && (
         <div className="reconnect-overlay">
-          <LoginFlow onEnterGame={enterGame} onViewSession={viewSession} onCancel={cancelConnect} currentChar={charName} onOpenSettings={() => setShowSettings(true)} />
+          <LoginFlow onEnterGame={enterGame} onViewSession={viewSession} onCancel={cancelConnect} currentChar={charName} onOpenSettings={() => setShowSettings(true)}
+            onRouteLogin={routeLogin} onReturnTo={s => viewSession(s, true)} />
         </div>
       )}
       {showSettings && (
