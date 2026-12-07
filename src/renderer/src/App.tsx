@@ -50,6 +50,7 @@ import { loadCharAppearance, applyAppearance, DEFAULT_APPEARANCE } from './lib/c
 import { IconExclamationTriangle, IconArrowDownTray } from './components/ui/Icons'
 import { Tooltip } from './components/ui/Tooltip'
 import { GlobalTooltip } from './components/ui/GlobalTooltip'
+import { startMemoryWatchdog } from './lib/memoryWatchdog'
 import './styles/global.css'
 
 document.body.dataset.platform = window.dr.app.platform
@@ -722,6 +723,16 @@ function AppInner() {
       : appearance)
   }, [loginShowing, appearance, showSettings])
   const [offline,       setOffline]       = useState(!navigator.onLine)
+
+  // Tab-memory watchdog (lib/memoryWatchdog.ts): reloads the web client while it's in
+  // the background if memory runs high or it's been open a day. No-op off desktop web.
+  const appendSystemLineForMem = useSetAtom(appendSystemLineAtom)
+  useEffect(() => {
+    startMemoryWatchdog({
+      onWarn: heap => appendSystemLineForMem(
+        `Lantern is using a lot of memory (${Math.round(heap)} MB). Refresh the page soon — your game session stays connected.`),
+    })
+  }, [appendSystemLineForMem])
   // A launch-check update (desktop) surfaces in the title bar; a while-running update
   // (poll / web) is filtered to the panel rail (see PanelSidebar).
   const [launchUpdate,  setLaunchUpdate]  = useState(false)
