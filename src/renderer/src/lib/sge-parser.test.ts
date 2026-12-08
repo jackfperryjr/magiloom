@@ -328,6 +328,27 @@ eq('whitespace-only component clears', expEvent('exp Athletics', '   ')?.type, '
   eq('a garbled room is dropped',     bad('<drWeather room="x1" status="known" text="Clear."/>'), false)
 }
 
+// ── INFO buffed attributes stay on one row ───────────────────────────────────
+// DR wraps a buffed stat in <preset id="speech">; shapes taken from raw Lich .xml logs.
+function textsOf(raw: string): string[] {
+  resetParser()
+  return parseLine(raw)
+    .filter((e: GameEvent): e is Extract<GameEvent, { type: 'text' }> => e.type === 'text')
+    .map(e => e.text)
+}
+eq('right column buffed stays one row',
+  textsOf('     Strength :  50   <preset id="speech">       Reflex :  80 +16</preset>').join('|'),
+  'Strength : 50   Reflex : 80 +16')
+eq('left column buffed stays one row',
+  textsOf('<preset id="speech">   Discipline : 136 +10</preset>          Wisdom : 136    ').join('|'),
+  'Discipline : 136 +10   Wisdom : 136')
+eq('both columns buffed stay one row',
+  textsOf('<preset id="speech">   Discipline : 136 +12</preset>   <preset id="speech">       Wisdom : 136 +23</preset>').join('|'),
+  'Discipline : 136 +12   Wisdom : 136 +23')
+eq('unbuffed row untouched',
+  textsOf('      Agility :  70            Charisma :  10    ').join('|'),
+  'Agility :  70            Charisma :  10')
+
 // ── Report ───────────────────────────────────────────────────────────────────
 if (failures.length) {
   console.error(`\n✗ sge-parser: ${failures.length} failed, ${passed} passed`)

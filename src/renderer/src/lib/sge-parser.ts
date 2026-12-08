@@ -15,6 +15,12 @@ import { isArtworkId } from './artwork'
 
 export type StreamId = 'main' | 'exp' | 'combat' | 'atmo' | 'inv' | 'familiar' | 'speech' | 'thoughts' | 'lich'
 
+// INFO's attribute block is two columns: Strength/Agility/Discipline/Intelligence on
+// the left, Reflex/Charisma/Wisdom/Stamina on the right. A lone left-column cell
+// (nothing after its value) is a row that was cut at a buffed stat's preset tag.
+const INFO_LEFT_ATTR_RE  = /^(?:Strength|Agility|Discipline|Intelligence)\s*:\s*\d+(?:\s*[+-]\d+)?$/
+const INFO_RIGHT_ATTR_RE = /^(?:Reflex|Charisma|Wisdom|Stamina)\s*:\s*\d+(?:\s*[+-]\d+)?$/
+
 export interface TextStyle {
   bold?:   boolean
   color?:  string
@@ -328,9 +334,18 @@ export function parseLine(raw: string): GameEvent[] {
       }
       return
     }
+    const last = events[events.length - 1]
+    // INFO wraps a buffed attribute in <preset id="speech"> ("<preset id="speech">
+    // Reflex : 80 +16</preset>"), so the tag boundary flushes mid-row. When the buffed
+    // stat is the RIGHT column (or both are buffed), the left column came out as a line
+    // of its own and the row broke into two. Rejoin the right half onto its left half.
+    if (last?.type === 'text' && last.stream === _stream &&
+        INFO_LEFT_ATTR_RE.test(last.text) && INFO_RIGHT_ATTR_RE.test(text)) {
+      events[events.length - 1] = { ...last, text: `${last.text}   ${text}` }
+      return
+    }
     // Merge trailing text (e.g. ', "Hello."') onto the previous speech/whisper/thought event
     // so that "You say, "Hello."" appears as one line and is fully captured in conv panel.
-    const last = events[events.length - 1]
     const SPEECH_PRESETS = new Set(['speech', 'whisper', 'thought'])
     if (last?.type === 'text' && last.stream === _stream &&
         last.styles.some(st => SPEECH_PRESETS.has(st.preset ?? '')) &&
