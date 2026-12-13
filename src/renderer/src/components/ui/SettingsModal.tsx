@@ -109,6 +109,7 @@ export function SettingsModal({ charName = '', onClose }: SettingsModalProps) {
   const [notif,           setNotif]           = useState<NotifSettings>(DEFAULT_NOTIF)
   const [push,            setPush]            = useState<PushSettings>(DEFAULT_PUSH)
   const [notifRules,      setNotifRules]      = useState<NotifRule[]>([])
+  const [actionPrompts,   setActionPrompts]   = useState<{ enabled: boolean }>({ enabled: true })
   const [watchName,       setWatchName]       = useState('')
   const [version,         setVersion]         = useState('')
   const [tab,             setTab]             = useState<TabId>('general')
@@ -287,6 +288,7 @@ export function SettingsModal({ charName = '', onClose }: SettingsModalProps) {
       setNotif({ ...DEFAULT_NOTIF, ...(s.notifications ?? {}) })
       setPush({ ...DEFAULT_PUSH, ...(s.push ?? {}) })
       setNotifRules(s.notifRules ?? [])
+      setActionPrompts({ enabled: s.actionPrompts?.enabled !== false })
       setLichLogDays(s.lichLogRetentionDays ?? 7)
       setAutoReconnect(s.autoReconnect !== false)
     })
@@ -322,7 +324,7 @@ export function SettingsModal({ charName = '', onClose }: SettingsModalProps) {
       ambientSound: sound.on, ambientSoundVolume: sound.volume,
       ambientSoundLayers: sound.layers, ambientSoundPauseHidden: sound.pauseHidden,
       loginArt: loginArt.on, loginArtScene: loginArt.scene, loginArtHolidays: loginArt.holidays,
-      notifications: notif, push, notifRules, autoReconnect,
+      notifications: notif, push, notifRules, actionPrompts, autoReconnect,
       ...(isWeb ? { lichLogRetentionDays: lichLogDays } : {}),
     })
     const varsRecord = Object.fromEntries(
@@ -443,6 +445,7 @@ export function SettingsModal({ charName = '', onClose }: SettingsModalProps) {
                 notifRules={notifRules} setNotifRules={setNotifRules}
                 watchName={watchName} setWatchName={setWatchName}
                 patchRule={patchRule} addWatchName={addWatchName}
+                actionPrompts={actionPrompts} setActionPrompts={setActionPrompts}
               />
             )}
 

@@ -812,3 +812,55 @@
 .retention-notice b { color: var(--text); font-weight: 600; }
 /* Free plan gets a warm accent edge so the limit reads as a plan boundary, not a fault. */
 .retention-notice.is-free { border-left: 3px solid var(--accent-warm, #d07400); }
+
+/* ── Action prompt: the game asked for a specific reply ──────────────────────
+   Sits above everything else; the border warms as the same prompt keeps
+   coming back (level-2, level-3). */
+.action-prompt-overlay { z-index: 1200; }
+.action-prompt {
+  width: 480px; max-width: calc(100vw - 32px);
+  background: var(--bg-panel);
+  border: 1px solid var(--border-accent);
+  border-radius: 12px;
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.55);
+  padding: 16px 18px;
+  display: flex; flex-direction: column; gap: 12px;
+  animation: magiloom-rise .16s ease-out;
+}
+.action-prompt.level-2 { border-color: var(--color-warning); }
+.action-prompt.level-3 {
+  border-color: var(--color-warning);
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.55), 0 0 0 3px color-mix(in srgb, var(--color-warning) 35%, transparent);
+  animation: magiloom-rise .16s ease-out, action-prompt-pulse 1.6s ease-in-out infinite;
+}
+@keyframes action-prompt-pulse {
+  50% { box-shadow: 0 18px 50px rgba(0, 0, 0, 0.55), 0 0 0 6px color-mix(in srgb, var(--color-warning) 20%, transparent); }
+}
+.action-prompt-header { display: flex; align-items: baseline; gap: 10px; }
+.action-prompt-header .modal-title { flex: 1; }
+.action-prompt-seen { font-size: 12px; color: var(--color-warning); white-space: nowrap; }
+.action-prompt-text {
+  font-family: var(--font-game);
+  color: var(--text-bright);
+  background: var(--bg-input);
+  border-radius: 8px;
+  padding: 10px 12px;
+  line-height: 1.45;
+  white-space: pre-wrap; overflow-wrap: anywhere;
+  max-height: 30vh; overflow-y: auto;
+  user-select: text;
+}
+.action-prompt-note { font-size: 12px; color: var(--color-warning); }
+.action-prompt-reply {
+  font-family: var(--font-game);
+  font-size: 15px;
+  padding: 9px 11px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--bg-input);
+  color: var(--text-main);
+  outline: none;
+}
+.action-prompt-reply:focus { border-color: var(--accent); }
+.action-prompt-actions { display: flex; align-items: center; gap: 8px; }
+.action-prompt-spacer { flex: 1; }

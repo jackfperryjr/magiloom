@@ -4,6 +4,8 @@ import { LoginArt } from './LoginArt'
 import { IconArrowDownTray } from './Icons'
 import { MaintenanceBanner, useMaintenance } from './MaintenanceBanner'
 import { loginProgress, STALL_MS } from '../../lib/loginProgress'
+import { useInviteOnly } from '../../hooks/useInviteOnly'
+import { InviteRequest } from './InviteRequest'
 
 interface LoginFlowProps {
   onEnterGame: (characterName: string, accountName: string) => void
@@ -790,6 +792,7 @@ function MagiloomAccountScreen({ onDone, onBack }: {
   const [password, setPassword] = useState('')
   const [error,    setError]    = useState('')
   const [loading,  setLoading]  = useState(false)
+  const inviteOnly = useInviteOnly(mode === 'signup')
 
   const submit = async () => {
     if (!email || !password || loading) return
@@ -820,6 +823,7 @@ function MagiloomAccountScreen({ onDone, onBack }: {
           onKeyDown={e => e.key === 'Enter' && submit()} />
       </label>
     </div>
+    {mode === 'signup' && inviteOnly && <InviteRequest email={email} />}
     {error && <div className="login-error">{error}</div>}
     <button className="login-btn" onClick={submit} disabled={loading || !email || !password}>
       {loading ? 'Please wait…' : mode === 'signup' ? 'Create account' : 'Sign in'}

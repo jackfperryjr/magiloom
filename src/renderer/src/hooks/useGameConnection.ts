@@ -5,6 +5,7 @@ import { connectionStatusAtom, dispatchGameEventAtom, appendDisconnectNoticeAtom
 import { expandAlias, matchTriggers, substituteVars, type Alias, type Trigger } from '../lib/automation'
 import { injuryModeCommand } from '../lib/injuries'
 import { classifyDrop, reconnectBudget } from '../lib/disconnect'
+import { noteReplay } from '../lib/actionPrompt'
 
 // How long after connect to ask the game which injury view to report. The login
 // burst has to settle first, or the request lands before the game will answer it.
@@ -256,6 +257,7 @@ export function useGameConnection(charName = '', loginOpen = false) {
       window.dr.game.onError((e: string)  => { setStatus('error'); dropped(e || 'unknown error') }),
       window.dr.game.onSent((cmd: string) => { lastSentRef.current = { cmd, at: Date.now() } }),
       window.dr.game.onData((raw: string, replayed?: boolean) => {
+        if (replayed) noteReplay()        // before dispatch: watchers skip these lines
         parseLine(raw).forEach(dispatch)
         if (!replayed) runTriggers(raw)   // old lines must not send commands again
       })

@@ -82,6 +82,12 @@ interface AppSettings {
     id: string; label: string; pattern: string; isRegex: boolean
     toast: boolean; desktop: boolean; sound: boolean; tts?: boolean; enabled: boolean
   }[]
+  // Action prompts: a modal with the reply prefilled when the game asks you to type
+  // or say something. Global. See components/ui/ActionPrompt.tsx.
+  actionPrompts?:   { enabled: boolean }
+  // Lines marked "Not a prompt" (normalized keys, lib/actionPrompt promptKey).
+  // Written straight from the modal, so kept apart from the Settings-save payload.
+  actionPromptIgnores?: string[]
   // Opt-in Web Push for conversation/mentions, evaluated server-side so it fires
   // even when the PWA is closed. Only effective on the hosted web app (the desktop
   // app has no server). See magiserver/src/trigger-engine.ts.
@@ -349,6 +355,9 @@ interface DrAPI {
     // the login UI shows a mandatory sign-in gate when set. Web only.
     required?:  () => boolean
     isSignedIn: () => boolean
+    // True when only invited emails can create an account (the server's default).
+    inviteOnly?: () => Promise<boolean>
+    requestInvite?: (email: string, note: string) => Promise<{ ok: true } | { ok: false; error: string }>
     current:    () => Promise<MagiloomAccount | null>
     signUp:  (email: string, password: string) => Promise<AccountAuthResult>
     signIn:  (email: string, password: string) => Promise<AccountAuthResult>

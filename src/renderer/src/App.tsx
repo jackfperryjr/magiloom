@@ -14,6 +14,7 @@ import { SettingsModal }      from './components/ui/SettingsModal'
 import { ScriptPopouts }      from './components/ui/ScriptPopouts'
 import { HighlightsModal }    from './components/ui/HighlightsModal'
 import { NotificationCenter }  from './components/ui/Notifications'
+import { ActionPromptCenter }  from './components/ui/ActionPrompt'
 import { PanelSidebar }       from './components/layout/PanelSidebar'
 import type { PanelId, PanelPopout } from './components/layout/PanelSidebar'
 import {
@@ -651,6 +652,7 @@ function GameLayout({ charName, accountName, watching, resumed, loginOpen, onLea
       {showItems && <ItemManager onClose={() => setShowItems(false)} />}
       {showHoldings && <HoldingsWindow charName={charName} onClose={() => setShowHoldings(false)} />}
       <NotificationCenter charName={charName} status={status} />
+      <ActionPromptCenter status={status} />
       <GlobalTooltip />
     </div>
   )

@@ -808,3 +808,8 @@
 .login-chargen-entry { display: flex; gap: 8px; }
 .login-chargen-entry .login-input { flex: 1; min-width: 0; }
 .login-chargen-entry .login-btn   { width: auto; padding: 9px 16px; }
+
+/* Invite request (sign-up while invite-only). The honeypot field is kept off-screen
+   rather than display:none, which some bots know to skip. */
+.invite-request { display: flex; flex-direction: column; gap: 10px; }
+.invite-request-hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }

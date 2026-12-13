@@ -1,13 +1,15 @@
-import type { Dispatch, SetStateAction } from 'react'
+import { useEffect, useState, type Dispatch, type SetStateAction } from 'react'
 import type { NotifSettings, NotifRule, PushSettings } from '../Notifications'
 import { alertMatches } from '../../../lib/rules'
 import { RuleTester, RegexWarning, NoMatch } from '../RuleTester'
 import { SettingRow, Toggle } from './Field'
+import { loadCaptures, clearCaptures } from '../../../lib/promptCaptures'
 
 // Settings → Notifications: alerts, TTS, push, and user-defined custom alert rules.
 export function NotificationsTab({
   notif, setNotif, push, setPush, notifRules, setNotifRules,
   watchName, setWatchName, patchRule, addWatchName,
+  actionPrompts, setActionPrompts,
 }: {
   notif:        NotifSettings
   setNotif:     Dispatch<SetStateAction<NotifSettings>>
@@ -19,6 +21,8 @@ export function NotificationsTab({
   setWatchName: Dispatch<SetStateAction<string>>
   patchRule:    (id: string, p: Partial<NotifRule>) => void
   addWatchName: () => void
+  actionPrompts:    { enabled: boolean }
+  setActionPrompts: Dispatch<SetStateAction<{ enabled: boolean }>>
 }) {
   return (
     <>
@@ -50,6 +54,8 @@ export function NotificationsTab({
           <Toggle checked={notif.disconnect} onChange={v => setNotif(n => ({ ...n, disconnect: v }))} label="Disconnects" />
         </SettingRow>
       </div>
+
+      <ActionPromptSection actionPrompts={actionPrompts} setActionPrompts={setActionPrompts} />
 
       <div className="settings-section">
         <div className="settings-section-label">Speak aloud (text-to-speech)</div>
@@ -198,5 +204,62 @@ export function NotificationsTab({
         </div>
       </div>
     </>
+  )
+}
+
+// Action prompts: the switch saves with the rest of Settings; the "Not a prompt"
+// list and the captures are written outside Settings (from the modal itself), so
+// they're read and cleared here directly rather than through the save payload.
+function ActionPromptSection({ actionPrompts, setActionPrompts }: {
+  actionPrompts:    { enabled: boolean }
+  setActionPrompts: Dispatch<SetStateAction<{ enabled: boolean }>>
+}) {
+  const [ignored,  setIgnored]  = useState(0)
+  const [captures, setCaptures] = useState(() => loadCaptures().length)
+  const [copied,   setCopied]   = useState(false)
+  useEffect(() => {
+    window.dr.settings.getAll().then(s => setIgnored((s.actionPromptIgnores ?? []).length))
+  }, [])
+
+  const copy = () => {
+    navigator.clipboard.writeText(JSON.stringify(loadCaptures(), null, 2))
+      .then(() => { setCopied(true); window.setTimeout(() => setCopied(false), 1500) })
+      .catch(() => {})
+  }
+
+  return (
+    <div className="settings-section">
+      <div className="settings-section-label">Action prompts</div>
+      <SettingRow
+        label="Offer replies to game prompts"
+        hint="When the game asks you to type or say something specific, a window opens with
+              the reply filled in — Send, Dismiss, or mark it Not a prompt. Repeats of the
+              same prompt get louder. Nothing is sent until you press Send."
+      >
+        <Toggle checked={actionPrompts.enabled} label="Offer replies to game prompts"
+          onChange={v => setActionPrompts({ enabled: v })} />
+      </SettingRow>
+      <SettingRow label="Lines marked Not a prompt" hint="These stay quiet unless they start repeating faster.">
+        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
+          <span className="settings-hint" style={{ margin: 0 }}>{ignored}</span>
+          <button className="login-btn-secondary rule-import-btn" disabled={ignored === 0}
+            onClick={() => { window.dr.settings.patch({ actionPromptIgnores: [] }).then(() => setIgnored(0)) }}>
+            Clear
+          </button>
+        </span>
+      </SettingRow>
+      <SettingRow label="Saved prompts" hint="The last 50 prompts this browser surfaced, with the lines before each and what you did. Stays on this device.">
+        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
+          <span className="settings-hint" style={{ margin: 0 }}>{captures}</span>
+          <button className="login-btn-secondary rule-import-btn" disabled={captures === 0} onClick={copy}>
+            {copied ? 'Copied' : 'Copy'}
+          </button>
+          <button className="login-btn-secondary rule-import-btn" disabled={captures === 0}
+            onClick={() => { clearCaptures(); setCaptures(0) }}>
+            Clear
+          </button>
+        </span>
+      </SettingRow>
+    </div>
   )
 }

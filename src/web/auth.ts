@@ -44,6 +44,34 @@ export async function login(email: string, password: string): Promise<AuthResult
 
 export function logout(): void { setAuth(null, null) }
 
+/** Ask the operator for an invite. The server answers the same whether it was filed
+ *  or the email was already in, so success here only means "received". */
+export async function requestInvite(email: string, note: string): Promise<{ ok: true } | AuthErr> {
+  try {
+    const res = await fetch(`${httpBase()}/auth/request-invite`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ email, note }),
+    })
+    const data = (await res.json().catch(() => null)) as { ok: boolean; error?: string } | null
+    if (data?.ok) return { ok: true }
+    return { ok: false, error: data?.error ?? `Request failed (${res.status}).` }
+  } catch {
+    return { ok: false, error: 'Could not reach the server.' }
+  }
+}
+
+/** Whether the server only lets invited emails create an account. False when it
+ *  can't be reached — the server still refuses an uninvited signup either way. */
+let _inviteOnly: Promise<boolean> | null = null
+export function signupInviteOnly(): Promise<boolean> {
+  _inviteOnly ??= fetch(`${httpBase()}/auth/signup-status`)
+    .then(r => (r.ok ? r.json() : {}) as Promise<{ inviteOnly?: boolean }>)
+    .then(d => !!d.inviteOnly)
+    .catch(() => { _inviteOnly = null; return false })
+  return _inviteOnly
+}
+
 export function isSignedIn(): boolean { return !!authToken() }
 
 /** Resolve the signed-in account, or null (invalid/expired token, or disabled). */

@@ -1,4 +1,6 @@
 import { useState } from 'react'
+import { useInviteOnly } from '../../hooks/useInviteOnly'
+import { InviteRequest } from './InviteRequest'
 
 // Magiloom account sign-in / create, as a modal — the same form the login screen
 // uses (MagiloomAccountScreen), surfaced from the in-game user menu so you can sign
@@ -13,6 +15,7 @@ export function AccountSignInModal({ onClose, onSignedIn }: {
   const [password, setPassword] = useState('')
   const [error,    setError]    = useState('')
   const [loading,  setLoading]  = useState(false)
+  const inviteOnly = useInviteOnly(mode === 'signup')
 
   const submit = async () => {
     const api = window.dr.account
@@ -46,6 +49,7 @@ export function AccountSignInModal({ onClose, onSignedIn }: {
               onKeyDown={e => e.key === 'Enter' && submit()} />
           </label>
         </div>
+        {mode === 'signup' && inviteOnly && <InviteRequest email={email} />}
         {error && <div className="login-error">{error}</div>}
         <div className="avatar-modal-actions">
           <button className="login-btn" onClick={submit} disabled={loading || !email || !password}>
