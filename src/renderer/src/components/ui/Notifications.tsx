@@ -66,7 +66,7 @@ const TITLES: Record<NotifKind, string> = {
 
 // ── Sound — short synthesized ping (no audio assets needed) ────────────────────
 let _audioCtx: AudioContext | null = null
-function playPing(freq: number) {
+export function playPing(freq: number, peak = 0.16) {
   try {
     _audioCtx ??= new (window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext)()
     const ctx = _audioCtx
@@ -78,7 +78,7 @@ function playPing(freq: number) {
     osc.type = 'sine'
     osc.frequency.value = freq
     gain.gain.setValueAtTime(0.0001, now)
-    gain.gain.exponentialRampToValueAtTime(0.16, now + 0.012)
+    gain.gain.exponentialRampToValueAtTime(peak, now + 0.012)
     gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.3)
     osc.start(now); osc.stop(now + 0.32)
   } catch { /* audio unavailable */ }

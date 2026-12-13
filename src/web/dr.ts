@@ -338,6 +338,8 @@ export function installDr(): void {
       // Whether the app must be used signed-in (mirrors the server's enforcement).
       required:   () => requireAccount(),
       isSignedIn: () => account.isSignedIn(),
+      inviteOnly: () => account.signupInviteOnly(),
+      requestInvite: (email: string, note: string) => account.requestInvite(email, note),
       current:    () => account.currentAccount(),
       signUp: async (email: string, password: string) => {
         const r = await account.register(email, password)
