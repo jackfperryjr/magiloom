@@ -44,6 +44,12 @@ function chime(level: 1 | 2 | 3): void {
  * specific, and offers the reply in a modal: Send, Dismiss, or Not a prompt. Never
  * sends on its own. Repeats of the same prompt update the open modal and escalate
  * the alert instead of stacking.
+ *
+ * On the web the server does the watching (magiserver action-prompt-watch.ts, the
+ * same detector), so it can still push to a phone while the app is closed; this
+ * component only shows what it sends and reports back how each was answered. The
+ * desktop app has no server in between and scans its own output, as does a web
+ * page whose server predates the watcher.
  */
 export function ActionPromptCenter({ status }: { status: ConnectionStatus }) {
   const output = useAtomValue(outputLinesAtom)
@@ -53,6 +59,9 @@ export function ActionPromptCenter({ status }: { status: ConnectionStatus }) {
   const [prompt,  setPrompt]  = useState<PromptEvent | null>(null)
   const [reply,   setReply]   = useState('')
   const trackerRef  = useRef(new PromptTracker())
+  // The server's watcher, once it has answered: an older server without one leaves
+  // this null, and the page keeps scanning for itself.
+  const [server, setServer] = useState<NonNullable<typeof window.dr.actionPrompts> | null>(null)
   const ignoresRef  = useRef<string[]>([])
   const openedAtRef = useRef(0)
   const promptRef   = useRef(prompt); useEffect(() => { promptRef.current = prompt }, [prompt])
@@ -72,9 +81,17 @@ export function ActionPromptCenter({ status }: { status: ConnectionStatus }) {
   const connectedAtRef = useRef(0)
   useEffect(() => { if (status === 'connected') connectedAtRef.current = Date.now() }, [status])
 
+  // Ask again on each connect: the first try can land before the socket is up.
+  useEffect(() => {
+    const bridge = window.dr.actionPrompts
+    if (!bridge || server) return
+    bridge.caps().then(() => setServer(bridge)).catch(() => { /* no watcher: scan locally */ })
+  }, [status, server])
+
   // Scan new main-output lines. The backlog present at mount is skipped.
   const lastIdRef = useRef<number | null>(null)
   useEffect(() => {
+    if (server) return   // the server watches (see above)
     if (lastIdRef.current === null) {
       lastIdRef.current = output.length ? output[output.length - 1].id : -1
       return
@@ -95,7 +112,21 @@ export function ActionPromptCenter({ status }: { status: ConnectionStatus }) {
       addCapture({ at: now, text: ev.text, command: ev.command, seen: ev.seen, overrode: ev.overrode, context })
       surface(ev)
     }
-  }, [output])
+  }, [output, server])
+
+  // Server mode: prompts arrive as events. One answered or set aside on another
+  // device closes here too.
+  useEffect(() => {
+    if (!server) return
+    const offShow = server.onShow(p => {
+      if (!enabledRef.current) return
+      const { context, ...ev } = p
+      addCapture({ at: Date.now(), text: ev.text, command: ev.command, seen: ev.seen, overrode: ev.overrode, context })
+      surface(ev)
+    })
+    const offClear = server.onClear(key => { if (promptRef.current?.key === key) setPrompt(null) })
+    return () => { offShow(); offClear() }
+  }, [server])
 
   const surface = (ev: PromptEvent): void => {
     const open = promptRef.current
@@ -110,7 +141,7 @@ export function ActionPromptCenter({ status }: { status: ConnectionStatus }) {
     if (!document.hasFocus()) {
       try {
         new Notification(ev.stillRepeating ? 'The game is still asking' : 'The game is asking for a reply',
-          { body: ev.text, requireInteraction: ev.level >= 2, silent: true })
+          { body: ev.text, requireInteraction: ev.level >= 2, silent: true, tag: 'action-prompt' })
       } catch { /* not permitted */ }
     }
   }
@@ -137,15 +168,16 @@ export function ActionPromptCenter({ status }: { status: ConnectionStatus }) {
     echoCommand(cmd)
     window.dr.game.send(cmd)
     trackerRef.current.markSent(p.key, Date.now())
+    void server?.resolve(p.key, 'sent')
     settleCapture(p.text, 'sent', cmd)
     close()
-  }, [reply, echoCommand, close])
+  }, [reply, echoCommand, close, server])
 
   const dismiss = useCallback(() => {
     const p = promptRef.current
-    if (p) settleCapture(p.text, 'dismissed')
+    if (p) { settleCapture(p.text, 'dismissed'); void server?.resolve(p.key, 'dismissed') }
     close()
-  }, [close])
+  }, [close, server])
 
   const notAPrompt = useCallback(() => {
     const p = promptRef.current
@@ -155,8 +187,9 @@ export function ActionPromptCenter({ status }: { status: ConnectionStatus }) {
     trackerRef.current.setIgnores(next)
     window.dr.settings.patch({ actionPromptIgnores: next })
     settleCapture(p.text, 'not-a-prompt')
+    void server?.resolve(p.key, 'not-a-prompt')
     close()
-  }, [close])
+  }, [close, server])
 
   if (!prompt) return null
 

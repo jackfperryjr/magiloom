@@ -88,6 +88,7 @@ export const SETTINGS_INDEX: SettingEntry[] = [
   { tab: 'notifications', section: 'Notify me about', label: 'Chat',        keywords: 'message dm' },
   { tab: 'notifications', section: 'Notify me about', label: 'Disconnects', keywords: 'dropped connection lost' },
   { tab: 'notifications', section: 'Action prompts', label: 'Offer replies to game prompts', keywords: 'reply respond type say popup modal' },
+  { tab: 'notifications', section: 'Action prompts', label: 'Also post to Discord', keywords: 'webhook phone', only: 'web' },
   { tab: 'notifications', section: 'Action prompts', label: 'Lines marked Not a prompt', keywords: 'ignore false positive' },
   { tab: 'notifications', section: 'Action prompts', label: 'Saved prompts', keywords: 'capture copy log' },
   { tab: 'notifications', section: 'Speak aloud (text-to-speech)', label: 'Speak mentions', keywords: 'tts voice read' },
@@ -98,6 +99,7 @@ export const SETTINGS_INDEX: SettingEntry[] = [
   { tab: 'notifications', section: 'Push notifications', label: 'Room speech (says)' },
   { tab: 'notifications', section: 'Push notifications', label: 'Thoughts (ESP)', keywords: 'gweth' },
   { tab: 'notifications', section: 'Push notifications', label: 'Direct Chat', keywords: 'message dm' },
+  { tab: 'notifications', section: 'Push notifications', label: 'Game prompts asking for a reply', keywords: 'action prompt respond phone' },
   { tab: 'notifications', section: 'Custom alerts', keywords: 'watch rule pattern regex name toast popup sound speak' },
 
   // ── Hotkeys / Aliases / Triggers ──

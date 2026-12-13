@@ -34,10 +34,12 @@ export interface PushSettings {
   speech:  boolean   // room "says"
   thought: boolean
   message: boolean   // Magiloom character-to-character messages
+  actionPrompt: boolean   // game prompts asking for a reply (magiserver action-prompt-watch)
 }
 
 export const DEFAULT_PUSH: PushSettings = {
   enabled: false, mention: false, whisper: false, speech: false, thought: false, message: false,
+  actionPrompt: true,
 }
 
 // A user-defined "watch" alert. Matches incoming game text (substring, or /regex/

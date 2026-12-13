@@ -83,8 +83,9 @@ interface AppSettings {
     toast: boolean; desktop: boolean; sound: boolean; tts?: boolean; enabled: boolean
   }[]
   // Action prompts: a modal with the reply prefilled when the game asks you to type
-  // or say something. Global. See components/ui/ActionPrompt.tsx.
-  actionPrompts?:   { enabled: boolean }
+  // or say something. Global. See components/ui/ActionPrompt.tsx. `discord`: web
+  // only, operators only — also post them to the server's Discord webhook.
+  actionPrompts?:   { enabled: boolean; discord?: boolean }
   // Lines marked "Not a prompt" (normalized keys, lib/actionPrompt promptKey).
   // Written straight from the modal, so kept apart from the Settings-save payload.
   actionPromptIgnores?: string[]
@@ -98,6 +99,7 @@ interface AppSettings {
     speech:  boolean
     thought: boolean
     message: boolean   // Magiloom character-to-character messages
+    actionPrompt?: boolean   // game prompts asking for a reply (unset = on)
   }
   // Legacy global logging flag — now per character (CharSettings.logging); kept
   // only as the fallback default for setups saved before the split.
@@ -295,6 +297,16 @@ interface DrAPI {
     rotateToken: () => Promise<{ token: string }>
     revokeToken: () => Promise<ProfileSyncStatus>
     onChanged:   (cb: (s: ProfileSyncStatus) => void) => () => void
+  }
+  /** Web only: magiserver detects action prompts for the session (so it can push
+   *  while the app is closed) and sends them here; the page doesn't scan for them
+   *  itself. Absent on desktop, which detects locally. */
+  actionPrompts?: {
+    onShow:  (cb: (p: import('./lib/actionPrompt').PromptEvent & { context: string[] }) => void) => () => void
+    onClear: (cb: (key: string) => void) => () => void
+    resolve: (key: string, outcome: 'sent' | 'dismissed' | 'not-a-prompt') => Promise<void>
+    /** What this account may switch on: Discord needs an operator and a webhook. */
+    caps:    () => Promise<{ discord: boolean }>
   }
   holdings: {
     get:    () => Promise<import('./lib/holdings').HoldingsDoc>

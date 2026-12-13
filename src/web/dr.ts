@@ -277,6 +277,12 @@ export function installDr(): void {
       revokeToken: async () => ({ ...(await t.invoke('profile-sync:revoke-token') as object), server: httpBase() }),
       onChanged:   (cb: (s: unknown) => void) => t.on('profile-sync:changed', (s: unknown) => cb({ ...(s as object), server: httpBase() })),
     },
+    actionPrompts: {
+      onShow:  (cb: (p: unknown) => void) => t.on('action-prompt:show', cb),
+      onClear: (cb: (key: string) => void) => t.on('action-prompt:clear', cb),
+      resolve: (key: string, outcome: string) => t.invoke('action-prompt:resolve', key, outcome),
+      caps:    () => t.invoke('action-prompt:caps'),
+    },
     holdings: {
       get:    () => t.invoke('holdings:get'),
       put:    (report: object) => t.invoke('holdings:put', report),
