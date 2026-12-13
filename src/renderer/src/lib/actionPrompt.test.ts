@@ -13,7 +13,7 @@
  */
 
 import {
-  extractCommand, matchPrompt, promptKey, isEscalating, PromptTracker,
+  extractCommand, matchPrompt, promptKey, isEscalating, isSolicited, PromptTracker, type BlockLine,
 } from './actionPrompt'
 
 let passed = 0
@@ -101,24 +101,74 @@ const eq = (name: string, got: unknown, want: unknown): void =>
   // Numbers and spacing don't make a different prompt.
   eq('key ignores numbers', promptKey('Type GO in 30 seconds'), promptKey('Type  GO in 12 seconds'))
 
-  // Player ignore list: quiet until it starts speeding up.
-  const ig = new PromptTracker(new Set([promptKey(prompt)]))
+  // Player ignore list: quiet until it genuinely speeds up, and never for a response.
+  const key = promptKey(prompt)
+  const ig = new PromptTracker(new Set([key]))
   check('ignored: first sighting quiet', ig.observe(prompt, 0) === null)
   check('ignored: second sighting quiet', ig.observe(prompt, 60_000) === null)
-  const o = ig.observe(prompt, 90_000)
-  check('ignored but speeding up → shown anyway', !!o && o.overrode)
+  check('ignored: third sighting quiet', ig.observe(prompt, 100_000) === null)
+  const o = ig.observe(prompt, 125_000)   // gaps 60s → 40s → 25s
+  check('ignored but clearly speeding up → shown anyway', !!o && o.overrode)
 
-  const slow = new PromptTracker(new Set([promptKey(prompt)]))
-  slow.observe(prompt, 0); slow.observe(prompt, 10_000)
-  check('ignored and slowing down → stays quiet', slow.observe(prompt, 60_000) === null)
+  // The bug Jack hit: a script loop repeats on a steady beat. Ignored stays ignored.
+  const loop = new PromptTracker(new Set([key]))
+  let loud = 0
+  for (let t = 0; t < 20; t++) if (loop.observe(prompt, t * 30_000 + (t % 3) * 900)) loud++
+  check('ignored line on a steady (jittery) beat never resurfaces', loud === 0)
+
+  const resp = new PromptTracker(new Set([key]))
+  let shown = 0
+  for (const t of [0, 60_000, 100_000, 125_000, 140_000]) if (resp.observe(prompt, t, false, true)) shown++
+  check('an ignored response to a command never resurfaces, even speeding up', shown === 0)
+
+  // A response to a command (not ignored) waits for escalation.
+  const sol = new PromptTracker()
+  check('a response is quiet on first sighting', sol.observe(prompt, 0, false, true) === null)
+  sol.observe(prompt, 60_000, false, true); sol.observe(prompt, 100_000, false, true)
+  check('…and shows once it clearly speeds up', !!sol.observe(prompt, 125_000, false, true))
 
   // Quiet window (login): only escalating prompts surface.
   const q = new PromptTracker()
   check('quiet window hides a first sighting', q.observe(prompt, 0, true) === null)
 
-  check('isEscalating needs three sightings', !isEscalating([0, 10]))
-  check('isEscalating: steady counts', isEscalating([0, 10, 20]))
-  check('isEscalating: slowing does not', !isEscalating([0, 10, 40]))
+  check('isEscalating needs four sightings', !isEscalating([0, 10, 15]))
+  check('isEscalating: shrinking gaps', isEscalating([0, 60, 100, 125]))
+  check('isEscalating: steady does not count', !isEscalating([0, 10, 20, 30]))
+  check('isEscalating: a small shrink is jitter', !isEscalating([0, 100, 195, 285]))
+  check('isEscalating: slowing does not', !isEscalating([0, 10, 40, 100]))
+
+  // isSolicited: does the line's block (since the last separator) hold a command echo?
+  const v = (l: BlockLine): BlockLine => l
+  const block = (...ls: BlockLine[]): BlockLine[] => ls
+  const typed = block({ text: 'x', separator: true }, { text: 'look', preset: 'echo' }, { text: 'A room.' }, { text: 'type GO now' })
+  check('after a typed command → solicited', isSolicited(typed, 3, v))
+  const scripted = block({ text: '', separator: true }, { text: '[combat-trainer]>DUMP JUNK' }, { text: 'type GO now' })
+  check('after a script command → solicited', isSolicited(scripted, 2, v))
+  const native = block({ text: '', separator: true }, { text: '.hunt', preset: 'echo-script' }, { text: 'type GO now' })
+  check('after a native script echo → solicited', isSolicited(native, 2, v))
+  const alone = block({ text: 'look', preset: 'echo' }, { text: 'A room.' }, { text: '', separator: true }, { text: 'type GO now' })
+  check('its own block, after the prompt → unsolicited', !isSolicited(alone, 3, v))
+  check('first line of the buffer → unsolicited', !isSolicited(block({ text: 'type GO now' }), 0, v))
+
+  // Real captures (2026-12-13): script responses that kept reopening after "Not a prompt".
+  // Both are seed-ignored hints; the old rule let a steady script beat override that.
+  const captures: { lines: BlockLine[]; at: number[] }[] = [
+    { lines: [{ text: '', separator: true }, { text: '[custom/hunting-buddy2]>stow feet' },
+              { text: "Stow what?  Type 'STOW HELP' for details." }], at: [0, 40_000, 80_000, 120_000, 160_000] },
+    { lines: [{ text: '', separator: true }, { text: '[custom/pick2]>appraise my lockpick ring quick' },
+              { text: 'Appraise what?  Type APPRAISE HELP for more information.' }], at: [0, 30_000, 60_000] },
+    // The same stow response with room traffic landing between echo and reply.
+    { lines: [{ text: '', separator: true }, { text: '[custom/hunting-buddy2]>stow feet' },
+              { text: 'Qincyne climbed up a steep cliff.' }, { text: 'Qincyne runs northwest.' },
+              { text: "Stow what?  Type 'STOW HELP' for details." }], at: [0, 50_000, 90_000, 115_000, 130_000] },
+  ]
+  for (const [n, c] of captures.entries()) {
+    const idx = c.lines.length - 1
+    check(`capture ${n + 1}: seen as a response`, isSolicited(c.lines, idx, v))
+    const t = new PromptTracker()
+    const surfaced = c.at.filter(at => t.observe(c.lines[idx].text, at, false, isSolicited(c.lines, idx, v))).length
+    check(`capture ${n + 1}: never surfaces, even speeding up`, surfaced === 0)
+  }
 
   check('matchPrompt skips overlong lines', matchPrompt('type GO ' + 'x'.repeat(500)) === null)
 }
