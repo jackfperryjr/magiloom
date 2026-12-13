@@ -108,7 +108,7 @@ export function matchPrompt(text: string): PromptMatch | null {
 // the alert level; a line on an ignore list that starts doing that is shown anyway,
 // since one wrong "Not a prompt" click mustn't be able to hide the real thing.
 
-export const ESCALATE_MIN_SEEN = 3
+export const ESCALATE_MIN_SEEN = 4
 const HISTORY_WINDOW_MS = 30 * 60_000
 const AFTER_SEND_WATCH_MS = 30_000
 
@@ -134,11 +134,40 @@ export interface PromptEvent {
   stillRepeating: boolean   // came back within the watch window after a reply was sent
 }
 
-/** Gaps between sightings are non-increasing over the last three: it's speeding up (or steady). */
+// Each of the last two gaps must be at least this much shorter than the one before.
+// Steady repeats don't count: a script loop answering on a regular beat repeats
+// steadily, and jitter alone rarely shrinks the gap by this margin twice running.
+const SPEEDUP = 0.85
+
+/** The last three gaps between sightings each shrink by a real margin: it's speeding up. */
 export function isEscalating(times: number[]): boolean {
   if (times.length < ESCALATE_MIN_SEEN) return false
-  const [a, b, c] = times.slice(-3)
-  return (c - b) <= (b - a)
+  const [a, b, c, d] = times.slice(-4)
+  const g1 = b - a, g2 = c - b, g3 = d - c
+  return g2 <= g1 * SPEEDUP && g3 <= g2 * SPEEDUP
+}
+
+// ── Solicited lines ──────────────────────────────────────────────────────────────
+// The game answers a command in one block: the command's echo (typed, or a script's
+// "[name]>cmd" line), the response, then the game's prompt (a separator in the
+// output). A real prompt arrives on its own, in a block nobody asked for. So a line
+// whose block contains a command echo is a response, not a prompt.
+
+export interface BlockLine { text: string; separator?: boolean; preset?: string }
+
+const ECHO_PRESETS = new Set(['echo', 'echo-script'])
+const ECHO_LOOKBACK = 60
+
+/** Is the line at `index` part of a response to a command? Looks back through its
+ *  block (to the previous separator) for an echo. `view` reads a line in place, so
+ *  callers needn't copy their buffer. */
+export function isSolicited<T>(lines: readonly T[], index: number, view: (l: T) => BlockLine): boolean {
+  for (let i = index - 1, n = 0; i >= 0 && n < ECHO_LOOKBACK; i--, n++) {
+    const l = view(lines[i])
+    if (l.separator) return false
+    if (ECHO_PRESETS.has(l.preset ?? '') || SCRIPT_RE.test(l.text)) return true
+  }
+  return false
 }
 
 export class PromptTracker {
@@ -150,10 +179,11 @@ export class PromptTracker {
   /**
    * Feed one game line. Returns an event when the modal should open or update;
    * null when the line isn't a prompt, or is a routine one that isn't escalating.
-   * `quiet` (e.g. the login burst) records the sighting but only surfaces a
-   * prompt that is already escalating.
+   * `quiet` (the login burst) records the sighting but only surfaces a prompt that
+   * is already escalating. `solicited` (a response to a command) never surfaces an
+   * ignored line, and otherwise needs escalation too.
    */
-  observe(text: string, now: number, quiet = false): PromptEvent | null {
+  observe(text: string, now: number, quiet = false, solicited = false): PromptEvent | null {
     const m = matchPrompt(text)
     if (!m) return null
     this.prune(now)
@@ -169,7 +199,8 @@ export class PromptTracker {
     s.ignored = this.ignores.has(m.key) || isSeedIgnored(text)
 
     const escalating = isEscalating(s.times)
-    if ((s.ignored || quiet) && !escalating) return null
+    if (s.ignored && (solicited || !escalating)) return null
+    if ((quiet || solicited) && !escalating) return null
 
     const stillRepeating = s.sentAt !== undefined && now - s.sentAt <= AFTER_SEND_WATCH_MS
     return {

@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, useCallback } from 'react'
 import { useAtomValue, useSetAtom } from 'jotai'
 import { outputLinesAtom, echoCommandAtom } from '../../store/game'
 import type { ConnectionStatus, OutputLine } from '../../store/game'
-import { PromptTracker, replayedWithin, type PromptEvent } from '../../lib/actionPrompt'
+import { PromptTracker, replayedWithin, isSolicited, matchPrompt, type PromptEvent, type BlockLine } from '../../lib/actionPrompt'
 import { addCapture, settleCapture } from '../../lib/promptCaptures'
 import { playPing } from './Notifications'
 
@@ -29,6 +29,8 @@ function isCandidate(l: OutputLine): boolean {
   if (l.separator || l.divider || l.look || l.card || l.artwork || !l.text.trim()) return false
   return !l.styles?.some(s => SKIP_PRESETS.has(s.preset ?? ''))
 }
+
+const asBlockLine = (o: OutputLine): BlockLine => ({ text: o.text, separator: o.separator, preset: o.styles?.[0]?.preset })
 
 function chime(level: 1 | 2 | 3): void {
   if (level === 1) { playPing(880); return }
@@ -84,8 +86,9 @@ export function ActionPromptCenter({ status }: { status: ConnectionStatus }) {
       if (l.id <= lastIdRef.current) continue
       lastIdRef.current = l.id
       if (replay || !enabledRef.current || !isCandidate(l)) continue
+      if (!matchPrompt(l.text)) continue   // cheap pre-check before the block walk
       const quiet = now - connectedAtRef.current < LOGIN_QUIET_MS
-      const ev = trackerRef.current.observe(l.text, now, quiet)
+      const ev = trackerRef.current.observe(l.text, now, quiet, isSolicited(output, i, asBlockLine))
       if (!ev) continue
       const context = output.slice(Math.max(0, i - CONTEXT_LINES), i)
         .filter(c => !c.separator && c.text.trim()).map(c => c.text)
