@@ -7,6 +7,10 @@
  *
  * Pure logic, no React: what counts as a prompt, how its reply is pulled out, and
  * the per-prompt history that drives escalation when a prompt keeps coming back.
+ *
+ * Shared with magiserver (src/lib/action-prompt.ts), which runs the same detector
+ * for web sessions so it can push to a phone while the app is closed. Keep the two
+ * files identical.
  */
 
 export interface PromptMatch {
@@ -110,6 +114,9 @@ export function matchPrompt(text: string): PromptMatch | null {
 
 export const ESCALATE_MIN_SEEN = 4
 const HISTORY_WINDOW_MS = 30 * 60_000
+// Copies of a line this close together are one sighting: the game sometimes sends
+// a line twice in one burst, and a zero gap would read as "faster every time".
+const SAME_SIGHTING_MS = 1000
 const AFTER_SEND_WATCH_MS = 30_000
 
 export interface PromptState {
@@ -131,6 +138,7 @@ export interface PromptEvent {
   firstAt:  number
   lastAt:   number
   overrode: boolean   // shown despite an ignore, because it is escalating
+  escalating: boolean // the last sightings came faster each time
   stillRepeating: boolean   // came back within the watch window after a reply was sent
 }
 
@@ -193,6 +201,8 @@ export class PromptTracker {
       s = { key: m.key, text: text.trim(), command: m.command, seen: 0, times: [], ignored: false }
       this.states.set(m.key, s)
     }
+    const last = s.times[s.times.length - 1]
+    if (last !== undefined && now - last < SAME_SIGHTING_MS) return null
     s.seen++
     s.times.push(now)
     if (s.times.length > 20) s.times.shift()
@@ -207,7 +217,7 @@ export class PromptTracker {
       key: s.key, text: s.text, command: s.command, seen: s.seen,
       level: s.seen >= 3 ? 3 : s.seen === 2 ? 2 : 1,
       firstAt: s.times[0], lastAt: now,
-      overrode: s.ignored, stillRepeating,
+      overrode: s.ignored, escalating, stillRepeating,
     }
   }
 

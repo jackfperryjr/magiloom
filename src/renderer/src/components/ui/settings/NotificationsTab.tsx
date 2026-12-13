@@ -103,6 +103,12 @@ export function NotificationsTab({
           <Toggle checked={push.message} disabled={!push.enabled} label="Push direct chat"
             onChange={v => setPush(p => ({ ...p, message: v }))} />
         </SettingRow>
+        <SettingRow label="Game prompts asking for a reply" disabled={!push.enabled}
+          hint="Sent while the app is closed, and whenever a prompt keeps coming back faster.
+                Tap it to open the reply window.">
+          <Toggle checked={push.actionPrompt} disabled={!push.enabled} label="Push game prompts"
+            onChange={v => setPush(p => ({ ...p, actionPrompt: v }))} />
+        </SettingRow>
       </div>
 
       {/* Wide: each rule is a pattern field plus five switches on one line. */}
@@ -211,10 +217,15 @@ export function NotificationsTab({
 // list and the captures are written outside Settings (from the modal itself), so
 // they're read and cleared here directly rather than through the save payload.
 function ActionPromptSection({ actionPrompts, setActionPrompts }: {
-  actionPrompts:    { enabled: boolean }
-  setActionPrompts: Dispatch<SetStateAction<{ enabled: boolean }>>
+  actionPrompts:    { enabled: boolean; discord?: boolean }
+  setActionPrompts: Dispatch<SetStateAction<{ enabled: boolean; discord?: boolean }>>
 }) {
   const [ignored,  setIgnored]  = useState(0)
+  // Discord is offered only when the server says this account may use it.
+  const [discordOk, setDiscordOk] = useState(false)
+  useEffect(() => {
+    window.dr.actionPrompts?.caps().then(c => setDiscordOk(!!c?.discord)).catch(() => {})
+  }, [])
   const [captures, setCaptures] = useState(() => loadCaptures().length)
   const [copied,   setCopied]   = useState(false)
   useEffect(() => {
@@ -237,8 +248,16 @@ function ActionPromptSection({ actionPrompts, setActionPrompts }: {
               same prompt get louder. Nothing is sent until you press Send."
       >
         <Toggle checked={actionPrompts.enabled} label="Offer replies to game prompts"
-          onChange={v => setActionPrompts({ enabled: v })} />
+          onChange={v => setActionPrompts(a => ({ ...a, enabled: v }))} />
       </SettingRow>
+      {discordOk && (
+        <SettingRow label="Also post to Discord" disabled={!actionPrompts.enabled}
+          hint="Sends the same alerts as push (app closed, or a prompt speeding up) to the
+                server's Discord webhook, as a backup to phone notifications.">
+          <Toggle checked={!!actionPrompts.discord} disabled={!actionPrompts.enabled} label="Post game prompts to Discord"
+            onChange={v => setActionPrompts(a => ({ ...a, discord: v }))} />
+        </SettingRow>
+      )}
       <SettingRow label="Lines marked Not a prompt" hint="These stay quiet unless they start repeating faster.">
         <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
           <span className="settings-hint" style={{ margin: 0 }}>{ignored}</span>

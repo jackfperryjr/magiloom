@@ -135,6 +135,23 @@ const eq = (name: string, got: unknown, want: unknown): void =>
   check('isEscalating: shrinking gaps', isEscalating([0, 60, 100, 125]))
   check('isEscalating: steady does not count', !isEscalating([0, 10, 20, 30]))
   check('isEscalating: a small shrink is jitter', !isEscalating([0, 100, 195, 285]))
+  {
+    // Two copies of a line in one burst are one sighting, so a burst can't fake
+    // "faster every time" with zero gaps.
+    const t = new PromptTracker()
+    const line = 'A voice whispers, "Please type RESPOND now."'
+    const first = t.observe(line, 100_000)
+    const dup   = t.observe(line, 100_000)
+    const dup2  = t.observe(line, 100_400)
+    check('a copy in the same burst is not a new sighting', first?.seen === 1 && dup === null && dup2 === null)
+    const next = t.observe(line, 105_000)
+    check('a sighting a few seconds later counts', next?.seen === 2)
+    const burst = new PromptTracker(new Set([promptKey(line)]))
+    let shown = 0
+    for (let i = 0; i < 8; i++) if (burst.observe(line, 200_000)) shown++
+    check('an ignored line repeated in one burst stays ignored', shown === 0)
+    check('escalation is reported on the event', t.observe(line, 106_100)?.escalating === false)
+  }
   check('isEscalating: slowing does not', !isEscalating([0, 10, 40, 100]))
 
   // isSolicited: does the line's block (since the last separator) hold a command echo?
