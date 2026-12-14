@@ -9,8 +9,9 @@ self.addEventListener('activate', (event) => event.waitUntil(self.clients.claim(
 // across browsers.
 self.addEventListener('fetch', () => { /* default network handling */ })
 
-// Web Push: the server (magiserver push.ts) sends { title, body, tag } when a
-// user's alert rule matches, even while this PWA is closed.
+// Web Push: the server (magiserver push.ts) sends { title, body, tag, url? } when a
+// user's alert rule matches, even while this PWA is closed. `url` (game prompts)
+// names the session the prompt came from: ./?prompt=<conn>.
 self.addEventListener('push', (event) => {
   let data = { title: 'Magiloom', body: '' }
   try { if (event.data) data = event.data.json() } catch { /* keep default */ }
@@ -22,18 +23,29 @@ self.addEventListener('push', (event) => {
     await self.registration.showNotification(data.title || 'Magiloom', {
       body: data.body || '',
       tag: data.tag,
+      data: { url: data.url || '' },
       icon: './android-chrome-192x192.png',
       badge: './android-chrome-192x192.png',
     })
   })())
 })
 
+// A running app is focused and told which session to open (App.tsx); with none
+// running, the app is opened with it in the URL.
 self.addEventListener('notificationclick', (event) => {
   event.notification.close()
+  const url = (event.notification.data && event.notification.data.url) || ''
+  let conn = ''
+  try { conn = new URL(url, self.registration.scope).searchParams.get('prompt') || '' } catch { /* none */ }
   event.waitUntil(
     self.clients.matchAll({ type: 'window' }).then((clients) => {
-      for (const c of clients) if ('focus' in c) return c.focus()
-      if (self.clients.openWindow) return self.clients.openWindow('./')
+      for (const c of clients) {
+        if ('focus' in c) {
+          if (conn) c.postMessage({ type: 'open-prompt', conn })
+          return c.focus()
+        }
+      }
+      if (self.clients.openWindow) return self.clients.openWindow(url || './')
     }),
   )
 })
