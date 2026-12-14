@@ -282,6 +282,7 @@ export function installDr(): void {
       onClear: (cb: (key: string) => void) => t.on('action-prompt:clear', cb),
       resolve: (key: string, outcome: string) => t.invoke('action-prompt:resolve', key, outcome),
       caps:    () => t.invoke('action-prompt:caps'),
+      test:    (delayMs: number) => t.invoke('action-prompt:test', delayMs),
     },
     holdings: {
       get:    () => t.invoke('holdings:get'),

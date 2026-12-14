@@ -21,8 +21,8 @@ export function NotificationsTab({
   setWatchName: Dispatch<SetStateAction<string>>
   patchRule:    (id: string, p: Partial<NotifRule>) => void
   addWatchName: () => void
-  actionPrompts:    { enabled: boolean }
-  setActionPrompts: Dispatch<SetStateAction<{ enabled: boolean }>>
+  actionPrompts:    { enabled: boolean; discord?: boolean }
+  setActionPrompts: Dispatch<SetStateAction<{ enabled: boolean; discord?: boolean }>>
 }) {
   return (
     <>
@@ -109,6 +109,7 @@ export function NotificationsTab({
           <Toggle checked={push.actionPrompt} disabled={!push.enabled} label="Push game prompts"
             onChange={v => setPush(p => ({ ...p, actionPrompt: v }))} />
         </SettingRow>
+        <PushTestRow push={push} actionPrompts={actionPrompts} />
       </div>
 
       {/* Wide: each rule is a pattern field plus five switches on one line. */}
@@ -216,6 +217,52 @@ export function NotificationsTab({
 // Action prompts: the switch saves with the rest of Settings; the "Not a prompt"
 // list and the captures are written outside Settings (from the modal itself), so
 // they're read and cleared here directly rather than through the save payload.
+// Settings → Push → "Send a test": saves the switches as they stand, then has the
+// server send a made-up prompt shortly, through the same path as a real one, to every
+// device on the account. Web only. From a phone it waits long enough to lock it (an
+// open window swallows its own push); from a computer, aimed at the phone, it needn't.
+const onPhone = () => window.matchMedia?.('(pointer: coarse)').matches ?? false
+function PushTestRow({ push, actionPrompts }: {
+  push: PushSettings; actionPrompts: { enabled: boolean; discord?: boolean }
+}) {
+  const [note, setNote] = useState('')
+  const [busy, setBusy] = useState(false)
+  const bridge = window.dr.actionPrompts
+  if (!bridge) return null
+
+  const run = async () => {
+    setBusy(true)
+    try {
+      await window.dr.settings.patch({ push, actionPrompts })
+      const delay = onPhone() ? 10_000 : 2_000
+      const r = await bridge.test(delay)
+      const where = [
+        r.pushOn && r.devices > 0 ? `push to ${r.devices} device${r.devices === 1 ? '' : 's'}` : '',
+        r.discord ? 'Discord' : '',
+      ].filter(Boolean).join(' and ')
+      const problems = [
+        !r.pushReady ? 'push isn’t set up on the server (VAPID keys)' : '',
+        r.pushReady && r.devices === 0 ? 'no device has allowed notifications for this account yet' : '',
+        !r.pushOn ? 'push or "Game prompts" is switched off above' : '',
+      ].filter(Boolean)
+      setNote(`Sending in ${delay / 1000}s${where ? ` by ${where}` : ''}.`
+        + (onPhone() ? ' Lock your phone or switch apps now: an open window swallows the push.' : ' Keep Lantern closed on your phone.')
+        + (problems.length ? ` Heads up: ${problems.join('; ')}.` : ''))
+    } catch {
+      setNote('The server didn’t take the test. It may be running an older version.')
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  return (
+    <SettingRow label="Test game-prompt alerts"
+      hint={note || 'Sends a made-up prompt to every device that allows notifications for this account. Nothing goes to the game.'}>
+      <button className="login-btn-secondary rule-import-btn" disabled={busy} onClick={run}>Send a test</button>
+    </SettingRow>
+  )
+}
+
 function ActionPromptSection({ actionPrompts, setActionPrompts }: {
   actionPrompts:    { enabled: boolean; discord?: boolean }
   setActionPrompts: Dispatch<SetStateAction<{ enabled: boolean; discord?: boolean }>>
