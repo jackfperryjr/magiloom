@@ -302,11 +302,14 @@ interface DrAPI {
    *  while the app is closed) and sends them here; the page doesn't scan for them
    *  itself. Absent on desktop, which detects locally. */
   actionPrompts?: {
-    onShow:  (cb: (p: import('./lib/actionPrompt').PromptEvent & { context: string[] }) => void) => () => void
+    onShow:  (cb: (p: import('./lib/actionPrompt').PromptEvent & { context: string[]; test?: boolean }) => void) => () => void
     onClear: (cb: (key: string) => void) => () => void
     resolve: (key: string, outcome: 'sent' | 'dismissed' | 'not-a-prompt') => Promise<void>
     /** What this account may switch on: Discord needs an operator and a webhook. */
     caps:    () => Promise<{ discord: boolean }>
+    /** Settings → "Send a test": a made-up prompt through the real path after
+     *  `delayMs`. Resolves at once with what the server found. */
+    test:    (delayMs: number) => Promise<{ pushReady: boolean; devices: number; pushOn: boolean; discord: boolean }>
   }
   holdings: {
     get:    () => Promise<import('./lib/holdings').HoldingsDoc>

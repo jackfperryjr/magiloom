@@ -100,6 +100,7 @@ export const SETTINGS_INDEX: SettingEntry[] = [
   { tab: 'notifications', section: 'Push notifications', label: 'Thoughts (ESP)', keywords: 'gweth' },
   { tab: 'notifications', section: 'Push notifications', label: 'Direct Chat', keywords: 'message dm' },
   { tab: 'notifications', section: 'Push notifications', label: 'Game prompts asking for a reply', keywords: 'action prompt respond phone' },
+  { tab: 'notifications', section: 'Push notifications', label: 'Test game-prompt alerts', keywords: 'send test push phone notification', only: 'web' },
   { tab: 'notifications', section: 'Custom alerts', keywords: 'watch rule pattern regex name toast popup sound speak' },
 
   // ── Hotkeys / Aliases / Triggers ──

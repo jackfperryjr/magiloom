@@ -56,7 +56,8 @@ export function ActionPromptCenter({ status }: { status: ConnectionStatus }) {
   const echoCommand = useSetAtom(echoCommandAtom)
 
   const [enabled, setEnabled] = useState(true)
-  const [prompt,  setPrompt]  = useState<PromptEvent | null>(null)
+  // `test`: made up by Settings → "Send a test"; Send just closes it.
+  const [prompt,  setPrompt]  = useState<(PromptEvent & { test?: boolean }) | null>(null)
   const [reply,   setReply]   = useState('')
   const trackerRef  = useRef(new PromptTracker())
   // The server's watcher, once it has answered: an older server without one leaves
@@ -115,20 +116,23 @@ export function ActionPromptCenter({ status }: { status: ConnectionStatus }) {
   }, [output, server])
 
   // Server mode: prompts arrive as events. One answered or set aside on another
-  // device closes here too.
+  // device closes here too. Listening starts at mount, not once `caps` answers: the
+  // prompt a tapped push is for arrives the moment the reopened app reattaches.
   useEffect(() => {
-    if (!server) return
-    const offShow = server.onShow(p => {
+    const bridge = window.dr.actionPrompts
+    if (!bridge) return
+    const offShow = bridge.onShow(p => {
+      setServer(bridge)   // only a server with a watcher sends these
       if (!enabledRef.current) return
       const { context, ...ev } = p
-      addCapture({ at: Date.now(), text: ev.text, command: ev.command, seen: ev.seen, overrode: ev.overrode, context })
+      if (!ev.test) addCapture({ at: Date.now(), text: ev.text, command: ev.command, seen: ev.seen, overrode: ev.overrode, context })
       surface(ev)
     })
-    const offClear = server.onClear(key => { if (promptRef.current?.key === key) setPrompt(null) })
+    const offClear = bridge.onClear(key => { if (promptRef.current?.key === key) setPrompt(null) })
     return () => { offShow(); offClear() }
-  }, [server])
+  }, [])
 
-  const surface = (ev: PromptEvent): void => {
+  const surface = (ev: PromptEvent & { test?: boolean }): void => {
     const open = promptRef.current
     // A different prompt, or none open: start fresh with its reply. The same one
     // coming back keeps whatever the player has typed into the box.
@@ -165,6 +169,7 @@ export function ActionPromptCenter({ status }: { status: ConnectionStatus }) {
     const p = promptRef.current
     const cmd = reply.trim()
     if (!p || !cmd) return
+    if (p.test) { void server?.resolve(p.key, 'sent'); close(); return }
     echoCommand(cmd)
     window.dr.game.send(cmd)
     trackerRef.current.markSent(p.key, Date.now())
@@ -210,6 +215,9 @@ export function ActionPromptCenter({ status }: { status: ConnectionStatus }) {
 
         <div className="action-prompt-text">{prompt.text}</div>
 
+        {prompt.test && (
+          <div className="action-prompt-note">This is a test from Settings. Send just closes it; nothing goes to the game.</div>
+        )}
         {prompt.stillRepeating && (
           <div className="action-prompt-note">It came back after the last reply — that reply may not have been what it wanted.</div>
         )}

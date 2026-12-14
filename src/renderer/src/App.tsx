@@ -861,6 +861,49 @@ function AppInner() {
   // invokes until the socket opens, so they resolve once a (possibly cold-starting)
   // server answers.
   //
+  // A tapped push for a game prompt names the session it came from (sw.js: a cold
+  // start gets it as ?prompt=<conn>, a running app as a message). When that is another
+  // device's session, watch it here: the server then offers its pending prompt to this
+  // client, so the reply window opens on the device in hand. Waits out the resume.
+  const viewSessionRef = useRef(viewSession)
+  viewSessionRef.current = viewSession
+  const [promptConn, setPromptConn] = useState<string | null>(() => {
+    const params = new URLSearchParams(window.location.search)
+    const conn = params.get('prompt')
+    if (!conn) return null
+    params.delete('prompt')
+    const q = params.toString()
+    window.history.replaceState(null, '', window.location.pathname + (q ? `?${q}` : '') + window.location.hash)
+    return conn
+  })
+  useEffect(() => {
+    const sw = navigator.serviceWorker
+    if (!sw) return
+    const onMessage = (e: MessageEvent) => {
+      const d = e.data as { type?: string; conn?: unknown } | null
+      if (d?.type === 'open-prompt' && typeof d.conn === 'string') setPromptConn(d.conn)
+    }
+    sw.addEventListener('message', onMessage)
+    return () => sw.removeEventListener('message', onMessage)
+  }, [])
+  useEffect(() => {
+    const api = window.dr.account
+    if (!promptConn || resuming || !api) return
+    let cancelled = false
+    void (async () => {
+      // The socket may still be coming up: retry the session list for a few seconds.
+      for (let i = 0; i < 8 && !cancelled; i++) {
+        try {
+          const target = (await api.sessions()).find(s => s.conn === promptConn)
+          if (target) { if (!target.current && !cancelled) viewSessionRef.current(target); break }
+        } catch { /* not connected yet */ }
+        await new Promise(r => window.setTimeout(r, 1000))
+      }
+      if (!cancelled) setPromptConn(null)
+    })()
+    return () => { cancelled = true }
+  }, [promptConn, resuming])
+
   // The character comes from the SERVER (game:get-char), never from the client's saved
   // lastCharacter: a reload can't be told which of several characters this conn is
   // running, and account-shared settings drift across devices, so lastCharacter can
