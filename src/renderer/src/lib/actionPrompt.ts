@@ -1,7 +1,10 @@
 /**
  * Action prompts: game text that tells the character to type or say something in
- * particular ("…type RESPOND now", "…say 'apples'"). Spotting one opens a modal
- * with the reply already filled in, so the player can answer it with one click
+ * particular ("…type RESPOND now", "…say 'apples'"), nudges or asks it to do
+ * something ("A bee is buzzing near your head. Maybe you should swat it.", "A
+ * rabbit tells you to JUMP"), speaks to it by name, or is a staff SEND. Spotting
+ * one opens a modal with the reply filled in where the line makes it clear, so the
+ * player can answer it with one click
  * instead of reading back through the scroll. Nothing here sends anything — the
  * modal does, and only when the player presses Send.
  *
@@ -14,8 +17,9 @@
  */
 
 export interface PromptMatch {
-  command: string   // the reply to prefill
-  key:     string   // normalized identity: repeats of the same prompt share it
+  command: string    // the reply to prefill; empty when the line doesn't say
+  key:     string    // normalized identity: repeats of the same prompt share it
+  urgent?: boolean   // a staff message: always shown, at the top level
 }
 
 // ── Lines that are never prompts, whatever they contain ─────────────────────────
@@ -29,7 +33,9 @@ const SCRIPT_RE   = /^\s*(?:\[[\w/.-]+\]|DRC[A-Z]*:|---|>)/
 // ── Instruction-shaped lines the game sends that are routine ─────────────────────
 // From a survey of a year of real logs: every unsolicited "type X"-shaped line
 // fell into one of these families. Hints that follow your own command, shop and
-// item text, the login banner, and other players' offers.
+// item text, the login banner, and other players' offers. These never open the
+// window, even repeating faster and faster (a script stuck retrying STOW does
+// exactly that); only the player's own "Not a prompt" list gets that override.
 export const SEED_IGNORES: RegExp[] = [
   /\b[A-Z]{2,}(?: [A-Z]{2,})? (?:HELP|INFO)\b/,                 // "Type 'STOW HELP'", "EXP HELP", "MAIL INFO"
   /\bto wake up and start learning again, type:? AWAKEN/i,
@@ -52,6 +58,12 @@ export const SEED_IGNORES: RegExp[] = [
   /\bRAISE it again\b/,
   /\bTo (?:set|clear) flags?, type\b/,                            // SET command help
   /^You (?:overhear|hear the voices? of)\b/,                       // ambient passers-by chatter
+  /\bkick yourself in the shin\b/,                                // DUMP JUNK with nothing to dump
+  /\bI seen the janitor\b/,                                       // a gnome running ahead of the janitor
+  /\bDebt Collector's Office\b/,
+  /^The Elven gardener\b/,                                        // town ambience
+  /\bpages through her ledger\b/,                                 // bank balance
+  /\bbeckoning you to stray from the safe\b/,                     // a room description
 ]
 
 // ── Pulling the reply out of a prompt ────────────────────────────────────────────
@@ -71,19 +83,159 @@ function quotedCommand(text: string): string | null {
   return /^say$/i.test(m[1]) ? `say ${phrase}` : phrase
 }
 
-function capsCommand(text: string): string | null {
+function capsCommand(text: string, context: string): string | null {
   const m = text.match(CAPS_CUE_RE)
-  if (!m) return null
+  if (!m || m.index === undefined) return null
   // A lone two-letter word ("I", "OK") isn't a command.
   const words = m[2].split(' ')
   if (words[0].length < CAPS_TOKEN_MIN && words.length === 1) return null
-  const cmd = m[2].toLowerCase()
+  let cmd = m[2].toLowerCase()
+  // "…you should SWAT it": the object is in lower case, after the capitals.
+  const after = text.slice(m.index + m[0].length).match(/^\s+(it|him|her|them)\b/i)
+  if (after) cmd += ' ' + (subjectNoun(text, m.index) ?? subjectNoun(context) ?? after[1].toLowerCase())
   return /^say$/i.test(m[1]) ? `say ${cmd}` : cmd
 }
 
-/** The reply a line asks for, or null when it doesn't ask for one. */
-export function extractCommand(text: string): string | null {
-  return quotedCommand(text) ?? capsCommand(text)
+// ── Suggestions and requests ─────────────────────────────────────────────────────
+// Some prompts don't spell the command out; they nudge, in plain prose: "A bee is
+// buzzing near your head. Maybe you should swat it." Or something asks outright:
+// "A rabbit tells you to JUMP." The reply is the action, with "it" swapped for what
+// the line is about: "swat bee". A survey of a year of logs found this phrasing
+// almost nowhere else, and where it does appear ("you should be able to climb
+// down", "you should be holding that first") the verb is a state, not an action,
+// so those verbs are ruled out.
+// Advice only: "could", "must" and "need to" were all over the logs in ordinary
+// text ("something you could wipe the floor with", "you need to open the book
+// first"), so "could" counts only after maybe/perhaps, and the other two not at all.
+// "whether you should…" is musing, not advice.
+const SUGGEST_RE = /\b(?<!(?:whether|if) )(?:(?:maybe|perhaps) you could|you (?:(?:really|probably|just|definitely|certainly|surely|truly) )?(?:should|ought to|might want to|may want to|had better|'d better)|why (?:not|don't you)|go ahead and)\s+([a-z][^.!?;:]*)/i
+const REQUEST_RE = /\b(?:tell|want|ask|urge|beg|beckon|motion|gesture|signal|command|order|implore|encourage|invite|challenge|dare)(?:s|ing|ed)?(?: for)? you to\s+([a-z][^.!?;:]*)/i
+const FILLER_RE = /^(?:just|really|probably|perhaps|maybe|simply|quickly|gently|please|go ahead and|try to|try and|at least)\s+/i
+const NOT_AN_ACTION = new Set([
+  'be', 'been', 'being', 'have', 'has', 'had', 'avoid', 'wait', 'exit', 'consider', 'know',
+  'not', 'never', 'realize', 'see', 'find', 'feel', 'think', 'remember', 'learn', 'do',
+  'probably', 'also', 'still', 'already', 'swear', 'tell', 'expect', 'hope', 'want', 'need',
+])
+// The action ends where the sentence turns to something else.
+const ACTION_END_RE = /,|\s+(?:before|so|or|if|because|while|until|lest|unless|but|instead|when|and then|and see|to see|to make|to keep|to get)\b/i
+const TRAILING_RE = /\s+(?:now|away|off|already|again|first|soon|immediately|right away|at once|too|then|gently|quickly|carefully|softly|politely|kindly|quietly|back)$/i
+const DROP_WORDS = new Set(['the', 'a', 'an', 'that', 'this', 'those', 'these', 'some'])
+const PRONOUNS   = new Set(['it', 'him', 'her', 'them'])
+const MAX_ACTION_WORDS = 8
+
+// What a line is about: the head of its first "A/The …" phrase — "A silly little
+// bee is flying…" → "bee". Prose, not a parse: it stops at the first verb-looking
+// word or preposition and takes the word before it.
+const SUBJECT_RE = /\b(?:[Aa]n?|[Tt]he|[Ss]ome)\s+((?:[a-z][\w'-]*\s+){0,5}?[a-z][\w'-]*)(?=\s+(?:is|are|was|were|has|have|seems?|appears?|keeps?|continues?|starts?|begins?|\w+ing|\w+s|around|near|about|over|at|by|in|on|from|across|through|toward|towards|past|beside|behind|under|above|onto|into|up|down|and)\b|\s*[,.!?])/
+
+function subjectNoun(text: string, before = text.length): string | null {
+  const m = text.slice(0, before).match(SUBJECT_RE)
+  if (!m) return null
+  const head = m[1].trim().split(/\s+/).pop() ?? ''
+  return head.replace(/'s$/, '').toLowerCase() || null
+}
+
+const insideQuotes = (text: string, index: number): boolean =>
+  ((text.slice(0, index).match(/["“”]/g) ?? []).length) % 2 === 1
+
+/** An action phrase as a command: "say hi to it" → "say hi bee", "wave to me" →
+ *  "wave rabbit" (`me` being whoever is speaking). */
+function actionCommand(phrase: string, noun: string | null, speaker: string | null = null): string | null {
+  phrase = phrase.replace(/\s+for (?:me|us)\b/i, '')
+  while (FILLER_RE.test(phrase)) phrase = phrase.replace(FILLER_RE, '')
+  phrase = phrase.split(ACTION_END_RE)[0].trim()
+  while (TRAILING_RE.test(phrase)) phrase = phrase.replace(TRAILING_RE, '')
+
+  let words = phrase.toLowerCase().split(/\s+/).filter(Boolean)
+  if (!words.length || NOT_AN_ACTION.has(words[0])) return null
+  words = words
+    .filter(w => !DROP_WORDS.has(w))
+    .map(w => PRONOUNS.has(w) && noun ? noun
+      : (w === 'me' || w === 'us') && speaker ? speaker
+      : w === 'your' ? 'my' : w)
+  // "say hi to it" → "say hi bee"; "wave at it" → "wave bee".
+  if (words[0] === 'say') {
+    const to = words.lastIndexOf('to')
+    if (to > 1 && to === words.length - 2) words.splice(to, 1)
+  } else if (words.length > 2 && /^(?:at|to|toward|towards)$/.test(words[1])) {
+    words.splice(1, 1)
+  }
+  if (words.length < 1 || words.length > MAX_ACTION_WORDS) return null
+  return words.join(' ')
+}
+
+// Inside quotation marks it is someone talking ("…insisting, 'You must come see,
+// Mum!'"), which ambient scenes are full of. Speech aimed at the character is
+// handled separately below.
+function phraseCommand(re: RegExp, text: string, context: string): string | null {
+  const m = text.match(re)
+  if (!m || m.index === undefined || insideQuotes(text, m.index)) return null
+  const noun = subjectNoun(text, m.index) ?? subjectNoun(context)
+  return actionCommand(m[1], noun, noun)
+}
+
+/** The reply a line asks for, or null when it doesn't ask for one. `context` is the
+ *  line before it, for working out what "it" means when this line doesn't say. */
+export function extractCommand(text: string, context = ''): string | null {
+  return quotedCommand(text) ?? capsCommand(text, context)
+    ?? phraseCommand(SUGGEST_RE, text, context) ?? phraseCommand(REQUEST_RE, text, context)
+}
+
+// ── Speech aimed at the character ────────────────────────────────────────────────
+// A creature or prop that speaks to the character, by name or "to you", is asking
+// for something even when it doesn't say what: "A rabbit hops up to you and says,
+// 'Jump!'", or a question. Players are left out (their lines open with their
+// name), and so is speech that isn't aimed at anyone.
+const QUOTE_RE  = /["“]([^"”]+)["”]?/
+const AT_YOU_RE = /\b(?:to|at|toward|towards|before|beside|around|near) you\b|\b(?:tells|taps|nudges|pokes|tugs at) you\b|\byour (?:direction|way)\b/i
+// A line that opens with a name and then a verb is a player (or a named NPC)
+// acting; so is a quote followed by a name and a speech verb ('"Hi!" Bob exclaims').
+const NAMED_ACTOR_RE = /^(?:\[[^\]]*\]\s*)?(?!(?:A|An|The|Some|It|He|She|They|Suddenly|Just|Then|Slowly|Quietly|Abruptly)\b)[A-Z][a-z'-]+ [a-z]|["”],?\s+(?!(?:He|She|It|They)\b)[A-Z][a-z'-]+ (?:says|asks|exclaims|whispers|yells|shouts|calls|cries|replies|adds)\b/
+// A short line of speech that opens with one of these isn't an order.
+const NOT_IMPERATIVE = new Set([
+  'i', 'you', 'we', 'he', 'she', 'it', 'they', 'my', 'your', 'our', 'this', 'that', 'there', 'here',
+  'what', 'who', 'where', 'why', 'how', 'when', 'which', 'is', 'are', 'was', 'were', 'do', 'does',
+  'did', 'can', 'could', 'will', 'would', 'should', 'shall', 'may', 'might', 'must', 'have', 'has',
+  'am', 'hello', 'hi', 'hey', 'oh', 'ah', 'aye', 'yes', 'no', 'well', 'greetings', 'welcome', 'never',
+  'thank', 'thanks', 'good', 'a', 'an', 'the', 'if', 'and', 'but', 'so', 'not', "let's", "i'm", "it's",
+  'now', 'congratulations', 'free', 'please',
+])
+const MAX_ORDER_WORDS = 5
+
+function directedSpeech(text: string, self: string): { quote: string; speaker: string | null } | null {
+  const m = text.match(QUOTE_RE)
+  if (!m || NAMED_ACTOR_RE.test(text)) return null
+  const narration = text.replace(/["“][^"”]*["”]?/g, ' ')
+  const named = self.length >= 3 && new RegExp(`\\b${self}\\b`).test(text)
+  if (!named && !AT_YOU_RE.test(narration)) return null
+  return { quote: m[1], speaker: subjectNoun(narration) }
+}
+
+/** "Refia, jump for me!" → "jump"; "Wave to me!" → "wave rabbit". Null when the
+ *  speech isn't a short order. */
+function orderCommand(quote: string, self: string, speaker: string | null): string | null {
+  let q = quote.trim()
+  if (self.length >= 3) q = q.replace(new RegExp(`^${self}\\b[,!]?\\s*|,?\\s*\\b${self}\\b(?=\\s*[.!?]|\\s*$)`, 'g'), '')
+  q = q.replace(FILLER_RE, '')
+  const sentence = q.match(/^[^.!?]*[.!?]?/)?.[0] ?? ''
+  if (sentence.endsWith('?')) return null   // a question, not an order
+  const clause = sentence.replace(/[.!?]$/, '').trim()
+  const words = clause.split(/\s+/).filter(Boolean)
+  if (!words.length || words.length > MAX_ORDER_WORDS) return null
+  const first = words[0].toLowerCase().replace(/[^a-z']/g, '')
+  if (!first || NOT_IMPERATIVE.has(first)) return null
+  return actionCommand(clause, speaker, speaker)
+}
+
+// ── Staff messages ───────────────────────────────────────────────────────────────
+// A SEND, a message from the game's staff, always needs an answer: shown at the
+// top level whatever the ignore list, the login window or a recent command says.
+// Its exact form isn't known, so this is loose: "[SEND]…", "SEND[Name]…", or a
+// line opening with SEND.
+const URGENT_RE = /(?:^\s*\[?|\[)SEND\b/
+
+export function isUrgent(text: string): boolean {
+  return URGENT_RE.test(text)
 }
 
 /** Identity for repeats: case, numbers and spacing don't make a prompt new. */
@@ -99,17 +251,26 @@ export function isSeedIgnored(text: string): boolean {
   return SEED_IGNORES.some(re => re.test(text))
 }
 
-/** A prompt-shaped line, before ignores are considered. */
-export function matchPrompt(text: string): PromptMatch | null {
+/** A prompt-shaped line, before ignores are considered. `self` is the character's
+ *  name, for speech that addresses it. The command can be empty: speech aimed at
+ *  the character that doesn't say what it wants still opens the window. */
+export function matchPrompt(text: string, context = '', self = ''): PromptMatch | null {
   const t = text.trim()
-  if (!t || t.length > 400 || isConversation(t)) return null
-  const command = extractCommand(t)
-  return command ? { command, key: promptKey(t) } : null
+  if (!t) return null
+  self = self.replace(/[^A-Za-z'-]/g, '')
+  if (isUrgent(t)) return { command: extractCommand(t, context) ?? '', key: promptKey(t), urgent: true }
+  if (t.length > 400 || isConversation(t)) return null
+  const command = extractCommand(t, context)
+  if (command) return { command, key: promptKey(t) }
+  const d = directedSpeech(t, self)
+  if (!d) return null
+  const reply = extractCommand(d.quote, context) ?? orderCommand(d.quote, self, d.speaker) ?? ''
+  return { command: reply, key: promptKey(t) }
 }
 
 // ── Repeats and escalation ───────────────────────────────────────────────────────
 // A prompt nobody answers comes back, and comes back faster. Each sighting raises
-// the alert level; a line on an ignore list that starts doing that is shown anyway,
+// the alert level; a line on the player's ignore list that starts doing that is shown anyway,
 // since one wrong "Not a prompt" click mustn't be able to hide the real thing.
 
 export const ESCALATE_MIN_SEEN = 4
@@ -140,6 +301,7 @@ export interface PromptEvent {
   overrode: boolean   // shown despite an ignore, because it is escalating
   escalating: boolean // the last sightings came faster each time
   stillRepeating: boolean   // came back within the watch window after a reply was sent
+  urgent:   boolean   // a staff message
 }
 
 // Each of the last two gaps must be at least this much shorter than the one before.
@@ -180,9 +342,12 @@ export function isSolicited<T>(lines: readonly T[], index: number, view: (l: T) 
 
 export class PromptTracker {
   private states = new Map<string, PromptState>()
+  private prev = ''   // the line before, which may say what a prompt's "it" is
+  private self = ''   // the character's name
   constructor(private ignores: Set<string> = new Set()) {}
 
   setIgnores(keys: Iterable<string>): void { this.ignores = new Set(keys) }
+  setSelf(name: string): void { this.self = name }
 
   /**
    * Feed one game line. Returns an event when the modal should open or update;
@@ -192,7 +357,9 @@ export class PromptTracker {
    * ignored line, and otherwise needs escalation too.
    */
   observe(text: string, now: number, quiet = false, solicited = false): PromptEvent | null {
-    const m = matchPrompt(text)
+    const prev = this.prev
+    this.prev = text
+    const m = matchPrompt(text, prev, this.self)
     if (!m) return null
     this.prune(now)
 
@@ -206,18 +373,21 @@ export class PromptTracker {
     s.seen++
     s.times.push(now)
     if (s.times.length > 20) s.times.shift()
-    s.ignored = this.ignores.has(m.key) || isSeedIgnored(text)
+    const seeded = isSeedIgnored(text)
+    s.ignored = seeded || this.ignores.has(m.key)
 
     const escalating = isEscalating(s.times)
-    if (s.ignored && (solicited || !escalating)) return null
-    if ((quiet || solicited) && !escalating) return null
+    const urgent = !!m.urgent
+    if (!urgent && seeded) return null
+    if (!urgent && s.ignored && (solicited || !escalating)) return null
+    if (!urgent && (quiet || solicited) && !escalating) return null
 
     const stillRepeating = s.sentAt !== undefined && now - s.sentAt <= AFTER_SEND_WATCH_MS
     return {
       key: s.key, text: s.text, command: s.command, seen: s.seen,
-      level: s.seen >= 3 ? 3 : s.seen === 2 ? 2 : 1,
+      level: urgent || s.seen >= 3 ? 3 : s.seen === 2 ? 2 : 1,
       firstAt: s.times[0], lastAt: now,
-      overrode: s.ignored, escalating, stillRepeating,
+      overrode: s.ignored && !urgent, escalating, stillRepeating, urgent,
     }
   }
 
