@@ -42,6 +42,73 @@ const eq = (name: string, got: unknown, want: unknown): void =>
   eq('a lone short word is not a command', extractCommand(`Then I left.`), null)
 }
 
+// ── 1b. Nudges in plain prose ────────────────────────────────────────────────
+{
+  const bee = `A silly little bee is flying around your head.`
+  eq('suggested action, "it" is what the line is about',
+    extractCommand(`${bee} Maybe you should swat it.`), 'swat bee')
+  eq('say … to it → say … <thing>',
+    extractCommand(`A silly little bee is buzzing near your hand. Maybe you should say hi to it.`), 'say hi bee')
+  eq('"it" taken from the line before', extractCommand(`Maybe you should swat it.`, bee), 'swat bee')
+  eq('"it" left alone when nothing says what it is', extractCommand(`Maybe you should swat it.`), 'swat it')
+  eq('capitalised verb, lower-case object', extractCommand(`${bee} Maybe you should SWAT it.`), 'swat bee')
+  eq('verb + at → verb + thing', extractCommand(`A tiny moth flutters near your face.  Perhaps you should wave at it.`), 'wave moth')
+  eq('the action stops where the sentence turns',
+    extractCommand(`A glowing wisp drifts in front of you.  You might want to touch it before it fades.`), 'touch wisp')
+  eq('why not …?', extractCommand(`A small frog hops onto your foot.  Why not pet it?`), 'pet frog')
+  eq('adverb between you and should', extractCommand(`A ghostly kitten rubs against your leg. You really should pick it up.`), 'pick kitten up')
+  eq('the thing named outright loses its article', extractCommand(`Maybe you should swat the bee.`), 'swat bee')
+  eq('your → my', extractCommand(`Something itches.  Perhaps you should scratch your nose.`), 'scratch my nose')
+  check('a tracker remembers the line before',
+    (() => { const t = new PromptTracker(); t.observe(bee, 0); return t.observe(`Maybe you should swat it.`, 5000)?.command === 'swat bee' })())
+
+  // Real lines from the log survey that are states, musings, speech or ordinary text.
+  const notNudges = [
+    `Gazing into it, you see that part of the wall has collapsed, and you should be able to climb down the rockslide there.`,
+    `Perhaps you should be holding that first.`,
+    `You aren't learning very much right now.  Maybe you should consider a few more skills so the drain is more effective?`,
+    `You should wait at least 5 roisaen for the heat to die down.`,
+    `You aren't sure whether you should laugh or not as the journeyman seems to fall asleep standing up.`,
+    `Taking stock of its defensive abilities, you are certain that the moth is something you could wipe the floor with.`,
+    `You need to open the guidebook to read it.`,
+    `A golden-haired woman peruses the wares before a young lad grabs her by the hand while insisting, "You must come see, Mum!"`,
+    `Pausing from his work, the Elven gardener says, "You should make a point of visiting the herbalist in town."`,
+    `Have something breakable you need to gently set down?  LOWER is the answer!`,
+  ]
+  for (const l of notNudges) eq(`not a nudge: ${l.slice(0, 50)}`, extractCommand(l), null)
+}
+
+// ── 1c. Requests, speech aimed at the character, staff messages ─────────────
+{
+  const cmd = (t: string, self = 'Refia') => matchPrompt(t, '', self)?.command ?? null
+  eq('tells you to X', cmd(`A fluffy white rabbit looks at you and tells you to JUMP.`), 'jump')
+  eq('seems to want you to X', cmd(`A fluffy white rabbit thumps its foot at you.  It seems to want you to jump.`), 'jump')
+  eq('beckoning you to X', cmd(`A grinning leprechaun dances a jig around you, beckoning you to join in.`), 'join in')
+  eq('a creature\'s order to you', cmd(`A fluffy white rabbit hops up to you and says, "Jump!"`), 'jump')
+  eq('order by name, "for me" dropped', cmd(`A rabbit tells you, "Refia, jump for me!"`), 'jump')
+  eq('"me" is the speaker', cmd(`A leprechaun dances in front of you.  "Wave to me, Refia!" he cries.`), 'wave leprechaun')
+  eq('advice inside speech aimed at you', cmd(`A small sprite flits near you and says, "You should nod if you can hear me."`), 'nod')
+  eq('a question by name opens with an empty reply', cmd(`A small rabbit hops up to you and asks, "Are you there, Refia?"`), '')
+  eq('…and without the name, it isn\'t aimed at anyone', cmd(`A small rabbit hops about and asks, "Are you there?"`), null)
+  eq('a player speaking to you is left out', cmd(`Bob smiles at you and says, "Jump, Refia!"`), null)
+  eq('a player named after the quote is left out', cmd(`"Congratulations Refia!"  Saishla exclaims, "You are ready to train."`), null)
+  eq('a question is not an order', cmd(`A burly Gor'Tog taps you on the shoulder and says, "Bob Smith, roight?"`), '')
+  eq('a greeting is not an order', cmd(`The wandering minstrel winks at you, "Now that is music for the eyes!"`), '')
+
+  const send = matchPrompt(`[SEND] Refia, are you there?  Please respond.`, '', 'Refia')
+  check('a SEND is urgent', send?.urgent === true && send.command === '')
+  check('SEND[Name] form too', matchPrompt(`SEND[Kodius] Hello, are you with us?`)?.urgent === true)
+  eq('"send" in ordinary text is not', matchPrompt(`You send a ripple through the water.`), null)
+
+  // A SEND gets through everything that holds other lines back.
+  const t = new PromptTracker(new Set([promptKey(`[SEND] Are you there?`)]))
+  const ev = t.observe(`[SEND] Are you there?`, 0, true, true)
+  check('SEND: shown despite ignore, login window and a recent command', ev?.urgent === true && ev.level === 3 && !ev.overrode)
+  const r = new PromptTracker()
+  r.setSelf('Refia')
+  check('the tracker uses the character\'s name', r.observe(`A rabbit tells you, "Refia, jump for me!"`, 0)?.command === 'jump')
+}
+
 // ── 2. Routine lines (from a survey of real logs) never match ──────────────────
 {
   const routine = [
@@ -120,6 +187,14 @@ const eq = (name: string, got: unknown, want: unknown): void =>
   let shown = 0
   for (const t of [0, 60_000, 100_000, 125_000, 140_000]) if (resp.observe(prompt, t, false, true)) shown++
   check('an ignored response to a command never resurfaces, even speeding up', shown === 0)
+
+  // Built-in families never surface, even unsolicited and speeding up: a script
+  // retrying STOW whose echo lands in an earlier block looks exactly like that.
+  const stow = `Stow what?  Type 'STOW HELP' for details.`
+  const st = new PromptTracker()
+  let stowShown = 0
+  for (const t of [0, 60_000, 100_000, 125_000, 140_000, 150_000]) if (st.observe(stow, t)) stowShown++
+  check('a built-in family never surfaces, even unsolicited and speeding up', stowShown === 0)
 
   // A response to a command (not ignored) waits for escalation.
   const sol = new PromptTracker()

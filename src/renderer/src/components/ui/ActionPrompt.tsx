@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, useCallback } from 'react'
 import { useAtomValue, useSetAtom } from 'jotai'
-import { outputLinesAtom, echoCommandAtom } from '../../store/game'
+import { outputLinesAtom, echoCommandAtom, selfNameAtom } from '../../store/game'
 import type { ConnectionStatus, OutputLine } from '../../store/game'
 import { PromptTracker, replayedWithin, isSolicited, matchPrompt, type PromptEvent, type BlockLine } from '../../lib/actionPrompt'
 import { addCapture, settleCapture } from '../../lib/promptCaptures'
@@ -54,12 +54,14 @@ function chime(level: 1 | 2 | 3): void {
 export function ActionPromptCenter({ status }: { status: ConnectionStatus }) {
   const output = useAtomValue(outputLinesAtom)
   const echoCommand = useSetAtom(echoCommandAtom)
+  const selfName = useAtomValue(selfNameAtom)
 
   const [enabled, setEnabled] = useState(true)
   // `test`: made up by Settings → "Send a test"; Send just closes it.
   const [prompt,  setPrompt]  = useState<(PromptEvent & { test?: boolean }) | null>(null)
   const [reply,   setReply]   = useState('')
   const trackerRef  = useRef(new PromptTracker())
+  useEffect(() => { trackerRef.current.setSelf(selfName) }, [selfName])
   // The server's watcher, once it has answered: an older server without one leaves
   // this null, and the page keeps scanning for itself.
   const [server, setServer] = useState<NonNullable<typeof window.dr.actionPrompts> | null>(null)
@@ -104,7 +106,7 @@ export function ActionPromptCenter({ status }: { status: ConnectionStatus }) {
       if (l.id <= lastIdRef.current) continue
       lastIdRef.current = l.id
       if (replay || !enabledRef.current || !isCandidate(l)) continue
-      if (!matchPrompt(l.text)) continue   // cheap pre-check before the block walk
+      if (!matchPrompt(l.text, '', selfName)) continue   // cheap pre-check before the block walk
       const quiet = now - connectedAtRef.current < LOGIN_QUIET_MS
       const ev = trackerRef.current.observe(l.text, now, quiet, isSolicited(output, i, asBlockLine))
       if (!ev) continue
@@ -113,7 +115,7 @@ export function ActionPromptCenter({ status }: { status: ConnectionStatus }) {
       addCapture({ at: now, text: ev.text, command: ev.command, seen: ev.seen, overrode: ev.overrode, context })
       surface(ev)
     }
-  }, [output, server])
+  }, [output, server, selfName])
 
   // Server mode: prompts arrive as events. One answered or set aside on another
   // device closes here too. Listening starts at mount, not once `caps` answers: the
@@ -144,7 +146,7 @@ export function ActionPromptCenter({ status }: { status: ConnectionStatus }) {
     chime(ev.level)
     if (!document.hasFocus()) {
       try {
-        new Notification(ev.stillRepeating ? 'The game is still asking' : 'The game is asking for a reply',
+        new Notification(ev.urgent ? 'Urgent message: reply needed' : ev.stillRepeating ? 'The game is still asking' : 'The game is asking for a reply',
           { body: ev.text, requireInteraction: ev.level >= 2, silent: true, tag: 'action-prompt' })
       } catch { /* not permitted */ }
     }
@@ -206,7 +208,7 @@ export function ActionPromptCenter({ status }: { status: ConnectionStatus }) {
       <div className={`action-prompt level-${prompt.level}`} role="alertdialog" aria-labelledby="action-prompt-title">
         <div className="action-prompt-header">
           <span id="action-prompt-title" className="modal-title">
-            {prompt.stillRepeating ? 'Still asking' : 'The game is asking for a reply'}
+            {prompt.urgent ? 'Urgent message: reply needed' : prompt.stillRepeating ? 'Still asking' : 'The game is asking for a reply'}
           </span>
           {prompt.seen > 1 && (
             <span className="action-prompt-seen">seen {prompt.seen}× over {spanText}</span>
@@ -228,6 +230,7 @@ export function ActionPromptCenter({ status }: { status: ConnectionStatus }) {
         <input
           className="action-prompt-reply"
           value={reply}
+          placeholder="It doesn't say what to reply. Type your answer"
           autoFocus
           spellCheck={false}
           onChange={e => setReply(e.target.value)}
