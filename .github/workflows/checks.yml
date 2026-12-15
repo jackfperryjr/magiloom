@@ -1,6 +1,6 @@
 name: Checks
 
-# The fast gate on every PR: lint, types, unit tests. Deliberately NOT path-filtered
+# The fast gate on every PR: dependency audit, lint, types, unit tests. Deliberately NOT path-filtered
 # — PR Build skips PRs that only touch CSS/assets/docs, which left those PRs with no
 # checks at all. This one always runs so "all checks passed" means something.
 #
@@ -26,12 +26,19 @@ jobs:
           node-version: "24"
           cache: "npm"
 
-      # None of these steps run Electron, so skip its ~100MB binary download.
-      # The package's TypeScript definitions still install, which is all tsc needs.
+      # Electron (42+) fetches its binary on first run, not at install, and nothing
+      # here runs it; its TypeScript definitions are all tsc needs.
       - name: Install dependencies
         run: npm ci
-        env:
-          ELECTRON_SKIP_BINARY_DOWNLOAD: 1
+
+      # Known vulnerabilities. What ships (runtime dependencies) fails the PR at
+      # high or critical. The build toolchain fails only at critical: its lesser
+      # advisories often have no upstream fix yet, and they never reach users.
+      - name: Audit shipped dependencies
+        run: npm audit --omit=dev --audit-level=high
+
+      - name: Audit build toolchain
+        run: npm audit --audit-level=critical
 
       - name: Lint
         run: npm run lint

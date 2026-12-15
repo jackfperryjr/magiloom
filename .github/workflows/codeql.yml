@@ -1,0 +1,46 @@
+name: CodeQL
+
+# Static analysis of our own code (not dependencies): injection, XSS, unsafe URL
+# handling, tainted data reaching dangerous calls. The app renders untrusted game
+# text and opens links from it, so this is the class of bug worth a scanner.
+# Findings land in the repo's Security tab.
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  schedule:
+    - cron: "17 9 * * 1"   # Mondays: new queries catch old code too
+
+permissions:
+  contents: read
+
+jobs:
+  analyze:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write
+    strategy:
+      fail-fast: false
+      matrix:
+        language: [ javascript-typescript, actions ]
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: github/codeql-action/init@v4
+        with:
+          languages: ${{ matrix.language }}
+          build-mode: none
+          # Build output and vendored data aren't ours to fix.
+          config: |
+            paths-ignore:
+              - docs/app
+              - docs/tools
+              - out
+              - dist
+
+      - uses: github/codeql-action/analyze@v4
+        with:
+          category: "/language:${{ matrix.language }}"
