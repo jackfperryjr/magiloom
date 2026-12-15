@@ -204,11 +204,20 @@ const MAX_ORDER_WORDS = 5
 
 function directedSpeech(text: string, self: string): { quote: string; speaker: string | null } | null {
   const m = text.match(QUOTE_RE)
-  if (!m || NAMED_ACTOR_RE.test(text)) return null
-  const narration = text.replace(/["“][^"”]*["”]?/g, ' ')
-  const named = self.length >= 3 && new RegExp(`\\b${self}\\b`).test(text)
-  if (!named && !AT_YOU_RE.test(narration)) return null
-  return { quote: m[1], speaker: subjectNoun(narration) }
+  if (!m || m.index === undefined || NAMED_ACTOR_RE.test(text)) return null
+  // Only the sentence that carries the speech says who it is aimed at: "…hops up
+  // to you and says, '…'", or "'Now that,' he winks at you". A later sentence is
+  // something else happening: a creature chants a spell, then "hurls the frozen
+  // limb at you!" is combat, not speech to the character.
+  const lead = text.slice(0, m.index)
+  const before = lead.split(/[.!?]["”]?\s+/).pop() ?? ''
+  const rest = text.slice(m.index + m[0].length)
+  const after = /^\s*[a-z]/.test(rest) ? rest.split(/[.!?]/)[0] : ''
+  // Chanting is a spell being cast, not someone talking.
+  if (/\b(?:chants?|intones?|incants?|invokes?)\b/i.test(before + ' ' + after)) return null
+  const named = self.length >= 3 && new RegExp(`\\b${self}\\b`).test(`${before} ${m[1]} ${after}`)
+  if (!named && !AT_YOU_RE.test(`${before} ${after}`)) return null
+  return { quote: m[1], speaker: subjectNoun(lead) ?? subjectNoun(after) }
 }
 
 /** "Refia, jump for me!" → "jump"; "Wave to me!" → "wave rabbit". Null when the
