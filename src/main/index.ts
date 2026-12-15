@@ -156,6 +156,17 @@ function createWindow(): void {
     }
   })
   if (saved?.maximized) mainWindow.maximize()
+  // Popped-out panels (hooks/useDetachedWindow) open about:blank and render into it
+  // from this window, so they must share its process: since Electron 45 a child of
+  // an unsandboxed window gets its own sandboxed process unless told otherwise, and
+  // window.open() then returns null. Anything else is a link: to the browser.
+  mainWindow.webContents.setWindowOpenHandler(({ url }) => {
+    if (url === 'about:blank') {
+      return { action: 'allow', overrideBrowserWindowOptions: { webPreferences: { sandbox: false } } }
+    }
+    void openSafeExternal(url)
+    return { action: 'deny' }
+  })
   if (process.env['ELECTRON_RENDERER_URL']) {
     mainWindow.loadURL(process.env['ELECTRON_RENDERER_URL'])
   } else {
@@ -267,19 +278,22 @@ function setupUpdater(): void {
   setInterval(() => { polledSinceLaunch = true; autoUpdater.checkForUpdates() }, UPDATE_POLL_INTERVAL)
 }
 
+// Only hand safe web/mail schemes to the OS. Game text renders clickable links from
+// untrusted server content, so an unchecked url could smuggle file:, a Windows
+// protocol handler, etc. straight to shell.openExternal — allowlist http(s)/mailto.
+function openSafeExternal(url: string): Promise<void> | undefined {
+  try {
+    const { protocol } = new URL(url)
+    if (protocol === 'http:' || protocol === 'https:' || protocol === 'mailto:') {
+      return shell.openExternal(url)
+    }
+  } catch { /* malformed URL — ignore */ }
+  return undefined
+}
+
 function setupIpcHandlers(): void {
   ipcMain.handle('app:version',        () => app.getVersion())
-  // Only hand safe web/mail schemes to the OS. Game text renders clickable links from
-  // untrusted server content, so an unchecked url could smuggle file:, a Windows
-  // protocol handler, etc. straight to shell.openExternal — allowlist http(s)/mailto.
-  ipcMain.handle('app:open-external',  (_e, url: string) => {
-    try {
-      const { protocol } = new URL(url)
-      if (protocol === 'http:' || protocol === 'https:' || protocol === 'mailto:') {
-        return shell.openExternal(url)
-      }
-    } catch { /* malformed URL — ignore */ }
-  })
+  ipcMain.handle('app:open-external',  (_e, url: string) => openSafeExternal(url))
   ipcMain.handle('window:minimize',    () => mainWindow?.minimize())
   ipcMain.handle('window:maximize',    () => {
     if (mainWindow?.isMaximized()) mainWindow.unmaximize()
@@ -329,16 +343,23 @@ function setupIpcHandlers(): void {
   ipcMain.handle('avatar:delete',  (_e, charName: string) => deleteAvatar(settings, charName))
   ipcMain.handle('portrait:generate', (_e, name: string, prompt: string) => ensurePortrait(name, prompt))
 
-  ipcMain.handle('auth:save-password', (_e, account: string, password: string) => {
-    if (!safeStorage.isEncryptionAvailable()) return
-    const encrypted = safeStorage.encryptString(password)
+  // The async safeStorage calls replace the sync ones Electron 46 removes. They read
+  // what the sync ones wrote, so saved passwords carry over.
+  ipcMain.handle('auth:save-password', async (_e, account: string, password: string) => {
+    if (!await safeStorage.isAsyncEncryptionAvailable()) return
+    const encrypted = await safeStorage.encryptStringAsync(password)
     settings.savePassword(account, encrypted.toString('base64'))
   })
-  ipcMain.handle('auth:get-password', (_e, account: string) => {
-    if (!safeStorage.isEncryptionAvailable()) return null
+  ipcMain.handle('auth:get-password', async (_e, account: string) => {
+    if (!await safeStorage.isAsyncEncryptionAvailable()) return null
     const b64 = settings.getPasswordB64(account)
     if (!b64) return null
-    try { return safeStorage.decryptString(Buffer.from(b64, 'base64')) } catch { return null }
+    try {
+      const { result, shouldReEncrypt } = await safeStorage.decryptStringAsync(Buffer.from(b64, 'base64'))
+      // The OS rotated the key: store it again under the new one.
+      if (shouldReEncrypt) settings.savePassword(account, (await safeStorage.encryptStringAsync(result)).toString('base64'))
+      return result
+    } catch { return null }
   })
   ipcMain.handle('auth:forget-password', (_e, account: string) => {
     settings.forgetPassword(account)

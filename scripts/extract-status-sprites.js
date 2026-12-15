@@ -10,7 +10,7 @@
 //
 // Run from the repo root:  node scripts/extract-status-sprites.js
 // Requires: jimp (already a dependency).
-const Jimp = require('jimp')
+const { Jimp } = require('jimp')
 const path = require('path')
 
 const ROOT  = path.join(__dirname, '..')
@@ -33,7 +33,7 @@ function augmentWebbed(fig) {
   // Strands are drawn CHUNKY at full res so they survive the ~13x downscale to a
   // ~30px icon (thin strands vanish). padX/Y set how far the web reaches off the body.
   const mx = 58, my = 46, W = fw + mx * 2, H = fh + my * 2
-  const c = new Jimp(W, H, 0x00000000); c.composite(fig, mx, my)
+  const c = new Jimp({ width: W, height: H, color: 0x00000000 }); c.composite(fig, mx, my)
   const d = c.bitmap.data
   const put = (x, y, r, g, b, a) => { x |= 0; y |= 0; if (x < 0 || y < 0 || x >= W || y >= H || a <= 0) return; const i = (y * W + x) * 4; const da = d[i + 3] / 255, oa = a + da * (1 - a); if (oa <= 0) return; d[i] = (r * a + d[i] * da * (1 - a)) / oa; d[i + 1] = (g * a + d[i + 1] * da * (1 - a)) / oa; d[i + 2] = (b * a + d[i + 2] * da * (1 - a)) / oa; d[i + 3] = oa * 255 }
   const COL = [238, 243, 250]
@@ -63,7 +63,7 @@ function augmentWebbed(fig) {
     const bx = starts[j][0] + (targets[j][0] - starts[j][0]) * ring, by = starts[j][1] + (targets[j][1] - starts[j][1]) * ring
     strand(ax, ay, bx, by, 9, 0.6, 0.6)
   }
-  c.autocrop(0.001, false)
+  c.autocrop({ tolerance: 0.001, cropOnlyFrames: false })
   return c
 }
 
@@ -102,10 +102,10 @@ function augmentWebbed(fig) {
     const px = 3   // tiny margin, then autocrop cleans the AA edge
     const cx = Math.max(0, x0 - px), cy = Math.max(0, y0 - px)
     const cw = Math.min(W, x1 + px) - cx, ch = Math.min(H, y1 + px) - cy
-    let cell = img.clone().crop(cx, cy, cw, ch)
-    cell.autocrop(0.0005, false)
+    let cell = img.clone().crop({ x: cx, y: cy, w: cw, h: ch })
+    cell.autocrop({ tolerance: 0.0005, cropOnlyFrames: false })
     if (id === 'webbed') cell = augmentWebbed(cell)   // extend the silk to the frame
-    await cell.writeAsync(path.join(OUT, id + '.png'))
+    await cell.write(path.join(OUT, id + '.png'))
     console.log(`${id.padEnd(9)} ${cell.bitmap.width}x${cell.bitmap.height}`)
   }
   console.log('Done — status sprites written to src/renderer/src/assets/status/')

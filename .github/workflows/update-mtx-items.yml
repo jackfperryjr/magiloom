@@ -24,7 +24,7 @@ jobs:
 
       - uses: actions/setup-node@v7
         with:
-          node-version: "20"
+          node-version: "24"
 
       # Pure Node built-ins (fetch/fs/path) — no dependencies to install. Fails the run
       # without writing anything if the scrape shrinks sharply (a wiki format change),
