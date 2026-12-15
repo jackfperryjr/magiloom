@@ -93,7 +93,11 @@ const eq = (name: string, got: unknown, want: unknown): void =>
   eq('a player speaking to you is left out', cmd(`Bob smiles at you and says, "Jump, Refia!"`), null)
   eq('a player named after the quote is left out', cmd(`"Congratulations Refia!"  Saishla exclaims, "You are ready to train."`), null)
   eq('a question is not an order', cmd(`A burly Gor'Tog taps you on the shoulder and says, "Bob Smith, roight?"`), '')
-  eq('a greeting is not an order', cmd(`The wandering minstrel winks at you, "Now that is music for the eyes!"`), '')
+  eq('a spell chant, then combat "at you", is not speech to you',
+    cmd(`An emerald claw troll harshly chants, "Marlu Iyxatis kort.  Thro dyar K'mur."  A blue-tinged shadow envelops its left hand briefly before the troll howls savagely and rips the limb from its arm.  Icy shards fall as the troll hurls the severed, frozen appendage at you!`), null)
+  eq('"at you" in a later sentence doesn\'t aim earlier speech',
+    cmd(`A goblin shouts, "Charge!"  It swings a club at you.`), null)
+  eq('a greeting is not an order',cmd(`The wandering minstrel winks at you, "Now that is music for the eyes!"`), '')
 
   const send = matchPrompt(`[SEND] Refia, are you there?  Please respond.`, '', 'Refia')
   check('a SEND is urgent', send?.urgent === true && send.command === '')
