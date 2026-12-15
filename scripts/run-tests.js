@@ -1,8 +1,8 @@
 // Bundle-and-run the pure-logic test files. Run: npm run test:tools
 //
 // There's no test framework in this repo and adding one for a handful of pure
-// modules would be more configuration than code. esbuild already ships here (it
-// comes with vite), it resolves the extensionless TypeScript imports that node's
+// modules would be more configuration than code. esbuild is a direct dev dependency (vite
+// 8 stopped bundling it), it resolves the extensionless TypeScript imports that node's
 // own type stripping won't, and it's fast enough that the whole suite runs in well
 // under a second. Each test file asserts with plain code and exits non-zero on
 // failure, so this just needs to bundle each one, run it, and propagate the status.

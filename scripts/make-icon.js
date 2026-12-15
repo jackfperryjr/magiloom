@@ -1,6 +1,6 @@
 // Generates resources/icon.png from the crystal design in the SVG.
 // Run with: node scripts/make-icon.js
-const Jimp = require('jimp')
+const { Jimp, intToRGBA } = require('jimp')
 const path = require('path')
 
 function px(r, g, b, a = 255) {
@@ -29,7 +29,7 @@ async function main() {
     { x: 256, y: 448 }, { x: 168, y: 356 }, { x: 168, y: 192 }
   ]
 
-  const img = new Jimp(W, W, 0x00000000)
+  const img = new Jimp({ width: W, height: W, color: 0x00000000 })
 
   for (let y = 0; y < W; y++) {
     for (let x = 0; x < W; x++) {
@@ -81,7 +81,7 @@ async function main() {
       if (hDist < 24) {
         const t = 1 - hDist / 24
         const s = Math.round(t * t * 220)
-        const cur = Jimp.intToRGBA(img.getPixelColor(x, y))
+        const cur = intToRGBA(img.getPixelColor(x, y))
         img.setPixelColor(px(
           Math.min(255, cur.r + s),
           Math.min(255, cur.g + s),
@@ -99,7 +99,7 @@ async function main() {
   }
 
   const out = path.join(__dirname, '..', 'resources', 'icon.png')
-  await img.writeAsync(out)
+  await img.write(out)
   console.log('Written:', out)
 }
 

@@ -2,7 +2,7 @@
 // Produces a multi-resolution ICO with bicubic downsampling at each size
 // so the Windows taskbar icon stays crisp at 16, 32, 48, 64, 256, and 512 px.
 // Run: node scripts/build-ico.js
-const Jimp = require('jimp')
+const { Jimp, JimpMime, ResizeStrategy } = require('jimp')
 const fs   = require('fs')
 const path = require('path')
 
@@ -17,8 +17,8 @@ async function main() {
   const pngs = []
   for (const size of SIZES) {
     const buf = await src.clone()
-      .resize(size, size, Jimp.RESIZE_BICUBIC)
-      .getBufferAsync(Jimp.MIME_PNG)
+      .resize({ w: size, h: size, mode: ResizeStrategy.BICUBIC })
+      .getBuffer(JimpMime.png)
     pngs.push({ size, buf })
   }
 
