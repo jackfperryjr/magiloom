@@ -2,8 +2,8 @@ import { useCallback, useEffect, useState } from 'react'
 import { Tooltip } from './Tooltip'
 
 // ─── Scheduled-restart banner (web) ──────────────────────────────────────────
-// A Lich bump on magiserver merges at an announced 03:00 Central slot, and the
-// merge redeploys — restarting the server and dropping every game session. The
+// A Lich bump or feature set on magiserver merges at an announced 02:00 Central slot,
+// and the merge redeploys — restarting the server and dropping every game session. The
 // server publishes that slot on GET /maintenance (see magiserver
 // src/lich-update-cron.ts); this turns it into a countdown so nobody is surprised.
 //
@@ -128,11 +128,15 @@ export function MaintenanceBanner({ variant, m }: { variant: 'strip' | 'pill'; m
   const versions = notice.from && notice.to
     ? <> (<b>{notice.from}</b> → <b>{notice.to}</b>)</>
     : null
+  // A Lich bump names its versions; any other server update (a feature set) is just
+  // "a server update" — players don't need the set number.
+  const lich = notice.kind !== 'server-update'
+  const what = lich ? <>Lich update{versions}</> : <>Server update</>
   const message = notice.phase === 'merging'
-    ? <>Updating Lich{versions} now. Lantern&rsquo;s server will restart within a few minutes and you&rsquo;ll need to reconnect.</>
+    ? <>{lich ? <>Updating Lich{versions}</> : <>Updating Lantern&rsquo;s server</>} now. It will restart within a few minutes and you&rsquo;ll need to reconnect.</>
     : notice.phase === 'held'
-      ? <>Lich update{versions} is <b>on hold</b>. No restart is scheduled.</>
-      : <>Lich update{versions}: Lantern&rsquo;s server restarts at <b>{fmtWhen(notice.at, now)}</b> (<span className="maint-countdown">{fmtCountdown(left)}</span>). Game sessions will disconnect briefly.</>
+      ? <>{what} is <b>on hold</b>{!lich && notice.title ? <> ({notice.title})</> : null}. No restart is scheduled.</>
+      : <>{what}: Lantern&rsquo;s server restarts at <b>{fmtWhen(notice.at, now)}</b> (<span className="maint-countdown">{fmtCountdown(left)}</span>). Game sessions will disconnect briefly.</>
 
   const cls = variant === 'strip'
     ? 'maint-banner maint-strip' + (left <= RECALL_MS || notice.phase === 'merging' ? ' maint-soon' : '')
@@ -147,7 +151,7 @@ export function MaintenanceBanner({ variant, m }: { variant: 'strip' | 'pill'; m
       {state?.canHold && notice.phase !== 'merging' && (
         <Tooltip text={notice.phase === 'held'
           ? 'Release the hold. The restart is rescheduled with a fresh notice period.'
-          : 'Admin: stop this restart. Adds the hold label to the bump PR.'}>
+          : 'Admin: stop this restart. Adds the hold label to its PR (and any paired PR).'}>
           <button className="maint-action" disabled={busy} onClick={() => hold(notice.phase !== 'held')}>
             {busy ? '…' : notice.phase === 'held' ? 'Resume' : 'Hold'}
           </button>

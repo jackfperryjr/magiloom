@@ -21,6 +21,7 @@ import { NotificationsTab } from './settings/NotificationsTab'
 import { HotkeysTab } from './settings/HotkeysTab'
 import { AliasesTab } from './settings/AliasesTab'
 import { TriggersTab } from './settings/TriggersTab'
+import { RewardsTab } from './settings/RewardsTab'
 import { SettingRow } from './settings/Field'
 import { GeneralTab, DEFAULT_LOGIN_ART, type LoginArtPrefs } from './settings/GeneralTab'
 import { useIsMobile } from '../../hooks/useIsMobile'
@@ -64,7 +65,8 @@ function findSettingEl(root: HTMLElement, e: SettingEntry): HTMLElement | null {
 export function SettingsModal({ charName = '', onClose }: SettingsModalProps) {
   const isWeb = window.dr.app.platform === 'web'
   // Magiloom account sign-in/out now lives in the user menu (CharacterBar), not here.
-  const tabs = TABS
+  // Daily rewards run on magiserver, so the tab only exists where there is one.
+  const tabs = window.dr.rewards ? TABS : TABS.filter(t => t.id !== 'rewards')
   const [lichPath,        setLichPath]        = useState('')
   const [scriptDir,       setScriptDir]       = useState('')
   const [defaultScriptDir, setDefaultScriptDir] = useState('')
@@ -615,6 +617,8 @@ export function SettingsModal({ charName = '', onClose }: SettingsModalProps) {
                 <LichLogsViewer />
               </div>
             )}
+
+            {tab === 'rewards' && <RewardsTab />}
 
             {tab === 'logs' && (
               <div className="settings-section settings-section-wide">

@@ -355,9 +355,17 @@ interface DrAPI {
     markRead: (peer: string) => Promise<void>
     onReceived: (cb: (m: MagiloomMessage) => void) => () => void
   }
-  // Scheduled server maintenance — WEB CLIENT ONLY. A Lich bump on magiserver
-  // merges (= redeploys = restarts) at an announced slot; this reads it, and lets an
-  // admin hold it. See components/ui/MaintenanceBanner.tsx.
+  // Daily rewards — WEB CLIENT ONLY (magiserver rewards-cron.ts). The server claims
+  // login rewards and takes stock of inventory for this Magiloom account's saved DR
+  // accounts at a chosen time. See components/ui/settings/RewardsTab.tsx.
+  rewards?: {
+    get: () => Promise<RewardsView>
+    set: (patch: Partial<RewardsConfig>) => Promise<RewardsView>
+    run: () => Promise<RewardsView>
+  }
+  // Scheduled server maintenance — WEB CLIENT ONLY. A Lich bump or a feature set on
+  // magiserver merges (= redeploys = restarts) at an announced slot; this reads it,
+  // and lets an admin hold it. See components/ui/MaintenanceBanner.tsx.
   maintenance?: {
     get:     () => Promise<MaintenanceState | null>
     setHold: (hold: boolean) => Promise<{ ok: boolean; error?: string; notice?: MaintenanceNotice | null }>
@@ -397,12 +405,16 @@ declare global {
   interface Window { dr: DrAPI }
   /** GET /maintenance on magiserver. `held` is only ever sent to admins. */
   interface MaintenanceNotice {
-    kind:  'lich-update'
+    /** A Lich bump (from/to set), or another server update (a feature set). Older
+     *  servers only ever sent 'lich-update'. */
+    kind:  'lich-update' | 'server-update'
     phase: 'scheduled' | 'held' | 'merging'
     /** Epoch ms of the merge; the restart follows within minutes. */
     at:    number
     from:  string | null
     to:    string | null
+    /** server-update only: what's being installed, e.g. "Feature set 063." */
+    title?: string
   }
   interface MaintenanceState {
     notice:  MaintenanceNotice | null
@@ -454,6 +466,41 @@ declare global {
     managed:         string[]
     /** HTTP origin the workflow posts to. */
     server:          string
+  }
+  /** Daily rewards settings (magiserver rewards-cron.ts). Times are in `tz`. */
+  interface RewardsConfig {
+    enabled:   boolean
+    at:        string
+    game:      string
+    /** Included DR accounts, lower-case. */
+    accounts:  string[]
+    inventory: boolean
+    changedAt: number
+  }
+  interface RewardsCharacterResult {
+    name: string; status: 'ok' | 'skipped' | 'error'
+    reward?: string; inv?: number; vault?: number; notes?: string[]; error?: string
+  }
+  interface RewardsAccountResult {
+    account: string
+    store: { ok: boolean; message: string; balance?: string }
+    characters: RewardsCharacterResult[]
+    error?: string
+  }
+  interface RewardsView {
+    /** False when the server doesn't offer daily rewards. */
+    available: boolean
+    tz:        string
+    games:     string[]
+    config:    RewardsConfig
+    /** DR accounts with a saved password — the ones that can be included. */
+    saved:     string[]
+    status: {
+      lastRunDay: string | null; lastStartedAt: number | null; lastFinishedAt: number | null
+      lastResult: 'ok' | 'partial' | 'error' | null; lastError: string | null
+      accounts: RewardsAccountResult[]
+      running: boolean; queued: boolean; progress: string | null; nextRun: number | null
+    }
   }
   interface WatchSession { conn: string; charName: string; connected: boolean; current: boolean; /** this device's own session */ own: boolean }
 }
