@@ -16,7 +16,7 @@
 
 import { THEMES } from './themes'
 
-export type TabId = 'general' | 'appearance' | 'ambient' | 'notifications' | 'hotkeys' | 'aliases' | 'triggers' | 'scripts' | 'lich' | 'logs'
+export type TabId = 'general' | 'appearance' | 'ambient' | 'notifications' | 'hotkeys' | 'aliases' | 'triggers' | 'scripts' | 'lich' | 'logs' | 'rewards'
 
 export const TABS: { id: TabId; label: string }[] = [
   // Anything without an obvious home of its own.
@@ -33,6 +33,8 @@ export const TABS: { id: TabId; label: string }[] = [
   // different set of files with a different owner — Lich writes its own, and mixing
   // the two under one heading is what made it unclear which was eating the disk.
   { id: 'logs',          label: 'Lantern Logs' },
+  // Server-side, per Magiloom account: web only (the modal drops it on desktop).
+  { id: 'rewards',       label: 'Daily rewards' },
 ]
 
 export interface SettingEntry {
@@ -120,6 +122,13 @@ export const SETTINGS_INDEX: SettingEntry[] = [
   { tab: 'lich', section: 'Lich', label: 'Export your Lich data', keywords: 'download zip backup', only: 'web' },
   { tab: 'lich', section: 'Lich', label: 'Profiles & custom scripts', keywords: 'yaml files editor setup' },
   { tab: 'lich', section: 'Lich', label: 'Lich session logs', keywords: 'xml raw stream files' },
+
+  // ── Daily rewards ──
+  { tab: 'rewards', section: 'Daily rewards', label: 'Claim daily rewards', keywords: 'login bonus lootify reward points subscription automatic', only: 'web' },
+  { tab: 'rewards', section: 'Daily rewards', label: 'Time', keywords: 'schedule when hour', only: 'web' },
+  { tab: 'rewards', section: 'Daily rewards', label: 'Take stock of inventory', keywords: 'inv list vault portal eddy account inventory', only: 'web' },
+  { tab: 'rewards', section: 'Accounts', keywords: 'simu account include', only: 'web' },
+  { tab: 'rewards', section: 'Last run', keywords: 'run now results', only: 'web' },
 
   // ── Lantern Logs ──
   { tab: 'logs', section: 'Lantern Logs', label: 'Log game output', keywords: 'logging record save transcript' },

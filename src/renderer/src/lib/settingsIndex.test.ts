@@ -45,6 +45,7 @@ const eq = (name: string, got: unknown, want: unknown): void =>
     scripts:       ['SettingsModal.tsx', 'CmdFilesEditor.tsx'],
     lich:          ['SettingsModal.tsx', 'LichFilesEditor.tsx', 'LichLogsViewer.tsx'],
     logs:          ['SettingsModal.tsx', 'LogFilesViewer.tsx'],
+    rewards:       ['settings/RewardsTab.tsx'],
   }
   const read = (tab: TabId): string =>
     SOURCES[tab].map(f => readFileSync(join(process.cwd(), UI, f), 'utf8')).join('\n').replace(/&amp;/g, '&')

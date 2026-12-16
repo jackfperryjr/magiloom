@@ -284,6 +284,11 @@ export function installDr(): void {
       caps:    () => t.invoke('action-prompt:caps'),
       test:    (delayMs: number) => t.invoke('action-prompt:test', delayMs),
     },
+    rewards: {
+      get: () => t.invoke('rewards:get'),
+      set: (patch: object) => t.invoke('rewards:set', patch),
+      run: () => t.invoke('rewards:run'),
+    },
     holdings: {
       get:    () => t.invoke('holdings:get'),
       put:    (report: object) => t.invoke('holdings:put', report),
