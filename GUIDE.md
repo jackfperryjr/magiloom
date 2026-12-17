@@ -8,7 +8,7 @@ Lantern is a DragonRealms game client with live vitals, room info, experience tr
 
 There are two ways to play, and they differ in one respect worth knowing up front:
 
-- **In your browser**, at [magiloom.com/app](https://magiloom.com/app). Nothing to install, works on a phone or tablet, and your setup follows you between devices. Your game session runs on the Magiloom server, so this needs a free Magiloom account.
+- **In your browser**, at [magiloom.com/app](https://magiloom.com/app). Nothing to install, works on a phone or tablet, and your setup follows you between devices. Your game session runs on the Magiloom server, so this needs a Magiloom account. Accounts are by invitation.
 - **As an installed app**, on Windows, Mac, or Linux. Connects straight to the DragonRealms servers and keeps everything on your own machine. No Magiloom account needed.
 
 The client itself is the same either way — same panels, same highlights, same scripting.
@@ -36,7 +36,7 @@ The client itself is the same either way — same panels, same highlights, same 
 
 ### In your browser
 
-Go to [magiloom.com/app](https://magiloom.com/app) and create a free Magiloom account. That is the whole setup — see [Your Magiloom account](#your-magiloom-account).
+Go to [magiloom.com/app](https://magiloom.com/app) and sign in to your Magiloom account. If you don't have one yet, see [Your Magiloom account](#your-magiloom-account).
 
 On a phone or tablet you can add it to your home screen and it will behave like an installed app.
 
@@ -55,7 +55,7 @@ On a phone or tablet you can add it to your home screen and it will behave like 
 
 ## Your Magiloom account
 
-If you play in the browser at **magiloom.com/app**, you will need a free Magiloom account.
+If you play in the browser at **magiloom.com/app**, you will need a Magiloom account.
 
 **This is not the same as your DragonRealms account.** You have two:
 
@@ -68,32 +68,25 @@ When you play in the browser, the game connection runs on the Magiloom server ra
 
 **The installed app does not use a Magiloom account.** It connects directly to Simutronics and stores everything on your own machine.
 
-### Creating one
+### Getting one
 
-1. Open [magiloom.com/app](https://magiloom.com/app).
-2. Choose **Create account**.
-3. Enter an email address and a password of at least 8 characters.
+Magiloom accounts are **by invitation**.
 
-That is it — no confirmation email, no card.
+1. Open [magiloom.com/app](https://magiloom.com/app) and choose **Create account**.
+2. Enter your email, then choose **Request an invite** under the form. You can add a short note, such as your character's name or who sent you.
+3. Check back in a day or two. Once the request is approved, create the account with that email and a password of at least 8 characters.
 
 ### How long your logs are kept
 
 Lantern keeps two kinds of log: its own game-output logs, and the logs Lich writes when you play through it. In the browser both live on the Magiloom server, and both are removed after a while so one player's history cannot fill the disk for everyone.
 
-- **Free** — 3 days, up to 100 MB
-- **Premium** — up to 14 days, up to 1 GB
+By default each account keeps **3 days** of logs, up to **100 MB**, whichever limit is reached first. A heavy week of play can hit the size limit before the day limit — Lich writes a new log every time it reconnects, and a busy session runs to several megabytes.
 
-Whichever limit you reach first applies. A heavy week of play can hit the size limit before the day limit — Lich writes a new log every time it reconnects, and a busy session runs to several megabytes.
-
-**You can read and download every log you still have, on any plan.** Settings → **Lich** shows Lich's session logs; Settings → **Lantern Logs** shows Lantern's own. Both let you view a log, download it, or delete it. If you want to keep something, download it before it ages out.
+**You can read and download every log you still have.** Settings → **Lich** shows Lich's session logs; Settings → **Lantern Logs** shows Lantern's own. Both let you view a log, download it, or delete it. If you want to keep something, download it before it ages out.
 
 Settings → **Lich** also has **Export your Lich data**, which downloads a zip of everything that is yours — character profiles, your own scripts, Lich's per-character data, and its logs.
 
 None of this applies to the installed app: those logs sit on your own machine and nothing removes them.
-
-### If your plan changes
-
-If a Premium subscription ends, your previous limits stay in force for **7 days**, so nothing disappears the moment billing lapses. The log panels will tell you how long you have left. Download anything you want to keep during that window.
 
 ---
 

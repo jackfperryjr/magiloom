@@ -1,0 +1,33 @@
+<!doctype html><html><head><meta charset="utf-8">
+<!-- Docs-screenshot harness (see entry.tsx). window.dr is a recursive Proxy: on*
+     subscriptions are kept in window.__cbs so entry.tsx can drive them, the few
+     calls App needs answer from R, everything else resolves null. -->
+<script>
+const hp = new URLSearchParams(location.hash.slice(1))
+const CHAR = 'Aelinor'
+window.__cbs = {}
+const R = {
+  'app.getVersion': '1.42.0',
+  'game.getStatus': 'connected',
+  'game.getChar': CHAR,
+  'settings.getAll': { accounts: [{ name: 'DEMO', lastCharacter: CHAR }], lastAccount: 'DEMO' },
+  'settings.getChar': { appearance: { theme: hp.get('theme') || 'magiloom' } },
+}
+const mk = path => new Proxy(function () {}, {
+  get(_, k) {
+    if (typeof k !== 'string') return undefined
+    if (k === 'then') return undefined
+    if (path[0] === 'app' && k === 'platform') return 'web'
+    return mk([...path, k])
+  },
+  apply(_, __, args) {
+    const key = path.join('.'), last = path[path.length - 1]
+    if (/^on[A-Z]/.test(last)) { (window.__cbs[key] ||= []).push(args[0]); return () => {} }
+    if (key in R) return Promise.resolve(R[key])
+    return Promise.resolve(null)
+  },
+})
+window.dr = mk([])
+window.onerror = (m, s, l) => { document.body.insertAdjacentHTML('beforeend', '<pre style="position:fixed;z-index:99999;top:0;left:0;background:#fff;color:#c00;padding:8px">' + m + ' @' + l + '</pre>') }
+window.addEventListener('unhandledrejection', e => window.onerror(String(e.reason && e.reason.stack || e.reason), '', 0))
+</script></head><body><div id="root"></div><script type="module" src="./entry.tsx"></script></body></html>
