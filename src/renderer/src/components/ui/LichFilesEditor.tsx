@@ -4,6 +4,7 @@ import { CodeEditor } from './CodeEditor'
 import { PopoutButton } from './PopoutButton'
 import { useScriptPopout } from './ScriptPopouts'
 import { useIsMobile } from '../../hooks/useIsMobile'
+import { isSyncedPath } from '../../lib/profileSyncWorkflow'
 
 // Editor for a user's Lich profiles (<Char>-setup.yaml) and custom scripts (.lic),
 // embedded in Settings → Lich. Backed by the path-jailed dr.lich.* file API — on
@@ -58,10 +59,7 @@ export function LichFilesEditor({ charName }: { charName?: string }) {
       if (cur.rel && !cur.dirty) void open(cur.rel)
     })
   }, [refresh])
-  const isSynced = (rel: string) => {
-    const m = /^profiles\/(.+)$/.exec(rel)
-    return !!m && managed.some(n => n.toLowerCase() === m[1]!.toLowerCase())
-  }
+  const isSynced = (rel: string) => isSyncedPath(rel, managed)
   const locked = selected !== null && isSynced(selected)
 
   const open = async (rel: string) => {

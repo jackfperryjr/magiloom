@@ -288,7 +288,7 @@ interface DrAPI {
   // Account inventory — every character's last INVENTORY LIST / VAULT report. On the
   // web it belongs to the signed-in Magiloom account and follows it everywhere; on
   // the desktop there is no account, so it is one file for the machine.
-  // GitHub → profiles sync. Web only (the push lands on magiserver), so absent on
+  // GitHub → profiles/ + custom/ sync. Web only (the push lands on magiserver), so absent on
   // the desktop; `available` is false when not signed in to a Magiloom account.
   profileSync?: {
     status:      () => Promise<ProfileSyncStatus>
@@ -462,7 +462,9 @@ declare global {
     tokenHint?:      string
     tokenCreatedAt?: number
     lastSync?:       { at: number; commit?: string; repo?: string; files: string[] }
-    /** Profile file names currently owned by the repo (read-only in Lantern). */
+    /** Files currently owned by the repo (read-only in Lantern), as
+     *  "profiles/<name>" / "custom/<name>". Servers before custom/ sync sent bare
+     *  profile names; isSyncedPath accepts both. */
     managed:         string[]
     /** HTTP origin the workflow posts to. */
     server:          string
