@@ -30,7 +30,7 @@ const wf = profileSyncWorkflow('https://example.test/')
 eq('triggers on top-level .lic', wf.includes("'*.lic'"), true)
 eq('sends scripts to custom/', wf.includes('"dir": "custom"'), true)
 eq('sends setups to profiles/', wf.includes('"dir": "profiles"'), true)
-eq('trailing slash trimmed', wf.includes('https://example.test/sync/profiles'), true)
+eq('posts to the trimmed origin', /-X POST "([^"]+)"/.exec(wf)?.[1], 'https://example.test/sync/profiles')
 eq('secret referenced', wf.includes('${{ secrets.LANTERN_SYNC_TOKEN }}'), true)
 
 if (failures.length) {
