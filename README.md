@@ -1,52 +1,68 @@
 <p align="center">
-  <img src="resources/icon.png" width="128" height="128" alt="Magiloom" />
+  <img src="resources/icon.png" width="128" height="128" alt="Lantern" />
 </p>
 
-<h1 align="center">Magiloom</h1>
+<h1 align="center">Lantern</h1>
 
 <p align="center">
-  A modern, lightweight client for <a href="https://www.play.net/dr/">DragonRealms</a>
+  A modern, open-source client for <a href="https://www.play.net/dr/">DragonRealms</a>, by Magiloom
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/github/v/release/jackfperryjr/magiloom?style=flat-square&color=4a90d9&label=latest" alt="Latest Release" />
-  <img src="https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux%20%7C%20Web-4a90d9?style=flat-square" alt="Platform" />
-  <img src="https://img.shields.io/badge/built%20with-Electron%20%2B%20React-764abc?style=flat-square" alt="Built with Electron + React" />
+  <img src="https://img.shields.io/github/v/release/jackfperryjr/magiloom?style=flat-square&color=6467dc&label=latest" alt="Latest Release" />
+  <img src="https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux%20%7C%20Web-6467dc?style=flat-square" alt="Platform" />
+  <img src="https://img.shields.io/badge/built%20with-Electron%20%2B%20React-d07400?style=flat-square" alt="Built with Electron + React" />
 </p>
 
-<br />
+<p align="center">
+  <img src="resources/screenshot-game.png" alt="Lantern's game window: story output, vitals bar, and Room, Map and Experience panels" width="860" />
+</p>
 
 ---
 
 ## <img src="docs/loomy/loomy-4.png" alt="" height="30" align="top" /> Features
 
-- **Live vitals** — Health, mana, stamina, and spirit bars update in real time from the game stream
-- **Smart panels** — Room info, experience tracker, active spells, combat log, conversation history, inventory, and atmosphere — all collapsible, resizable, and individually toggleable
-- **Clickable exits** — Room exits are links; click to move
-- **Command history** — Arrow keys recall previous commands
-- **Text highlights** — Color-code any word, phrase, or regex pattern in the output
-- **Multiple themes** — Choose from several dark color themes; changes apply instantly
-- **Adjustable display** — Pick your font family and size
-- **Lich integration** — Optionally launch [Lich5](https://lichproject.org/) scripts alongside your session
-- **Auto-update** — Checks for new releases on startup and prompts to install
-
-<p align="center">
-  <img src="resources/screenshot-game.png" alt="Magiloom game window" width="780" />
-</p>
+- **Live game data**: vitals, roundtime, spell prep, room, hands and active spells, all parsed from the game's XML stream as you play
+- **Automapper**: a map that draws itself from the game's room IDs; click a room to walk there, import and export Genie maps
+- **Panels**: room, map, experience, active spells, combat, conversation, inventory, wealth, wounds and more, each one resizable, collapsible and optional, with the layout saved per character
+- **Experience tracking**: every skill's rank and learning state, ranks gained this session, TDPs and favors
+- **Inventory manager**: worn, held and stowed items as a sortable table or cards, with nested containers
+- **Wounds at a glance**: a body figure showing wounds and scars by location; empaths can switch it to their patient
+- **Scripting**: a built-in engine for Genie and Wizard `.cmd` scripts, plus optional [Lich5](https://lichproject.org/)
+- **Highlights, aliases and triggers**: Genie-style, with class toggles and Genie config import
+- **Living atmosphere**: Elanthian day and night and weather over the game window, with optional ambient sound
+- **Themes**: nine of them, each with a full palette for vitals, speech, warnings and the rest
+- **Auto-update**: new releases download in the background and install when you're ready
 
 ---
 
-## <img src="docs/loomy/loomy-1.png" alt="" height="30" align="top" /> Play in Your Browser
+## <img src="docs/loomy/loomy-2.png" alt="" height="30" align="top" /> Download
 
-No install required — Magiloom also runs as a **web app** at **[magiloom.com/app](https://magiloom.com/app)**. It works in any modern desktop or mobile browser, and on your phone you can use **Add to Home Screen** to install it as a full-screen app (with push notifications for your alerts).
+Grab the latest installer from the [Releases page](https://github.com/jackfperryjr/magiloom/releases/latest).
 
-Just sign in and play — there's nothing to install and nothing to configure. Your game session even survives briefly minimizing the app, so a quick switch away won't drop your character.
+| Platform | File |
+|----------|------|
+| Windows  | `Lantern-Setup.exe` |
+| macOS    | `Lantern-arm64.dmg` (Apple silicon) or `Lantern-x64.dmg` (Intel) |
+| Linux    | `Lantern.AppImage` |
+
+> **Windows note:** You may see a SmartScreen prompt on first launch. Click **More info → Run anyway**. This is expected for apps without a paid code-signing certificate.
+
+Then:
+
+1. Launch Lantern and sign in with your Simutronics account.
+2. Pick your character.
+3. Play. Panels fill in as game data arrives.
+
+For a full walkthrough, see the **[Player Guide](GUIDE.md)**.
 
 ---
 
-## <img src="docs/loomy/loomy-5.png" alt="" height="30" align="top" /> How It All Fits Together
+## <img src="docs/loomy/loomy-1.png" alt="" height="30" align="top" /> In the Browser
 
-Magiloom comes in two flavors, and it helps to picture what's happening behind the scenes.
+Lantern also runs as a web app at **[magiloom.com/app](https://magiloom.com/app)**, on desktop and mobile browsers, and installs to a phone's home screen. **Web accounts are by invitation**: you can ask for one from the **Create account** form.
+
+The desktop app talks to DragonRealms directly. A browser can't open that kind of connection (or run Lich), so the web app goes through the Magiloom server instead:
 
 ```mermaid
 flowchart LR
@@ -76,64 +92,29 @@ flowchart LR
     class game gm
 ```
 
-**The desktop app** is self-contained. When you run it on your computer, it talks *directly* to the DragonRealms game servers. Everything — your connection, your settings, your Lich scripts — lives on your machine. Nothing else is needed.
-
-**The web app** can't do that, because a browser (especially on a phone) isn't allowed to open the kind of raw connection the game needs, or to run Lich. So instead of connecting to the game itself, the web app connects to a small **always-on Magiloom server** that runs in the cloud. Think of it as your personal butler that sits between your browser and the game:
-
-- It holds the live connection to DragonRealms for you (and runs Lich, if you want it).
-- Because it's always on, your character stays connected even when you close the browser tab or lock your phone. Open the app again later and you pick up right where you left off.
-- It does the heavy lifting a phone can't — like generating character portraits — and hands the finished result back to your screen.
-
-**The storage vault.** Attached to that server is a piece of permanent storage — a **mounted volume**, in tech terms. It's basically a hard drive in the cloud that never forgets. Whenever you change a setting, save a Lich script, explore a new room on the automapper, or send a message to another player, it gets written to this vault. Servers can restart or update, but the vault keeps everything safe and waiting.
-
-The neat part is what this unlocks:
-
-- **Your stuff follows you.** Because your settings and scripts live in the vault instead of on any one device, you get the same experience whether you're on your desktop web browser or your phone — no copying files around.
-- **Players can talk to each other.** Since the server knows which characters are online, Magiloom has its own built-in messaging: add a friend, and you can message them character-to-character, completely separate from in-game chat. Messages you receive while offline wait for you in the vault.
-
-In short: the **desktop app** is the go-it-alone option, and the **web app + cloud server + storage vault** is the always-on, sync-everywhere, message-your-friends option. Same Magiloom either way — pick whichever fits how you play.
-
----
-
-## <img src="docs/loomy/loomy-2.png" alt="" height="30" align="top" /> Download
-
-Prefer a native desktop app? Grab the latest installer from the [Releases page](https://github.com/jackfperryjr/magiloom/releases/latest).
-
-| Platform | File |
-|----------|------|
-| Windows  | `Magiloom-Setup-x.x.x.exe` |
-| macOS    | `Magiloom-x.x.x.dmg` |
-| Linux    | `Magiloom-x.x.x.AppImage` |
-
-> **Windows note:** You may see a SmartScreen prompt on first launch. Click **More info → Run anyway**. This is expected for apps without a paid code-signing certificate.
-
----
-
-## <img src="docs/loomy/loomy-6.png" alt="" height="30" align="top" /> Getting Started
-
-1. Launch Magiloom and sign in with your Simutronics account credentials.
-2. Select your game server and character.
-3. Play — panels populate automatically as game data arrives.
-
-For a full feature walkthrough, see the **[Player Guide](GUIDE.md)**.
+- The server holds your connection to DragonRealms, and runs Lich if you use it. Your character stays connected when you close the tab or lock your phone.
+- Your settings, scripts and maps are stored on the server, so every device you sign in on gets the same setup.
+- Since the server knows who's online, players can message each other character-to-character, separate from in-game chat.
 
 ---
 
 ## <img src="docs/loomy/loomy-3.png" alt="" height="30" align="top" /> Lich Scripting
 
-Lich is optional — Magiloom works as a standalone client without it.
+Lich is optional — Lantern works as a standalone client without it.
 
 1. Install Ruby and [Lich5](https://github.com/elanthia-online/lich-5) via the Ruby4Lich5 installer.
-2. In Magiloom's **⚙ Settings**, set the **Lich path** to your `lich.rbw` (e.g. `C:\Ruby4Lich5\Lich5\lich.rbw`).
-3. Log in normally — Magiloom handles authentication and launches Lich automatically.
+2. In Lantern's **⚙ Settings**, set the **Lich path** to your `lich.rbw` (e.g. `C:\Ruby4Lich5\Lich5\lich.rbw`).
+3. Log in normally — Lantern handles authentication and launches Lich automatically.
 
 Once connected with Lich active, `;commands` route through Lich's scripting engine.
+
+In the browser, Lich runs on the Magiloom server instead, in its own sandbox per account. Your setup files and your own `.lic` scripts can be kept in a GitHub repo and synced in on every push (**Settings → Lich → GitHub sync**).
 
 ---
 
 ## <img src="docs/loomy/loomy-1.png" alt="" height="30" align="top" /> Wizard Scripting
 
-Magiloom also has its own **built-in script engine** for classic `.cmd` scripts — the same format used by the Wizard and Genie front-ends. Unlike Lich, this needs no Ruby and no extra setup: it runs right inside the app and works on any connection, direct or through Lich.
+Lantern also has its own **built-in script engine** for classic `.cmd` scripts — the same format used by the Wizard and Genie front-ends. Unlike Lich, this needs no Ruby and no extra setup: it runs right inside the app and works on any connection, direct or through Lich.
 
 1. In **⚙ Settings → Scripts**, point the **Scripts folder** at a directory of your `.cmd` files.
 2. Open the **Scripts** panel from the sidebar to see, run, and stop them — or type a script by name in the command bar.
@@ -152,13 +133,15 @@ The engine aims for full **Genie compatibility**, so common commands like `put`,
 
 | Layer | Technology |
 |-------|------------|
-| Shell | [Electron](https://www.electronjs.org/) 31 |
+| Shell | [Electron](https://www.electronjs.org/) 45 |
 | UI | [React](https://react.dev/) 18 + [Jotai](https://jotai.org/) |
 | Build | [electron-vite](https://electron-vite.org/) + [electron-builder](https://www.electron.build/) |
-| Protocol | Simutronics SGE / GSIV XML |
+| Protocol | Simutronics SGE / StormFront XML |
+
+The README screenshot is the real app fed an invented game session: `npm run screenshots` regenerates it.
 
 ---
 
 <p align="center">
-  Magiloom is an unofficial community client &mdash; DragonRealms is a product of <a href="https://www.play.net">Simutronics Corp</a>.
+  Lantern is an unofficial community client &mdash; DragonRealms is a product of <a href="https://www.play.net">Simutronics Corp</a>.
 </p>
