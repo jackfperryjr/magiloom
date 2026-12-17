@@ -3,8 +3,9 @@ import { SettingRow, Toggle } from './settings/Field'
 import { profileSyncWorkflow, SYNC_SECRET_NAME, SYNC_WORKFLOW_PATH } from '../../lib/profileSyncWorkflow'
 
 // Settings → Lich → GitHub sync. Opt-in (off by default): while on, a workflow in
-// the user's own repo pushes profiles/*.yaml to magiserver on every merge, those
-// files overwrite what's here, and LichFilesEditor shows them read-only. Web only —
+// the user's own repo pushes profiles/*.yaml and its top-level .lic scripts to
+// magiserver on every merge, those files overwrite what's here (scripts land in
+// custom/), and LichFilesEditor shows them read-only. Web only —
 // window.dr.profileSync is absent on the desktop, and `available` is false when not
 // signed in to a Magiloom account (the token is minted per account).
 
@@ -59,8 +60,8 @@ export function GitHubSyncSettings() {
     <div className="gh-sync">
       <SettingRow
         label="GitHub sync"
-        hint={<>Keep your <code>profiles/*-setup.yaml</code> files in your own GitHub repo. Each push to it
-          overwrites the matching files here, and while this is on they’re read-only in Lantern. Files that
+        hint={<>Keep your <code>profiles/*-setup.yaml</code> files and your own <code>.lic</code> scripts in your
+          own GitHub repo. Each push to it overwrites the matching files here, and while this is on they’re read-only in Lantern. Files that
           aren’t in the repo are left alone.</>}
       >
         <Toggle checked={st.enabled} label="GitHub sync" onChange={on => void run(() => api.setEnabled(on).then(setSt))} />
@@ -112,9 +113,9 @@ export function GitHubSyncSettings() {
           {showSetup && (
             <div className="gh-sync-setup">
               <ol>
-                <li>In your repo, keep setup files in a top-level <code>profiles/</code> folder.</li>
+                <li>In your repo, keep setup files in a top-level <code>profiles/</code> folder and your <code>.lic</code> scripts at the top level. Scripts land in your <code>custom/</code> folder here.</li>
                 <li>Repo → Settings → Secrets and variables → Actions → <b>New repository secret</b>: name <code>{SYNC_SECRET_NAME}</code>, value = the token above.</li>
-                <li>Add this file as <code>{SYNC_WORKFLOW_PATH}</code> and push it. It runs on every push to <code>main</code> that touches <code>profiles/</code>, or by hand from the Actions tab. If your branch isn’t <code>main</code>, change it in the file.</li>
+                <li>Add this file as <code>{SYNC_WORKFLOW_PATH}</code> and push it. It runs on every push to <code>main</code> that touches <code>profiles/</code> or a top-level <code>.lic</code>, or by hand from the Actions tab. If your branch isn’t <code>main</code>, change it in the file.</li>
               </ol>
               <div className="gh-sync-code-head">
                 <code>{SYNC_WORKFLOW_PATH}</code>
