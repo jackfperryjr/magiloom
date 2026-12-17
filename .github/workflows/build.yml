@@ -4,18 +4,11 @@ on:
   workflow_dispatch:
   pull_request:
     branches: [ main ]
-    # A DENYLIST, deliberately — and deliberately identical to the one in
-    # release.yml. An allowlist was tried first and rotted: it listed `**.ts`,
-    # which does NOT match `.tsx`, so most of the renderer never triggered a
-    # packaging run; CSS-only and asset-only PRs skipped it too. The effect was
-    # that a PR could merge un-packaged and then fail in release.yml, on main,
-    # AFTER the tag job had already pushed a version tag — leaving a tag with no
-    # artifacts. Matching release.yml's filter means the rule is now simply: if
-    # merging it would cut a release, packaging it is proven on the PR first.
-    # Anything new (a .vue, a .wasm, some future config) is covered by default.
-    paths-ignore:
-      - '**.md'
-      - 'docs/loomy/**'
+    # No path filter: the `changes` job runs the SAME classifier as release.yml
+    # (.github/scripts/classify-changes.sh), so the rule stays simply "if merging it
+    # would cut a release, packaging it is proven on the PR first". An allowlist was
+    # tried before and rotted (`**.ts` doesn't match `.tsx`), letting un-packaged PRs
+    # merge and then fail on main after the tag was already pushed.
 
 permissions:
   contents: write
@@ -28,7 +21,25 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  changes:
+    runs-on: ubuntu-latest
+    outputs:
+      app: ${{ steps.classify.outputs.app }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - id: classify
+        env:
+          EVENT: ${{ github.event_name }}
+          BASE:  ${{ github.event.pull_request.base.sha }}
+        run: |
+          if [ "$EVENT" != "pull_request" ]; then echo "app=true" >> "$GITHUB_OUTPUT"; exit 0; fi
+          bash .github/scripts/classify-changes.sh "$(git merge-base "$BASE" "$GITHUB_SHA")" "$GITHUB_SHA"
+
   build:
+    needs: changes
+    if: needs.changes.outputs.app == 'true'
     strategy:
       matrix:
         include:
