@@ -257,7 +257,7 @@ jobs:
       # which put the `artifacts/*.exe` globbing below at risk for no gain. v7 is
       # already on node24, which is the whole point of this bump.
       - name: Download all artifacts
-        uses: actions/download-artifact@v7
+        uses: actions/download-artifact@v8
         with:
           path: artifacts/
           merge-multiple: true
