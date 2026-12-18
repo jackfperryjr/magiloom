@@ -14,11 +14,12 @@ on:
 permissions:
   contents: write
   pull-requests: write
-  actions: write        # to dispatch checks.yml on the refresh branch (see below)
 
 jobs:
   scrape:
     runs-on: ubuntu-latest
+    env:
+      HAS_APP: ${{ secrets.MAGILOOM_APP_KEY != '' }}
     steps:
       - uses: actions/checkout@v7
 
@@ -40,7 +41,7 @@ jobs:
             echo
             cat "$MTX_SUMMARY"
             echo
-            echo "Auto-merges once \`checks\` passes. A scrape that shrank sharply never gets this far — the run fails instead."
+            echo "Merged at the next 02:00 Central slot once \`checks\` passes. A scrape that shrank sharply never gets this far — the run fails instead."
           } > "${{ runner.temp }}/pr-body.md"
 
       # docs/tools is tracked build output that Pages serves as-is and no other workflow
@@ -55,11 +56,27 @@ jobs:
             npm run tools:build
           fi
 
+      # A PR opened with GITHUB_TOKEN gets no pull_request checks (they wait for an
+      # approval), so it can never pass the required `checks` and sits open. Opened with
+      # magiserver's GitHub App it's checked like any PR, and labelled `scheduled-merge`
+      # the server merges it at 02:00 Central once green, also with the App, so the
+      # merge starts Tag and Release too. Without the two App secrets the PR still opens
+      # and waits for a person.
+      - name: GitHub App token
+        id: app
+        if: env.HAS_APP == 'true'
+        uses: actions/create-github-app-token@v3
+        with:
+          app-id: ${{ secrets.MAGILOOM_APP_ID }}
+          private-key: ${{ secrets.MAGILOOM_APP_KEY }}
+
       # Only opens a PR when the generated file actually changed.
       - name: Open PR on changes
         id: pr
         uses: peter-evans/create-pull-request@v8
         with:
+          token: ${{ steps.app.outputs.token || github.token }}
+          labels: ${{ steps.app.outputs.token && 'scheduled-merge' || '' }}
           commit-message: "Refresh event items from Elanthipedia"
           title: "Refresh Item Cost Analyzer event items"
           body-path: ${{ runner.temp }}/pr-body.md
@@ -68,16 +85,3 @@ jobs:
           add-paths: |
             src/tools/lib/mtxItems.generated.ts
             docs/tools
-
-      # A PR opened with GITHUB_TOKEN doesn't trigger pull_request workflows, so the
-      # required `checks` status would never arrive and auto-merge would wait forever.
-      # workflow_dispatch is exempt from that rule: run checks.yml on the branch, which
-      # reports `checks` on the PR's head commit, and let auto-merge take it from there.
-      - name: Run checks and auto-merge
-        if: steps.pr.outputs.pull-request-number
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          gh workflow run checks.yml --ref chore/mtx-items-refresh
-          gh pr merge ${{ steps.pr.outputs.pull-request-number }} --squash --auto \
-            --subject "Refresh Item Cost Analyzer event items (#${{ steps.pr.outputs.pull-request-number }})"

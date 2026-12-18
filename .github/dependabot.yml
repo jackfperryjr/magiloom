@@ -2,8 +2,9 @@
 # published (repo setting: Dependabot security updates); this file adds the weekly
 # version updates, so falling behind shows up as an open PR, not as a surprise.
 #
-# These PRs aren't merged as they come: each week's batch is rolled into a
-# "Feature set N." change so main keeps one history format.
+# Minor and patch updates (npm, actions) are queued for magiserver's 02:00 merge slot
+# by dependabot-merge.yml and land under Dependabot's own commit subject. Majors still
+# need a person and get rolled into a "Feature set N." change.
 version: 2
 updates:
   - package-ecosystem: npm
@@ -28,5 +29,7 @@ updates:
       time: "06:00"
       timezone: America/Chicago
     groups:
+      # Majors come as their own PRs so they don't hold back the rest.
       actions:
         patterns: ["*"]
+        update-types: [minor, patch]
