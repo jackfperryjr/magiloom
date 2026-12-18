@@ -1,0 +1,40 @@
+name: Dependabot merge
+
+# Queues Dependabot's minor and patch updates (npm and GitHub Actions) for magiserver's
+# 02:00 Central merge slot by adding the `scheduled-merge` label. The server merges
+# labelled PRs only once every check is green.
+#
+# It merges with its GitHub App, and that matters here: a merge made with this
+# workflow's GITHUB_TOKEN (e.g. `gh pr merge --auto`) starts no other workflows, so an
+# npm bump would land without Tag and Release ever running.
+#
+# Major versions get no label: they still need a person, and get rolled into a feature
+# set. To stop a queued update, add `hold` (or press Hold in magiserver's /admin).
+# Removing the label doesn't stick: Dependabot rebases re-run this workflow.
+on: pull_request
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  queue:
+    if: github.actor == 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Read the update
+        id: meta
+        uses: dependabot/fetch-metadata@v3
+
+      # A grouped PR reports its biggest bump, so one major in a group keeps it manual.
+      - name: Queue minor and patch updates
+        if: >-
+          (steps.meta.outputs.update-type == 'version-update:semver-minor' ||
+           steps.meta.outputs.update-type == 'version-update:semver-patch') &&
+          (steps.meta.outputs.package-ecosystem == 'npm_and_yarn' ||
+           steps.meta.outputs.package-ecosystem == 'github_actions')
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.html_url }}
+        run: gh pr edit "$PR" --add-label scheduled-merge
+
