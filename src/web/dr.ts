@@ -330,6 +330,9 @@ export function installDr(): void {
         const d = await res.json() as { notice?: unknown; canHold?: boolean }
         return { notice: (d.notice ?? null) as never, canHold: !!d.canHold }
       },
+      // The server says when the notice changes (a newly labelled PR, a hold, a merge
+      // starting), so the banner re-reads it at once rather than at its next poll.
+      onChanged: (cb: () => void) => t.on('maintenance:changed', cb),
       setHold: async (hold: boolean) => {
         try {
           const res = await fetch(`${httpBase()}/maintenance/hold`, {

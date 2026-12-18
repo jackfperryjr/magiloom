@@ -7,6 +7,9 @@ import { Tooltip } from './Tooltip'
 // server publishes that slot on GET /maintenance (see magiserver
 // src/lich-update-cron.ts); this turns it into a countdown so nobody is surprised.
 //
+// It shows up without a page refresh: the server relays `maintenance:changed` over the
+// gateway socket when the notice changes, and the 2-minute poll backs that up.
+//
 // Two placements, one component: a full-width strip at the top of the game shell,
 // and the floating pill in the login scene's notice slot.
 //
@@ -44,7 +47,11 @@ export function useMaintenance(): Maintenance {
     document.addEventListener('visibilitychange', onVis)
     // Signing in as an admin changes the answer (held updates, the Hold button).
     window.addEventListener('settings:saved', refresh)
+    // The server pushes a nudge the moment the notice changes; the poll is the
+    // fallback for a dropped socket or an older server.
+    const off = window.dr.maintenance.onChanged?.(refresh)
     return () => {
+      off?.()
       window.clearInterval(id)
       document.removeEventListener('visibilitychange', onVis)
       window.removeEventListener('settings:saved', refresh)
