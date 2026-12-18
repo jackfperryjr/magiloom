@@ -368,6 +368,9 @@ interface DrAPI {
   // and lets an admin hold it. See components/ui/MaintenanceBanner.tsx.
   maintenance?: {
     get:     () => Promise<MaintenanceState | null>
+    /** Fires when the server's notice changes; re-read it with get(). Older servers
+     *  never send it, and the poll still covers them. */
+    onChanged?: (cb: () => void) => () => void
     setHold: (hold: boolean) => Promise<{ ok: boolean; error?: string; notice?: MaintenanceNotice | null }>
   }
   // Magiloom account — WEB CLIENT ONLY (the Electron preload omits it). Gate any
