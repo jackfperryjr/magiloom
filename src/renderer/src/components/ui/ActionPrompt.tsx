@@ -112,7 +112,7 @@ export function ActionPromptCenter({ status }: { status: ConnectionStatus }) {
       if (!ev) continue
       const context = output.slice(Math.max(0, i - CONTEXT_LINES), i)
         .filter(c => !c.separator && c.text.trim()).map(c => c.text)
-      addCapture({ at: now, text: ev.text, command: ev.command, seen: ev.seen, overrode: ev.overrode, context })
+      addCapture({ at: now, text: ev.text, command: ev.command, seen: ev.seen, context })
       surface(ev)
     }
   }, [output, server, selfName])
@@ -127,7 +127,10 @@ export function ActionPromptCenter({ status }: { status: ConnectionStatus }) {
       setServer(bridge)   // only a server with a watcher sends these
       if (!enabledRef.current) return
       const { context, ...ev } = p
-      if (!ev.test) addCapture({ at: Date.now(), text: ev.text, command: ev.command, seen: ev.seen, overrode: ev.overrode, context })
+      // "Not a prompt" is final here too, whatever the server's watcher decided
+      // (a staff SEND always gets through).
+      if (!ev.urgent && ignoresRef.current.includes(ev.key)) return
+      if (!ev.test) addCapture({ at: Date.now(), text: ev.text, command: ev.command, seen: ev.seen, context })
       surface(ev)
     })
     const offClear = bridge.onClear(key => { if (promptRef.current?.key === key) setPrompt(null) })
@@ -223,9 +226,6 @@ export function ActionPromptCenter({ status }: { status: ConnectionStatus }) {
         {prompt.stillRepeating && (
           <div className="action-prompt-note">It came back after the last reply — that reply may not have been what it wanted.</div>
         )}
-        {prompt.overrode && (
-          <div className="action-prompt-note">You marked this line as not a prompt, but it keeps coming back faster.</div>
-        )}
 
         <input
           className="action-prompt-reply"
@@ -241,7 +241,7 @@ export function ActionPromptCenter({ status }: { status: ConnectionStatus }) {
 
         <div className="action-prompt-actions">
           <button className="login-btn-secondary" onClick={notAPrompt}
-                  data-tooltip="Stop showing this line (it will still show if it starts repeating faster)">
+                  data-tooltip="Never show this line again">
             Not a prompt
           </button>
           <span className="action-prompt-spacer" />

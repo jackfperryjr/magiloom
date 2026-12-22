@@ -15,7 +15,6 @@ export interface PromptCapture {
   text:     string
   command:  string
   seen:     number
-  overrode: boolean
   context:  string[]        // the lines leading up to it, oldest first
   outcome?: CaptureOutcome
   reply?:   string          // what was actually sent, when it differed from the prefill

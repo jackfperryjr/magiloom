@@ -6,8 +6,8 @@
  *      "say" phrases as a say command).
  *   2. The routine instruction-shaped lines real logs are full of — help hints,
  *      shop text, offers, login banners, speech — never open the modal.
- *   3. Repeats escalate, a reply that didn't satisfy the prompt is flagged, and an
- *      ignored line that starts speeding up is shown anyway.
+ *   3. Repeats escalate, a reply that didn't satisfy the prompt is flagged, and a
+ *      line marked Not a prompt never comes back, however fast it repeats.
  *
  * Run: npm run test:tools
  */
@@ -107,7 +107,7 @@ const eq = (name: string, got: unknown, want: unknown): void =>
   // A SEND gets through everything that holds other lines back.
   const t = new PromptTracker(new Set([promptKey(`[SEND] Are you there?`)]))
   const ev = t.observe(`[SEND] Are you there?`, 0, true, true)
-  check('SEND: shown despite ignore, login window and a recent command', ev?.urgent === true && ev.level === 3 && !ev.overrode)
+  check('SEND: shown despite Not a prompt, login window and a recent command', ev?.urgent === true && ev.level === 3)
   const r = new PromptTracker()
   r.setSelf('Refia')
   check('the tracker uses the character\'s name', r.observe(`A rabbit tells you, "Refia, jump for me!"`, 0)?.command === 'jump')
@@ -172,14 +172,15 @@ const eq = (name: string, got: unknown, want: unknown): void =>
   // Numbers and spacing don't make a different prompt.
   eq('key ignores numbers', promptKey('Type GO in 30 seconds'), promptKey('Type  GO in 12 seconds'))
 
-  // Player ignore list: quiet until it genuinely speeds up, and never for a response.
+  // Player's Not a prompt list: final. Never shown, however often or fast it repeats.
   const key = promptKey(prompt)
   const ig = new PromptTracker(new Set([key]))
-  check('ignored: first sighting quiet', ig.observe(prompt, 0) === null)
-  check('ignored: second sighting quiet', ig.observe(prompt, 60_000) === null)
-  check('ignored: third sighting quiet', ig.observe(prompt, 100_000) === null)
-  const o = ig.observe(prompt, 125_000)   // gaps 60s → 40s → 25s
-  check('ignored but clearly speeding up → shown anyway', !!o && o.overrode)
+  let igShown = 0
+  for (const t of [0, 60_000, 100_000, 125_000, 135_000, 140_000, 142_000, 143_000]) if (ig.observe(prompt, t)) igShown++
+  check('marked Not a prompt: never shown, even clearly speeding up', igShown === 0)
+  let flood = 0
+  for (let i = 0; i < 200; i++) if (ig.observe(prompt, 200_000 + i * 1500)) flood++
+  check('marked Not a prompt: never shown, even repeated hundreds of times', flood === 0)
 
   // The bug Jack hit: a script loop repeats on a steady beat. Ignored stays ignored.
   const loop = new PromptTracker(new Set([key]))

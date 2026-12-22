@@ -305,7 +305,7 @@ function ActionPromptSection({ actionPrompts, setActionPrompts }: {
             onChange={v => setActionPrompts(a => ({ ...a, discord: v }))} />
         </SettingRow>
       )}
-      <SettingRow label="Lines marked Not a prompt" hint="These stay quiet unless they start repeating faster.">
+      <SettingRow label="Lines marked Not a prompt" hint="These never open the window again, however often they repeat. Clear to start over.">
         <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
           <span className="settings-hint" style={{ margin: 0 }}>{ignored}</span>
           <button className="login-btn-secondary rule-import-btn" disabled={ignored === 0}
