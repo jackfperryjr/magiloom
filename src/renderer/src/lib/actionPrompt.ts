@@ -35,7 +35,7 @@ const SCRIPT_RE   = /^\s*(?:\[[\w/.-]+\]|DRC[A-Z]*:|---|>)/
 // fell into one of these families. Hints that follow your own command, shop and
 // item text, the login banner, and other players' offers. These never open the
 // window, even repeating faster and faster (a script stuck retrying STOW does
-// exactly that); only the player's own "Not a prompt" list gets that override.
+// exactly that). The player's own "Not a prompt" list is just as final.
 export const SEED_IGNORES: RegExp[] = [
   /\b[A-Z]{2,}(?: [A-Z]{2,})? (?:HELP|INFO)\b/,                 // "Type 'STOW HELP'", "EXP HELP", "MAIL INFO"
   /\bto wake up and start learning again, type:? AWAKEN/i,
@@ -238,7 +238,8 @@ function orderCommand(quote: string, self: string, speaker: string | null): stri
 
 // ── Staff messages ───────────────────────────────────────────────────────────────
 // A SEND, a message from the game's staff, always needs an answer: shown at the
-// top level whatever the ignore list, the login window or a recent command says.
+// top level whatever the "Not a prompt" list, the login window or a recent
+// command says. It is the one exception to that list being final.
 // Its exact form isn't known, so this is loose: "[SEND]…", "SEND[Name]…", or a
 // line opening with SEND.
 const URGENT_RE = /(?:^\s*\[?|\[)SEND\b/
@@ -279,8 +280,9 @@ export function matchPrompt(text: string, context = '', self = ''): PromptMatch 
 
 // ── Repeats and escalation ───────────────────────────────────────────────────────
 // A prompt nobody answers comes back, and comes back faster. Each sighting raises
-// the alert level; a line on the player's ignore list that starts doing that is shown anyway,
-// since one wrong "Not a prompt" click mustn't be able to hide the real thing.
+// the alert level. A line the player marked "Not a prompt" never comes back, however
+// often or fast it repeats: the player's call is final (Settings can clear the list).
+// Only a staff SEND gets past it.
 
 export const ESCALATE_MIN_SEEN = 4
 const HISTORY_WINDOW_MS = 30 * 60_000
@@ -295,7 +297,7 @@ export interface PromptState {
   command:   string
   seen:      number
   times:     number[]
-  ignored:   boolean   // matched a seed family or the player's ignore list
+  ignored:   boolean   // matched a seed family or the player's "Not a prompt" list
   sentAt?:   number
 }
 
@@ -307,7 +309,6 @@ export interface PromptEvent {
   level:    1 | 2 | 3
   firstAt:  number
   lastAt:   number
-  overrode: boolean   // shown despite an ignore, because it is escalating
   escalating: boolean // the last sightings came faster each time
   stillRepeating: boolean   // came back within the watch window after a reply was sent
   urgent:   boolean   // a staff message
@@ -362,8 +363,8 @@ export class PromptTracker {
    * Feed one game line. Returns an event when the modal should open or update;
    * null when the line isn't a prompt, or is a routine one that isn't escalating.
    * `quiet` (the login burst) records the sighting but only surfaces a prompt that
-   * is already escalating. `solicited` (a response to a command) never surfaces an
-   * ignored line, and otherwise needs escalation too.
+   * is already escalating. `solicited` (a response to a command) needs escalation
+   * too. A line on the player's "Not a prompt" list never surfaces, unless it's a SEND.
    */
   observe(text: string, now: number, quiet = false, solicited = false): PromptEvent | null {
     const prev = this.prev
@@ -383,12 +384,12 @@ export class PromptTracker {
     s.times.push(now)
     if (s.times.length > 20) s.times.shift()
     const seeded = isSeedIgnored(text)
-    s.ignored = seeded || this.ignores.has(m.key)
+    const marked = this.ignores.has(m.key)
+    s.ignored = seeded || marked
 
     const escalating = isEscalating(s.times)
     const urgent = !!m.urgent
-    if (!urgent && seeded) return null
-    if (!urgent && s.ignored && (solicited || !escalating)) return null
+    if (!urgent && (marked || seeded)) return null
     if (!urgent && (quiet || solicited) && !escalating) return null
 
     const stillRepeating = s.sentAt !== undefined && now - s.sentAt <= AFTER_SEND_WATCH_MS
@@ -396,7 +397,7 @@ export class PromptTracker {
       key: s.key, text: s.text, command: s.command, seen: s.seen,
       level: urgent || s.seen >= 3 ? 3 : s.seen === 2 ? 2 : 1,
       firstAt: s.times[0], lastAt: now,
-      overrode: s.ignored && !urgent, escalating, stillRepeating, urgent,
+      escalating, stillRepeating, urgent,
     }
   }
 
