@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useInviteOnly } from '../../hooks/useInviteOnly'
 import { InviteRequest } from './InviteRequest'
+import { useEscapeKey } from '../../hooks/useEscapeKey'
 
 // Magiloom account sign-in / create, as a modal — the same form the login screen
 // uses (MagiloomAccountScreen), surfaced from the in-game user menu so you can sign
@@ -11,6 +12,7 @@ export function AccountSignInModal({ onClose, onSignedIn }: {
   onSignedIn: (account: MagiloomAccount) => void
 }) {
   const [mode,     setMode]     = useState<'signin' | 'signup'>('signin')
+  useEscapeKey(onClose)
   const [email,    setEmail]    = useState('')
   const [password, setPassword] = useState('')
   const [error,    setError]    = useState('')
@@ -28,7 +30,7 @@ export function AccountSignInModal({ onClose, onSignedIn }: {
   }
 
   return (
-    <div className="modal-overlay" onClick={e => e.target === e.currentTarget && onClose()}>
+    <div className="modal-overlay" role="presentation" onClick={e => e.target === e.currentTarget && onClose()}>
       <div className="avatar-modal account-modal">
         <div className="avatar-modal-header">
           <span className="modal-title">{mode === 'signup' ? 'Create account' : 'Sign in to Magiloom'}</span>

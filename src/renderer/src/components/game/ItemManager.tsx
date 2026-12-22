@@ -14,6 +14,7 @@ import {
   sortItems, isInvSort, DEFAULT_SORT, NATURAL_DIR,
 } from '../../lib/inventory'
 import { actionsFor, destinationsFor, putIn } from '../../lib/inventoryCommands'
+import { useEscapeKey } from '../../hooks/useEscapeKey'
 
 /**
  * The interactive item manager: the character's whole item tree, navigable and
@@ -644,6 +645,7 @@ export function ItemManager({ onClose }: { onClose: () => void }) {
     title: 'Lantern — Items',
     onClose: () => setDetached(false),
   })
+  useEscapeKey(onClose, !detached)
 
   const body = (
     <ItemManagerBody
@@ -659,6 +661,7 @@ export function ItemManager({ onClose }: { onClose: () => void }) {
   return createPortal(
     <div
       className="inv-mgr-backdrop"
+      role="presentation"
       onClick={e => { if (e.target === e.currentTarget) onClose() }}
     >
       <div className="inv-mgr-modal">{body}</div>

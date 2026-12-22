@@ -1,6 +1,7 @@
 import { useAtom } from 'jotai'
 import { linkModeAtom, broadcastReceiveAtom } from '../../store/game'
 import { IconBroadcast } from './Icons'
+import { useEscapeKey } from '../../hooks/useEscapeKey'
 
 // Multi-boxing ("link") control. Both settings are per-WINDOW (each character is
 // a separate process), so they persist in localStorage via their atoms — no
@@ -8,10 +9,11 @@ import { IconBroadcast } from './Icons'
 // broadcast-bus.ts (main) for the cross-process delivery.
 export function BroadcastModal({ charName, onClose }: { charName: string; onClose: () => void }) {
   const [linkMode, setLinkMode] = useAtom(linkModeAtom)
+  useEscapeKey(onClose)
   const [receive,  setReceive]  = useAtom(broadcastReceiveAtom)
 
   return (
-    <div className="modal-overlay modal-overlay-popover" onClick={e => e.target === e.currentTarget && onClose()}>
+    <div className="modal-overlay modal-overlay-popover" role="presentation" onClick={e => e.target === e.currentTarget && onClose()}>
       <div className="broadcast-modal">
         <div className="broadcast-modal-header">
           <span className={'broadcast-modal-icon' + (linkMode ? ' live' : '')}>

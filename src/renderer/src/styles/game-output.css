@@ -277,3 +277,12 @@
    is too narrow to fit them (no horizontal scrollbar). */
 .preset-mono      { white-space: pre-wrap; overflow-wrap: anywhere; font-family: var(--font-game); }
 .text-bold        { color: var(--color-bold); }
+
+/* A clickable picture (LOOK portrait, artwork thumbnail): a real button around the
+   image, with no box of its own, so it is focusable and Enter opens it. */
+.img-btn {
+  flex: none; display: block;
+  margin: 0; padding: 0; border: 0; background: none;
+  border-radius: 8px; line-height: 0; cursor: zoom-in;
+}
+.img-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }

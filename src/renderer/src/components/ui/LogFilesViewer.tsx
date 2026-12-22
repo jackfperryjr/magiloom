@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback } from 'react'
 import { Tooltip } from './Tooltip'
 import { SettingRow, Toggle } from './settings/Field'
 import { RetentionNotice, useTierLimits } from './RetentionNotice'
+import { onActivateKey } from '../../lib/a11y'
 
 // Game-output logs, embedded in Settings → Lich beside the setups/scripts editor.
 // Logging is per character (the toggle here writes CharSettings.logging), and the
@@ -109,7 +110,8 @@ export function LogFilesViewer({ charName = '', logging, setLogging }: LogFilesV
             {shown.length === 0 && <div className="lf-none">— none —</div>}
             {shown.map(f => (
               <div key={f.name} className={'lf-item' + (selected === f.name ? ' active' : '')}>
-                <span className="lf-item-name" onClick={() => void open(f.name)}>
+                <span className="lf-item-name" role="button" tabIndex={0} onClick={() => void open(f.name)}
+                  onKeyDown={onActivateKey(() => void open(f.name))}>
                   {mine && slug ? f.day : f.name} <span className="lf-log-size">{fmtSize(f.size)}</span>
                 </span>
                 {confirmDelete === f.name ? (

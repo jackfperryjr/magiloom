@@ -16,6 +16,8 @@ import {
 import { convLinesAtom } from '../../store/game'
 import { totalUnreadAtom, contactRequestsAtom, messagingAvailable } from '../../store/messaging'
 import { useIsMobile } from '../../hooks/useIsMobile'
+import { useEscapeKey } from '../../hooks/useEscapeKey'
+import { onActivateKey } from '../../lib/a11y'
 
 export type PanelId = 'room' | 'map' | 'sky' | 'body' | 'experience' | 'spells' | 'conversation' | 'thoughts' | 'messages' | 'inventory' | 'wealth' | 'combat' | 'atmo' | 'deaths' | 'connections' | 'scripts'
 
@@ -46,6 +48,11 @@ const DEFAULT_PANELS: PanelConfig[] = [
   { id: 'connections',  label: 'Connections',   visible: false },
   { id: 'scripts',      label: 'Scripts',       visible: false },
 ]
+
+/** A panel's display name, for places outside the sidebar (crash fallbacks). */
+export function panelLabel(id: PanelId): string {
+  return DEFAULT_PANELS.find(p => p.id === id)?.label ?? id
+}
 
 /**
  * What a panel pops out as when it isn't simply itself — the map's is the whole world
@@ -172,6 +179,7 @@ function Panel({
 }) {
   const [collapsed, setCollapsed] = useState(false)
   const [ctxMenu,   setCtxMenu]   = useState<{ x: number; y: number } | null>(null)
+  useEscapeKey(() => setCtxMenu(null), !!ctxMenu)
   const bodyRef = useRef<HTMLDivElement>(null)
 
   const dragMode   = useRef<'top' | 'bottom' | null>(null)
@@ -234,8 +242,11 @@ function Panel({
       onDrop={drag && (e => { if (!isReorderDrag(e)) return; e.preventDefault(); drag.onDrop() })}
     >
       {onResizeTop && (
+        // A mouse-only affordance (the panel's height has no keyboard control), so
+        // it's hidden from assistive tech rather than announced as something it isn't.
         <div
           className="panel-resize-handle panel-resize-handle-top"
+          aria-hidden="true"
           onMouseDown={e => beginDrag('top', e)}
           data-tooltip="Drag to resize"
         />
@@ -276,9 +287,11 @@ function Panel({
       </div>
       {ctxMenu && (
         <>
-          <div className="panel-ctx-backdrop" onClick={() => setCtxMenu(null)} />
-          <div className="panel-ctx-menu" style={{ top: ctxMenu.y, left: ctxMenu.x }}>
-            <div className="panel-ctx-item" onClick={() => { onClear?.(); setCtxMenu(null) }}>Clear</div>
+          <div className="panel-ctx-backdrop" role="presentation" onClick={() => setCtxMenu(null)} />
+          <div className="panel-ctx-menu" role="menu" style={{ top: ctxMenu.y, left: ctxMenu.x }}>
+            <div className="panel-ctx-item" role="menuitem" tabIndex={0}
+              onClick={() => { onClear?.(); setCtxMenu(null) }}
+              onKeyDown={onActivateKey(() => { onClear?.(); setCtxMenu(null) })}>Clear</div>
           </div>
         </>
       )}
@@ -301,6 +314,7 @@ function Panel({
           </div>
           <div
             className="panel-resize-handle"
+            aria-hidden="true"
             onMouseDown={e => beginDrag('bottom', e)}
             data-tooltip="Drag to resize"
           />
@@ -486,6 +500,7 @@ function PanelManager({
 }) {
   const popupRef = useRef<HTMLDivElement>(null)
   const [pos, setPos] = useState<{ top: number; right: number } | null>(null)
+  useEscapeKey(onClose)
   // Position it left of the add button, opening upward by default (the button sits at
   // the bottom of the rail). But the menu lists ALL panels at a fixed height, so with
   // a short rail the button is high and opening straight up would clip off the top —
@@ -506,7 +521,7 @@ function PanelManager({
 
   return (
     <>
-      <div className="panel-manager-backdrop" onClick={onClose} />
+      <div className="panel-manager-backdrop" role="presentation" onClick={onClose} />
       <div
         ref={popupRef}
         className="panel-manager-popup"
@@ -693,6 +708,7 @@ export function PanelSidebar({ renderPanel, renderPopout, getClearFn, sidebarWid
     scrollRef.current?.querySelector(`[data-panel-id="${id}"]`)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
   }, [isMobile])
   const mobileCfg = mobilePanel ? visible.find(p => p.id === mobilePanel) : undefined
+  useEscapeKey(() => setMobilePanel(null), !!mobileCfg)
 
   return (
     <div className="panel-sidebar-wrap" style={sidebarWidth && !isMobile ? { width: sidebarWidth, flex: 'none' } : {}}>
@@ -768,7 +784,7 @@ export function PanelSidebar({ renderPanel, renderPopout, getClearFn, sidebarWid
         </PanelWindow>
       ))}
       {mobileCfg && (
-        <div className="panel-mobile-overlay" onClick={e => e.target === e.currentTarget && setMobilePanel(null)}>
+        <div className="panel-mobile-overlay" role="presentation" onClick={e => e.target === e.currentTarget && setMobilePanel(null)}>
           <div className="panel-mobile-sheet">
             <div className="panel-mobile-head">
               <span className="panel-title">{mobileCfg.label}</span>

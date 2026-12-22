@@ -28,6 +28,7 @@ import { useIsMobile } from '../../hooks/useIsMobile'
 import {
   TABS, searchSettings, entryTitle, entryPath, type TabId, type SettingEntry,
 } from '../../lib/settingsIndex'
+import { useEscapeKey } from '../../hooks/useEscapeKey'
 
 interface SettingsModalProps {
   charName?: string
@@ -350,13 +351,14 @@ export function SettingsModal({ charName = '', onClose }: SettingsModalProps) {
 
   // Dismiss without saving — undo any live theme preview first
   const handleCancel = () => { applyTheme(original.theme, original.mode); onClose() }
+  useEscapeKey(handleCancel)
 
   const versionLabel = !version || version === '0.0.0' ? 'dev' : `v${version}`
   const tabLabel = tabs.find(t => t.id === tab)?.label ?? 'Settings'
 
   return (
-    <div className="modal-overlay" onClick={e => e.target === e.currentTarget && handleCancel()}>
-      <div className="modal-card settings-modal" onClick={e => e.stopPropagation()}>
+    <div className="modal-overlay" role="presentation" onClick={e => e.target === e.currentTarget && handleCancel()}>
+      <div className="modal-card settings-modal" role="dialog" aria-modal="true" aria-label="Settings">
         <div className="modal-header">
           {isMobile && !atMenu && (
             <button

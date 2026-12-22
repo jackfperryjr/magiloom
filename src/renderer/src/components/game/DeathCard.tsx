@@ -59,6 +59,9 @@ export function DeathCard(): React.JSX.Element | null {
   if (!card) return null
   const src = deathArt(card)
   return (
+    // Click-to-dismiss is a mouse shortcut: Escape (above) dismisses it from the
+    // keyboard and it hides itself after a while, so it stays a plain status.
+    // eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-noninteractive-element-interactions
     <div className={`death-card death-card-${card}`} role="status" onClick={() => setCard(null)}>
       {src && <img className="death-card-img" src={src} alt="" draggable={false} />}
       <div className="death-card-text">

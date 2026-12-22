@@ -200,10 +200,11 @@ export function CommandInput({ onSend, onEcho, functionKeys = {}, status, leadin
               ))}
             </div>
           )}
-          <div className="cmd-suggest">
+          <div className="cmd-suggest" role="listbox" aria-label="Command suggestions">
             {suggestions.map((s, i) => (
               <div
                 key={s.text}
+                role="option" aria-selected={i === sel} tabIndex={-1}
                 className={'cmd-suggest-item' + (i === sel ? ' active' : '')}
                 onMouseDown={e => { e.preventDefault(); submit(s.text); inputRef.current?.focus() }}
                 // mousemove (not mouseenter) so a popup opening under a resting

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { useAtomValue } from 'jotai'
 import { activeSpellAtom, castTimeAtom, tickAtom } from '../../store/game'
 import { useIsMobile } from '../../hooks/useIsMobile'
+import { onActivateKey } from '../../lib/a11y'
 
 /** True while a spell is prepared (DR sends "None" once it's cast or released). */
 export const isPreparing = (name: string): boolean => !!name && name !== 'None'
@@ -40,7 +41,9 @@ export function SpellPrepBadge() {
     <span
       className={cls}
       data-tooltip={isMobile ? undefined : tooltip}
+      role={isMobile ? 'button' : undefined} tabIndex={isMobile ? 0 : undefined}
       onClick={isMobile ? () => setPeek(p => !p) : undefined}
+      onKeyDown={isMobile ? onActivateKey(() => setPeek(p => !p)) : undefined}
     >
       <span className="command-prep-label">
         {isMobile && !peek ? '✦' : name} {status}

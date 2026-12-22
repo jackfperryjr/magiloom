@@ -290,7 +290,7 @@ export function HoldingsWindow({ charName, onClose }: { charName: string; onClos
   if (detached) return host ? createPortal(body, host) : null
 
   return createPortal(
-    <div className="inv-mgr-backdrop" onClick={e => { if (e.target === e.currentTarget) onClose() }}>
+    <div className="inv-mgr-backdrop" role="presentation" onClick={e => { if (e.target === e.currentTarget) onClose() }}>
       <div className="inv-mgr-modal hold-modal">{body}</div>
     </div>,
     document.body,

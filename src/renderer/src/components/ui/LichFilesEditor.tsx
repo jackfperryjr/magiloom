@@ -5,6 +5,7 @@ import { PopoutButton } from './PopoutButton'
 import { useScriptPopout } from './ScriptPopouts'
 import { useIsMobile } from '../../hooks/useIsMobile'
 import { isSyncedPath } from '../../lib/profileSyncWorkflow'
+import { onActivateKey } from '../../lib/a11y'
 
 // Editor for a user's Lich profiles (<Char>-setup.yaml) and custom scripts (.lic),
 // embedded in Settings → Lich. Backed by the path-jailed dr.lich.* file API — on
@@ -160,7 +161,8 @@ export function LichFilesEditor({ charName }: { charName?: string }) {
           const rel = `${f.dir}/${f.name}`
           return (
             <div key={rel} className={'lf-item' + (selected === rel ? ' active' : '')}>
-              <span className="lf-item-name" onClick={() => void open(rel)}>{f.name}</span>
+              <span className="lf-item-name" role="button" tabIndex={0} onClick={() => void open(rel)}
+                  onKeyDown={onActivateKey(() => void open(rel))}>{f.name}</span>
               {isSynced(rel) ? (
                 <Tooltip text="Synced from GitHub — edit it in your repo">
                   <span className="lf-synced-badge">GitHub</span>
