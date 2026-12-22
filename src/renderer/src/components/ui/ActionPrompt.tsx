@@ -206,7 +206,7 @@ export function ActionPromptCenter({ status }: { status: ConnectionStatus }) {
   const span = Math.round((prompt.lastAt - prompt.firstAt) / 1000)
   const spanText = span >= 120 ? `${Math.round(span / 60)}m` : `${span}s`
   return (
-    <div className="modal-overlay action-prompt-overlay"
+    <div className="modal-overlay action-prompt-overlay" role="presentation"
          onKeyDown={e => { if (e.key === 'Escape') { e.stopPropagation(); dismiss() } }}>
       <div className={`action-prompt level-${prompt.level}`} role="alertdialog" aria-labelledby="action-prompt-title">
         <div className="action-prompt-header">

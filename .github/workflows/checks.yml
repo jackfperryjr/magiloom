@@ -48,3 +48,6 @@ jobs:
 
       - name: Tests
         run: npm run test:tools
+
+      - name: Component tests
+        run: npm run test:ui

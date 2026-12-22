@@ -4,6 +4,7 @@ import { indicatorsAtom } from '../../store/game'
 import type { ConnectionStatus } from '../../store/game'
 import { PostureSprite, PostureFrame, CONDITIONS, currentPosture } from './StatusIcons'
 import { useIsMobile } from '../../hooks/useIsMobile'
+import { useEscapeKey } from '../../hooks/useEscapeKey'
 
 // ── Status panel (posture + condition icons, beside the command line) ─────────
 // A posture stick-figure that changes with your body position, plus one icon per
@@ -26,6 +27,7 @@ export function StatusPanel({ status }: { status: ConnectionStatus }) {
   const indicators = useAtomValue(indicatorsAtom)
   const isMobile = useIsMobile()
   const [showConds, setShowConds] = useState(false)
+  useEscapeKey(() => setShowConds(false), showConds)
   const stale = status !== 'connected'
   if (stale && Object.keys(indicators).length === 0) return null
   const when = stale ? ' when you disconnected' : ''
@@ -67,7 +69,7 @@ export function StatusPanel({ status }: { status: ConnectionStatus }) {
         })}
       </span>
       {isMobile && showConds && <>
-        <div className="status-pop-backdrop" onClick={() => setShowConds(false)} />
+        <div className="status-pop-backdrop" role="presentation" onClick={() => setShowConds(false)} />
         <div className="status-pop">
           <span className="status-pop-posture"><PostureFrame posture={posture} /> {cap(posture)}</span>
           {stale && <span className="status-pop-stale">As of when you disconnected</span>}

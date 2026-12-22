@@ -22,6 +22,7 @@ import {
 import { Tooltip } from '../ui/Tooltip'
 import { BroadcastModal } from '../ui/BroadcastModal'
 import { AccountSignInModal } from '../ui/AccountSignInModal'
+import { useEscapeKey } from '../../hooks/useEscapeKey'
 
 // ── Character bar (bottom-left identity + user menu) ──────────────────────────
 // Read a picked File into a data URL (raw — cropping happens live in the modal).
@@ -204,11 +205,12 @@ function CharacterMenu({
   themeMode:     ThemeToggle
 }) {
   const run = (fn: () => void) => () => { onClose(); fn() }
+  useEscapeKey(onClose)
   // PROFILE may not name the guild for yourself; INFO always does.
   const selfGuild = useAtomValue(selfGuildAtom)
   return (
     <>
-      <div className="char-menu-backdrop" onClick={onClose} />
+      <div className="char-menu-backdrop" role="presentation" onClick={onClose} />
       <div className="char-menu">
         <div className="char-menu-head">
           <Tooltip text="Change avatar">
@@ -434,6 +436,7 @@ export function CharacterBar({
   }
 
   const closeAvatar = () => { setAvatarDraft(null); setCropSrc(null); setShowAvatar(false) }
+  useEscapeKey(closeAvatar, showAvatar)
 
   const onSaveAvatar = async () => {
     if (!charName || (!avatarDraft && !cropSrc)) { closeAvatar(); return }
@@ -559,7 +562,7 @@ export function CharacterBar({
         />
       )}
       {showAvatar && (
-        <div className="modal-overlay" onClick={e => e.target === e.currentTarget && closeAvatar()}>
+        <div className="modal-overlay" role="presentation" onClick={e => e.target === e.currentTarget && closeAvatar()}>
           <div className="avatar-modal">
             <div className="avatar-modal-header">
               <span className="modal-title">{charName || 'Avatar'}</span>

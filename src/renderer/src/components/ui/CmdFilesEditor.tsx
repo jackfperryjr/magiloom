@@ -4,6 +4,7 @@ import { CodeEditor } from './CodeEditor'
 import { PopoutButton } from './PopoutButton'
 import { useScriptPopout } from './ScriptPopouts'
 import { useIsMobile } from '../../hooks/useIsMobile'
+import { onActivateKey } from '../../lib/a11y'
 
 // Editor for the user's native Genie/Wizard `.cmd` scripts, embedded in
 // Settings → Scripts. Backed by the dr.script.* file API, which is confined to the
@@ -129,7 +130,8 @@ export function CmdFilesEditor() {
             {files.length === 0 && !creating && <div className="lf-none">— none —</div>}
             {files.map(name => (
               <div key={name} className={'lf-item' + (selected === name ? ' active' : '')}>
-                <span className="lf-item-name" onClick={() => void open(name)}>{name}.cmd</span>
+                <span className="lf-item-name" role="button" tabIndex={0} onClick={() => void open(name)}
+                  onKeyDown={onActivateKey(() => void open(name))}>{name}.cmd</span>
                 {confirmDelete === name ? (
                   <span className="lf-confirm">
                     <button className="lf-mini lf-danger" onClick={() => void remove(name)}>Delete</button>

@@ -1,18 +1,17 @@
 import { atom } from 'jotai'
 import type { Getter, Setter } from 'jotai'
-import { classifyRoom, localeFromCode } from '../lib/roomLocale'
-import { ambienceFromCode } from '../lib/roomAmbient'
-import { currentNodeAtom } from './map'
-import type { GameEvent, LinkSpan, TextStyle, VitalField, StreamId } from '../lib/sge-parser'
+import type { GameEvent, LinkSpan, TextStyle, StreamId } from '../lib/sge-parser'
 import {
-  parseExpSkills, parseRestedExp, parseCircle, parseOverallMind, fractionalRank, hasFieldExp,
+  parseExpSkills, parseRestedExp, parseCircle, parseOverallMind, hasFieldExp,
 } from '../lib/exp-parser'
 import { isAtmospheric } from '../lib/atmospherics'
 import { strikeIntensity } from '../lib/combatStrike'
-import { correctionFromTimeLine, computeSky, isTimeReportLine, resetTimeCalibration, type SkyState } from '../lib/elanthianTime'
+import { correctionFromTimeLine, isTimeReportLine, resetTimeCalibration } from '../lib/elanthianTime'
 import { guildFromInfoLine, DEPART_RE } from '../lib/artKeys'
-import { weatherFromLine, weatherFromReportLine, isWeatherHeaderLine, regionFromLine, CLEAR, type WeatherState, type WeatherRegion } from '../lib/weather'
-import { computeMoonPositions, correctionFromMoonLine, type MoonCorrections, type MoonPosition } from '../lib/moons'
+import {
+  weatherFromLine, weatherFromReportLine, isWeatherHeaderLine, regionFromLine, CLEAR,
+} from '../lib/weather'
+import { correctionFromMoonLine } from '../lib/moons'
 import { applyGagSub as applyGagSubRules, type TextRule } from '../lib/rules'
 import { parseLichList, type LichScript } from '../lib/quickActions'
 import { SilentReport } from '../lib/silentReport'
@@ -20,57 +19,38 @@ import { HoldingsReader } from '../lib/holdings'
 import { holdingsCaptureAtom } from './holdings'
 import { ServerClock } from '../lib/serverClock'
 import { parseActiveSpellLine, type ActiveSpell } from '../lib/activeSpells'
-import { WealthReader, mergeWealth, type WealthReport } from '../lib/wealth'
-import type { AvatarCrop } from '../lib/avatar'
-import {
-  injuriesFromImages, injuriesFromTouch, injuryModeCommand, isHealthy,
-  DEFAULT_INJURY_MODE, type Injuries,
-} from '../lib/injuries'
+import { WealthReader, mergeWealth } from '../lib/wealth'
+import { injuriesFromImages, injuriesFromTouch, isHealthy } from '../lib/injuries'
 import { receiveInvEnvelopeAtom, clearInventoryAtom } from './inventory'
-import { DEFAULT_APPEARANCE, type CharAppearance } from '../lib/charSettings'
 import { CardTracker, type CardKind } from '../lib/outputCards'
 import type { DropCause } from '../lib/disconnect'
 import { lookCharacterName, selfLookName } from '../lib/lookName'
+import { disabledClassesAtom } from './session'
+import {
+  vitalsAtom, vitalsSeenAtom, bodyInjuriesAtom, patientBodyAtom, bodySubjectAtom,
+  injuryPendingAtom, injuryDialogSubject, handsAtom, handContent, indicatorsAtom,
+  presenceModeAtom, selfNameAtom, aiAvatarsAtom, type ProfileInfo, profilesAtom,
+  selfGuildAtom, departTypedAtAtom, activeSpellAtom, ROISAEN_MS, activeSpellsAtom,
+  wealthAtom,
+} from './character'
+import {
+  roomAtom, promptCountAtom, inventoryLinesAtom, weatherAtom, serverWeatherSeenAtom,
+  weatherRegionAtom, skyCorrectionAtom, skyAtom, moonCorrectionsAtom,
+} from './world'
+import { roundtimeAtom, castTimeAtom, combatHeatRawAtom, bumpHeat, strikeFlashAtom } from './combat'
+import { type ExpSkill, emptyExp, expAtom, withBaseline, clearSkillExp, EXP_DRAIN_RE } from './exp'
 
 export type { StreamId }
 
-// ── Connection ────────────────────────────────────────────────────────────────
-export type ConnectionStatus = 'disconnected' | 'connecting' | 'connected' | 'error'
-export const connectionStatusAtom = atom<ConnectionStatus>('disconnected')
+// Domain state lives in its own modules; this file keeps the output buffers, the
+// multi-line capture state and the game-event dispatcher that writes all of it.
+// Everything stays importable from here.
+export * from './session'
+export * from './character'
+export * from './world'
+export * from './combat'
+export * from './exp'
 
-// ── Multi-boxing / broadcast ("link") ──────────────────────────────────────────
-// Both settings are per-WINDOW (each character runs as its own process), so they
-// persist in localStorage (per-instance Chromium session dir) rather than the
-// shared settings.json. linkMode: mirror everything I type to my other windows.
-// broadcastReceive: let my other windows' broadcasts run in this one.
-const LS_LINK = 'magiloom-link-mode'
-const LS_RECV = 'magiloom-broadcast-receive'
-const _lsBool = (k: string) => { try { return localStorage.getItem(k) === '1' } catch { return false } }
-const _lsSet  = (k: string, v: boolean) => { try { localStorage.setItem(k, v ? '1' : '0') } catch { /* ignore */ } }
-
-const _linkMode = atom<boolean>(_lsBool(LS_LINK))
-export const linkModeAtom = atom(
-  get => get(_linkMode),
-  (_get, set, v: boolean) => { set(_linkMode, v); _lsSet(LS_LINK, v) },
-)
-const _broadcastReceive = atom<boolean>(_lsBool(LS_RECV))
-export const broadcastReceiveAtom = atom(
-  get => get(_broadcastReceive),
-  (_get, set, v: boolean) => { set(_broadcastReceive, v); _lsSet(LS_RECV, v) },
-)
-
-// ── Automation classes (Genie-style on/off groups) ──────────────────────────────
-// Per-character map of className → enabled. A class absent from the map (or true)
-// is ON; only an explicit `false` disables its aliases/triggers/highlights. The
-// loader (App) seeds this from charSettings; the `#class` command and the class
-// toggle UI update it (and persist to charSettings.classes).
-export const classStatesAtom = atom<Record<string, boolean>>({})
-// The disabled subset, as a Set for cheap membership tests in the matchers.
-export const disabledClassesAtom = atom(get => {
-  const s = new Set<string>()
-  for (const [k, v] of Object.entries(get(classStatesAtom))) if (v === false) s.add(k)
-  return s
-})
 
 // ── Output lines ──────────────────────────────────────────────────────────────
 export interface OutputLine {
@@ -233,93 +213,18 @@ export const appendLogonAtom = atom(null, (get, set, e: { text: string; kind: 'o
   set(logonLinesAtom, [...get(logonLinesAtom).slice(-199), { id: lineId++, text: e.text, timestamp: Date.now(), kind: e.kind }])
 })
 
-// ── Vitals ────────────────────────────────────────────────────────────────────
-export interface VitalState { value: number; max: number }
-
-export const vitalsAtom = atom<Record<VitalField, VitalState>>({
-  health:  { value: 100, max: 100 },
-  mana:    { value: 100, max: 100 },
-  stamina: { value: 100, max: 100 },
-  spirit:  { value: 100, max: 100 },
-})
 
 // Whether a real health reading has arrived for this session. The values above are a
 // placeholder, not a measurement, so the first push must not be diffed against them
 // as if it were a hit (see the 'vitals' case in dispatch).
 let _healthSeen = false
-// The same fact for the UI: the HUD keeps its bars up after a disconnect, but only if
-// they ever showed a real reading — a window that never connected has nothing to keep.
-export const vitalsSeenAtom = atom(false)
 
-// ── Body injuries ───────────────────────────────────────────────────────────
-// The logged-in character's wounds/scars per body location, fed by DR's
-// `<dialogData id='injuries'>` snapshots (see lib/injuries.ts). Always reflects
-// the current character; drives the Body panel's default "Character" view.
-export const bodyInjuriesAtom = atom<Injuries>({})
-
-// A perceived patient's body (empath "Patient" view). Empaths can perceive
-// another player's health; that data has no dialogData feed we can rely on, so
-// this is populated best-effort / for preview (a sample or a future PERCEIVE
-// parse) and keyed by the patient's name. `null` = no patient loaded.
-export interface PatientBody { name: string; injuries: Injuries }
-export const patientBodyAtom = atom<PatientBody | null>(null)
-
-// Which body the Body panel/overlay is showing. Shared so the panel and its
-// pop-out overlay stay on the same subject. 'patient' is the empath view.
-export type BodySubject = 'character' | 'patient'
-export const bodySubjectAtom = atom<BodySubject>('character')
-
-// Which injury view the game is reporting (see INJURY_MODE_LABEL). The window
-// only ever shows one layer at a time, so switching this re-requests the feed —
-// it's a live query, not a display filter. Seeded from settings on load and
-// written through on change; also re-sent on connect (see useGameConnection).
-export const injuryModeAtom = atom<number>(DEFAULT_INJURY_MODE)
-
-// True between asking for a view and the game answering. Without it an empty
-// figure would read as "Unharmed" during the round trip, which is a lie.
-export const injuryPendingAtom = atom<boolean>(false)
-let _injuryPendingTimer = 0
-
-export const setInjuryModeAtom = atom(null, (get, set, mode: number) => {
-  if (mode === get(injuryModeAtom)) return
-  set(injuryModeAtom, mode)
-  window.dr?.settings?.patch?.({ injuryMode: mode })
-  // The previous view's snapshot describes a different layer/kind, so drop it
-  // rather than show stale wounds under the new heading until the reply lands.
-  set(bodyInjuriesAtom, {})
-  if (get(connectionStatusAtom) !== 'connected') return
-  window.dr.game.send(injuryModeCommand(mode))
-  set(injuryPendingAtom, true)
-  // Give up waiting eventually: with nothing to report the game sends nothing,
-  // and an empty view is then the honest answer.
-  window.clearTimeout(_injuryPendingTimer)
-  _injuryPendingTimer = window.setTimeout(() => set(injuryPendingAtom, false), 3000)
-})
-
-// Render the figure as a text list instead (accessibility, and small panels).
-export const bodyTextModeAtom = atom<boolean>(false)
-export const setBodyTextModeAtom = atom(null, (_get, set, on: boolean) => {
-  set(bodyTextModeAtom, on)
-  window.dr?.settings?.patch?.({ bodyTextMode: on })
-})
 
 // TOUCH capture: after an empath sends `touch <patient>`, we buffer the response
 // lines (a health assessment) until the next prompt, parse them into the
 // patient's wounds (injuriesFromTouch), and show them on the Patient view. The
 // diagnostic link expires, so the panel offers a Refresh (re-touch) that re-arms
 // this. The response still echoes to the main output (not suppressed).
-// Whose body an injuries window describes. The plain `injuries` window is the
-// logged-in character (→ null); DR also pushes windows about other people, whose
-// id carries a suffix ("injuriesMelete") and whose title usually names them
-// ("Melete's Injuries"). Prefer the title — it's the human-readable one — and fall
-// back to the id suffix. Returns null for our own window.
-export function injuryDialogSubject(dialogId: string, title = ''): string | null {
-  const suffix = dialogId.trim().replace(/^injuries/i, '').replace(/[^A-Za-z]/g, '')
-  if (!suffix) return null
-  const fromTitle = title.match(/([A-Z][a-z]+)(?:'s)?\s+injur/i)?.[1]
-  const name = fromTitle || suffix
-  return name.charAt(0).toUpperCase() + name.slice(1)
-}
 
 let _touchName: string | null = null
 let _touchBuf: string[] = []
@@ -333,94 +238,7 @@ export const beginTouchCaptureAtom = atom(null, (get, set, name: string) => {
   set(bodySubjectAtom, 'patient')
 })
 
-// ── Room ──────────────────────────────────────────────────────────────────────
-// `uid` is the native DR room id from <nav rm='NNNN'/>. Empty when the room has
-// no id, or when Lich predates 5.20.0 / we're connected directly — the automapper
-// falls back to scraping the title tag in that case.
-export interface RoomState { name: string; uid: string; description: string; exits: string[]; objs: string; players: string[]; playerNames: string[] }
-export const roomAtom = atom<RoomState>({ name: '', uid: '', description: '', exits: [], objs: '', players: [], playerNames: [] })
 
-// Coarse locale of the current room (cave / forest / tavern / …). Drives the ambient
-// room-tint overlay; recomputes whenever the room changes.
-//
-// The BAKED value wins wherever the shipped map has the room. The live classifier
-// only ever sees one room, and over the shipped corpus that produced 5,121 pairs of
-// connected same-title rooms that classified differently — a tint that flickered as
-// you walked a street. The bake sees the graph and smooths those runs to one locale
-// (see scripts/build-rooms.js). Live classification stays the fallback for rooms the
-// crawl never recorded, where a flicker is still better than no tint at all.
-export const roomLocaleAtom = atom(get => {
-  const baked = get(currentNodeAtom)?.locale
-  if (baked) return localeFromCode(baked)
-  const r = get(roomAtom)
-  return classifyRoom(r.name, r.description)
-})
-
-// The room's ambient EFFECT (embers at a forge, underwater in a sunken ship), a
-// different axis from its locale colour — see lib/roomAmbient. Rare by design: ~2%
-// of rooms have one. Baked-only, deliberately. These effects are far more assertive
-// than a tint, so a live keyword guess putting drifting embers in the wrong room is
-// worth avoiding at the cost of missing unmapped ones.
-export const roomAmbienceAtom = atom(get => ambienceFromCode(get(currentNodeAtom)?.ambience))
-
-// Incremented on every server prompt (end of a command response). The automapper
-// watches this to know when the current room is fully populated so it can fold it
-// into the map — a prompt marks the room name/desc/exits as all having landed.
-export const promptCountAtom = atom<number>(0)
-
-// ── Inventory ─────────────────────────────────────────────────────────────────
-export const inventoryLinesAtom = atom<string[]>([])
-
-// ── Hands ────────────────────────────────────────────────────────────────────
-// '' means the hand is empty — see handContent().
-export const handsAtom = atom<{ left: string; right: string }>({ left: '', right: '' })
-
-/** What the game reports for a hand, with its "Empty" placeholder reduced to ''. */
-export const handContent = (text: string): string => {
-  const trimmed = text.trim()
-  return /^empty$/i.test(trimmed) ? '' : trimmed
-}
-
-// ── Indicators ────────────────────────────────────────────────────────────────
-export const indicatorsAtom = atom<Record<string, boolean>>({})
-
-// ── Appearance (theme / font / density) ───────────────────────────────────────
-// The character's applied appearance, mirrored here so the character bar's
-// light/dark toggle and the Settings modal are looking at the same value. The
-// FILE (settings.json, per character) stays the source of truth — this is the
-// live copy, written wherever an appearance is applied.
-export const appearanceAtom = atom<CharAppearance>(DEFAULT_APPEARANCE)
-
-// ── Presence (avatar status; shared so notifications can honor Do Not Disturb) ──
-export type PresenceMode = 'online' | 'idle' | 'dnd'
-export const presenceModeAtom = atom<PresenceMode>('online')
-// Auto-idle flag (no keyboard/pointer activity for a while). Driven by the single
-// useAutoIdle instance in the character bar and read by both the avatar status dot
-// and Loomy's idle lantern-raise, so the two stay in lockstep.
-export const autoIdleAtom = atom(false)
-
-// ── Avatars ─────────────────────────────────────────────────────────────────
-// Local self-uploads, keyed by lowercased character name (mirrors settings.json
-// `avatars`). Shared so the character bar and the conversation panel resolve
-// from one source. selfNameAtom is the logged-in character, so "You" speech
-// resolves to their avatar. See lib/avatar.ts for the resolution precedence.
-export const avatarsAtom  = atom<Record<string, string>>({})
-export const selfNameAtom = atom<string>('')
-
-// Per-character crop (pan/zoom) for the avatar circle. The stored image is the
-// full original; this positions the circular window over it. Keyed by lowercased
-// character name, mirrors settings.avatarCrops. See lib/avatar.ts AvatarCrop.
-export const avatarCropsAtom = atom<Record<string, AvatarCrop>>({})
-
-// Server-backed custom avatars fetched by name (data URLs), keyed by lowercased
-// name. A `null` value is a negative cache: "no custom image, use the identicon."
-// Undefined means "not fetched yet". Populated by useEnsureAvatars.
-export const serverAvatarsAtom = atom<Record<string, string | null>>({})
-
-// AI-generated LOOK portraits (data URLs), keyed by lowercased character name.
-// `null` = generation attempted and unavailable. Ranks below a real bucket image
-// (see LookCard) so an uploaded/shared avatar always overrides the generated one.
-export const aiAvatarsAtom = atom<Record<string, string | null>>({})
 
 // ── Verbs (command autocomplete) ───────────────────────────────────────────────
 // Populated once from the game's `VERB LIST` output during a silent sweep, then
@@ -444,26 +262,6 @@ let _verbBuf: string[] = []
 export function beginVerbCapture() { _verbCapture = true; _verbBuf = [] }
 export function endVerbCapture()   { _verbCapture = false; _verbBuf = [] }
 
-// ── Profile (PROFILE <name> summary shown in the character menu) ────────────────
-export interface ProfileInfo {
-  name?:     string
-  guild?:    string   // PROFILE's Guild (or Profession) line, when it has one
-  spouse?:   string
-  roleplay?: string
-  pvp?:      string
-}
-// Parsed PROFILE summaries, keyed by lowercased character name (self + others
-// viewed from the conversation panel).
-export const profilesAtom = atom<Record<string, ProfileInfo>>({})
-
-// The logged-in character's guild, read off the INFO header line ("Name: …  Race: …
-// Guild: Bard"). The Wealth panel's silent INFO refresh fills it every session. Drives
-// the crest in the character menu.
-export const selfGuildAtom = atom<string | null>(null)
-
-// When the player last typed DEPART (ms), so the card shown on coming back to life
-// can tell a depart from a resurrection. See components/game/DeathCard.
-export const departTypedAtAtom = atom<number>(0)
 
 // Recognized "Key: Value" labels in a PROFILE block. During the fetch window
 // these are captured (and suppressed from the main output), then parsed for the
@@ -599,32 +397,10 @@ function parseVerbInfo(name: string, lines: string[]): VerbInfoEntry[] {
   return entries
 }
 
-// ── Active spell (the currently PREPARED spell, from the <spell> tag) ───────────
-export const activeSpellAtom = atom<string>('')
-
-// ── Active spells (buffs currently in effect, with remaining duration) ──────────
-// DR pushes these on its `percWindow` as bare lines "Spell Name  (N roisaen)"
-// (roisaen = DR time unit; thief khri included) — plus singular, Fading, and
-// untimed shapes, see lib/activeSpells.ts — refreshed after a <clearStream id='percWindow'/> or
-// inline after a cast. Each emission is the COMPLETE list, so a contiguous run
-// replaces the panel wholesale (mirrors the exp-batch pattern). The lines are
-// suppressed from the main output — they're panel-only, like atmo/combat.
-// One roisaen ≈ one real minute, so `expires` (epoch-ms, stamped when the snapshot
-// commits) lets the panel run a live mm:ss countdown between game resends instead
-// of showing a frozen whole-minute value.
-export const ROISAEN_MS = 60_000
-export type { ActiveSpell }
-export const activeSpellsAtom = atom<ActiveSpell[]>([])
 // Accumulates the current snapshot; null = not mid-snapshot. Committed on the
 // next prompt. A percClear opens an empty batch so a fully-expired list clears.
 let _spellBatch: ActiveSpell[] | null = null
 
-// ── Wealth (coins, debt, active purchases) ──────────────────────────────────────
-// Read from the game's own report text — WEALTH prints the coins, INFO prints the
-// coins plus Debt and active purchases (see lib/wealth.ts). Whoever sends either
-// (the player, a Lich script, or the Wealth panel's silent refresh), the panel
-// updates. `at` is when the last report landed.
-export const wealthAtom = atom<(WealthReport & { at: number }) | null>(null)
 let _wealthReader: WealthReader | null = null
 
 // Silent INFO: the Wealth panel refreshes by sending INFO (the one command that
@@ -652,97 +428,14 @@ function commitWealth(get: Getter, set: Setter): void {
   set(wealthAtom, { ...mergeWealth(get(wealthAtom), report), at: Date.now() })
 }
 
-// ── Timers ────────────────────────────────────────────────────────────────────
-// Both are LOCAL epoch-ms: DR sends server epochs, converted through _serverClock
-// on arrival so every consumer can compare against Date.now() directly.
-export const roundtimeAtom        = atom<number>(0)  // epoch-ms end time of current RT
-export const castTimeAtom         = atom<number>(0)  // epoch-ms when the prepared spell is ready (0 = unknown/none)
 const _serverClock = new ServerClock()
-export const tickAtom             = atom<number>(0)  // Updated every second for countdowns
-export const roundtimeSecondsAtom = atom(get => {
-  get(tickAtom)  // Depend on tick to re-evaluate every second
-  return Math.max(0, Math.ceil((get(roundtimeAtom) - Date.now()) / 1000))
-})
 
-// ── Combat "heat" ───────────────────────────────────────────────────────────────
-// A 0→1 intensity driving the red edge-vignette in AmbientOverlay. It is a HIT
-// flash, not a combat-state light: the only thing that raises it is losing health
-// (see the 'vitals' case), so the panel stays clean while you're swinging and
-// flares only when something lands on you. Trading blows lands hits often enough
-// that the flashes run together on their own — which is the point — but a fight
-// you're winning cleanly never lights up.
-//
-// Stored as the raw {level, at} of the last flash; the derived combatHeatAtom
-// decays it exponentially against the clock.
-export const combatHeatRawAtom = atom<{ level: number; at: number }>({ level: 0, at: 0 })
-const HEAT_TAU_MS = 700    // e-folding time of the decay (~2s from a full flash to dark)
-export const combatHeatAtom = atom(get => {
-  get(tickAtom)            // re-evaluate every second while it decays
-  const { level, at } = get(combatHeatRawAtom)
-  if (level <= 0) return 0
-  const decayed = level * Math.exp(-(Date.now() - at) / HEAT_TAU_MS)
-  return decayed < 0.02 ? 0 : Math.min(1, decayed)
-})
 
-// Add `amount` to the current (decayed) heat and re-anchor it to now. Reads through
-// the derived level so repeated bumps accumulate from where the decay left off
-// rather than snapping to the raw stored value.
-function bumpHeat(get: Getter, set: Setter, amount: number): void {
-  const { level, at } = get(combatHeatRawAtom)
-  const current = level <= 0 ? 0 : level * Math.exp(-(Date.now() - at) / HEAT_TAU_MS)
-  set(combatHeatRawAtom, { level: Math.min(1, Math.max(current, 0) + amount), at: Date.now() })
-}
-
-// ── The other half: a flash when YOU land one ───────────────────────────────────
-// The heat above answers "am I being hurt", which is not the same question as "am I
-// in a fight" — a fight you're winning cleanly leaves the panel dark. This is the
-// amber counterpart, raised by lib/combatStrike off DR's own-attack marker on the
-// combat stream, and it deliberately peaks lower than the red (0.75 against 1.0), on
-// a shallower vignette, so the two never read as the same event.
-//
-// Unlike the heat this is NOT a decaying level. At a realistic hit rate it fires most
-// rounds, so it has to be a discrete pulse of a fixed shape rather than something
-// that accumulates — and a level sampled by the 1 s tickAtom would hold at full
-// brightness for up to a second before stepping down, which is a plateau, not a
-// flash. So the store publishes only "a hit of this size just landed", `seq` making
-// each one distinct even when two identical blows land back to back, and the
-// animation in AmbientOverlay owns the timing.
-export const strikeFlashAtom = atom<{ level: number; seq: number }>({ level: 0, seq: 0 })
-
-// ── Ambient: weather + Elanthian sky (day/night) ────────────────────────────────
-// weatherAtom is driven by ambient weather messages + the `weather` command
-// (lib/weather.ts). skyAtom is closed-form off the wall clock (lib/elanthianTime.ts)
-// and recomputes each tick — no polling, and correct from the first frame, so it is
-// never null. skyCorrectionAtom carries the offset a TIME report taught us, if any.
-// Both feed AmbientOverlay and the Calendar panel.
-export const weatherAtom = atom<WeatherState>(CLEAR)
-// Whether the server has sent a <drWeather> snapshot this session. Once it has, it
-// keeps the sky current itself and the once-a-minute silent WEATHER poll (App.tsx)
-// stands down. Reset with the session, so a session without the tag keeps polling.
-export const serverWeatherSeenAtom = atom(false)
 // When WEATHER was last asked for (silently or typed). A snapshot that lands soon
 // after may be the reply rather than a push, and must not switch the poll off: if
 // the tag only ever came back in reply, the first poll would silence all the rest.
 let _weatherAskedAt = 0
 const WEATHER_REPLY_MS = 5000
-// Which weather message set the current room uses — latched off desert-only prose so
-// a Muspar'i reading isn't graded against the temperate table.
-export const weatherRegionAtom = atom<WeatherRegion>('standard')
-export const skyCorrectionAtom = atom<number>(0)
-export const skyAtom = atom<SkyState>(get => {
-  get(tickAtom)  // re-evaluate every second so day/night advances live
-  return computeSky(Date.now(), get(skyCorrectionAtom))
-})
-
-// Moon positions are closed-form from each moon's orbit (lib/moons.ts): no anchor,
-// no network, correct on connect. moonCorrectionsAtom holds the per-moon offset that
-// a witnessed rise/set taught us, which is normally empty because the model already
-// agrees. moonsAtom recomputes off tickAtom so arcs and countdowns advance live.
-export const moonCorrectionsAtom = atom<MoonCorrections>({})
-export const moonsAtom = atom<MoonPosition[]>(get => {
-  get(tickAtom)  // recompute each second so arc + countdowns advance live
-  return computeMoonPositions(Date.now(), get(moonCorrectionsAtom))
-})
 
 // How many silently-requested sky replies (a background `weather`, the connect
 // seed's `weather` + `time`) are still outstanding. Their report lines are
@@ -795,44 +488,6 @@ let _weatherReportWait = 0
 // consume the window at all.
 const WEATHER_REPORT_WINDOW = 2
 
-// ── Experience ────────────────────────────────────────────────────────────────
-export interface ExpSkill { name: string; rank: number; pct: number; mind: string; mindWord?: string }
-/**
- * Rested experience, in seconds. `stored` is the whole bank, `usable` what is
- * left of this cycle's slice of it, `refresh` how long until the next cycle.
- * Absent for characters DR never reports it for (free accounts, empty bank).
- */
-export interface RestedExp { stored: number; usable: number; refresh: number }
-export interface ExpState  {
-  skills: ExpSkill[]
-  tdps: number
-  favors: number
-  rested?: RestedExp
-  circle: number
-  /** "Overall state of mind: X" from the report — the character's aggregate mindstate. */
-  overallMind: string
-  /** Raw `exp sleep` notice; empty means awake. See sleepState() for the reading. */
-  sleep: string
-  /** When this session's rank counting started, for the elapsed-time figure. */
-  sessionStart: number
-  /**
-   * Fractional ranks (rank + pct/100) per skill, as first seen this session.
-   * Subtracting these from the current figures is what "ranks gained" means —
-   * DR reports no such total, so it only exists if we remember where we started.
-   */
-  baselines: Record<string, number>
-}
-export const emptyExp = (): ExpState => ({
-  skills: [], tdps: 0, favors: 0,
-  circle: 0, overallMind: '', sleep: '',
-  sessionStart: Date.now(), baselines: {},
-})
-export const expAtom = atom<ExpState>(emptyExp())
-
-/** Fold a skill's starting position into the baselines, first sighting only. */
-function withBaseline(baselines: Record<string, number>, s: ExpSkill): Record<string, number> {
-  return baselines[s.name] === undefined ? { ...baselines, [s.name]: fractionalRank(s) } : baselines
-}
 
 // Plain "exp" reports omit skills that have decayed back to 0 field experience
 // rather than printing them at 0% — so a skill silently dropping out of a fresh
@@ -844,26 +499,6 @@ let _expBatchNames: Set<string> | null = null
 // ends it — see lib/silentReport for why it can't simply be a flag set on send.
 const _silentExp = new SilentReport(/^Circle:\s*\d+$/)
 
-// Resets one skill's field experience to cleared, preserving its known capacity
-// (e.g. "340/900" -> "0/900"). Used both when an EXP report omits a decayed
-// skill and when a mass drain wipes every skill at once.
-//
-// Only the pool is emptied. `pct` — progress toward the next rank — is left alone:
-// a skill doesn't lose rank progress when its field experience drains, and zeroing
-// it here made the session's "ranks gained" forget whatever the skill had earned.
-function clearSkillExp(s: ExpSkill): ExpSkill {
-  const cap = s.mind.split('/')[1]
-  return { ...s, mind: cap ? `0/${cap}` : '', mindWord: 'clear' }
-}
-
-// Two events drain ALL field experience at once without pushing per-skill
-// component updates, so the panel would otherwise keep showing stale exp until
-// the next full EXP report:
-//   1. the log-on system's mass absorption a few seconds after login, and
-//   2. the player-initiated "boost" drain.
-// Match only the invariant phrasing — the "hours built up" count in #1 varies
-// per account.
-const EXP_DRAIN_RE = /Log-on system converted|drained your field experience/i
 
 // Account inventory: collects INVENTORY LIST / VAULT reports as they go past (see
 // lib/holdings). It only listens — the reports still print as normal — and hands a

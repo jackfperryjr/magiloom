@@ -4,6 +4,8 @@ import { Tooltip } from './Tooltip'
 import { ClassToggleStrip, distinctClasses, toggleClassState } from './ClassToggleStrip'
 import { RuleTester, RegexWarning, NoMatch } from './RuleTester'
 import { previewHighlights } from '../../lib/rules'
+import { onActivateKey } from '../../lib/a11y'
+import { useEscapeKey } from '../../hooks/useEscapeKey'
 export type { Highlight }
 
 
@@ -27,19 +29,21 @@ function ColorPicker({ value, onChange, label }: {
   return (
     <div className="hl-color-picker">
       <span className="hl-color-label">{label}</span>
-      <div className="hl-swatches">
+      <div className="hl-swatches" role="radiogroup" aria-label={label}>
         <Tooltip text="None">
           <div
             className={'hl-swatch hl-swatch-none' + (!value ? ' active' : '')}
-            onClick={() => onChange('')}
+            role="radio" aria-checked={!value} aria-label="None" tabIndex={0}
+            onClick={() => onChange('')} onKeyDown={onActivateKey(() => onChange(''))}
           />
         </Tooltip>
         {PRESET_COLORS.map(c => (
           <div
             key={c}
             className={'hl-swatch' + (value === c ? ' active' : '')}
+            role="radio" aria-checked={value === c} aria-label={c} tabIndex={0}
             style={{ background: c }}
-            onClick={() => onChange(c)}
+            onClick={() => onChange(c)} onKeyDown={onActivateKey(() => onChange(c))}
           />
         ))}
         <Tooltip text="Custom">
@@ -99,12 +103,12 @@ function HighlightRow({ hl, onChange, onDelete }: {
           <span className={'hl-action-badge hl-action-' + hl.action}>{hl.action}</span>
         )}
         <Tooltip text="Options">
-          <button className="hl-btn-icon" onClick={() => setExpanded(x => !x)}>
+          <button className="hl-btn-icon" aria-label="Options" aria-expanded={expanded} onClick={() => setExpanded(x => !x)}>
             {expanded ? '▲' : '▼'}
           </button>
         </Tooltip>
         <Tooltip text="Delete">
-          <button className="hl-btn-icon hl-btn-delete" onClick={onDelete}>×</button>
+          <button className="hl-btn-icon hl-btn-delete" aria-label="Delete highlight" onClick={onDelete}>×</button>
         </Tooltip>
       </div>
       {expanded && (
@@ -226,6 +230,7 @@ interface HlSet { highlights: Highlight[]; classes: Record<string, boolean>; dir
 const EMPTY_SET: HlSet = { highlights: [], classes: {}, dirty: false }
 
 export function HighlightsModal({ onClose, charName = '' }: { onClose: () => void; charName?: string }) {
+  useEscapeKey(onClose)
   // Both sets are loaded so flipping the share switch just swaps which one the
   // editor shows; edits stay local until Save — that's what lets Cancel discard them.
   const [share,  setShare]  = useState(true)
@@ -291,7 +296,7 @@ export function HighlightsModal({ onClose, charName = '' }: { onClose: () => voi
   }
 
   return (
-    <div className="modal-overlay modal-overlay-popover" onClick={e => e.target === e.currentTarget && onClose()}>
+    <div className="modal-overlay modal-overlay-popover" role="presentation" onClick={e => e.target === e.currentTarget && onClose()}>
       <div className="modal-box modal-highlights">
         <div className="modal-header">
           <span className="modal-title">Highlights</span>

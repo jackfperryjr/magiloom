@@ -5,6 +5,8 @@ import { nodeZoneId, areaLayout, listAreas } from '../../lib/mapper'
 import { emptyDb, type MapNode, type Zone } from '../../lib/mapModel'
 import { reseed, hasSeed, recordedZone } from '../../lib/mapSeed'
 import { MapView } from './MapView'
+import { onActivateKey } from '../../lib/a11y'
+import { useEscapeKey } from '../../hooks/useEscapeKey'
 
 const NODE_COLORS = ['', '#e0b050', '#6bc5a0', '#5fbcd4', '#7b8fe8', '#e06060', '#c78bd8']
 
@@ -13,6 +15,16 @@ const NODE_COLORS = ['', '#e0b050', '#6bc5a0', '#5fbcd4', '#7b8fe8', '#e06060', 
  * renders as the whole of its own window (PanelSidebar's PanelWindow does the
  * portalling) and has no close button of its own: the window's is the way out.
  */
+/** One row of the room context menu: a menu item that Enter and Space pick too. */
+function MenuItem({ onPick, danger, children }: { onPick: () => void; danger?: boolean; children: React.ReactNode }) {
+  return (
+    <div className={'map-ctx-item' + (danger ? ' map-ctx-danger' : '')} role="menuitem" tabIndex={0}
+      onClick={onPick} onKeyDown={onActivateKey(onPick)}>
+      {children}
+    </div>
+  )
+}
+
 export function MapFull({ onWalkTo, onStopWalk }: {
   onWalkTo:   (id: string) => void
   onStopWalk: () => void
@@ -52,6 +64,7 @@ export function MapFull({ onWalkTo, onStopWalk }: {
     [areas, zone],
   )
   const [ctx, setCtx] = useState<{ id: string; x: number; y: number } | null>(null)
+  useEscapeKey(() => { setCtx(null) }, !!ctx)
   // Custom (non-native) replacements for prompt()/confirm()/alert():
   const [status, setStatus]   = useState('')                                   // transient header notice
   const [confirmState, setConfirmState] = useState<{ kind: 'zone' | 'all'; label: string } | null>(null)
@@ -221,11 +234,13 @@ export function MapFull({ onWalkTo, onStopWalk }: {
       {results.length > 0 && (
         <div className="map-search-results">
           {results.map(r => (
-            <div key={r.id} className="map-search-item" onClick={() => focusResult(r)}>
-              <span className="map-search-room">{r.title || '(unnamed)'}</span>
-              <span className="map-search-zone">{r.zoneName}</span>
+            <div key={r.id} className="map-search-item">
+              <button type="button" className="map-search-main" onClick={() => focusResult(r)}>
+                <span className="map-search-room">{r.title || '(unnamed)'}</span>
+                <span className="map-search-zone">{r.zoneName}</span>
+              </button>
               <button className="map-search-walk" data-tooltip="Walk here"
-                      onClick={e => { e.stopPropagation(); onWalkTo(r.id); setQuery('') }}>▸ walk</button>
+                      onClick={() => { onWalkTo(r.id); setQuery('') }}>▸ walk</button>
             </div>
           ))}
         </div>
@@ -246,7 +261,7 @@ export function MapFull({ onWalkTo, onStopWalk }: {
       )}
 
       {rootId && (
-      <div className="map-overlay-body" onClick={() => setCtx(null)}>
+      <div className="map-overlay-body" role="presentation" onClick={() => setCtx(null)}>
         <MapView
           db={db}
           zone={zone}
@@ -276,7 +291,7 @@ export function MapFull({ onWalkTo, onStopWalk }: {
           setEdit(null); setCtx(null)
         }
         return (
-          <div className="map-ctx-menu" style={{ left: ctx.x, top: ctx.y }} onClick={e => e.stopPropagation()}>
+          <div className="map-ctx-menu" role="menu" style={{ left: ctx.x, top: ctx.y }}>
             <div className="map-ctx-title">{node?.title || 'Room'}</div>
             {editing ? (() => {
               const hasValue = edit!.field === 'tag' ? !!node?.tag : !!node?.note
@@ -291,7 +306,7 @@ export function MapFull({ onWalkTo, onStopWalk }: {
                     placeholder={edit!.field === 'tag' ? 'Label — shown in the legend (first 3 chars on the node)' : 'Note'}
                     value={edit!.value}
                     onChange={e => setEdit({ ...edit!, value: e.target.value })}
-                    onKeyDown={e => { if (e.key === 'Enter') commitEdit(); if (e.key === 'Escape') setEdit(null) }}
+                    onKeyDown={e => { if (e.key === 'Enter') commitEdit(); if (e.key === 'Escape') { e.preventDefault(); setEdit(null) } }}
                   />
                   <div className="map-ctx-edit-actions">
                     <button className="map-tb-btn map-text-btn" onClick={commitEdit}>Save</button>
@@ -302,18 +317,18 @@ export function MapFull({ onWalkTo, onStopWalk }: {
               )
             })() : (
               <>
-                <div className="map-ctx-item" onClick={() => { onWalkTo(ctx.id); setCtx(null) }}>Walk here</div>
-                <div className="map-ctx-item" onClick={() => setEdit({ id: ctx.id, field: 'tag', value: node?.tag ?? '' })}>{node?.tag ? 'Edit label…' : 'Set label…'}</div>
-                <div className="map-ctx-item" onClick={() => setEdit({ id: ctx.id, field: 'note', value: node?.note ?? '' })}>{node?.note ? 'Edit note…' : 'Add note…'}</div>
+                <MenuItem onPick={() => { onWalkTo(ctx.id); setCtx(null) }}>Walk here</MenuItem>
+                <MenuItem onPick={() => setEdit({ id: ctx.id, field: 'tag', value: node?.tag ?? '' })}>{node?.tag ? 'Edit label…' : 'Set label…'}</MenuItem>
+                <MenuItem onPick={() => setEdit({ id: ctx.id, field: 'note', value: node?.note ?? '' })}>{node?.note ? 'Edit note…' : 'Add note…'}</MenuItem>
                 {/* Dragging a room stores a manual `pin`; this is the way back. Only
                     offered on a room that actually carries one, so the menu doesn't
                     advertise an action that would do nothing. Dropping the pin is all
                     that's needed — the layout is recomputed from the grid on every
                     render, so the room snaps back as soon as the override is gone. */}
                 {node?.pin && (
-                  <div className="map-ctx-item" onClick={() => { patchNode(ctx.id, { pin: undefined }); setCtx(null) }}>
+                  <MenuItem onPick={() => { patchNode(ctx.id, { pin: undefined }); setCtx(null) }}>
                     Reset position
-                  </div>
+                  </MenuItem>
                 )}
                 <div className="map-ctx-colors">
                   {NODE_COLORS.map(c => (
@@ -326,7 +341,7 @@ export function MapFull({ onWalkTo, onStopWalk }: {
                          onChange={e => patchNode(ctx.id, { color: e.target.value })} />
                 </div>
                 <div className="map-ctx-hint">Give a room a colour + a label to add your own category to the legend. The first swatch resets to plain (no colour, even if auto-classified).</div>
-                <div className="map-ctx-item map-ctx-danger" onClick={() => { deleteNode(ctx.id); setCtx(null) }}>Delete room</div>
+                <MenuItem danger onPick={() => { deleteNode(ctx.id); setCtx(null) }}>Delete room</MenuItem>
               </>
             )}
           </div>

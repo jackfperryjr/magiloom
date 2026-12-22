@@ -16,6 +16,9 @@ NOT_APP=(
   'docs/**'                     # landing page, Loomy art, tools-site build output
   'src/tools/**'                # tools site source (built into docs/tools)
   '**/*.test.ts'
+  '**/*.test.tsx'               # component tests (vitest)
+  'src/renderer/src/test/**'    # their setup and window.dr stand-in
+  'vitest.config.mts'
   '.github/**'
   'scripts/**'                  # dev/data scripts; after-pack.js is re-checked below
   'resources/screenshot-*.png'  # README images

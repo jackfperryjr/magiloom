@@ -717,3 +717,5 @@
   .room-banner-art { animation: none; }
   .room-banner img.room-banner-night { transition: none; }
 }
+.conv-avatar-btn { flex: 0 0 34px; border-radius: 50%; cursor: pointer; }
+.col-resize-handle:focus-visible { outline: none; background: var(--accent-dim); }

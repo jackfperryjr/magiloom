@@ -813,3 +813,21 @@
    rather than display:none, which some bots know to skip. */
 .invite-request { display: flex; flex-direction: column; gap: 10px; }
 .invite-request-hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+
+/* Saved-account and beacon rows: the row is a plain box whose click target is a real
+   button stretched underneath the content (.login-row-hit), so its own buttons (the
+   forget × / key) sit beside that button instead of being nested inside it. */
+.login-account-row { position: relative; }
+.login-row-hit {
+  position: absolute; inset: 0; z-index: 0;
+  margin: 0; padding: 0; border: 0; background: none;
+  border-radius: inherit; cursor: pointer;
+}
+.login-row-hit:disabled { cursor: default; }
+.login-row-hit:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.login-account-row > :not(.login-row-hit) { position: relative; pointer-events: none; }
+.login-account-row > .login-account-actions { z-index: 1; pointer-events: auto; }
+button.login-account-forget {
+  border: 0; background: none; color: inherit; font-family: inherit; cursor: pointer;
+}
+.login-account-forget:focus-visible { opacity: 1; outline: 2px solid var(--accent); }

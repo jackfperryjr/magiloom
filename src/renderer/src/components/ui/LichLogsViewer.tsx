@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback, useMemo } from 'react'
 import { Tooltip } from './Tooltip'
 import { Toggle } from './settings/Field'
 import { RetentionNotice, useTierLimits } from './RetentionNotice'
+import { onActivateKey } from '../../lib/a11y'
 
 // Lich's OWN session logs, embedded in Settings → Lich. A different set from the
 // Lantern Logs tab: Lich writes these itself, one pair per reconnect — a raw `.xml`
@@ -98,7 +99,8 @@ export function LichLogsViewer() {
           {shown.length === 0 && <div className="lf-none">— none —</div>}
           {shown.map(f => (
             <div key={f.path} className={'lf-item' + (selected === f.path ? ' active' : '')}>
-              <span className="lf-item-name" onClick={() => void open(f.path)}>
+              <span className="lf-item-name" role="button" tabIndex={0} onClick={() => void open(f.path)}
+                  onKeyDown={onActivateKey(() => void open(f.path))}>
                 {f.char} {f.day} {f.time}
                 <span className="lf-log-size">{f.xml ? '' : 'flat · '}{fmtSize(f.size)}</span>
               </span>

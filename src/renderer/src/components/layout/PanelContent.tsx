@@ -23,6 +23,8 @@ import { EmptyState } from '../ui/EmptyState'
 import { useEnsureAvatars } from '../../hooks/useAvatars'
 import { useProfile } from '../../hooks/useProfile'
 import { Tooltip } from '../ui/Tooltip'
+import { useEscapeKey } from '../../hooks/useEscapeKey'
+import { onActivateKey } from '../../lib/a11y'
 
 // ── Auto-scroll helper ─────────────────────────────────────────────────────────
 // The actual scrollable box is the parent .panel-content-scroll (which has the
@@ -466,10 +468,11 @@ function ProfileCard({ name, src, x, y, doc, onClose }: {
   name: string; src: string; x: number; y: number; doc: Document; onClose: () => void
 }) {
   const profile = useProfile(name, true)
+  useEscapeKey(onClose)
   return createPortal(
     <>
-      <div className="profile-card-backdrop" onClick={onClose} />
-      <div className="profile-card" style={{ left: x, top: y }} onClick={e => e.stopPropagation()}>
+      <div className="profile-card-backdrop" role="presentation" onClick={onClose} />
+      <div className="profile-card" role="dialog" aria-label={profile?.name || name} style={{ left: x, top: y }}>
         <img className="profile-card-avatar" src={src} alt="" />
         <div className="profile-card-body">
           <div className="char-menu-name">{profile?.name || name}</div>
@@ -528,8 +531,10 @@ export function ConversationPanel() {
         return (
           <div key={group.lines[0].id} className="conv-msg">
             <Tooltip text={`View ${speaker}`}>
-              <img className="conv-avatar" src={src} alt=""
-                onClick={e => openCard(e, speaker, src)} />
+              <button type="button" className="img-btn conv-avatar-btn" aria-label={`View ${speaker}`}
+                onClick={e => openCard(e, speaker, src)}>
+                <img className="conv-avatar" src={src} alt="" />
+              </button>
             </Tooltip>
             <div className="conv-msg-main">
               <div className="conv-msg-header">
@@ -701,7 +706,8 @@ export function InventoryPanel({ onManage, onAccount }: { onManage?: () => void;
           {carried.containers.length === 0
             ? <EmptyState art="inventory">Your containers are empty.</EmptyState>
             : carried.containers.map(({ item, count }) => (
-                <div key={item.id} className="panel-row panel-row-click" onClick={onManage}>
+                <div key={item.id} className="panel-row panel-row-click" role="button" tabIndex={0}
+                  onClick={onManage} onKeyDown={onManage ? onActivateKey(onManage) : undefined}>
                   <span className="panel-row-name">{item.name}</span>
                   {isClosed(item) && <span className="panel-tag panel-tag-warn">closed</span>}
                   <span className="panel-row-num">{count}</span>

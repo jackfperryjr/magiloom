@@ -5,6 +5,7 @@ import type { ConnectionStatus, OutputLine } from '../../store/game'
 import { messagingAvailable, openThreadAtom } from '../../store/messaging'
 import { speak } from '../../lib/tts'
 import { alertMatcher } from '../../lib/rules'
+import { onActivateKey } from '../../lib/a11y'
 
 export type NotifKind = 'mention' | 'whisper' | 'disconnect' | 'message'
 
@@ -233,12 +234,14 @@ export function NotificationCenter({ charName, status }: { charName: string; sta
   }, [charName, emit])
 
   return (
-    <div className="toast-stack">
+    <div className="toast-stack" role="status" aria-live="polite">
       {toasts.map(t => (
         <div
           key={t.id}
           className={`toast toast-${t.kind}`}
+          role="button" tabIndex={0} aria-label={`${t.title}: ${t.text} (dismiss)`}
           onClick={() => setToasts(x => x.filter(y => y.id !== t.id))}
+          onKeyDown={onActivateKey(() => setToasts(x => x.filter(y => y.id !== t.id)))}
         >
           <div className="toast-title">{t.title}</div>
           <div className="toast-body">{t.text}</div>

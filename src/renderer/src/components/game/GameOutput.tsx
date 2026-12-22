@@ -11,6 +11,7 @@ import { artworkThumbUrl, artworkFullUrl } from '../../lib/artwork'
 import { useEnsureAvatars } from '../../hooks/useAvatars'
 import type { Highlight } from '../ui/HighlightsModal'
 import { matchHighlight as matchHighlightRule } from '../../lib/rules'
+import { onActivateKey } from '../../lib/a11y'
 
 // ── Exp skill line helpers ────────────────────────────────────────────────────
 interface ParsedInfoPair  { label: string; value: string; bonus?: string }
@@ -165,7 +166,9 @@ function buildSpans(text: string, links: LinkSpan[], bolds: string[], hlColor?: 
     if (m.kind === 'link') {
       const link = m.link
       parts.push(
-        <span key={key++} className="game-link" onClick={() => _sendFn?.(expandCmd(link.cmd))} data-tooltip={link.cmd} data-cmd={link.cmd}>
+        <span key={key++} className="game-link" role="button" tabIndex={-1}
+          onClick={() => _sendFn?.(expandCmd(link.cmd))} onKeyDown={onActivateKey(() => _sendFn?.(expandCmd(link.cmd)))}
+          data-tooltip={link.cmd} data-cmd={link.cmd}>
           {text.slice(m.start, m.end)}
         </span>
       )
@@ -223,17 +226,18 @@ function LookCard({ name, lines, self: ownLook, profile }: { name: string; lines
 
   return (
     <div className={'game-line look-card' + (profile ? ' out-card out-card-start out-card-profile' : '')} data-copy-text={lines.join('\n')} data-copy-atomic="">
-      <img
-        className={'look-avatar' + (realImage ? ' look-avatar-zoomable' : '')}
-        src={src} alt={name}
-        onClick={realImage ? () => setZoomed(true) : undefined}
-        data-tooltip={realImage ? 'Click to enlarge' : undefined}
-      />
+      {realImage
+        ? (
+          <button type="button" className="img-btn" onClick={() => setZoomed(true)} data-tooltip="Click to enlarge">
+            <img className="look-avatar look-avatar-zoomable" src={src} alt={name} />
+          </button>
+        )
+        : <img className="look-avatar" src={src} alt={name} />}
       <div className="look-card-text">
         {lines.map((l, i) => <div key={i} className="look-card-line">{l}</div>)}
       </div>
       {zoomed && realImage && createPortal(
-        <div className="modal-overlay look-lightbox" onClick={() => setZoomed(false)}>
+        <div className="modal-overlay look-lightbox" role="presentation" onClick={() => setZoomed(false)}>
           <img className="look-lightbox-img" src={realImage} alt={name} />
         </div>,
         document.body,
@@ -259,13 +263,11 @@ function ArtworkCard({ picture }: { picture: string }) {
   if (failed) return null
   return (
     <div className="game-line artwork-card">
-      <img
-        className="artwork-thumb" src={artworkThumbUrl(picture)} alt="Artwork"
-        onClick={() => setZoomed(true)} onError={() => setFailed(true)}
-        data-tooltip="Click to enlarge"
-      />
+      <button type="button" className="img-btn" onClick={() => setZoomed(true)} data-tooltip="Click to enlarge">
+        <img className="artwork-thumb" src={artworkThumbUrl(picture)} alt="Artwork" onError={() => setFailed(true)} />
+      </button>
       {zoomed && createPortal(
-        <div className="modal-overlay look-lightbox" onClick={() => setZoomed(false)}>
+        <div className="modal-overlay look-lightbox" role="presentation" onClick={() => setZoomed(false)}>
           <img className="look-lightbox-img" src={artworkFullUrl(picture)} alt="Artwork" />
         </div>,
         document.body,
@@ -413,7 +415,8 @@ const GameLine = memo(function GameLine({ line, highlights }: { line: OutputLine
           <span style={{ color: 'var(--text-dim)' }}>Obvious paths: </span>
           {dirs.map((dir, i) => (
             <span key={dir}>
-              <span className="game-link" onClick={() => _sendFn?.(dir)} data-cmd={dir}>{dir}</span>
+              <span className="game-link" role="button" tabIndex={-1} onClick={() => _sendFn?.(dir)}
+                onKeyDown={onActivateKey(() => _sendFn?.(dir))} data-cmd={dir}>{dir}</span>
               {i < dirs.length - 1 && <span style={{ color: 'var(--text-dim)' }}>, </span>}
             </span>
           ))}
@@ -433,7 +436,9 @@ const GameLine = memo(function GameLine({ line, highlights }: { line: OutputLine
         <span
           key={key++}
           className="game-link"
+          role="button" tabIndex={-1}
           onClick={() => _sendFn?.(expandCmd(link.cmd))}
+          onKeyDown={onActivateKey(() => _sendFn?.(expandCmd(link.cmd)))}
           data-tooltip={link.cmd}
           data-cmd={link.cmd}
         >
@@ -706,10 +711,10 @@ export function GameOutput() {
       )}
       {linkMenu && createPortal(
         <>
-          <div className="panel-ctx-backdrop" onClick={() => setLinkMenu(null)}
+          <div className="panel-ctx-backdrop" role="presentation" onClick={() => setLinkMenu(null)}
             onContextMenu={e => { e.preventDefault(); setLinkMenu(null) }} />
-          <div className="panel-ctx-menu" style={{ top: linkMenu.y, left: linkMenu.x }}>
-            <div className="panel-ctx-item" onClick={copyLinkCmd}>Copy command</div>
+          <div className="panel-ctx-menu" role="menu" style={{ top: linkMenu.y, left: linkMenu.x }}>
+            <div className="panel-ctx-item" role="menuitem" tabIndex={0} onClick={copyLinkCmd} onKeyDown={onActivateKey(copyLinkCmd)}>Copy command</div>
           </div>
         </>,
         document.body,
