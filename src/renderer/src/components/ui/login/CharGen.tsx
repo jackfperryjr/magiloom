@@ -10,12 +10,12 @@ import { Back } from './Shell'
 
 /** Visible text of one generator line: Wizard control codes and tags removed. */
 function cleanGenLine(line: string): string {
-  return line
+  let text = line
     .split('\x1c')[0].split('\x1b')[0]             // Wizard control codes (\x1c GSx…) end the visible text
-    .replace(/<d\s+cmd=['"][^'"]*['"][^>]*>/gi, '')
-    .replace(/<\/d>/gi, '')
-    .replace(/<[^>]*>/g, '')
     .replace(/\r/g, '')
+  // Strip tags until none are left, so a removal can't splice a new tag together.
+  for (let prev = ''; prev !== text;) { prev = text; text = text.replace(/<[^>]*>/g, '') }
+  return text
 }
 
 interface GenOption { cmd: string; label: string }
