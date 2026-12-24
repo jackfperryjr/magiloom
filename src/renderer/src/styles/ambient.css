@@ -54,10 +54,8 @@
   inset: 0;
   z-index: 0;
   pointer-events: none;
-  background: radial-gradient(120% 100% at 50% 50%,
-    transparent 52%,
-    var(--ambient-room-color, transparent) 100%);
-  transition: --ambient-room-color 1.4s ease;   /* ease between locales on movement */
+  background: radial-gradient(120% 100% at 50% 50%, transparent 52%, var(--ambient-room-color, transparent) 100%);
+  transition: --ambient-room-color 1.4s ease; /* ease between locales on movement */
 }
 
 /* Sky tint (top-down gradient wash) → weather veil → corner label, in paint order. */
@@ -78,10 +76,8 @@
   /* A tint concentrated at the top (sky light from above) that clears well before the
      reading area — DR output is newest-at-bottom, so the recent lines + input stay on
      clean theme background while the sky band shows up top. */
-  background: linear-gradient(to bottom,
-    var(--ambient-sky-color, transparent) 0%,
-    transparent 60%);
-  transition: --ambient-sky-color 2s linear;   /* ease between dayparts / weather shifts */
+  background: linear-gradient(to bottom, var(--ambient-sky-color, transparent) 0%, transparent 60%);
+  transition: --ambient-sky-color 2s linear; /* ease between dayparts / weather shifts */
 }
 
 /* Oversized + overflow-hidden so the intensity slant can rotate the field without
@@ -93,37 +89,43 @@
   z-index: 2;
   pointer-events: none;
   overflow: hidden;
-  transition: opacity 1s ease;   /* ease the field in on appearance / out on clear */
+  transition: opacity 1s ease; /* ease the field in on appearance / out on clear */
 }
 /* Particle colours ride custom properties so a light theme can darken them — a pale
    streak/flake is invisible on a near-white game panel. Scoped to [data-mode="light"]
    rather than to a theme id: it's the LIGHTNESS of the surface that breaks these, not
    which theme is on, so any light face gets the fix. */
 .ambient-rain {
-  opacity: .72;
-  --ambient-rain-color: rgba(210, 224, 255, .95);
+  opacity: 0.72;
+  --ambient-rain-color: rgba(210, 224, 255, 0.95);
 }
 .ambient-snow {
-  opacity: .8;
-  --ambient-snow-color: rgba(255, 255, 255, .92);
-  --ambient-snow-glow:  rgba(200, 225, 255, .5);
+  opacity: 0.8;
+  --ambient-snow-color: rgba(255, 255, 255, 0.92);
+  --ambient-snow-glow: rgba(200, 225, 255, 0.5);
 }
 /* Muspar'i blowing sand — the rain streak geometry in a warm grit colour, run at a
    hard slant so it reads as wind-driven rather than falling. */
 .ambient-dust {
-  opacity: .6;
-  --ambient-dust-color: rgba(214, 180, 126, .9);
+  opacity: 0.6;
+  --ambient-dust-color: rgba(214, 180, 126, 0.9);
 }
-:root[data-mode="light"] .ambient-dust { --ambient-dust-color: rgba(122, 92, 46, .58); }
-:root[data-mode="light"] .ambient-rain { --ambient-rain-color: rgba(58, 78, 132, .62); }
-:root[data-mode="light"] .ambient-snow {
-  --ambient-snow-color: rgba(255, 255, 255, .95);
-  --ambient-snow-glow:  rgba(74, 96, 148, .75);   /* dark halo so white flakes read on a pale panel */
+:root[data-mode='light'] .ambient-dust {
+  --ambient-dust-color: rgba(122, 92, 46, 0.58);
+}
+:root[data-mode='light'] .ambient-rain {
+  --ambient-rain-color: rgba(58, 78, 132, 0.62);
+}
+:root[data-mode='light'] .ambient-snow {
+  --ambient-snow-color: rgba(255, 255, 255, 0.95);
+  --ambient-snow-glow: rgba(74, 96, 148, 0.75); /* dark halo so white flakes read on a pale panel */
 }
 /* Fade target: the component mounts the field with .is-hidden, then removes it a
    frame later (fade in); on clear it re-adds .is-hidden, then unmounts after the
    transition (fade out). Two classes → beats the base .ambient-rain/.snow opacity. */
-.ambient-weather.is-hidden { opacity: 0; }
+.ambient-weather.is-hidden {
+  opacity: 0;
+}
 
 .ambient-particle {
   position: absolute;
@@ -137,41 +139,54 @@
   border-radius: 1px;
   /* Tapered streak: transparent at the tail, solid over the leading (bottom) third so
      each drop has a definite head instead of fading out evenly along its length. */
-  background: linear-gradient(to bottom,
+  background: linear-gradient(
+    to bottom,
     transparent,
     color-mix(in srgb, var(--ambient-rain-color) 40%, transparent) 40%,
-    var(--ambient-rain-color) 78%);
+    var(--ambient-rain-color) 78%
+  );
   animation: ambient-fall var(--fall, 1s) linear var(--delay, 0s) infinite;
 }
 .ambient-dust .ambient-particle {
   width: 1.4px;
   border-radius: 1px;
-  background: linear-gradient(to bottom,
+  background: linear-gradient(
+    to bottom,
     transparent,
     color-mix(in srgb, var(--ambient-dust-color) 45%, transparent) 45%,
-    var(--ambient-dust-color) 82%);
+    var(--ambient-dust-color) 82%
+  );
   animation: ambient-fall var(--fall, 1s) linear var(--delay, 0s) infinite;
 }
 .ambient-snow .ambient-particle {
-  color: var(--ambient-snow-color, rgba(255, 255, 255, .92));
-  text-shadow: 0 0 4px var(--ambient-snow-glow, rgba(200, 225, 255, .5));
+  color: var(--ambient-snow-color, rgba(255, 255, 255, 0.92));
+  text-shadow: 0 0 4px var(--ambient-snow-glow, rgba(200, 225, 255, 0.5));
   line-height: 1;
   user-select: none;
   /* Fall (transform) + a gentle wobble via the independent `rotate` property, so the
      wobble composes with the fall instead of overwriting its translate. `alternate`
      is on the wobble ONLY — the fall never reverses (never travels upward). */
-  animation: ambient-fall var(--fall, 6s) linear var(--delay, 0s) infinite,
-             ambient-wobble var(--spin, 8s) ease-in-out var(--delay, 0s) infinite alternate;
+  animation:
+    ambient-fall var(--fall, 6s) linear var(--delay, 0s) infinite,
+    ambient-wobble var(--spin, 8s) ease-in-out var(--delay, 0s) infinite alternate;
 }
 /* Straight-line diagonal fall: each particle drifts sideways by its own --drift over
    the descent (0 for rain → pure vertical; small per-flake value for snow). */
 @keyframes ambient-fall {
-  from { transform: translate(0, -15vh); }
-  to   { transform: translate(var(--drift, 0), 110vh); }
+  from {
+    transform: translate(0, -15vh);
+  }
+  to {
+    transform: translate(var(--drift, 0), 110vh);
+  }
 }
 @keyframes ambient-wobble {
-  from { rotate: -16deg; }
-  to   { rotate: 16deg; }
+  from {
+    rotate: -16deg;
+  }
+  to {
+    rotate: 16deg;
+  }
 }
 
 /* ── Fog / overcast ───────────────────────────────────────────────────────────
@@ -187,13 +202,17 @@
   z-index: 1;
   pointer-events: none;
   overflow: hidden;
-  opacity: var(--fog-strength, .7);
+  opacity: var(--fog-strength, 0.7);
   transition: opacity 2.2s ease;
 }
-.ambient-fog.is-hidden { opacity: 0; }
+.ambient-fog.is-hidden {
+  opacity: 0;
+}
 /* In light mode the pale haze is invisible against the panel — darken it into a grey
    overcast instead of brightening it. */
-:root[data-mode="light"] .ambient-fog { --ambient-fog-color: rgba(96, 104, 124, .16); }
+:root[data-mode='light'] .ambient-fog {
+  --ambient-fog-color: rgba(96, 104, 124, 0.16);
+}
 
 /* Two oversized bands drifting across each other. They are TRANSLATED rather than
    background-position animated: a repeating gradient tiles, and the tile seam showed
@@ -209,24 +228,32 @@
   bottom: -25%;
   left: -110%;
   width: 320%;
-  background: radial-gradient(closest-side ellipse,
-    var(--ambient-fog-color, rgba(196, 204, 216, .19)) 0%,
-    color-mix(in srgb, var(--ambient-fog-color, rgba(196, 204, 216, .19)) 45%, transparent) 45%,
-    transparent 78%);
+  background: radial-gradient(
+    closest-side ellipse,
+    var(--ambient-fog-color, rgba(196, 204, 216, 0.19)) 0%,
+    color-mix(in srgb, var(--ambient-fog-color, rgba(196, 204, 216, 0.19)) 45%, transparent) 45%,
+    transparent 78%
+  );
 }
 /* Opposed directions and coprime-ish periods, so the two never resolve into a
    pattern that visibly repeats. */
-.ambient-fog::before { animation: ambient-fog-drift 71s linear infinite; }
+.ambient-fog::before {
+  animation: ambient-fog-drift 71s linear infinite;
+}
 .ambient-fog::after {
   top: -10%;
   height: 90%;
-  opacity: .75;
+  opacity: 0.75;
   animation: ambient-fog-drift 97s linear infinite reverse;
 }
 
 @keyframes ambient-fog-drift {
-  from { transform: translateX(0); }
-  to   { transform: translateX(55%); }
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(55%);
+  }
 }
 
 /* ── Room ambience: rising motes ──────────────────────────────────────────────
@@ -241,9 +268,15 @@
   overflow: hidden;
   transition: opacity 1.4s ease;
 }
-.ambient-motes.is-hidden { opacity: 0; }
-.ambient-embers  { opacity: .85; }
-.ambient-bubbles { opacity: .6; }
+.ambient-motes.is-hidden {
+  opacity: 0;
+}
+.ambient-embers {
+  opacity: 0.85;
+}
+.ambient-bubbles {
+  opacity: 0.6;
+}
 
 .ambient-mote {
   position: absolute;
@@ -255,48 +288,66 @@
 /* Embers: a hot core with a soft warm halo, flickering as they climb. The glow is
    what sells it — a flat orange dot reads as confetti. */
 .ambient-embers .ambient-mote {
-  background: radial-gradient(circle,
-    var(--ambient-ember-core, rgba(255, 236, 190, .95)) 0%,
-    var(--ambient-ember-mid,  rgba(255, 150, 48, .85)) 45%,
-    transparent 72%);
-  box-shadow: 0 0 8px 2px var(--ambient-ember-glow, rgba(255, 122, 26, .7));
-  animation: ambient-rise var(--fall, 4s) linear var(--delay, 0s) infinite,
-             ambient-flicker 1.7s ease-in-out var(--delay, 0s) infinite alternate;
+  background: radial-gradient(
+    circle,
+    var(--ambient-ember-core, rgba(255, 236, 190, 0.95)) 0%,
+    var(--ambient-ember-mid, rgba(255, 150, 48, 0.85)) 45%,
+    transparent 72%
+  );
+  box-shadow: 0 0 8px 2px var(--ambient-ember-glow, rgba(255, 122, 26, 0.7));
+  animation:
+    ambient-rise var(--fall, 4s) linear var(--delay, 0s) infinite,
+    ambient-flicker 1.7s ease-in-out var(--delay, 0s) infinite alternate;
 }
 /* Bubbles: a rim-lit shell rather than a filled dot, so they read as hollow. */
 .ambient-bubbles .ambient-mote {
-  background: radial-gradient(circle at 32% 30%,
-    rgba(255, 255, 255, .5) 0%,
-    rgba(190, 226, 245, .12) 38%,
-    transparent 62%);
-  border: 1px solid var(--ambient-bubble-rim, rgba(198, 232, 250, .5));
+  background: radial-gradient(circle at 32% 30%, rgba(255, 255, 255, 0.5) 0%, rgba(190, 226, 245, 0.12) 38%, transparent 62%);
+  border: 1px solid var(--ambient-bubble-rim, rgba(198, 232, 250, 0.5));
 }
 /* Slow moving light through water, painted under the bubbles inside the same layer. */
 .ambient-caustics {
   position: absolute;
   inset: 0;
   pointer-events: none;
-  opacity: .5;
+  opacity: 0.5;
   background:
-    radial-gradient(60% 40% at 30% 20%, rgba(120, 200, 235, .16), transparent 70%),
-    radial-gradient(70% 45% at 72% 60%, rgba(80, 170, 215, .14), transparent 72%);
-  background-size: 180% 160%, 200% 170%;
+    radial-gradient(60% 40% at 30% 20%, rgba(120, 200, 235, 0.16), transparent 70%),
+    radial-gradient(70% 45% at 72% 60%, rgba(80, 170, 215, 0.14), transparent 72%);
+  background-size:
+    180% 160%,
+    200% 170%;
   animation: ambient-caustic-drift 23s ease-in-out infinite alternate;
 }
 
 /* Rise from just below the panel to just above it, drifting sideways by --drift over
    the climb. Mirrors ambient-fall, inverted. */
 @keyframes ambient-rise {
-  from { transform: translate(0, 8vh); }
-  to   { transform: translate(var(--drift, 0), -110vh); }
+  from {
+    transform: translate(0, 8vh);
+  }
+  to {
+    transform: translate(var(--drift, 0), -110vh);
+  }
 }
 @keyframes ambient-flicker {
-  from { opacity: .35; }
-  to   { opacity: 1; }
+  from {
+    opacity: 0.35;
+  }
+  to {
+    opacity: 1;
+  }
 }
 @keyframes ambient-caustic-drift {
-  from { background-position:   0% 0%, 100% 100%; }
-  to   { background-position: 100% 60%,   0% 40%; }
+  from {
+    background-position:
+      0% 0%,
+      100% 100%;
+  }
+  to {
+    background-position:
+      100% 60%,
+      0% 40%;
+  }
 }
 
 /* ── Death ────────────────────────────────────────────────────────────────────
@@ -314,15 +365,17 @@
   inset: 0;
   z-index: 4;
   pointer-events: none;
-  background: rgba(16, 18, 24, .42);
+  background: rgba(16, 18, 24, 0.42);
   transition: opacity 1.2s ease;
 }
-.ambient-death.is-hidden { opacity: 0; }
+.ambient-death.is-hidden {
+  opacity: 0;
+}
 @supports (backdrop-filter: grayscale(1)) or (-webkit-backdrop-filter: grayscale(1)) {
   .ambient-death {
-    background: rgba(16, 18, 24, .16);
-    -webkit-backdrop-filter: grayscale(.9) brightness(.72) contrast(1.05);
-    backdrop-filter: grayscale(.9) brightness(.72) contrast(1.05);
+    background: rgba(16, 18, 24, 0.16);
+    -webkit-backdrop-filter: grayscale(0.9) brightness(0.72) contrast(1.05);
+    backdrop-filter: grayscale(0.9) brightness(0.72) contrast(1.05);
   }
 }
 
@@ -334,10 +387,10 @@
   pointer-events: none;
   font-family: var(--font-ui);
   font-size: 11px;
-  letter-spacing: .06em;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--text-dim);
-  opacity: .5;
+  opacity: 0.5;
 }
 
 /* Combat heat: a bright red border with a soft glow bleeding inward, on the game
@@ -373,15 +426,13 @@
   border-left: none;
   box-shadow:
     /* deep wash, reaching well into the panel */
-    inset 0  16px 60px -20px rgba(224, 40, 30, 0.8),
+    inset 0 16px 60px -20px rgba(224, 40, 30, 0.8),
     inset -16px 0 60px -20px rgba(224, 40, 30, 0.8),
     inset 0 -16px 60px -20px rgba(224, 40, 30, 0.8),
-    /* wide soft bleed, per visible edge */
-    inset 0  8px 30px -8px rgba(224, 40, 30, 0.75),
+    /* wide soft bleed, per visible edge */ inset 0 8px 30px -8px rgba(224, 40, 30, 0.75),
     inset -8px 0 30px -8px rgba(224, 40, 30, 0.75),
     inset 0 -8px 30px -8px rgba(224, 40, 30, 0.75),
-    /* tight bright accent hugging each visible edge */
-    inset 0  5px 9px -3px rgba(255, 110, 88, 0.95),
+    /* tight bright accent hugging each visible edge */ inset 0 5px 9px -3px rgba(255, 110, 88, 0.95),
     inset -5px 0 9px -3px rgba(255, 110, 88, 0.95),
     inset 0 -5px 9px -3px rgba(255, 110, 88, 0.95);
   transition: opacity 0.4s ease;
@@ -413,15 +464,13 @@
   box-shadow:
     /* deep wash — shallower than the heat's so the two stay distinguishable when
        they overlap, but deep enough to be seen without looking for it */
-    inset 0  12px 44px -18px rgba(208, 116, 0, 0.7),
+    inset 0 12px 44px -18px rgba(208, 116, 0, 0.7),
     inset -12px 0 44px -18px rgba(208, 116, 0, 0.7),
     inset 0 -12px 44px -18px rgba(208, 116, 0, 0.7),
-    /* wide soft bleed, per visible edge */
-    inset 0  7px 24px -9px rgba(208, 116, 0, 0.8),
+    /* wide soft bleed, per visible edge */ inset 0 7px 24px -9px rgba(208, 116, 0, 0.8),
     inset -7px 0 24px -9px rgba(208, 116, 0, 0.8),
     inset 0 -7px 24px -9px rgba(208, 116, 0, 0.8),
-    /* tight bright accent hugging each visible edge */
-    inset 0  4px 8px -3px rgba(255, 198, 106, 0.9),
+    /* tight bright accent hugging each visible edge */ inset 0 4px 8px -3px rgba(255, 198, 106, 0.9),
     inset -4px 0 8px -3px rgba(255, 198, 106, 0.9),
     inset 0 -4px 8px -3px rgba(255, 198, 106, 0.9);
   animation: ambient-strike-pulse 620ms ease-out both;
@@ -438,19 +487,31 @@
    ~140ms costs nothing in "did that feel like an impact" and is the difference
    between a cue you notice and one you only find by going looking for it. */
 @keyframes ambient-strike-pulse {
-  0%   { opacity: 0; }
-  12%  { opacity: var(--strike-peak, 0.3); }
-  34%  { opacity: calc(var(--strike-peak, 0.3) * 0.82); }
-  100% { opacity: 0; }
+  0% {
+    opacity: 0;
+  }
+  12% {
+    opacity: var(--strike-peak, 0.3);
+  }
+  34% {
+    opacity: calc(var(--strike-peak, 0.3) * 0.82);
+  }
+  100% {
+    opacity: 0;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .ambient-particle { animation: none; }
+  .ambient-particle {
+    animation: none;
+  }
   /* Keep the heat glow (a real combat cue) but soften it: taking hits in quick
      succession would otherwise ramp it in at 160ms each time, and a hard edge-flash
      repeating is exactly what this preference asks us not to do. `!important` is
      needed because CombatHeat sets transition-duration inline. */
-  .ambient-heat { transition-duration: 600ms !important; }
+  .ambient-heat {
+    transition-duration: 600ms !important;
+  }
   /* Same bargain for the strike flash, and it needs it more: it fires most rounds,
      so a 75ms snap repeating every few seconds is the exact thing this preference is
      asking us to stop. It swaps to a symmetric swell over a full second — still says
@@ -461,17 +522,27 @@
     animation-timing-function: ease-in-out;
   }
   @keyframes ambient-strike-swell {
-    0%   { opacity: 0; }
-    45%  { opacity: var(--strike-peak, 0.3); }
-    100% { opacity: 0; }
+    0% {
+      opacity: 0;
+    }
+    45% {
+      opacity: var(--strike-peak, 0.3);
+    }
+    100% {
+      opacity: 0;
+    }
   }
   /* The room and fog layers stay — they are colour, and colour is the point. Only
      their motion goes, leaving a still haze and a still scatter of embers/bubbles.
      The motes are positioned by their rise animation, so stopping it outright would
      pile them all on the bottom edge; they get held mid-flight instead. */
   .ambient-fog::before,
-  .ambient-fog::after { animation: none; }
-  .ambient-caustics { animation: none; }
+  .ambient-fog::after {
+    animation: none;
+  }
+  .ambient-caustics {
+    animation: none;
+  }
   .ambient-motes .ambient-mote {
     animation: none;
     transform: translate(var(--drift, 0), calc(-1 * var(--rise-hold, 55vh)));
@@ -483,33 +554,75 @@
    sits bottom-left, where the paintings are kept quiet for it. Fades in, holds,
    fades out (the component unmounts it at 7s; the fade-out lands just before). */
 .death-card {
-  position: absolute; inset: 0; z-index: 6;
-  display: flex; align-items: flex-end;
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  display: flex;
+  align-items: flex-end;
   /* Translucent, so the game text stays readable through it. Brief: the
      fade-out ends with DeathCard's CARD_MS (3s). */
-  background: rgba(5, 4, 11, .35);
+  background: rgba(5, 4, 11, 0.35);
   cursor: pointer;
-  opacity: .72;
-  animation: death-card-in .4s ease both, death-card-out .6s ease 2.4s forwards;
+  opacity: 0.72;
+  animation:
+    death-card-in 0.4s ease both,
+    death-card-out 0.6s ease 2.4s forwards;
 }
-.death-card-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.death-card-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
 .death-card::after {
   /* A soft shade behind the words only, so they read on any painting. */
-  content: ''; position: absolute; inset: 0;
-  background: radial-gradient(ellipse 60% 45% at 12% 92%, rgba(0,0,0,.55), transparent 70%);
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 60% 45% at 12% 92%, rgba(0, 0, 0, 0.55), transparent 70%);
   pointer-events: none;
 }
 .death-card-text {
-  position: relative; z-index: 1;
+  position: relative;
+  z-index: 1;
   max-width: min(520px, 46%);
   padding: 0 0 7% 6%;
   color: #f1edfb;
-  text-shadow: 0 2px 10px rgba(0,0,0,.75);
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.75);
 }
-.death-card-title { font-family: var(--font-ui); font-weight: 600; letter-spacing: .01em; white-space: nowrap; font-size: clamp(20px, 2.8vw, 34px); line-height: 1.15; }
-.death-card-sub { margin-top: 6px; font-size: clamp(12px, 1.2vw, 15px); opacity: .88; line-height: 1.4; }
-@keyframes death-card-in  { from { opacity: 0 } to { opacity: .72 } }
-@keyframes death-card-out { from { opacity: .72 } to { opacity: 0 } }
+.death-card-title {
+  font-family: var(--font-ui);
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  font-size: clamp(20px, 2.8vw, 34px);
+  line-height: 1.15;
+}
+.death-card-sub {
+  margin-top: 6px;
+  font-size: clamp(12px, 1.2vw, 15px);
+  opacity: 0.88;
+  line-height: 1.4;
+}
+@keyframes death-card-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 0.72;
+  }
+}
+@keyframes death-card-out {
+  from {
+    opacity: 0.72;
+  }
+  to {
+    opacity: 0;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
-  .death-card { animation: none; }
+  .death-card {
+    animation: none;
+  }
 }

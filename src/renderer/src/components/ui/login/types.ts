@@ -15,27 +15,35 @@ export type Screen =
 // is a step of the flow and hides the tab bar.
 export const TABBED: Screen[] = ['credentials', 'beacons']
 
-export interface SGECharacter  { id: string; name: string }
-export interface SGEInstance   { code: string; name: string }
-export interface SavedAccount  { name: string; lastCharacter?: string }
+export interface SGECharacter {
+  id: string
+  name: string
+}
+export interface SGEInstance {
+  code: string
+  name: string
+}
+export interface SavedAccount {
+  name: string
+  lastCharacter?: string
+}
 // Mirrors AppSettings['loginPaths'][number] (env.d.ts) — the shapes in that file are
 // module-scoped, so the login screen restates the ones it uses, as it already does
 // for SGECharacter/SGEInstance/SavedAccount.
 export interface LoginPath {
-  id:           string
-  account:      string
-  game:         GameCode
-  instance:     string
+  id: string
+  account: string
+  game: GameCode
+  instance: string
   instanceName: string
-  charId:       string
-  charName:     string
-  lich:         boolean
-  usedAt:       number
+  charId: string
+  charName: string
+  lich: boolean
+  usedAt: number
 }
 
 /** Most-recently-walked path first. */
-export const sortBeacons = (b: LoginPath[]): LoginPath[] =>
-  [...b].sort((x, y) => (y.usedAt ?? 0) - (x.usedAt ?? 0))
+export const sortBeacons = (b: LoginPath[]): LoginPath[] => [...b].sort((x, y) => (y.usedAt ?? 0) - (x.usedAt ?? 0))
 
 // ─── Game selector ────────────────────────────────────────────────────────────
 // Lives on the server screen (post-login) rather than the entry screens: which
@@ -48,8 +56,8 @@ export const sortBeacons = (b: LoginPath[]): LoginPath[] =>
 export type GameCode = 'DR' | 'GS4'
 
 export const GAMES: { code: GameCode; name: string; glyph: string; prefix: string; ready: boolean }[] = [
-  { code: 'DR',  name: 'DragonRealms', glyph: '🐉', prefix: 'DR', ready: true  },
-  { code: 'GS4', name: 'GemStone IV',  glyph: '💎', prefix: 'GS', ready: false },
+  { code: 'DR', name: 'DragonRealms', glyph: '🐉', prefix: 'DR', ready: true },
+  { code: 'GS4', name: 'GemStone IV', glyph: '💎', prefix: 'GS', ready: false },
 ]
 
 export const gamePrefix = (g: GameCode): string => GAMES.find(x => x.code === g)?.prefix ?? 'DR'
@@ -61,7 +69,7 @@ export const gamePrefix = (g: GameCode): string => GAMES.find(x => x.code === g)
 // The game name isn't repeated here — the game selector sits directly above.
 // Anything not listed falls back to the name SGE itself reports.
 export const INSTANCE_LABELS: Record<string, string> = {
-  DR:  'Prime',
+  DR: 'Prime',
   DRX: 'Platinum',
   DRF: 'The Fallen',
   DRT: 'Prime Test',

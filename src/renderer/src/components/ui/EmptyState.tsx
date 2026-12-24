@@ -5,7 +5,11 @@ import { emptyArt, type EmptyArtKind } from '../../lib/artAssets'
  * back to the plain message if the vignette is missing. `compact` is for a message
  * inside a panel section (no coins, under the wealth tiles) rather than an empty panel.
  */
-export function EmptyState({ art, compact = false, children }: {
+export function EmptyState({
+  art,
+  compact = false,
+  children,
+}: {
   art: EmptyArtKind
   compact?: boolean
   children: React.ReactNode

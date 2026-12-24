@@ -25,7 +25,9 @@
     "map:check": "node scripts/check-dataset.js",
     "map:bake": "node scripts/bake-layouts.js",
     "map:all": "npm run map:build-rooms && npm run map:bake && npm run map:check",
-    "holdings:collect": "node scripts/collect-holdings.js"
+    "holdings:collect": "node scripts/collect-holdings.js",
+    "format": "prettier --write src",
+    "format:check": "prettier --check src"
   },
   "dependencies": {
     "electron-updater": "^6.8.11"
@@ -47,6 +49,7 @@
     "electron-vite": "^6.0.0",
     "esbuild": "^0.28.2",
     "eslint": "^9.39.5",
+    "eslint-config-prettier": "^10.2.0",
     "eslint-plugin-jsx-a11y": "^6.10.2",
     "eslint-plugin-react-hooks": "^5.2.0",
     "globals": "^17.15.0",
@@ -54,6 +57,7 @@
     "jotai": "^2.8.0",
     "jsdom": "^31.3.0",
     "monaco-editor": "^0.58.0",
+    "prettier": "^3.10.3",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "typescript": "^5.5.0",

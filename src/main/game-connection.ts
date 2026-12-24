@@ -17,7 +17,7 @@ export class GameConnection extends EventEmitter {
 
   connectDirect(host: string, port: number, key: string): void {
     this.disconnect()
-    const s = this.socket = new Socket()
+    const s = (this.socket = new Socket())
     this.socket.setEncoding('latin1')
     this.socket.on('connect', () => {
       // Full game-server login. Talking straight to the game (no Lich), the server
@@ -34,13 +34,18 @@ export class GameConnection extends EventEmitter {
       s.write(key + '\n', 'latin1')
       s.write('/FE:WRAYTH /VERSION:1.0.1.28 /P:WIN_UNKNOWN /XML\n', 'latin1')
       for (const delay of [300, 600]) {
-        setTimeout(() => { if (this.socket === s && !s.destroyed) s.write('<c>\n', 'latin1') }, delay)
+        setTimeout(() => {
+          if (this.socket === s && !s.destroyed) s.write('<c>\n', 'latin1')
+        }, delay)
       }
       this.emit('connected')
     })
-    this.socket.on('data',  (c: string) => this.onData(c))
-    this.socket.on('close', ()          => { this.emit('disconnected'); if (this.socket === s) this.socket = null })
-    this.socket.on('error', (e)         => this.emit('error', e.message))
+    this.socket.on('data', (c: string) => this.onData(c))
+    this.socket.on('close', () => {
+      this.emit('disconnected')
+      if (this.socket === s) this.socket = null
+    })
+    this.socket.on('error', e => this.emit('error', e.message))
     this.socket.connect(port, host)
   }
 
@@ -57,7 +62,10 @@ export class GameConnection extends EventEmitter {
     s.setEncoding('latin1')
     let connected = false
     s.on('connect', () => {
-      if (gen !== this.gen) { s.destroy(); return }
+      if (gen !== this.gen) {
+        s.destroy()
+        return
+      }
       connected = true
       this.socket = s
       this.emit('log', 'Connected to Lich on port ' + port + ', sending key + FE token...')
@@ -65,11 +73,14 @@ export class GameConnection extends EventEmitter {
       s.write('/FE:STORMFRONT\n', 'latin1')
       this.emit('connected')
     })
-    s.on('data',  (c: string) => this.onData(c))
+    s.on('data', (c: string) => this.onData(c))
     // Emit 'disconnected' only for a socket that actually connected — not a failed
     // retry, and even after disconnect() has already nulled this.socket.
-    s.on('close', ()          => { if (connected) this.emit('disconnected'); if (this.socket === s) this.socket = null })
-    s.on('error', (err) => {
+    s.on('close', () => {
+      if (connected) this.emit('disconnected')
+      if (this.socket === s) this.socket = null
+    })
+    s.on('error', err => {
       s.destroy()
       if (err.message.includes('ECONNREFUSED') && attempts < 240) {
         setTimeout(() => this._tryConnectWithKey(host, port, key, gen, attempts + 1), 500)
@@ -93,15 +104,21 @@ export class GameConnection extends EventEmitter {
     s.setEncoding('latin1')
     let connected = false
     s.on('connect', () => {
-      if (gen !== this.gen) { s.destroy(); return }
+      if (gen !== this.gen) {
+        s.destroy()
+        return
+      }
       connected = true
       this.socket = s
       this.emit('log', 'Connected to ' + host + ':' + port)
       this.emit('connected')
     })
-    s.on('data',  (c: string) => this.onData(c))
-    s.on('close', ()          => { if (connected) this.emit('disconnected'); if (this.socket === s) this.socket = null })
-    s.on('error', (err) => {
+    s.on('data', (c: string) => this.onData(c))
+    s.on('close', () => {
+      if (connected) this.emit('disconnected')
+      if (this.socket === s) this.socket = null
+    })
+    s.on('error', err => {
       s.destroy()
       if (err.message.includes('ECONNREFUSED') && attempts < 240) {
         setTimeout(() => this._tryConnect(host, port, gen, attempts + 1), 500)
@@ -113,7 +130,7 @@ export class GameConnection extends EventEmitter {
   }
 
   getStatus(): 'connected' | 'disconnected' {
-    return (this.socket && !this.socket.destroyed) ? 'connected' : 'disconnected'
+    return this.socket && !this.socket.destroyed ? 'connected' : 'disconnected'
   }
 
   disconnect(): void {
@@ -123,7 +140,10 @@ export class GameConnection extends EventEmitter {
     this.buffer = ''
     this.dialogAnnounced = false
     this.loginPeek = ''
-    if (this.idleTimer) { clearTimeout(this.idleTimer); this.idleTimer = null }
+    if (this.idleTimer) {
+      clearTimeout(this.idleTimer)
+      this.idleTimer = null
+    }
   }
 
   send(data: string): void {
@@ -178,22 +198,22 @@ export class GameConnection extends EventEmitter {
     //   <component id='room exits'>northeast\nnorthwest</component>
     // Special case: self-closing tags like <pushStream id='exp'/> are complete on one line.
 
-    let pos   = 0
+    let pos = 0
     const buf = this.buffer
-    let depth = 0     // net open tag depth across accumulated lines
+    let depth = 0 // net open tag depth across accumulated lines
     let accum = ''
 
     while (pos < buf.length) {
       const nl = buf.indexOf('\n', pos)
-      if (nl === -1) break  // incomplete line — wait
+      if (nl === -1) break // incomplete line — wait
 
       const line = buf.slice(pos, nl)
       pos = nl + 1
 
       // Count tag depth change on this line
       const selfClose = (line.match(/<[a-zA-Z][^>]*\/>/g) ?? []).length
-      const opens     = (line.match(/<[a-zA-Z][^>]*>/g) ?? []).length - selfClose
-      const closes    = (line.match(/<\/[a-zA-Z]/g) ?? []).length
+      const opens = (line.match(/<[a-zA-Z][^>]*>/g) ?? []).length - selfClose
+      const closes = (line.match(/<\/[a-zA-Z]/g) ?? []).length
       depth += opens - closes
 
       if (accum) {
@@ -226,7 +246,10 @@ export class GameConnection extends EventEmitter {
   // state shows without a nudge. A continuous burst keeps rescheduling this, so it
   // only fires once the stream truly settles.
   private armIdleFlush(): void {
-    if (this.idleTimer) { clearTimeout(this.idleTimer); this.idleTimer = null }
+    if (this.idleTimer) {
+      clearTimeout(this.idleTimer)
+      this.idleTimer = null
+    }
     if (!this.buffer) return
     this.idleTimer = setTimeout(() => {
       this.idleTimer = null

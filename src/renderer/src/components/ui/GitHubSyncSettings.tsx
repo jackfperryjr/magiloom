@@ -20,16 +20,19 @@ function ago(ms: number): string {
 
 export function GitHubSyncSettings() {
   const api = window.dr.profileSync
-  const [st, setSt]         = useState<ProfileSyncStatus | null>(null)
-  const [token, setToken]   = useState('')       // only right after minting; never persisted
+  const [st, setSt] = useState<ProfileSyncStatus | null>(null)
+  const [token, setToken] = useState('') // only right after minting; never persisted
   const [copied, flashCopied] = useFlash('', 2000)
   const [showSetup, setShowSetup] = useState(false)
   const [confirmRotate, setConfirmRotate] = useState(false)
-  const [error, setError]   = useState('')
+  const [error, setError] = useState('')
 
   useEffect(() => {
     if (!api) return
-    void api.status().then(setSt).catch(e => setError(String(e)))
+    void api
+      .status()
+      .then(setSt)
+      .catch(e => setError(String(e)))
     return api.onChanged(setSt)
   }, [api])
 
@@ -44,16 +47,27 @@ export function GitHubSyncSettings() {
 
   const run = async (fn: () => Promise<unknown>) => {
     setError('')
-    try { await fn() } catch (e) { setError(String(e).replace(/^Error:\s*/, '')) }
+    try {
+      await fn()
+    } catch (e) {
+      setError(String(e).replace(/^Error:\s*/, ''))
+    }
   }
   const copy = async (what: string, text: string) => {
-    try { await navigator.clipboard.writeText(text); flashCopied(what) }
-    catch { setError('Couldn’t copy — select the text and copy it by hand.') }
+    try {
+      await navigator.clipboard.writeText(text)
+      flashCopied(what)
+    } catch {
+      setError('Couldn’t copy — select the text and copy it by hand.')
+    }
   }
-  const mint = () => run(async () => {
-    const r = await api.rotateToken()
-    setToken(r.token); setConfirmRotate(false); setShowSetup(true)
-  })
+  const mint = () =>
+    run(async () => {
+      const r = await api.rotateToken()
+      setToken(r.token)
+      setConfirmRotate(false)
+      setShowSetup(true)
+    })
   const workflow = profileSyncWorkflow(st.server)
   const last = st.lastSync
 
@@ -61,9 +75,13 @@ export function GitHubSyncSettings() {
     <div className="gh-sync">
       <SettingRow
         label="GitHub sync"
-        hint={<>Keep your <code>profiles/*-setup.yaml</code> files and your own <code>.lic</code> scripts in your
-          own GitHub repo. Each push to it overwrites the matching files here, and while this is on they’re read-only in Lantern. Files that
-          aren’t in the repo are left alone.</>}
+        hint={
+          <>
+            Keep your <code>profiles/*-setup.yaml</code> files and your own <code>.lic</code> scripts in your own GitHub repo. Each push to
+            it overwrites the matching files here, and while this is on they’re read-only in Lantern. Files that aren’t in the repo are left
+            alone.
+          </>
+        }
       >
         <Toggle checked={st.enabled} label="GitHub sync" onChange={on => void run(() => api.setEnabled(on).then(setSt))} />
       </SettingRow>
@@ -71,11 +89,26 @@ export function GitHubSyncSettings() {
       {st.enabled && (
         <div className="gh-sync-body">
           <div className="gh-sync-status">
-            {last
-              ? <>Last sync {ago(last.at)}{last.repo ? <> from <code>{last.repo}</code></> : null}
-                  {last.commit ? <> @ <code>{last.commit.slice(0, 7)}</code></> : null}
-                  {' '}· {last.files.length} file{last.files.length === 1 ? '' : 's'}</>
-              : <>No pushes yet.</>}
+            {last ? (
+              <>
+                Last sync {ago(last.at)}
+                {last.repo ? (
+                  <>
+                    {' '}
+                    from <code>{last.repo}</code>
+                  </>
+                ) : null}
+                {last.commit ? (
+                  <>
+                    {' '}
+                    @ <code>{last.commit.slice(0, 7)}</code>
+                  </>
+                ) : null}{' '}
+                · {last.files.length} file{last.files.length === 1 ? '' : 's'}
+              </>
+            ) : (
+              <>No pushes yet.</>
+            )}
           </div>
 
           <div className="gh-sync-row">
@@ -83,23 +116,41 @@ export function GitHubSyncSettings() {
             {token ? (
               <span className="gh-sync-token">
                 <code className="gh-sync-secret">{token}</code>
-                <button className="lf-mini" onClick={() => void copy('token', token)}>{copied === 'token' ? 'Copied' : 'Copy'}</button>
+                <button className="lf-mini" onClick={() => void copy('token', token)}>
+                  {copied === 'token' ? 'Copied' : 'Copy'}
+                </button>
               </span>
             ) : st.hasToken ? (
               confirmRotate ? (
                 <span className="gh-sync-token">
                   <span className="gh-sync-warn">The current token stops working.</span>
-                  <button className="lf-mini lf-danger" onClick={() => void mint()}>Replace</button>
-                  <button className="lf-mini" aria-label="Keep the current token" data-tooltip="Keep the current token" onClick={() => setConfirmRotate(false)}>×</button>
+                  <button className="lf-mini lf-danger" onClick={() => void mint()}>
+                    Replace
+                  </button>
+                  <button
+                    className="lf-mini"
+                    aria-label="Keep the current token"
+                    data-tooltip="Keep the current token"
+                    onClick={() => setConfirmRotate(false)}
+                  >
+                    ×
+                  </button>
                 </span>
               ) : (
                 <span className="gh-sync-token">
-                  <span className="gh-sync-dim">…{st.tokenHint}{st.tokenCreatedAt ? `, created ${new Date(st.tokenCreatedAt).toLocaleDateString()}` : ''}</span>
-                  <button className="lf-mini" onClick={() => setConfirmRotate(true)}>New token</button>
+                  <span className="gh-sync-dim">
+                    …{st.tokenHint}
+                    {st.tokenCreatedAt ? `, created ${new Date(st.tokenCreatedAt).toLocaleDateString()}` : ''}
+                  </span>
+                  <button className="lf-mini" onClick={() => setConfirmRotate(true)}>
+                    New token
+                  </button>
                 </span>
               )
             ) : (
-              <button className="login-btn-secondary" onClick={() => void mint()}>Generate token</button>
+              <button className="login-btn-secondary" onClick={() => void mint()}>
+                Generate token
+              </button>
             )}
           </div>
           {token && (
@@ -114,13 +165,25 @@ export function GitHubSyncSettings() {
           {showSetup && (
             <div className="gh-sync-setup">
               <ol>
-                <li>In your repo, keep setup files in a top-level <code>profiles/</code> folder and your <code>.lic</code> scripts at the top level. Scripts land in your <code>custom/</code> folder here.</li>
-                <li>Repo → Settings → Secrets and variables → Actions → <b>New repository secret</b>: name <code>{SYNC_SECRET_NAME}</code>, value = the token above.</li>
-                <li>Add this file as <code>{SYNC_WORKFLOW_PATH}</code> and push it. It runs on every push to <code>main</code> that touches <code>profiles/</code> or a top-level <code>.lic</code>, or by hand from the Actions tab. If your branch isn’t <code>main</code>, change it in the file.</li>
+                <li>
+                  In your repo, keep setup files in a top-level <code>profiles/</code> folder and your <code>.lic</code> scripts at the top
+                  level. Scripts land in your <code>custom/</code> folder here.
+                </li>
+                <li>
+                  Repo → Settings → Secrets and variables → Actions → <b>New repository secret</b>: name <code>{SYNC_SECRET_NAME}</code>,
+                  value = the token above.
+                </li>
+                <li>
+                  Add this file as <code>{SYNC_WORKFLOW_PATH}</code> and push it. It runs on every push to <code>main</code> that touches{' '}
+                  <code>profiles/</code> or a top-level <code>.lic</code>, or by hand from the Actions tab. If your branch isn’t{' '}
+                  <code>main</code>, change it in the file.
+                </li>
               </ol>
               <div className="gh-sync-code-head">
                 <code>{SYNC_WORKFLOW_PATH}</code>
-                <button className="lf-mini" onClick={() => void copy('wf', workflow)}>{copied === 'wf' ? 'Copied' : 'Copy'}</button>
+                <button className="lf-mini" onClick={() => void copy('wf', workflow)}>
+                  {copied === 'wf' ? 'Copied' : 'Copy'}
+                </button>
               </div>
               <pre className="gh-sync-code">{workflow}</pre>
             </div>

@@ -33,11 +33,11 @@ import type { RoomState, ExpState } from '../store/game'
 
 export interface SessionSnapshot {
   /** Whose session this is. A snapshot is only ever restored for the same character. */
-  char:  string
+  char: string
   /** When it was written, for the staleness check. */
-  at:    number
-  room:  RoomState
-  exp:   ExpState
+  at: number
+  room: RoomState
+  exp: ExpState
   hands: { left: string; right: string }
 }
 
@@ -50,7 +50,7 @@ const KEY = 'magiloom-session-snapshot'
  * script, a GM, a death). An update takes seconds; anything measured in hours is
  * a different session wearing the same name.
  */
-export const SNAPSHOT_TTL_MS = 2 * 60 * 60 * 1000  // 2 hours
+export const SNAPSHOT_TTL_MS = 2 * 60 * 60 * 1000 // 2 hours
 
 /** A snapshot with nothing in it would only overwrite live state with blanks. */
 export function isWorthSaving(s: SessionSnapshot): boolean {
@@ -59,22 +59,36 @@ export function isWorthSaving(s: SessionSnapshot): boolean {
 
 export function saveSnapshot(s: SessionSnapshot): void {
   if (!isWorthSaving(s)) return
-  try { localStorage.setItem(KEY, JSON.stringify(s)) } catch { /* private mode / quota — not worth failing over */ }
+  try {
+    localStorage.setItem(KEY, JSON.stringify(s))
+  } catch {
+    /* private mode / quota — not worth failing over */
+  }
 }
 
 export function clearSnapshot(): void {
-  try { localStorage.removeItem(KEY) } catch { /* ignore */ }
+  try {
+    localStorage.removeItem(KEY)
+  } catch {
+    /* ignore */
+  }
 }
 
 /** Structural check: a snapshot written by an older build must not crash a newer one. */
 function isSnapshot(v: unknown): v is SessionSnapshot {
   if (!v || typeof v !== 'object') return false
   const s = v as Partial<SessionSnapshot>
-  return typeof s.char === 'string'
-    && typeof s.at === 'number'
-    && Boolean(s.room) && typeof s.room?.name === 'string' && Array.isArray(s.room?.exits)
-    && Boolean(s.exp)  && Array.isArray(s.exp?.skills)
-    && Boolean(s.hands) && typeof s.hands?.left === 'string'
+  return (
+    typeof s.char === 'string' &&
+    typeof s.at === 'number' &&
+    Boolean(s.room) &&
+    typeof s.room?.name === 'string' &&
+    Array.isArray(s.room?.exits) &&
+    Boolean(s.exp) &&
+    Array.isArray(s.exp?.skills) &&
+    Boolean(s.hands) &&
+    typeof s.hands?.left === 'string'
+  )
 }
 
 /**
@@ -84,7 +98,11 @@ function isSnapshot(v: unknown): v is SessionSnapshot {
 export function parseSnapshot(raw: string | null, char: string, now = Date.now()): SessionSnapshot | null {
   if (!raw) return null
   let parsed: unknown
-  try { parsed = JSON.parse(raw) } catch { return null }
+  try {
+    parsed = JSON.parse(raw)
+  } catch {
+    return null
+  }
   if (!isSnapshot(parsed)) return null
   if (parsed.char.trim().toLowerCase() !== char.trim().toLowerCase()) return null
   if (now - parsed.at > SNAPSHOT_TTL_MS || parsed.at > now) return null
@@ -92,6 +110,9 @@ export function parseSnapshot(raw: string | null, char: string, now = Date.now()
 }
 
 export function loadSnapshot(char: string, now = Date.now()): SessionSnapshot | null {
-  try { return parseSnapshot(localStorage.getItem(KEY), char, now) }
-  catch { return null }
+  try {
+    return parseSnapshot(localStorage.getItem(KEY), char, now)
+  } catch {
+    return null
+  }
 }

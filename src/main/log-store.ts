@@ -20,7 +20,12 @@ import { StreamEventExtractor, toJsonl, EVENT_FORMAT_VERSION, stripToLines } fro
 // Character name → the slug used in log filenames. Exported so callers can match
 // a character against LogStore's current one (and filter the file list by it).
 export function logSlug(name: string): string {
-  return name.trim().toLowerCase().replace(/[^a-z0-9]+/g, '') || 'unknown'
+  return (
+    name
+      .trim()
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '') || 'unknown'
+  )
 }
 
 export class LogStore {
@@ -36,11 +41,19 @@ export class LogStore {
 
   constructor(sharedDir: string) {
     this.dir = join(sharedDir, 'logs')
-    try { mkdirSync(this.dir, { recursive: true }) } catch { /* ignore */ }
+    try {
+      mkdirSync(this.dir, { recursive: true })
+    } catch {
+      /* ignore */
+    }
   }
 
-  setEnabled(on: boolean): void { this.enabled = on }
-  isEnabled(): boolean { return this.enabled }
+  setEnabled(on: boolean): void {
+    this.enabled = on
+  }
+  isEnabled(): boolean {
+    return this.enabled
+  }
 
   setChar(name: string): void {
     const slug = logSlug(name)
@@ -55,7 +68,9 @@ export class LogStore {
   }
 
   /** Current character slug — so callers can tell whose logging flag applies. */
-  currentChar(): string { return this.char }
+  currentChar(): string {
+    return this.char
+  }
 
   /**
    * Log one raw stream chunk: the human-readable lines AND the structured sidecar.
@@ -74,21 +89,22 @@ export class LogStore {
     const day = new Date().toISOString().slice(0, 10)
     if (this.curFile !== null && day === this.curDay) return
     this.curDay = day
-    this.curFile      = join(this.dir, `${this.char}-${day}.log`)
+    this.curFile = join(this.dir, `${this.char}-${day}.log`)
     this.curEventFile = join(this.dir, `${this.char}-${day}.jsonl`)
     // Stamp a fresh sidecar so a reader can tell whose it is and which shape it's in
     // without inferring either from the filename.
     if (!existsSync(this.curEventFile)) {
-      this.append(this.curEventFile, toJsonl([
-        { t: Date.now(), e: 'session', char: this.char, version: EVENT_FORMAT_VERSION },
-      ]))
+      this.append(this.curEventFile, toJsonl([{ t: Date.now(), e: 'session', char: this.char, version: EVENT_FORMAT_VERSION }]))
     }
   }
 
   // Write one visible line (already XML-stripped) with a timestamp.
   writeLine(text: string): void {
     if (!this.enabled) return
-    const t = text.replace(/[\r\n]+/g, ' ').replace(/  +/g, ' ').trim()
+    const t = text
+      .replace(/[\r\n]+/g, ' ')
+      .replace(/  +/g, ' ')
+      .trim()
     if (!t || t === '>' || t === 'R>') return
     this.rollDay()
     const stamp = new Date().toTimeString().slice(0, 8)
@@ -110,7 +126,11 @@ export class LogStore {
   }
 
   private append(file: string, data: string): void {
-    try { appendFileSync(file, data, 'utf8') } catch { /* best effort */ }
+    try {
+      appendFileSync(file, data, 'utf8')
+    } catch {
+      /* best effort */
+    }
   }
 
   // ── Reading back (powers Settings → Lich → Logs) ────────────────────────────
@@ -131,10 +151,16 @@ export class LogStore {
         const st = statSync(join(this.dir, name))
         if (!st.isFile()) continue
         out.push({
-          name, char: m[1], day: m[2], size: st.size, mtime: st.mtimeMs,
+          name,
+          char: m[1],
+          day: m[2],
+          size: st.size,
+          mtime: st.mtimeMs,
           events: existsSync(join(this.dir, eventName(name))),
         })
-      } catch { /* skip unreadable */ }
+      } catch {
+        /* skip unreadable */
+      }
     }
     // Newest first — a day's play is usually what you want to look at.
     return out.sort((a, b) => b.name.localeCompare(a.name))
@@ -174,11 +200,19 @@ export class LogStore {
     for (const n of [name, eventName(name)]) {
       const p = join(this.dir, n)
       try {
-        if (existsSync(p) && statSync(p).isFile()) { unlinkSync(p); removed.push(n) }
-      } catch { /* leave what we can't remove */ }
+        if (existsSync(p) && statSync(p).isFile()) {
+          unlinkSync(p)
+          removed.push(n)
+        }
+      } catch {
+        /* leave what we can't remove */
+      }
     }
     if (!removed.length) throw new Error('Not found: ' + name)
-    if (this.curFile && removed.includes(name)) { this.curFile = null; this.curEventFile = null }
+    if (this.curFile && removed.includes(name)) {
+      this.curFile = null
+      this.curEventFile = null
+    }
     return { removed }
   }
 
@@ -190,7 +224,11 @@ export class LogStore {
     const len = size - start
     const buf = Buffer.alloc(len)
     const fd = openSync(abs, 'r')
-    try { readSync(fd, buf, 0, len, start) } finally { closeSync(fd) }
+    try {
+      readSync(fd, buf, 0, len, start)
+    } finally {
+      closeSync(fd)
+    }
     let content = buf.toString('utf8')
     if (start > 0) content = content.slice(content.indexOf('\n') + 1)
     return { name, content, size, truncated: start > 0 }
@@ -205,19 +243,19 @@ export function eventName(logName: string): string {
 }
 
 export interface LogFileEntry {
-  name:  string   // full filename, e.g. refia-2026-07-09.log
-  char:  string   // character slug
-  day:   string   // YYYY-MM-DD
-  size:  number
+  name: string // full filename, e.g. refia-2026-07-09.log
+  char: string // character slug
+  day: string // YYYY-MM-DD
+  size: number
   mtime: number
   /** Whether a structured sidecar was written alongside this log. */
   events: boolean
 }
 
 export interface LogFileRead {
-  name:      string
-  content:   string
-  size:      number   // full on-disk size, even when truncated
+  name: string
+  content: string
+  size: number // full on-disk size, even when truncated
   truncated: boolean
 }
 

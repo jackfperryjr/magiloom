@@ -16,80 +16,90 @@
 
 import { THEMES } from './themes'
 
-export type TabId = 'general' | 'appearance' | 'ambient' | 'notifications' | 'hotkeys' | 'aliases' | 'triggers' | 'scripts' | 'lich' | 'logs' | 'rewards'
+export type TabId =
+  'general' | 'appearance' | 'ambient' | 'notifications' | 'hotkeys' | 'aliases' | 'triggers' | 'scripts' | 'lich' | 'logs' | 'rewards'
 
 export const TABS: { id: TabId; label: string }[] = [
   // Anything without an obvious home of its own.
-  { id: 'general',       label: 'General' },
-  { id: 'appearance',   label: 'Appearance' },
-  { id: 'ambient',       label: 'Ambient' },
+  { id: 'general', label: 'General' },
+  { id: 'appearance', label: 'Appearance' },
+  { id: 'ambient', label: 'Ambient' },
   { id: 'notifications', label: 'Notifications' },
-  { id: 'hotkeys',       label: 'Hotkeys' },
-  { id: 'aliases',       label: 'Aliases' },
-  { id: 'triggers',      label: 'Triggers' },
-  { id: 'scripts',       label: 'Scripts' },
-  { id: 'lich',          label: 'Lich' },
+  { id: 'hotkeys', label: 'Hotkeys' },
+  { id: 'aliases', label: 'Aliases' },
+  { id: 'triggers', label: 'Triggers' },
+  { id: 'scripts', label: 'Scripts' },
+  { id: 'lich', label: 'Lich' },
   // Lantern's own game-output logs. Separate from the Lich tab because they are a
   // different set of files with a different owner — Lich writes its own, and mixing
   // the two under one heading is what made it unclear which was eating the disk.
-  { id: 'logs',          label: 'Lantern Logs' },
+  { id: 'logs', label: 'Lantern Logs' },
   // Server-side, per Magiloom account: web only (the modal drops it on desktop).
-  { id: 'rewards',       label: 'Daily rewards' },
+  { id: 'rewards', label: 'Daily rewards' },
 ]
 
 export interface SettingEntry {
-  tab:     TabId
+  tab: TabId
   /** The section heading it sits under, exactly as rendered. */
   section: string
   /** The setting's name, exactly as rendered. Omitted when the entry IS the section
    *  (a rule list or a file browser has no single row to point at). */
-  label?:  string
+  label?: string
   /** Words a person might type that appear in neither the label nor the section. */
   keywords?: string
   /** Shown on one build only — a result that leads to a row that isn't there is
    *  worse than no result. */
-  only?:   'web' | 'desktop'
+  only?: 'web' | 'desktop'
 }
 
 export const SETTINGS_INDEX: SettingEntry[] = [
   // ── General ──
-  { tab: 'general', section: 'Connection', label: 'Reconnect automatically', keywords: 'auto reconnect disconnect drop sign in again login retry' },
+  {
+    tab: 'general',
+    section: 'Connection',
+    label: 'Reconnect automatically',
+    keywords: 'auto reconnect disconnect drop sign in again login retry',
+  },
   { tab: 'general', section: 'Game window', label: 'Output buffer', keywords: 'scrollback history lines memory' },
-  { tab: 'general', section: 'Mobile',     label: 'Keep screen awake', keywords: 'wake lock dim sleep phone tablet', only: 'web' },
-  { tab: 'general', section: 'Login screen', label: 'Login art',      keywords: 'background picture painting sign-in' },
-  { tab: 'general', section: 'Login screen', label: 'Scene',          keywords: 'background picture season pin' },
+  { tab: 'general', section: 'Mobile', label: 'Keep screen awake', keywords: 'wake lock dim sleep phone tablet', only: 'web' },
+  { tab: 'general', section: 'Login screen', label: 'Login art', keywords: 'background picture painting sign-in' },
+  { tab: 'general', section: 'Login screen', label: 'Scene', keywords: 'background picture season pin' },
   { tab: 'general', section: 'Login screen', label: 'Holiday scenes', keywords: 'yule hallows harvest fireworks' },
 
   // ── Appearance ──
-  { tab: 'appearance', section: 'Theme',
-    keywords: 'color colour palette skin dark light mode ' + THEMES.map(t => t.name).join(' ') },
-  { tab: 'appearance', section: 'Layout',  label: 'Density',       keywords: 'cozy compact spacing padding size' },
-  { tab: 'appearance', section: 'Display', label: 'Font family',   keywords: 'typeface monospace text cascadia fira consolas courier' },
-  { tab: 'appearance', section: 'Display', label: 'Font size',     keywords: 'text bigger smaller zoom px' },
+  { tab: 'appearance', section: 'Theme', keywords: 'color colour palette skin dark light mode ' + THEMES.map(t => t.name).join(' ') },
+  { tab: 'appearance', section: 'Layout', label: 'Density', keywords: 'cozy compact spacing padding size' },
+  { tab: 'appearance', section: 'Display', label: 'Font family', keywords: 'typeface monospace text cascadia fira consolas courier' },
+  { tab: 'appearance', section: 'Display', label: 'Font size', keywords: 'text bigger smaller zoom px' },
 
   // ── Ambient ──
-  { tab: 'ambient', section: 'Visuals', label: 'Room tint',     keywords: 'locale color colour cave forest edge glow' },
-  { tab: 'ambient', section: 'Visuals', label: 'Combat heat',   keywords: 'hit damage red glow flash' },
-  { tab: 'ambient', section: 'Visuals', label: 'Strike flash',  keywords: 'hit attack amber pulse combat' },
-  { tab: 'ambient', section: 'Visuals', label: 'Room effects',  keywords: 'embers bubbles forge lava underwater particles animation' },
-  { tab: 'ambient', section: 'Visuals', label: 'Death',         keywords: 'dead grey gray desaturate' },
+  { tab: 'ambient', section: 'Visuals', label: 'Room tint', keywords: 'locale color colour cave forest edge glow' },
+  { tab: 'ambient', section: 'Visuals', label: 'Combat heat', keywords: 'hit damage red glow flash' },
+  { tab: 'ambient', section: 'Visuals', label: 'Strike flash', keywords: 'hit attack amber pulse combat' },
+  { tab: 'ambient', section: 'Visuals', label: 'Room effects', keywords: 'embers bubbles forge lava underwater particles animation' },
+  { tab: 'ambient', section: 'Visuals', label: 'Death', keywords: 'dead grey gray desaturate' },
   { tab: 'ambient', section: 'Visuals', label: 'Weather check', keywords: 'weather poll polling background command rain snow' },
-  { tab: 'ambient', section: 'Sound',   label: 'Ambient sound', keywords: 'audio noise background mute' },
-  { tab: 'ambient', section: 'Sound',   label: 'Volume',        keywords: 'audio loud quiet' },
-  { tab: 'ambient', section: 'Sound',   label: 'Rain',          keywords: 'weather storm audio' },
-  { tab: 'ambient', section: 'Sound',   label: 'Wind',          keywords: 'weather snow sandstorm audio' },
-  { tab: 'ambient', section: 'Sound',   label: 'Fire',          keywords: 'forge lava crackle audio' },
-  { tab: 'ambient', section: 'Sound',   label: 'Water',         keywords: 'underwater bubbles audio' },
-  { tab: 'ambient', section: 'Sound',   label: 'Silence in the background', keywords: 'pause hidden tab mute audio' },
+  { tab: 'ambient', section: 'Sound', label: 'Ambient sound', keywords: 'audio noise background mute' },
+  { tab: 'ambient', section: 'Sound', label: 'Volume', keywords: 'audio loud quiet' },
+  { tab: 'ambient', section: 'Sound', label: 'Rain', keywords: 'weather storm audio' },
+  { tab: 'ambient', section: 'Sound', label: 'Wind', keywords: 'weather snow sandstorm audio' },
+  { tab: 'ambient', section: 'Sound', label: 'Fire', keywords: 'forge lava crackle audio' },
+  { tab: 'ambient', section: 'Sound', label: 'Water', keywords: 'underwater bubbles audio' },
+  { tab: 'ambient', section: 'Sound', label: 'Silence in the background', keywords: 'pause hidden tab mute audio' },
 
   // ── Notifications ──
-  { tab: 'notifications', section: 'Alerts', label: 'Play sound',     keywords: 'audio chime beep' },
+  { tab: 'notifications', section: 'Alerts', label: 'Play sound', keywords: 'audio chime beep' },
   { tab: 'notifications', section: 'Alerts', label: 'Desktop popups', keywords: 'toast os notification do not disturb' },
-  { tab: 'notifications', section: 'Notify me about', label: 'Mentions',    keywords: 'name' },
+  { tab: 'notifications', section: 'Notify me about', label: 'Mentions', keywords: 'name' },
   { tab: 'notifications', section: 'Notify me about', label: 'Whispers' },
-  { tab: 'notifications', section: 'Notify me about', label: 'Chat',        keywords: 'message dm' },
+  { tab: 'notifications', section: 'Notify me about', label: 'Chat', keywords: 'message dm' },
   { tab: 'notifications', section: 'Notify me about', label: 'Disconnects', keywords: 'dropped connection lost' },
-  { tab: 'notifications', section: 'Action prompts', label: 'Offer replies to game prompts', keywords: 'reply respond type say popup modal' },
+  {
+    tab: 'notifications',
+    section: 'Action prompts',
+    label: 'Offer replies to game prompts',
+    keywords: 'reply respond type say popup modal',
+  },
   { tab: 'notifications', section: 'Action prompts', label: 'Also post to Discord', keywords: 'webhook phone', only: 'web' },
   { tab: 'notifications', section: 'Action prompts', label: 'Lines marked Not a prompt', keywords: 'ignore false positive' },
   { tab: 'notifications', section: 'Action prompts', label: 'Saved prompts', keywords: 'capture copy log' },
@@ -101,20 +111,31 @@ export const SETTINGS_INDEX: SettingEntry[] = [
   { tab: 'notifications', section: 'Push notifications', label: 'Room speech (says)' },
   { tab: 'notifications', section: 'Push notifications', label: 'Thoughts (ESP)', keywords: 'gweth' },
   { tab: 'notifications', section: 'Push notifications', label: 'Direct Chat', keywords: 'message dm' },
-  { tab: 'notifications', section: 'Push notifications', label: 'Game prompts asking for a reply', keywords: 'action prompt respond phone' },
-  { tab: 'notifications', section: 'Push notifications', label: 'Test game-prompt alerts', keywords: 'send test push phone notification', only: 'web' },
+  {
+    tab: 'notifications',
+    section: 'Push notifications',
+    label: 'Game prompts asking for a reply',
+    keywords: 'action prompt respond phone',
+  },
+  {
+    tab: 'notifications',
+    section: 'Push notifications',
+    label: 'Test game-prompt alerts',
+    keywords: 'send test push phone notification',
+    only: 'web',
+  },
   { tab: 'notifications', section: 'Custom alerts', keywords: 'watch rule pattern regex name toast popup sound speak' },
 
   // ── Hotkeys / Aliases / Triggers ──
-  { tab: 'hotkeys',  section: 'Quick Actions', keywords: 'buttons shortcut macro command script' },
-  { tab: 'hotkeys',  section: 'Function Keys', keywords: 'f1 f2 f3 f4 f5 f6 f7 f8 f9 f10 f11 f12 macro keybind shortcut' },
-  { tab: 'aliases',  section: 'Aliases',       keywords: 'shortcut expand command genie import class' },
-  { tab: 'aliases',  section: 'Variables',     keywords: 'var $ genie' },
-  { tab: 'triggers', section: 'Triggers',      keywords: 'pattern regex action automation genie import class' },
+  { tab: 'hotkeys', section: 'Quick Actions', keywords: 'buttons shortcut macro command script' },
+  { tab: 'hotkeys', section: 'Function Keys', keywords: 'f1 f2 f3 f4 f5 f6 f7 f8 f9 f10 f11 f12 macro keybind shortcut' },
+  { tab: 'aliases', section: 'Aliases', keywords: 'shortcut expand command genie import class' },
+  { tab: 'aliases', section: 'Variables', keywords: 'var $ genie' },
+  { tab: 'triggers', section: 'Triggers', keywords: 'pattern regex action automation genie import class' },
 
   // ── Scripts ──
   { tab: 'scripts', section: 'Native Scripts', label: 'Script folder', keywords: '.cmd genie wizard directory path' },
-  { tab: 'scripts', section: 'Native Scripts', label: 'Script files',  keywords: '.cmd genie wizard editor edit' },
+  { tab: 'scripts', section: 'Native Scripts', label: 'Script files', keywords: '.cmd genie wizard editor edit' },
 
   // ── Lich ──
   { tab: 'lich', section: 'Lich', label: 'Lich path', keywords: 'lich.rbw ruby install location', only: 'desktop' },
@@ -124,9 +145,21 @@ export const SETTINGS_INDEX: SettingEntry[] = [
   { tab: 'lich', section: 'Lich', label: 'Lich session logs', keywords: 'xml raw stream files' },
 
   // ── Daily rewards ──
-  { tab: 'rewards', section: 'Daily rewards', label: 'Claim daily rewards', keywords: 'login bonus lootify reward points subscription automatic', only: 'web' },
+  {
+    tab: 'rewards',
+    section: 'Daily rewards',
+    label: 'Claim daily rewards',
+    keywords: 'login bonus lootify reward points subscription automatic',
+    only: 'web',
+  },
   { tab: 'rewards', section: 'Daily rewards', label: 'Time', keywords: 'schedule when hour', only: 'web' },
-  { tab: 'rewards', section: 'Daily rewards', label: 'Take stock of inventory', keywords: 'inv list vault portal eddy account inventory', only: 'web' },
+  {
+    tab: 'rewards',
+    section: 'Daily rewards',
+    label: 'Take stock of inventory',
+    keywords: 'inv list vault portal eddy account inventory',
+    only: 'web',
+  },
   { tab: 'rewards', section: 'Accounts', keywords: 'simu account include', only: 'web' },
   { tab: 'rewards', section: 'Last run', keywords: 'run now results', only: 'web' },
 

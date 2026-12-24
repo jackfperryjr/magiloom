@@ -8,12 +8,12 @@
 export type RoomType = 'bank' | 'shop' | 'guild' | 'healer' | 'inn' | 'travel'
 
 export const ROOM_TYPE_META: Record<RoomType, { label: string; color: string }> = {
-  bank:   { label: 'Bank',    color: '#e0b050' },
-  shop:   { label: 'Shop',    color: '#6bc5a0' },
-  guild:  { label: 'Guild',   color: '#7b8fe8' },
-  healer: { label: 'Healer',  color: '#e06060' },
-  inn:    { label: 'Inn',     color: '#c78bd8' },
-  travel: { label: 'Travel',  color: '#5fbcd4' },
+  bank: { label: 'Bank', color: '#e0b050' },
+  shop: { label: 'Shop', color: '#6bc5a0' },
+  guild: { label: 'Guild', color: '#7b8fe8' },
+  healer: { label: 'Healer', color: '#e06060' },
+  inn: { label: 'Inn', color: '#c78bd8' },
+  travel: { label: 'Travel', color: '#5fbcd4' },
 }
 
 // Ambiguous words (bank/shop/inn) only count in the room TITLE or a user note/tag —
@@ -28,29 +28,32 @@ export const ROOM_TYPE_META: Record<RoomType, { label: string; color: string }> 
 //
 // Ordered so more-specific types win when several could match.
 const TITLE_RULES: { type: RoomType; re: RegExp }[] = [
-  { type: 'bank',   re: /\bbank\b|exchequer|depository|\btellers?\b|money[- ]?changer|\bvault\b|\bexchange\b|carousel/ },
+  { type: 'bank', re: /\bbank\b|exchequer|depository|\btellers?\b|money[- ]?changer|\bvault\b|\bexchange\b|carousel/ },
   { type: 'healer', re: /\bhealer(?:'s|ium)?\b|\bempath\b|infirmary|hospital|\bclinic\b|\btriage\b|healing/ },
-  { type: 'guild',  re: /\bguild\b/ },
-  { type: 'inn',    re: /\binn\b|\btavern\b|alehouse|taproom/ },
+  { type: 'guild', re: /\bguild\b/ },
+  { type: 'inn', re: /\binn\b|\btavern\b|alehouse|taproom/ },
   { type: 'travel', re: /\bdocks?\b|\bpiers?\b|\bstables?\b|shipyard|\bwagon\b|\bcarriage\b|\bferry\b|caravan/ },
-  { type: 'shop',   re: /\bshops?\b|\bstore\b|emporium|pawn|\bwares\b|\bsmithy\b|\bforg(?:e|ing)\b|repairs?\b|used goods|\bsupplies\b|outfitt|tannery|furrier|gem ?shop|alchem(?:ist|y)|herbalist|fletcher|bakery|locksmith|\bauction\b/ },
+  {
+    type: 'shop',
+    re: /\bshops?\b|\bstore\b|emporium|pawn|\bwares\b|\bsmithy\b|\bforg(?:e|ing)\b|repairs?\b|used goods|\bsupplies\b|outfitt|tannery|furrier|gem ?shop|alchem(?:ist|y)|herbalist|fletcher|bakery|locksmith|\bauction\b/,
+  },
 ]
 // Strong, unambiguous signals that are safe to detect anywhere (incl. description).
 const BODY_RULES: { type: RoomType; re: RegExp }[] = [
-  { type: 'bank',   re: /\btellers?\b|money[- ]?changer/ },
+  { type: 'bank', re: /\btellers?\b|money[- ]?changer/ },
   // NOT a bare "empath": auditing showed prose mentions of an empath colouring
   // ordinary rooms as infirmaries. Only the named building counts.
   { type: 'healer', re: /house of the healer|healer's? (?:house|hall|cave|hut)/ },
-  { type: 'guild',  re: /guildleader|guild ?master/ },
-  { type: 'inn',    re: /taproom/ },
+  { type: 'guild', re: /guildleader|guild ?master/ },
+  { type: 'inn', re: /taproom/ },
   { type: 'travel', re: /shipyard/ },
 ]
 
 export interface TypeableRoom {
-  title:        string
+  title: string
   descriptions?: string[]
-  note?:        string
-  tag?:         string
+  note?: string
+  tag?: string
 }
 
 // Thoroughfares are routinely NAMED for what stands on them — "Bank Street",
@@ -86,7 +89,7 @@ export function roomType(n: TypeableRoom): RoomType | null {
     for (const scope of room && room !== title ? [room, title] : [title]) {
       for (const { type, re } of TITLE_RULES) {
         if (!re.test(scope)) continue
-        if (type === 'bank' && WATER_BANK.test(scope)) continue   // a riverbank, not a vault
+        if (type === 'bank' && WATER_BANK.test(scope)) continue // a riverbank, not a vault
         return type
       }
     }

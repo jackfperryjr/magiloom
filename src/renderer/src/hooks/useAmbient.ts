@@ -31,16 +31,21 @@ import { useEffect, useRef, useState } from 'react'
  */
 export function useFadeMount<T>(next: T | null, fadeMs: number): { shown: T | null; hidden: boolean } {
   const [shown, setShown] = useState<T | null>(next)
-  const [hidden, setHidden] = useState(true)   // start hidden so the first paint fades in
+  const [hidden, setHidden] = useState(true) // start hidden so the first paint fades in
 
   useEffect(() => {
     if (next !== null) {
       setShown(next)
       let inner = 0
-      const outer = requestAnimationFrame(() => { inner = requestAnimationFrame(() => setHidden(false)) })
-      return () => { cancelAnimationFrame(outer); cancelAnimationFrame(inner) }
+      const outer = requestAnimationFrame(() => {
+        inner = requestAnimationFrame(() => setHidden(false))
+      })
+      return () => {
+        cancelAnimationFrame(outer)
+        cancelAnimationFrame(inner)
+      }
     }
-    setHidden(true)                            // fade out, then unmount
+    setHidden(true) // fade out, then unmount
     const t = window.setTimeout(() => setShown(null), fadeMs)
     return () => window.clearTimeout(t)
   }, [next, fadeMs])
@@ -58,11 +63,7 @@ export function useFadeMount<T>(next: T | null, fadeMs: number): { shown: T | nu
  *   • `immediate(next, prev)` opts a specific transition out of the delay. Death is
  *     the case that matters: it has to land the instant it happens.
  */
-export function useDwell<T>(
-  value: T,
-  ms: number,
-  immediate?: (next: T, prev: T) => boolean,
-): T {
+export function useDwell<T>(value: T, ms: number, immediate?: (next: T, prev: T) => boolean): T {
   const [settled, setSettled] = useState(value)
   const first = useRef(true)
   // Both refs exist so that re-rendering with a fresh `immediate` closure, or with an
@@ -81,7 +82,10 @@ export function useDwell<T>(
     // change skip the dwell too.
     const wasFirst = first.current
     first.current = false
-    if (wasFirst || urgent.current?.(value, current.current)) { setSettled(value); return }
+    if (wasFirst || urgent.current?.(value, current.current)) {
+      setSettled(value)
+      return
+    }
     const t = window.setTimeout(() => setSettled(value), ms)
     return () => window.clearTimeout(t)
   }, [value, ms])

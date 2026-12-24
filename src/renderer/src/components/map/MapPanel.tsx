@@ -4,13 +4,10 @@ import { mapDbAtom, currentNodeIdAtom, walkStateAtom } from '../../store/map'
 import { areaLayout } from '../../lib/mapper'
 import { MapView } from './MapView'
 
-export function MapPanel({ onNodeClick, onStopWalk }: {
-  onNodeClick?: (id: string) => void
-  onStopWalk?:  () => void
-}) {
-  const db            = useAtomValue(mapDbAtom)
+export function MapPanel({ onNodeClick, onStopWalk }: { onNodeClick?: (id: string) => void; onStopWalk?: () => void }) {
+  const db = useAtomValue(mapDbAtom)
   const currentNodeId = useAtomValue(currentNodeIdAtom)
-  const walk          = useAtomValue(walkStateAtom)
+  const walk = useAtomValue(walkStateAtom)
   // Just the area you're standing in — the town's street grid, this stretch of road,
   // this building. Everywhere it leads shows as a portal on the edge rather than
   // being inlined, which is what keeps the panel readable at a glance.
@@ -26,9 +23,8 @@ export function MapPanel({ onNodeClick, onStopWalk }: {
         <div className="map-nopos">
           <div className="map-nopos-title">Locating you…</div>
           <div className="map-nopos-hint">
-            The map is watching for a room it recognises and will pick you up on its own.
-            If it stays lost, this room isn't on the map yet — walk to a known one, or turn
-            on auto-record to add it.
+            The map is watching for a room it recognises and will pick you up on its own. If it stays lost, this room isn't on the map yet —
+            walk to a known one, or turn on auto-record to add it.
           </div>
         </div>
       </div>

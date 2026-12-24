@@ -16,7 +16,7 @@ import type { SettingsStore } from './settings-store'
 
 const DEFAULT_SUPABASE_URL = 'https://wyzmtzccdgcmxecdpfhw.supabase.co'
 export const SUPABASE_URL = (process.env.MAGILOOM_SUPABASE_URL || DEFAULT_SUPABASE_URL).replace(/\/+$/, '')
-const FN_BASE      = SUPABASE_URL ? `${SUPABASE_URL}/functions/v1/avatars` : ''
+const FN_BASE = SUPABASE_URL ? `${SUPABASE_URL}/functions/v1/avatars` : ''
 const STORAGE_BASE = SUPABASE_URL ? `${SUPABASE_URL}/storage/v1/object/public/avatars` : ''
 
 export function isAvatarServiceEnabled(): boolean {
@@ -27,7 +27,10 @@ const normName = (name: string) => name.trim().toLowerCase()
 
 // Read cache with negative caching: `null` means "known to have no custom image"
 // so we don't refetch it every time a name is spoken.
-interface CacheEntry { dataUrl: string | null; at: number }
+interface CacheEntry {
+  dataUrl: string | null
+  at: number
+}
 const readCache = new Map<string, CacheEntry>()
 const TTL_MS = 5 * 60 * 1000
 
@@ -38,7 +41,10 @@ export async function getAvatar(name: string): Promise<string | null> {
   if (hit && Date.now() - hit.at < TTL_MS) return hit.dataUrl
   try {
     const res = await fetch(`${STORAGE_BASE}/${encodeURIComponent(key)}`)
-    if (!res.ok) { readCache.set(key, { dataUrl: null, at: Date.now() }); return null }
+    if (!res.ok) {
+      readCache.set(key, { dataUrl: null, at: Date.now() })
+      return null
+    }
     const type = res.headers.get('content-type') || 'image/png'
     const buf = Buffer.from(await res.arrayBuffer())
     const dataUrl = `data:${type};base64,${buf.toString('base64')}`
@@ -62,7 +68,7 @@ async function ensureToken(settings: SettingsStore, account: string): Promise<st
       body: JSON.stringify({ account }),
     })
     if (!res.ok) return null
-    const { token } = await res.json() as { token?: string }
+    const { token } = (await res.json()) as { token?: string }
     if (!token) return null
     settings.patch({ avatarTokens: { ...tokens, [account]: token } })
     return token
@@ -71,9 +77,7 @@ async function ensureToken(settings: SettingsStore, account: string): Promise<st
   }
 }
 
-export async function publishAvatar(
-  settings: SettingsStore, charName: string, dataUrl: string,
-): Promise<{ ok: boolean; error?: string }> {
+export async function publishAvatar(settings: SettingsStore, charName: string, dataUrl: string): Promise<{ ok: boolean; error?: string }> {
   if (!FN_BASE) return { ok: false, error: 'Avatar sharing is not configured.' }
   const account = settings.get('lastAccount')
   if (!account) return { ok: false, error: 'Not signed in.' }
@@ -98,9 +102,7 @@ export async function publishAvatar(
   }
 }
 
-export async function deleteAvatar(
-  settings: SettingsStore, charName: string,
-): Promise<{ ok: boolean; error?: string }> {
+export async function deleteAvatar(settings: SettingsStore, charName: string): Promise<{ ok: boolean; error?: string }> {
   if (!FN_BASE) return { ok: true }
   const account = settings.get('lastAccount')
   const token = account ? (settings.get('avatarTokens') ?? {})[account] : undefined

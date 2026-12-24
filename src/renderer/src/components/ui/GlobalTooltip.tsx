@@ -14,14 +14,21 @@ type PosType = 'br' | 'bl' | 'ar' | 'al'
 export function GlobalTooltip({ doc = document }: { doc?: Document } = {}) {
   const win = doc.defaultView ?? window
   const [state, setState] = useState<{ x: number; y: number; text: string } | null>(null)
-  const timer  = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
   const target = useRef<Element | null>(null)
 
   useEffect(() => {
     const clearTimer = () => {
-      if (timer.current) { clearTimeout(timer.current); timer.current = null }
+      if (timer.current) {
+        clearTimeout(timer.current)
+        timer.current = null
+      }
     }
-    const reset = () => { target.current = null; clearTimer(); setState(null) }
+    const reset = () => {
+      target.current = null
+      clearTimer()
+      setState(null)
+    }
 
     const onOver = (e: MouseEvent) => {
       const t = e.target as Element | null
@@ -32,7 +39,8 @@ export function GlobalTooltip({ doc = document }: { doc?: Document } = {}) {
       setState(null)
       const text = el?.getAttribute('data-tooltip')
       if (!el || !text) return
-      const x = e.clientX, y = e.clientY
+      const x = e.clientX,
+        y = e.clientY
       timer.current = setTimeout(() => setState({ x, y, text }), 350)
     }
     const onMove = (e: MouseEvent) => {
@@ -48,38 +56,32 @@ export function GlobalTooltip({ doc = document }: { doc?: Document } = {}) {
 
     doc.addEventListener('mouseover', onOver, true)
     doc.addEventListener('mousemove', onMove, true)
-    doc.addEventListener('mouseout',  onOut,  true)
+    doc.addEventListener('mouseout', onOut, true)
     return () => {
       doc.removeEventListener('mouseover', onOver, true)
       doc.removeEventListener('mousemove', onMove, true)
-      doc.removeEventListener('mouseout',  onOut,  true)
+      doc.removeEventListener('mouseout', onOut, true)
       clearTimer()
     }
   }, [doc])
 
   if (!state) return null
 
-  const nearRight  = state.x > win.innerWidth  * 0.65
-  const nearBottom = state.y > win.innerHeight * 0.80
-  const posType: PosType = nearRight && nearBottom ? 'al'
-    : nearRight  ? 'bl'
-    : nearBottom ? 'ar'
-    : 'br'
+  const nearRight = state.x > win.innerWidth * 0.65
+  const nearBottom = state.y > win.innerHeight * 0.8
+  const posType: PosType = nearRight && nearBottom ? 'al' : nearRight ? 'bl' : nearBottom ? 'ar' : 'br'
 
   const style = {
-    left:   nearRight  ? undefined : state.x + 14,
-    right:  nearRight  ? win.innerWidth  - state.x + 14 : undefined,
-    top:    nearBottom ? undefined : state.y + 20,
+    left: nearRight ? undefined : state.x + 14,
+    right: nearRight ? win.innerWidth - state.x + 14 : undefined,
+    top: nearBottom ? undefined : state.y + 20,
     bottom: nearBottom ? win.innerHeight - state.y + 10 : undefined,
   }
 
   return createPortal(
-    <div
-      className="tooltip-custom"
-      data-pos={posType}
-      data-multiline={state.text.includes('\n') ? '' : undefined}
-      style={style}
-    >{state.text}</div>,
+    <div className="tooltip-custom" data-pos={posType} data-multiline={state.text.includes('\n') ? '' : undefined} style={style}>
+      {state.text}
+    </div>,
     doc.body,
   )
 }

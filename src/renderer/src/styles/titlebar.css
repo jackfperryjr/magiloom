@@ -19,7 +19,9 @@
 /* All interactive descendants must opt out of drag */
 .status-bar button,
 .status-bar input,
-.status-bar select { -webkit-app-region: no-drag; }
+.status-bar select {
+  -webkit-app-region: no-drag;
+}
 
 /* Title-bar help link (question-mark circle) + divider before window controls */
 .titlebar-help {
@@ -34,13 +36,29 @@
   background: transparent;
   color: var(--accent);
   cursor: pointer;
-  transition: transform .12s, filter .12s;
+  transition:
+    transform 0.12s,
+    filter 0.12s;
 }
-.titlebar-help:hover { transform: scale(1.12); filter: brightness(1.1); }
-.titlebar-help-icon { display: block; width: 20px; height: 20px; }
+.titlebar-help:hover {
+  transform: scale(1.12);
+  filter: brightness(1.1);
+}
+.titlebar-help-icon {
+  display: block;
+  width: 20px;
+  height: 20px;
+}
 /* Shift the divider toward the minimize button (right gap −6) while adding the
    same amount back on the left, so the help/update icons to its left don't move. */
-.titlebar-sep { width: 1px; height: 18px; flex-shrink: 0; background: var(--border); margin-left: 6px; margin-right: -6px; }
+.titlebar-sep {
+  width: 1px;
+  height: 18px;
+  flex-shrink: 0;
+  background: var(--border);
+  margin-left: 6px;
+  margin-right: -6px;
+}
 
 /* ── Session chips (game/instance + room id) ──────────────────────────────────
    Sit just right of the app icon, reading as a quiet breadcrumb for "which game,
@@ -66,7 +84,7 @@
 .titlebar-chip-k {
   color: var(--text-dim);
   text-transform: uppercase;
-  letter-spacing: .06em;
+  letter-spacing: 0.06em;
   font-size: 10px;
   flex-shrink: 0;
 }
@@ -77,13 +95,18 @@
 }
 .titlebar-chip-btn {
   cursor: pointer;
-  transition: border-color .12s, background .12s, color .12s;
+  transition:
+    border-color 0.12s,
+    background 0.12s,
+    color 0.12s;
 }
 .titlebar-chip-btn:hover {
   border-color: var(--border);
   background: var(--bg-input);
 }
-.titlebar-chip-btn:hover .titlebar-chip-v { color: var(--text-bright); }
+.titlebar-chip-btn:hover .titlebar-chip-v {
+  color: var(--text-bright);
+}
 /* Room ids are numeric — tabular figures stop the chip twitching as you walk.
    A fixed min-width keeps the pill the same size whether it's showing a 5-digit
    id or the `--` placeholder, so the chip never resizes underneath the cursor. */
@@ -96,24 +119,35 @@
    (DR room names run long — "Kaal Utewg, Old Growth") and a touch more contrast,
    since it's the half of the pair a person can actually read. It follows the id
    rather than leading it so the id keeps a fixed position as you walk. */
-.titlebar-chip-roomname { max-width: 280px; }
-.titlebar-chip-roomname .titlebar-chip-v { color: var(--text-main); }
+.titlebar-chip-roomname {
+  max-width: 280px;
+}
+.titlebar-chip-roomname .titlebar-chip-v {
+  color: var(--text-main);
+}
 /* No id for this room: present but plainly inert. */
-.titlebar-chip-v-empty { color: var(--text-dim); letter-spacing: .1em; }
+.titlebar-chip-v-empty {
+  color: var(--text-dim);
+  letter-spacing: 0.1em;
+}
 /* Narrow windows: the chips are the first thing that can go. */
 @media (max-width: 720px) {
-  .titlebar-chip { display: none; }
+  .titlebar-chip {
+    display: none;
+  }
 }
 
 /* macOS: pad left so content clears the traffic-light buttons */
-body[data-platform="darwin"] .status-bar {
+body[data-platform='darwin'] .status-bar {
   padding-left: 80px;
 }
 
 /* ── Pre-login draggable title bar shell (holds window controls before game loads) */
 .app-titlebar-shell {
   position: fixed;
-  top: 0; left: 0; right: 0;
+  top: 0;
+  left: 0;
+  right: 0;
   height: 34px;
   z-index: 100;
   display: flex;
@@ -130,9 +164,13 @@ body[data-platform="darwin"] .status-bar {
   -webkit-app-region: no-drag;
 }
 /* When inside the status bar, extend flush to the right window edge */
-.status-bar .window-controls { margin-right: -12px; }
+.status-bar .window-controls {
+  margin-right: -12px;
+}
 /* Web/PWA build: no OS window to minimize/maximize/close — hide the controls. */
-[data-platform="web"] .window-controls { display: none; }
+[data-platform='web'] .window-controls {
+  display: none;
+}
 
 .wc-btn {
   width: 46px;
@@ -144,10 +182,18 @@ body[data-platform="darwin"] .status-bar {
   border: none;
   color: var(--text-dim);
   cursor: pointer;
-  transition: background .1s, color .1s;
+  transition:
+    background 0.1s,
+    color 0.1s;
 }
-.wc-btn:hover   { background: rgba(255,255,255,0.08); color: var(--text-bright); }
-.wc-close:hover { background: #c42b1c; color: #fff; }
+.wc-btn:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--text-bright);
+}
+.wc-close:hover {
+  background: #c42b1c;
+  color: #fff;
+}
 
 .app-icon {
   width: 18px;
@@ -160,19 +206,30 @@ body[data-platform="darwin"] .status-bar {
 .app-title {
   font-family: var(--font-pixel);
   font-size: 9px;
-  letter-spacing: .1em;
+  letter-spacing: 0.1em;
   color: var(--accent);
-  text-shadow: 0 0 8px var(--accent-glow), 2px 2px 0 rgba(0, 0, 0, 0.55);
+  text-shadow:
+    0 0 8px var(--accent-glow),
+    2px 2px 0 rgba(0, 0, 0, 0.55);
   user-select: none;
 }
 /* The hard dark pixel-offset shadow reads as ghosting on light themes — drop it in
    light mode so the brand stays crisp on the pale title bar. */
-[data-mode="light"] .app-title { text-shadow: 0 0 6px var(--accent-glow); }
+[data-mode='light'] .app-title {
+  text-shadow: 0 0 6px var(--accent-glow);
+}
 
-.status-bar-spacer { flex: 1; }
+.status-bar-spacer {
+  flex: 1;
+}
 
 /* Pulse for the "connecting" presence dot (.status-connecting). */
 @keyframes lichPulse {
-  0%, 100% { opacity: 1; }
-  50%       { opacity: 0.3; }
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.3;
+  }
 }

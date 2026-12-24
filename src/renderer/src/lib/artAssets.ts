@@ -14,13 +14,13 @@
 import type { DeathCard, GuildKey } from './artKeys'
 
 type Glob = Record<string, string>
-const ROOM   = import.meta.glob('../assets/room-art/*.jpg',  { eager: true, import: 'default' }) as Glob
-const DEATH  = import.meta.glob('../assets/death-art/*.jpg', { eager: true, import: 'default' }) as Glob
-const COINS  = import.meta.glob('../assets/coins/*.webp',    { eager: true, import: 'default' }) as Glob
-const CRESTS = import.meta.glob('../assets/crests/*.webp',   { eager: true, import: 'default' }) as Glob
-const EMPTY  = import.meta.glob('../assets/empty-art/*.webp', { eager: true, import: 'default' }) as Glob
+const ROOM = import.meta.glob('../assets/room-art/*.jpg', { eager: true, import: 'default' }) as Glob
+const DEATH = import.meta.glob('../assets/death-art/*.jpg', { eager: true, import: 'default' }) as Glob
+const COINS = import.meta.glob('../assets/coins/*.webp', { eager: true, import: 'default' }) as Glob
+const CRESTS = import.meta.glob('../assets/crests/*.webp', { eager: true, import: 'default' }) as Glob
+const EMPTY = import.meta.glob('../assets/empty-art/*.webp', { eager: true, import: 'default' }) as Glob
 
-export const roomArt  = (key: string): string | undefined => ROOM[`../assets/room-art/${key}.jpg`]
+export const roomArt = (key: string): string | undefined => ROOM[`../assets/room-art/${key}.jpg`]
 export const deathArt = (card: DeathCard): string | undefined => DEATH[`../assets/death-art/${card}.jpg`]
 export const crestArt = (guild: GuildKey): string | undefined => CRESTS[`../assets/crests/${guild}.webp`]
 
@@ -28,6 +28,17 @@ export const crestArt = (guild: GuildKey): string | undefined => CRESTS[`../asse
 export const coinArt = (currency: string, metal: string): string | undefined =>
   COINS[`../assets/coins/${currency.toLowerCase()}-${metal.toLowerCase()}.webp`]
 
-export type EmptyArtKind = 'conversation' | 'thoughts' | 'combat' | 'atmo' | 'spells' | 'experience'
-  | 'deaths' | 'logons' | 'messages' | 'inventory' | 'wealth' | 'waiting'
+export type EmptyArtKind =
+  | 'conversation'
+  | 'thoughts'
+  | 'combat'
+  | 'atmo'
+  | 'spells'
+  | 'experience'
+  | 'deaths'
+  | 'logons'
+  | 'messages'
+  | 'inventory'
+  | 'wealth'
+  | 'waiting'
 export const emptyArt = (kind: EmptyArtKind): string | undefined => EMPTY[`../assets/empty-art/${kind}.webp`]

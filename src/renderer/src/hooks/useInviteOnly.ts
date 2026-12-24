@@ -7,9 +7,12 @@ export function useInviteOnly(signingUp: boolean): boolean {
   useEffect(() => {
     if (!signingUp) return
     let live = true
-    window.dr.account?.inviteOnly?.().then(v => { if (live) setInviteOnly(v) })
-    return () => { live = false }
+    window.dr.account?.inviteOnly?.().then(v => {
+      if (live) setInviteOnly(v)
+    })
+    return () => {
+      live = false
+    }
   }, [signingUp])
   return inviteOnly
 }
-

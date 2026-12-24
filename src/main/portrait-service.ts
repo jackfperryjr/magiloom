@@ -9,7 +9,7 @@ import { SUPABASE_URL, getAvatar } from './avatar-service'
 // `avatars` bucket and always outrank generated portraits (resolved in the UI).
 
 const STORAGE = SUPABASE_URL ? `${SUPABASE_URL}/storage/v1/object/public/portraits` : ''
-const FN      = SUPABASE_URL ? `${SUPABASE_URL}/functions/v1/portrait` : ''
+const FN = SUPABASE_URL ? `${SUPABASE_URL}/functions/v1/portrait` : ''
 
 // Image aspect ratio the function generates at. 1:1 (square) forces a tight
 // head-and-shoulders/bust crop; a taller ratio (3:4, 2:3) lets the model drift
@@ -19,18 +19,21 @@ const ASPECT_RATIO = '1:1'
 
 const norm = (n: string) => n.trim().toLowerCase()
 
-interface CacheEntry { dataUrl: string | null; at: number }
+interface CacheEntry {
+  dataUrl: string | null
+  at: number
+}
 const readCache = new Map<string, CacheEntry>()
-const TTL_MS    = 5 * 60 * 1000
+const TTL_MS = 5 * 60 * 1000
 // Share one in-flight request per name so React StrictMode's double-mount (and
 // two look cards for the same character) never double-generate.
-const inflight  = new Map<string, Promise<string | null>>()
+const inflight = new Map<string, Promise<string | null>>()
 
 async function readBucket(name: string): Promise<string | null> {
   const res = await fetch(`${STORAGE}/${encodeURIComponent(name)}`)
   if (!res.ok) return null
   const type = res.headers.get('content-type') || 'image/png'
-  const buf  = Buffer.from(await res.arrayBuffer())
+  const buf = Buffer.from(await res.arrayBuffer())
   return `data:${type};base64,${buf.toString('base64')}`
 }
 
@@ -61,7 +64,7 @@ export function ensurePortrait(name: string, prompt: string): Promise<string | n
             body: JSON.stringify({ name: key, prompt, aspectRatio: ASPECT_RATIO }),
           })
           if (res.ok) {
-            const j = await res.json() as { ok?: boolean; source?: string }
+            const j = (await res.json()) as { ok?: boolean; source?: string }
             // 'owner' → an avatar appeared meanwhile; leave it to the owner path.
             if (j.ok && j.source !== 'owner') result = await readBucket(key)
           } else {

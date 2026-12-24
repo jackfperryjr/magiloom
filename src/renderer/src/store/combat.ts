@@ -7,12 +7,12 @@ import type { Getter, Setter } from 'jotai'
 // ── Timers ────────────────────────────────────────────────────────────────────
 // Both are LOCAL epoch-ms: DR sends server epochs, converted through _serverClock
 // on arrival so every consumer can compare against Date.now() directly.
-export const roundtimeAtom        = atom<number>(0)  // epoch-ms end time of current RT
-export const castTimeAtom         = atom<number>(0)  // epoch-ms when the prepared spell is ready (0 = unknown/none)
+export const roundtimeAtom = atom<number>(0) // epoch-ms end time of current RT
+export const castTimeAtom = atom<number>(0) // epoch-ms when the prepared spell is ready (0 = unknown/none)
 
-export const tickAtom             = atom<number>(0)  // Updated every second for countdowns
+export const tickAtom = atom<number>(0) // Updated every second for countdowns
 export const roundtimeSecondsAtom = atom(get => {
-  get(tickAtom)  // Depend on tick to re-evaluate every second
+  get(tickAtom) // Depend on tick to re-evaluate every second
   return Math.max(0, Math.ceil((get(roundtimeAtom) - Date.now()) / 1000))
 })
 
@@ -27,9 +27,9 @@ export const roundtimeSecondsAtom = atom(get => {
 // Stored as the raw {level, at} of the last flash; the derived combatHeatAtom
 // decays it exponentially against the clock.
 export const combatHeatRawAtom = atom<{ level: number; at: number }>({ level: 0, at: 0 })
-const HEAT_TAU_MS = 700    // e-folding time of the decay (~2s from a full flash to dark)
+const HEAT_TAU_MS = 700 // e-folding time of the decay (~2s from a full flash to dark)
 export const combatHeatAtom = atom(get => {
-  get(tickAtom)            // re-evaluate every second while it decays
+  get(tickAtom) // re-evaluate every second while it decays
   const { level, at } = get(combatHeatRawAtom)
   if (level <= 0) return 0
   const decayed = level * Math.exp(-(Date.now() - at) / HEAT_TAU_MS)

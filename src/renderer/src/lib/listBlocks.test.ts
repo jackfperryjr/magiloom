@@ -51,7 +51,11 @@ function feed(raw: string[]): TextEvent[] {
   const kinds = lines.map(listLineKind)
   eq('the preamble is not a row', kinds[0], null)
   eq('"You have:" is not a row', kinds[1], null)
-  check('every item is a row', kinds.slice(2, 7).every(k => k === 'inv'), JSON.stringify(kinds))
+  check(
+    'every item is a row',
+    kinds.slice(2, 7).every(k => k === 'inv'),
+    JSON.stringify(kinds),
+  )
   eq('the help footer is not a row', kinds[7], null)
   eq('Roundtime is not a row', kinds[8], null)
 
@@ -59,13 +63,17 @@ function feed(raw: string[]): TextEvent[] {
   eq('a worn item sits at the game’s two spaces', rows[0], '  a rugged brown backpack')
   eq('a contained item is indented and dashed', rows[1], '     -a vial of ithor potion')
   eq('two levels down is indented again', rows[3], '        -a forbidding dragon-skull mask')
-  eq('the block is pulled back to the margin', listBlockText(rows), [
-    'a rugged brown backpack',
-    '   -a vial of ithor potion',
-    '   -a nondescript jacket with a shadowy dragon imprinted on the sleeve',
-    '      -a forbidding dragon-skull mask',
-    'a low-cut zerarin wool bodice',
-  ].join('\n'))
+  eq(
+    'the block is pulled back to the margin',
+    listBlockText(rows),
+    [
+      'a rugged brown backpack',
+      '   -a vial of ithor potion',
+      '   -a nondescript jacket with a shadowy dragon imprinted on the sleeve',
+      '      -a forbidding dragon-skull mask',
+      'a low-cut zerarin wool bodice',
+    ].join('\n'),
+  )
 }
 
 // ── 2. Vault reports ─────────────────────────────────────────────────────────
@@ -81,32 +89,42 @@ function feed(raw: string[]): TextEvent[] {
     '     (6)  a mottled green leather weapon harness intricately beaded in shades of gold',
     '          (10) a rockwood bo staff',
     '               (108) a pair of dark suede ankle boots with voidfrost brocade panels',
-    'The last note indicates that your vault contains 110 items -- but as hurried as it was written, you can\'t be certain.',
+    "The last note indicates that your vault contains 110 items -- but as hurried as it was written, you can't be certain.",
     '<output class=""/>',
     'Roundtime: 5 sec.',
   ])
   const kinds = lines.map(listLineKind)
-  check('the letterhead is not a row', kinds.slice(0, 4).every(k => k === null), JSON.stringify(kinds))
-  check('every numbered line is a row', kinds.slice(4, 9).every(k => k === 'vault'), JSON.stringify(kinds))
+  check(
+    'the letterhead is not a row',
+    kinds.slice(0, 4).every(k => k === null),
+    JSON.stringify(kinds),
+  )
+  check(
+    'every numbered line is a row',
+    kinds.slice(4, 9).every(k => k === 'vault'),
+    JSON.stringify(kinds),
+  )
   eq('the closing note is not a row', kinds[9], null)
   eq('Roundtime is not a row', kinds[10], null)
 
   const rows = lines.slice(4, 9).map(l => listRowText('vault', l))
-  eq('a vault block keeps its numbers and its nesting', listBlockText(rows), [
-    '(1)  a forest-green jaalmin carryall adorned with a rivertear clasp',
-    '     (2)  some twilight sapphire cabochons',
-    '(6)  a mottled green leather weapon harness intricately beaded in shades of gold',
-    '     (10) a rockwood bo staff',
-    '          (108) a pair of dark suede ankle boots with voidfrost brocade panels',
-  ].join('\n'))
+  eq(
+    'a vault block keeps its numbers and its nesting',
+    listBlockText(rows),
+    [
+      '(1)  a forest-green jaalmin carryall adorned with a rivertear clasp',
+      '     (2)  some twilight sapphire cabochons',
+      '(6)  a mottled green leather weapon harness intricately beaded in shades of gold',
+      '     (10) a rockwood bo staff',
+      '          (108) a pair of dark suede ankle boots with voidfrost brocade panels',
+    ].join('\n'),
+  )
 }
 
 // ── 3. Things that look similar and are not lists ────────────────────────────
 {
   // LOOK IN a container: the same `get #id in #id` links, but in one sentence.
-  const [lookIn] = feed([
-    "In the backpack you see <d cmd='get #1 in #2'>a vial</d> and <d cmd='get #3 in #2'>a shirt</d>.",
-  ])
+  const [lookIn] = feed(["In the backpack you see <d cmd='get #1 in #2'>a vial</d> and <d cmd='get #3 in #2'>a shirt</d>."])
   eq('LOOK IN a container is not a list row', listLineKind(lookIn), null)
 
   // One item link, but inside a sentence.

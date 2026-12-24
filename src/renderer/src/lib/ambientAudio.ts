@@ -26,7 +26,7 @@ export type AmbientLevels = Record<AmbientSoundId, number>
 
 export interface AmbientAudioConfig {
   /** Master volume 0..1. 0 stops the engine entirely. */
-  master:  number
+  master: number
   /** Per-layer mute. A disabled layer is held at zero gain, not torn down. */
   enabled: Record<AmbientSoundId, boolean>
 }
@@ -34,7 +34,7 @@ export interface AmbientAudioConfig {
 export const SILENT: AmbientLevels = { rain: 0, wind: 0, fire: 0, water: 0 }
 
 export const DEFAULT_AMBIENT_AUDIO: AmbientAudioConfig = {
-  master:  0.5,
+  master: 0.5,
   enabled: { rain: true, wind: true, fire: true, water: true },
 }
 
@@ -42,7 +42,7 @@ export const DEFAULT_AMBIENT_AUDIO: AmbientAudioConfig = {
 // is a bed under the game, not a soundtrack, and rain in particular sits in the
 // same frequency range as speech, so it masks a voice call at surprisingly low
 // levels.
-const CEILING: Record<AmbientSoundId, number> = { rain: 0.30, wind: 0.26, fire: 0.24, water: 0.20 }
+const CEILING: Record<AmbientSoundId, number> = { rain: 0.3, wind: 0.26, fire: 0.24, water: 0.2 }
 
 // Weather changes should fade, not switch. Long enough that a severity step reads
 // as the rain picking up rather than a jump.
@@ -55,16 +55,14 @@ const NOISE_SECONDS = 4
 // How often the transient scheduler wakes to place crackles/bubbles, and how far
 // ahead it schedules. Scheduling ahead of the audio clock is what keeps transients
 // rhythmically clean when the main thread stutters.
-const TICK_MS      = 120
-const LOOKAHEAD_S  = 0.25
+const TICK_MS = 120
+const LOOKAHEAD_S = 0.25
 
 type Ctor = typeof AudioContext
 
 function audioContextCtor(): Ctor | null {
   if (typeof window === 'undefined') return null
-  return window.AudioContext
-      ?? (window as unknown as { webkitAudioContext?: Ctor }).webkitAudioContext
-      ?? null
+  return window.AudioContext ?? (window as unknown as { webkitAudioContext?: Ctor }).webkitAudioContext ?? null
 }
 
 interface Layer {
@@ -75,25 +73,28 @@ interface Layer {
 }
 
 export class AmbientAudio {
-  private ctx:    AudioContext | null = null
+  private ctx: AudioContext | null = null
   private master: GainNode | null = null
-  private noise:  AudioBuffer | null = null
+  private noise: AudioBuffer | null = null
   private source: AudioBufferSourceNode | null = null
   private layers = {} as Record<AmbientSoundId, Layer>
 
-  private levels: AmbientLevels     = { ...SILENT }
+  private levels: AmbientLevels = { ...SILENT }
   private config: AmbientAudioConfig = DEFAULT_AMBIENT_AUDIO
 
-  private timer:     ReturnType<typeof setInterval> | null = null
-  private nextFire  = 0    // audio-clock time the next crackle is due
-  private nextDrop  = 0    // ...and the next bubble
+  private timer: ReturnType<typeof setInterval> | null = null
+  private nextFire = 0 // audio-clock time the next crackle is due
+  private nextDrop = 0 // ...and the next bubble
   private gestureUnbind: (() => void) | null = null
 
   // ── Public API ─────────────────────────────────────────────────────────────
 
   setConfig(config: AmbientAudioConfig): void {
     this.config = config
-    if (config.master <= 0) { this.suspend(); return }
+    if (config.master <= 0) {
+      this.suspend()
+      return
+    }
     this.apply()
   }
 
@@ -105,14 +106,21 @@ export class AmbientAudio {
   /** Release the audio device. Safe to call repeatedly; setLevels rebuilds. */
   dispose(): void {
     this.stopTimer()
-    this.gestureUnbind?.(); this.gestureUnbind = null
-    try { this.source?.stop() } catch { /* already stopped */ }
+    this.gestureUnbind?.()
+    this.gestureUnbind = null
+    try {
+      this.source?.stop()
+    } catch {
+      /* already stopped */
+    }
     this.source = null
     this.layers = {} as Record<AmbientSoundId, Layer>
     this.master = null
     const ctx = this.ctx
     this.ctx = null
-    void ctx?.close().catch(() => { /* closing a dead context is fine */ })
+    void ctx?.close().catch(() => {
+      /* closing a dead context is fine */
+    })
   }
 
   // ── Engine ─────────────────────────────────────────────────────────────────
@@ -190,9 +198,15 @@ export class AmbientAudio {
     try {
       await ctx.resume()
       if (ctx.state === 'running') return
-    } catch { /* fall through to the gesture path */ }
+    } catch {
+      /* fall through to the gesture path */
+    }
     if (this.gestureUnbind) return
-    const onGesture = (): void => { void this.ctx?.resume(); this.gestureUnbind?.(); this.gestureUnbind = null }
+    const onGesture = (): void => {
+      void this.ctx?.resume()
+      this.gestureUnbind?.()
+      this.gestureUnbind = null
+    }
     const events: (keyof WindowEventMap)[] = ['pointerdown', 'keydown']
     events.forEach(e => window.addEventListener(e, onGesture, { once: true }))
     this.gestureUnbind = () => events.forEach(e => window.removeEventListener(e, onGesture))
@@ -211,10 +225,14 @@ export class AmbientAudio {
     gain.gain.value = 0
     gain.connect(this.master!)
     switch (id) {
-      case 'rain':  return this.buildRain(ctx, gain)
-      case 'wind':  return this.buildWind(ctx, gain)
-      case 'fire':  return this.buildFire(ctx, gain)
-      case 'water': return this.buildWater(ctx, gain)
+      case 'rain':
+        return this.buildRain(ctx, gain)
+      case 'wind':
+        return this.buildWind(ctx, gain)
+      case 'fire':
+        return this.buildFire(ctx, gain)
+      case 'water':
+        return this.buildWater(ctx, gain)
     }
   }
 
@@ -225,17 +243,33 @@ export class AmbientAudio {
    * sounds like the same drizzle, louder.
    */
   private buildRain(ctx: AudioContext, gain: GainNode): Layer {
-    const low  = ctx.createBiquadFilter(); low.type = 'lowpass';  low.frequency.value = 420
-    const body = ctx.createBiquadFilter(); body.type = 'bandpass'; body.frequency.value = 1100; body.Q.value = 0.5
-    const hiss = ctx.createBiquadFilter(); hiss.type = 'highpass'; hiss.frequency.value = 3800
+    const low = ctx.createBiquadFilter()
+    low.type = 'lowpass'
+    low.frequency.value = 420
+    const body = ctx.createBiquadFilter()
+    body.type = 'bandpass'
+    body.frequency.value = 1100
+    body.Q.value = 0.5
+    const hiss = ctx.createBiquadFilter()
+    hiss.type = 'highpass'
+    hiss.frequency.value = 3800
 
-    const gLow  = ctx.createGain(); gLow.gain.value  = 0.55
-    const gBody = ctx.createGain(); gBody.gain.value = 1
-    const gHiss = ctx.createGain(); gHiss.gain.value = 0
+    const gLow = ctx.createGain()
+    gLow.gain.value = 0.55
+    const gBody = ctx.createGain()
+    gBody.gain.value = 1
+    const gHiss = ctx.createGain()
+    gHiss.gain.value = 0
 
-    this.source!.connect(low);  low.connect(gLow);   gLow.connect(gain)
-    this.source!.connect(body); body.connect(gBody); gBody.connect(gain)
-    this.source!.connect(hiss); hiss.connect(gHiss); gHiss.connect(gain)
+    this.source!.connect(low)
+    low.connect(gLow)
+    gLow.connect(gain)
+    this.source!.connect(body)
+    body.connect(gBody)
+    gBody.connect(gain)
+    this.source!.connect(hiss)
+    hiss.connect(gHiss)
+    gHiss.connect(gain)
 
     return {
       gain,
@@ -254,23 +288,39 @@ export class AmbientAudio {
    * noise reads as hiss, not weather.
    */
   private buildWind(ctx: AudioContext, gain: GainNode): Layer {
-    const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 520; lp.Q.value = 4
-    const body = ctx.createGain(); body.gain.value = 1
+    const lp = ctx.createBiquadFilter()
+    lp.type = 'lowpass'
+    lp.frequency.value = 520
+    lp.Q.value = 4
+    const body = ctx.createGain()
+    body.gain.value = 1
 
-    const lfo = ctx.createOscillator(); lfo.type = 'sine'; lfo.frequency.value = 0.07
-    const lfoFreq = ctx.createGain(); lfoFreq.gain.value = 260   // cutoff sweep depth (Hz)
-    const lfoGain = ctx.createGain(); lfoGain.gain.value = 0.35  // gust depth
-    lfo.connect(lfoFreq); lfoFreq.connect(lp.frequency)
-    lfo.connect(lfoGain); lfoGain.connect(body.gain)
+    const lfo = ctx.createOscillator()
+    lfo.type = 'sine'
+    lfo.frequency.value = 0.07
+    const lfoFreq = ctx.createGain()
+    lfoFreq.gain.value = 260 // cutoff sweep depth (Hz)
+    const lfoGain = ctx.createGain()
+    lfoGain.gain.value = 0.35 // gust depth
+    lfo.connect(lfoFreq)
+    lfoFreq.connect(lp.frequency)
+    lfo.connect(lfoGain)
+    lfoGain.connect(body.gain)
     lfo.start()
 
     // A second, slower LFO so gusts don't arrive on an audible metronome.
-    const slow = ctx.createOscillator(); slow.type = 'sine'; slow.frequency.value = 0.023
-    const slowDepth = ctx.createGain(); slowDepth.gain.value = 150
-    slow.connect(slowDepth); slowDepth.connect(lp.frequency)
+    const slow = ctx.createOscillator()
+    slow.type = 'sine'
+    slow.frequency.value = 0.023
+    const slowDepth = ctx.createGain()
+    slowDepth.gain.value = 150
+    slow.connect(slowDepth)
+    slowDepth.connect(lp.frequency)
     slow.start()
 
-    this.source!.connect(lp); lp.connect(body); body.connect(gain)
+    this.source!.connect(lp)
+    lp.connect(body)
+    body.connect(gain)
 
     return {
       gain,
@@ -288,27 +338,57 @@ export class AmbientAudio {
    * it well below the game text's own frequency range.
    */
   private buildFire(ctx: AudioContext, gain: GainNode): Layer {
-    const lp  = ctx.createBiquadFilter(); lp.type  = 'lowpass'; lp.frequency.value  = 340
-    const lp2 = ctx.createBiquadFilter(); lp2.type = 'lowpass'; lp2.frequency.value = 340
-    const body = ctx.createGain(); body.gain.value = 0.75
+    const lp = ctx.createBiquadFilter()
+    lp.type = 'lowpass'
+    lp.frequency.value = 340
+    const lp2 = ctx.createBiquadFilter()
+    lp2.type = 'lowpass'
+    lp2.frequency.value = 340
+    const body = ctx.createGain()
+    body.gain.value = 0.75
 
     // Slow swell, so the fire breathes instead of sitting at one level.
-    const lfo = ctx.createOscillator(); lfo.type = 'sine'; lfo.frequency.value = 0.11
-    const depth = ctx.createGain(); depth.gain.value = 0.22
-    lfo.connect(depth); depth.connect(body.gain)
+    const lfo = ctx.createOscillator()
+    lfo.type = 'sine'
+    lfo.frequency.value = 0.11
+    const depth = ctx.createGain()
+    depth.gain.value = 0.22
+    lfo.connect(depth)
+    depth.connect(body.gain)
     lfo.start()
 
-    this.source!.connect(lp); lp.connect(lp2); lp2.connect(body); body.connect(gain)
-    return { gain, tune: (i, at) => { ramp(lp.frequency, 240 + i * 220, at) } }
+    this.source!.connect(lp)
+    lp.connect(lp2)
+    lp2.connect(body)
+    body.connect(gain)
+    return {
+      gain,
+      tune: (i, at) => {
+        ramp(lp.frequency, 240 + i * 220, at)
+      },
+    }
   }
 
   /** Muffled low rumble; the bubbles on top are scheduled transients. */
   private buildWater(ctx: AudioContext, gain: GainNode): Layer {
-    const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 260
-    const lp2 = ctx.createBiquadFilter(); lp2.type = 'lowpass'; lp2.frequency.value = 260
-    const body = ctx.createGain(); body.gain.value = 0.9
-    this.source!.connect(lp); lp.connect(lp2); lp2.connect(body); body.connect(gain)
-    return { gain, tune: (i, at) => { ramp(lp.frequency, 180 + i * 220, at) } }
+    const lp = ctx.createBiquadFilter()
+    lp.type = 'lowpass'
+    lp.frequency.value = 260
+    const lp2 = ctx.createBiquadFilter()
+    lp2.type = 'lowpass'
+    lp2.frequency.value = 260
+    const body = ctx.createGain()
+    body.gain.value = 0.9
+    this.source!.connect(lp)
+    lp.connect(lp2)
+    lp2.connect(body)
+    body.connect(gain)
+    return {
+      gain,
+      tune: (i, at) => {
+        ramp(lp.frequency, 180 + i * 220, at)
+      },
+    }
   }
 
   // ── Transients ─────────────────────────────────────────────────────────────
@@ -320,7 +400,8 @@ export class AmbientAudio {
 
   private stopTimer(): void {
     if (this.timer === null) return
-    clearInterval(this.timer); this.timer = null
+    clearInterval(this.timer)
+    this.timer = null
   }
 
   /**
@@ -354,35 +435,46 @@ export class AmbientAudio {
 
   /** A short filtered noise burst — the pop of a spitting ember. */
   private crackle(at: number, intensity: number): void {
-    const ctx = this.ctx, out = this.layers.fire?.gain
+    const ctx = this.ctx,
+      out = this.layers.fire?.gain
     if (!ctx || !out || !this.noise) return
     const dur = 0.008 + Math.random() * 0.045
-    const src = ctx.createBufferSource(); src.buffer = this.noise; src.loop = true
+    const src = ctx.createBufferSource()
+    src.buffer = this.noise
+    src.loop = true
     const bp = ctx.createBiquadFilter()
     bp.type = 'bandpass'
     bp.frequency.value = 700 + Math.random() * 2800
     bp.Q.value = 2 + Math.random() * 7
     const g = ctx.createGain()
-    const peak = (0.10 + Math.random() * 0.55) * intensity
+    const peak = (0.1 + Math.random() * 0.55) * intensity
     g.gain.setValueAtTime(0.0001, at)
     g.gain.exponentialRampToValueAtTime(Math.max(0.0002, peak), at + 0.003)
     g.gain.exponentialRampToValueAtTime(0.0001, at + dur)
-    src.connect(bp); bp.connect(g); g.connect(out)
+    src.connect(bp)
+    bp.connect(g)
+    g.connect(out)
     src.start(at, Math.random() * (NOISE_SECONDS - 0.1))
     src.stop(at + dur + 0.02)
     // Release the chain when it's done. Chromium does collect stopped chains on its
     // own (measured flat under a 100x crackle stress), but holds ~15 MB more steady
     // state than when they're disconnected — and fire runs ~10 of these a second.
-    src.onended = () => { src.disconnect(); bp.disconnect(); g.disconnect() }
+    src.onended = () => {
+      src.disconnect()
+      bp.disconnect()
+      g.disconnect()
+    }
   }
 
   /** A rising sine blip — the classic bubble. Small bubbles rise faster. */
   private bubble(at: number, intensity: number): void {
-    const ctx = this.ctx, out = this.layers.water?.gain
+    const ctx = this.ctx,
+      out = this.layers.water?.gain
     if (!ctx || !out) return
     const dur = 0.05 + Math.random() * 0.13
-    const f0  = 140 + Math.random() * 420
-    const osc = ctx.createOscillator(); osc.type = 'sine'
+    const f0 = 140 + Math.random() * 420
+    const osc = ctx.createOscillator()
+    osc.type = 'sine'
     osc.frequency.setValueAtTime(f0, at)
     osc.frequency.exponentialRampToValueAtTime(f0 * (1.8 + Math.random() * 1.6), at + dur)
     const g = ctx.createGain()
@@ -390,9 +482,14 @@ export class AmbientAudio {
     g.gain.setValueAtTime(0.0001, at)
     g.gain.exponentialRampToValueAtTime(Math.max(0.0002, peak), at + 0.012)
     g.gain.exponentialRampToValueAtTime(0.0001, at + dur)
-    osc.connect(g); g.connect(out)
-    osc.start(at); osc.stop(at + dur + 0.02)
-    osc.onended = () => { osc.disconnect(); g.disconnect() }   // see crackle()
+    osc.connect(g)
+    g.connect(out)
+    osc.start(at)
+    osc.stop(at + dur + 0.02)
+    osc.onended = () => {
+      osc.disconnect()
+      g.disconnect()
+    } // see crackle()
   }
 }
 
@@ -412,7 +509,9 @@ function ramp(param: AudioParam, to: number, at: number): void {
     param.cancelScheduledValues(at)
     param.setValueAtTime(param.value, at)
     param.linearRampToValueAtTime(to, at + RAMP_S)
-  } catch { /* a detached param — the layer is gone */ }
+  } catch {
+    /* a detached param — the layer is gone */
+  }
 }
 
 function whiteNoise(ctx: AudioContext, seconds: number): AudioBuffer {

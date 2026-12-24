@@ -21,15 +21,18 @@ const eq = (name: string, got: unknown, want: unknown): void =>
 
 // Deterministic PRNG so a failure reproduces.
 let seed = 42
-const rand = (): number => { seed = (seed * 1103515245 + 12345) % 2 ** 31; return seed / 2 ** 31 }
+const rand = (): number => {
+  seed = (seed * 1103515245 + 12345) % 2 ** 31
+  return seed / 2 ** 31
+}
 
 /** Feed `n` prompts from a server whose clock is `trueOffset` ms ahead of local. */
 function simulate(clock: ServerClock, trueOffset: number, n: number, latency = 80): void {
   let local = 1_783_000_000_000
   for (let i = 0; i < n; i++) {
-    local += 500 + Math.floor(rand() * 4000)          // prompts every 0.5–4.5s
+    local += 500 + Math.floor(rand() * 4000) // prompts every 0.5–4.5s
     const serverAtSend = local + trueOffset
-    const arrival      = local + Math.floor(rand() * latency)
+    const arrival = local + Math.floor(rand() * latency)
     clock.observe(Math.floor(serverAtSend / 1000), arrival)
   }
 }

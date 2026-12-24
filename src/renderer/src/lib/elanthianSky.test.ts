@@ -20,8 +20,15 @@
  */
 
 import {
-  computeSky, correctionFromTimeLine, resetTimeCalibration, formatDate,
-  MONTHS, WEEKS, YEAR_NAMES, ANLAEN, MINUTES_PER_DAY,
+  computeSky,
+  correctionFromTimeLine,
+  resetTimeCalibration,
+  formatDate,
+  MONTHS,
+  WEEKS,
+  YEAR_NAMES,
+  ANLAEN,
+  MINUTES_PER_DAY,
 } from './elanthianTime'
 import { computeMoonPosition, correctionFromMoonLine, MOONS, type MoonName } from './moons'
 
@@ -35,7 +42,7 @@ const eq = (name: string, got: unknown, want: unknown): void =>
   check(name, got === want, `got ${JSON.stringify(got)}, wanted ${JSON.stringify(want)}`)
 
 const MIN = 60_000
-const DAY = MINUTES_PER_DAY * MIN          // 6 real hours
+const DAY = MINUTES_PER_DAY * MIN // 6 real hours
 
 // ── 1. Units compose ─────────────────────────────────────────────────────────
 {
@@ -46,12 +53,30 @@ const DAY = MINUTES_PER_DAY * MIN          // 6 real hours
   let bad = ''
   for (let m = 0; m < MINUTES_PER_DAY; m++) {
     const s = computeSky(t0 + m * MIN)
-    if (s.minutesIntoDay !== (Math.floor(t0 / MIN) + 80_895 + m) % MINUTES_PER_DAY) { bad = `minutesIntoDay at +${m}`; break }
-    if (s.anlasIndex * 30 + s.roisan !== s.minutesIntoDay) { bad = `anlas/roisan split at +${m}`; break }
-    if (s.anlasIndex < 0 || s.anlasIndex > 11) { bad = `anlasIndex ${s.anlasIndex} at +${m}`; break }
-    if (s.roisan < 0 || s.roisan > 29) { bad = `roisan ${s.roisan} at +${m}`; break }
-    if (s.dayOfMonth < 1 || s.dayOfMonth > 40) { bad = `dayOfMonth ${s.dayOfMonth} at +${m}`; break }
-    if (s.anlasName !== ANLAEN[s.anlasIndex]) { bad = `anlasName at +${m}`; break }
+    if (s.minutesIntoDay !== (Math.floor(t0 / MIN) + 80_895 + m) % MINUTES_PER_DAY) {
+      bad = `minutesIntoDay at +${m}`
+      break
+    }
+    if (s.anlasIndex * 30 + s.roisan !== s.minutesIntoDay) {
+      bad = `anlas/roisan split at +${m}`
+      break
+    }
+    if (s.anlasIndex < 0 || s.anlasIndex > 11) {
+      bad = `anlasIndex ${s.anlasIndex} at +${m}`
+      break
+    }
+    if (s.roisan < 0 || s.roisan > 29) {
+      bad = `roisan ${s.roisan} at +${m}`
+      break
+    }
+    if (s.dayOfMonth < 1 || s.dayOfMonth > 40) {
+      bad = `dayOfMonth ${s.dayOfMonth} at +${m}`
+      break
+    }
+    if (s.anlasName !== ANLAEN[s.anlasIndex]) {
+      bad = `anlasName at +${m}`
+      break
+    }
   }
   check('every roisan of a day is in range and self-consistent', bad === '', bad)
 
@@ -74,8 +99,14 @@ const DAY = MINUTES_PER_DAY * MIN          // 6 real hours
     const s = computeSky(t0 + d * DAY)
     seen.add(s.monthName)
     const expectedMonth = MONTHS[Math.floor(s.dayOfYear / 40)]
-    if (s.monthName !== expectedMonth) { monthBad = `day ${d}: ${s.monthName} != ${expectedMonth}`; break }
-    if (s.weekName !== WEEKS[Math.floor((s.dayOfYear % 40) / 4)]) { monthBad = `week name at day ${d}`; break }
+    if (s.monthName !== expectedMonth) {
+      monthBad = `day ${d}: ${s.monthName} != ${expectedMonth}`
+      break
+    }
+    if (s.weekName !== WEEKS[Math.floor((s.dayOfYear % 40) / 4)]) {
+      monthBad = `week name at day ${d}`
+      break
+    }
   }
   check('every day of a year lands in the right month and week', monthBad === '', monthBad)
   eq('a year covers all ten months', seen.size, 10)
@@ -83,9 +114,11 @@ const DAY = MINUTES_PER_DAY * MIN          // 6 real hours
   // Negative-modulo hole: a timestamp before the Unix epoch must not produce
   // negative fields (the old anchor arithmetic could).
   const pre = computeSky(-5 * DAY)
-  check('pre-epoch timestamps stay in range',
+  check(
+    'pre-epoch timestamps stay in range',
     pre.dayOfYear >= 0 && pre.minutesIntoDay >= 0 && pre.dayOfMonth >= 1,
-    JSON.stringify({ doy: pre.dayOfYear, mid: pre.minutesIntoDay, dom: pre.dayOfMonth }))
+    JSON.stringify({ doy: pre.dayOfYear, mid: pre.minutesIntoDay, dom: pre.dayOfMonth }),
+  )
 
   check('the date formats as day, month, year', /^\d{1,2} .+, \d+$/.test(formatDate(a)), formatDate(a))
 }
@@ -106,9 +139,18 @@ const DAY = MINUTES_PER_DAY * MIN          // 6 real hours
   let asym = ''
   for (let d = 0; d < 400; d += 7) {
     const s = sun(d)
-    if (s.sunrise + s.sunset !== 360) { asym = `day ${d}: ${s.sunrise}+${s.sunset}`; break }
-    if (s.sunset - s.sunrise !== s.dayLength) { asym = `day ${d} dayLength`; break }
-    if (s.dayLength < 118 || s.dayLength > 242) { asym = `day ${d} dayLength ${s.dayLength}`; break }
+    if (s.sunrise + s.sunset !== 360) {
+      asym = `day ${d}: ${s.sunrise}+${s.sunset}`
+      break
+    }
+    if (s.sunset - s.sunrise !== s.dayLength) {
+      asym = `day ${d} dayLength`
+      break
+    }
+    if (s.dayLength < 118 || s.dayLength > 242) {
+      asym = `day ${d} dayLength ${s.dayLength}`
+      break
+    }
   }
   check('the sun is symmetric about midday all year', asym === '', asym)
 
@@ -134,7 +176,9 @@ const DAY = MINUTES_PER_DAY * MIN          // 6 real hours
   // should reproduce the CYCLE (up + down); the split between up and down is fit
   // noise in the original and is not asserted.
   const FITTED: Record<MoonName, [number, number]> = {
-    Xibar: [172, 174], Katamba: [174, 177], Yavash: [175, 177],
+    Xibar: [172, 174],
+    Katamba: [174, 177],
+    Yavash: [175, 177],
   }
 
   const t0 = 1_700_000_000_000
@@ -146,18 +190,24 @@ const DAY = MINUTES_PER_DAY * MIN          // 6 real hours
     for (let m = 1; m <= 20 * 360; m++) {
       const up = computeMoonPosition(name, t0 + m * MIN).visible
       if (up === prev) len++
-      else { runs.push({ up: prev, len }); prev = up; len = 1 }
+      else {
+        runs.push({ up: prev, len })
+        prev = up
+        len = 1
+      }
     }
-    const mid = runs.slice(1, -1)                       // drop the clipped ends
+    const mid = runs.slice(1, -1) // drop the clipped ends
     const ups = mid.filter(r => r.up).map(r => r.len)
     const downs = mid.filter(r => !r.up).map(r => r.len)
     const avg = (a: number[]) => a.reduce((s, v) => s + v, 0) / a.length
     const cycle = avg(ups) + avg(downs)
     const [fu, fd] = FITTED[name]
-    check(`${name} cycle matches moonwatch's fitted ${fu + fd} roisaen`,
-      Math.abs(cycle - (fu + fd)) <= 2, `computed ${cycle.toFixed(1)}`)
-    check(`${name} is up for roughly half its cycle`,
-      Math.abs(avg(ups) - cycle / 2) < 3, `up ${avg(ups).toFixed(1)} of ${cycle.toFixed(1)}`)
+    check(`${name} cycle matches moonwatch's fitted ${fu + fd} roisaen`, Math.abs(cycle - (fu + fd)) <= 2, `computed ${cycle.toFixed(1)}`)
+    check(
+      `${name} is up for roughly half its cycle`,
+      Math.abs(avg(ups) - cycle / 2) < 3,
+      `up ${avg(ups).toFixed(1)} of ${cycle.toFixed(1)}`,
+    )
   }
 
   // All three moons are placed immediately, with no anchor and no network — the
@@ -165,10 +215,14 @@ const DAY = MINUTES_PER_DAY * MIN          // 6 real hours
   const now = Date.now()
   const positions = MOONS.map(m => computeMoonPosition(m.name, now))
   eq('all three moons report a position straight away', positions.length, 3)
-  check('every moon has a phase and a countdown',
-    positions.every(p => p.msToEvent > 0 && p.phase.illum >= 0 && p.phase.illum <= 1 && p.phase.label !== ''))
-  check('a visible moon sits somewhere on its arc',
-    positions.filter(p => p.visible).every(p => p.arc >= 0 && p.arc <= 1))
+  check(
+    'every moon has a phase and a countdown',
+    positions.every(p => p.msToEvent > 0 && p.phase.illum >= 0 && p.phase.illum <= 1 && p.phase.label !== ''),
+  )
+  check(
+    'a visible moon sits somewhere on its arc',
+    positions.filter(p => p.visible).every(p => p.arc >= 0 && p.arc <= 1),
+  )
 
   // Phase walks the full cycle over a season rather than sitting still.
   const labels = new Set<string>()
@@ -182,12 +236,7 @@ const DAY = MINUTES_PER_DAY * MIN          // 6 real hours
     for (let d = 0; d < 400 && !mismatch; d++) {
       const { phase } = computeMoonPosition(name, t0 + d * DAY)
       const { illum, label } = phase
-      const want =
-        illum < 0.03 ? 'new'
-        : illum > 0.97 ? 'full'
-        : illum < 0.47 ? 'crescent'
-        : illum < 0.53 ? 'quarter'
-        : 'gibbous'
+      const want = illum < 0.03 ? 'new' : illum > 0.97 ? 'full' : illum < 0.47 ? 'crescent' : illum < 0.53 ? 'quarter' : 'gibbous'
       if (!label.includes(want)) mismatch = `${name} day ${d}: "${label}" at ${(illum * 100).toFixed(0)}% lit`
     }
   }
@@ -232,7 +281,10 @@ const DAY = MINUTES_PER_DAY * MIN          // 6 real hours
   for (let m = 1; m < 400; m++) {
     const before = computeMoonPosition('Katamba', base + (m - 1) * MIN).visible
     const after = computeMoonPosition('Katamba', base + m * MIN).visible
-    if (!before && after) { riseAt = base + m * MIN; break }
+    if (!before && after) {
+      riseAt = base + m * MIN
+      break
+    }
   }
   check('found a modelled Katamba rise to test against', riseAt > 0)
 
@@ -244,15 +296,16 @@ const DAY = MINUTES_PER_DAY * MIN          // 6 real hours
     eq('the correction names the right moon', mc.name, 'Katamba')
     const before = computeMoonPosition('Katamba', claimed - MIN, { Katamba: mc.correction }).visible
     const after = computeMoonPosition('Katamba', claimed, { Katamba: mc.correction }).visible
-    check('the corrected model has Katamba rising exactly when claimed', !before && after,
-      `before=${before} after=${after} correction=${mc.correction}`)
+    check(
+      'the corrected model has Katamba rising exactly when claimed',
+      !before && after,
+      `before=${before} after=${after} correction=${mc.correction}`,
+    )
   }
 
   // A moonrise the model already agrees with leaves it alone.
-  eq('an agreeing moonrise is a no-op',
-    correctionFromMoonLine('Katamba slowly rises above the horizon.', riseAt, {}), null)
-  eq('unrelated prose is not a moon event',
-    correctionFromMoonLine('You see a moon-shaped pastry.', riseAt, {}), null)
+  eq('an agreeing moonrise is a no-op', correctionFromMoonLine('Katamba slowly rises above the horizon.', riseAt, {}), null)
+  eq('unrelated prose is not a moon event', correctionFromMoonLine('You see a moon-shaped pastry.', riseAt, {}), null)
 }
 
 // ── Report ───────────────────────────────────────────────────────────────────

@@ -20,18 +20,29 @@
 // the total is recomputed from the coins when it is.
 
 export const CURRENCIES = ['Kronars', 'Lirums', 'Dokoras'] as const
-export type Currency = typeof CURRENCIES[number]
+export type Currency = (typeof CURRENCIES)[number]
 
 export const DENOMS = ['platinum', 'gold', 'silver', 'bronze', 'copper'] as const
-export type Denom = typeof DENOMS[number]
+export type Denom = (typeof DENOMS)[number]
 export type Coins = Record<Denom, number>
 
 /** Value of one coin of each denomination, in coppers. */
 const COPPER: Coins = { platinum: 10_000, gold: 1_000, silver: 100, bronze: 10, copper: 1 }
 
-export interface Holding { coins: Coins; copper: number }
-export interface DebtEntry { to: string; currency: Currency; coins: Coins; copper: number }
-export interface Purchase { name: string; charges: number | null }
+export interface Holding {
+  coins: Coins
+  copper: number
+}
+export interface DebtEntry {
+  to: string
+  currency: Currency
+  coins: Coins
+  copper: number
+}
+export interface Purchase {
+  name: string
+  charges: number | null
+}
 
 export interface WealthReport {
   /** Every currency the report listed; "No Kronars." is a zero holding. */
@@ -53,18 +64,17 @@ export function parseCoins(text: string): Coins {
   return coins
 }
 
-export const coinsToCopper = (c: Coins): number =>
-  DENOMS.reduce((sum, d) => sum + c[d] * COPPER[d], 0)
+export const coinsToCopper = (c: Coins): number => DENOMS.reduce((sum, d) => sum + c[d] * COPPER[d], 0)
 
 const CUR = '(Kronars|Lirums|Dokoras)'
-const HEADER_RE    = /^Wealth:\s*$/
-const NONE_RE      = new RegExp(`^No ${CUR}\\.$`)
-const HOLDING_RE   = new RegExp(`^(.+?)\\s+${CUR}(?:\\s+\\((\\d[\\d,]*) copper \\2\\))?\\.$`)
+const HEADER_RE = /^Wealth:\s*$/
+const NONE_RE = new RegExp(`^No ${CUR}\\.$`)
+const HOLDING_RE = new RegExp(`^(.+?)\\s+${CUR}(?:\\s+\\((\\d[\\d,]*) copper \\2\\))?\\.$`)
 const DEBT_HEAD_RE = /^Debt:\s*$/
-const NO_DEBT_RE   = /^No debt\.$/i
-const OWE_RE       = new RegExp(`^You owe (.+?)\\s+${CUR} to (?:the )?(.+?)\\.\\s*(?:\\((\\d[\\d,]*) copper \\2\\))?$`)
+const NO_DEBT_RE = /^No debt\.$/i
+const OWE_RE = new RegExp(`^You owe (.+?)\\s+${CUR} to (?:the )?(.+?)\\.\\s*(?:\\((\\d[\\d,]*) copper \\2\\))?$`)
 const PURCH_HEAD_RE = /^You have (\d+|no) active purchases?[:.]\s*$/i
-const CHARGES_RE   = /^(.+?),\s*charges remaining:\s*(\d+)$/i
+const CHARGES_RE = /^(.+?),\s*charges remaining:\s*(\d+)$/i
 
 type Section = 'wealth' | 'debt' | 'purchases'
 
@@ -77,15 +87,25 @@ export class WealthReader {
   report: WealthReport = { currencies: {}, debt: null, purchases: null }
   private section: Section = 'wealth'
 
-  static isHeader(line: string): boolean { return HEADER_RE.test(line.trim()) }
+  static isHeader(line: string): boolean {
+    return HEADER_RE.test(line.trim())
+  }
 
   /** True if the line belonged to the block (and was consumed). */
   feed(raw: string): boolean {
     const line = raw.trim()
     if (!line) return true
-    if (DEBT_HEAD_RE.test(line)) { this.section = 'debt'; this.report.debt = []; return true }
+    if (DEBT_HEAD_RE.test(line)) {
+      this.section = 'debt'
+      this.report.debt = []
+      return true
+    }
     const ph = PURCH_HEAD_RE.exec(line)
-    if (ph) { this.section = 'purchases'; this.report.purchases = []; return true }
+    if (ph) {
+      this.section = 'purchases'
+      this.report.purchases = []
+      return true
+    }
 
     // Every entry line is indented under its heading; an unindented line that
     // isn't a heading is the next thing the game printed.
@@ -94,7 +114,10 @@ export class WealthReader {
     switch (this.section) {
       case 'wealth': {
         const none = NONE_RE.exec(line)
-        if (none) { this.report.currencies[none[1] as Currency] = { coins: emptyCoins(), copper: 0 }; return true }
+        if (none) {
+          this.report.currencies[none[1] as Currency] = { coins: emptyCoins(), copper: 0 }
+          return true
+        }
         const h = HOLDING_RE.exec(line)
         if (!h) return false
         const coins = parseCoins(h[1])
@@ -103,7 +126,7 @@ export class WealthReader {
         return true
       }
       case 'debt': {
-        if (NO_DEBT_RE.test(line) || line.startsWith('[')) return true   // the "pay it off" hint
+        if (NO_DEBT_RE.test(line) || line.startsWith('[')) return true // the "pay it off" hint
         const o = OWE_RE.exec(line)
         if (!o) return false
         const coins = parseCoins(o[1])
@@ -127,8 +150,8 @@ export class WealthReader {
 export function mergeWealth(prev: WealthReport | null, next: WealthReport): WealthReport {
   return {
     currencies: { ...(prev?.currencies ?? {}), ...next.currencies },
-    debt:       next.debt      ?? prev?.debt      ?? null,
-    purchases:  next.purchases ?? prev?.purchases ?? null,
+    debt: next.debt ?? prev?.debt ?? null,
+    purchases: next.purchases ?? prev?.purchases ?? null,
   }
 }
 
@@ -143,6 +166,6 @@ export function platLabel(copper: number): string {
   if (copper <= 0) return '—'
   const p = copper / COPPER.platinum
   if (p >= 100) return Math.round(p).toLocaleString()
-  if (p >= 10)  return p.toFixed(1)
+  if (p >= 10) return p.toFixed(1)
   return p.toFixed(2)
 }

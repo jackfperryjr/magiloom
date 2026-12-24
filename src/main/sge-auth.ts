@@ -15,41 +15,47 @@ import { Socket } from 'net'
  *   L id STORM  → launch key
  */
 
-export interface SGECharacter  { id: string; name: string }
-export interface SGEInstance   { code: string; name: string }
-export interface SGELaunchKey  { host: string; port: number; key: string }
+export interface SGECharacter {
+  id: string
+  name: string
+}
+export interface SGEInstance {
+  code: string
+  name: string
+}
+export interface SGELaunchKey {
+  host: string
+  port: number
+  key: string
+}
 
 export type SGEAuthResult =
   | {
-      ok:                true
-      instances:         SGEInstance[]
-      selectInstance:    (code: string) => Promise<SGEInstanceResult>
+      ok: true
+      instances: SGEInstance[]
+      selectInstance: (code: string) => Promise<SGEInstanceResult>
     }
   | { ok: false; error: string }
 
 export type SGEInstanceResult =
   | {
-      ok:               true
-      characters:       SGECharacter[]
-      selectCharacter:  (id: string) => Promise<SGELaunchKey>
+      ok: true
+      characters: SGECharacter[]
+      selectCharacter: (id: string) => Promise<SGELaunchKey>
     }
   | { ok: false; error: string }
 
 const EACCESS_HOST = 'eaccess.play.net'
 const EACCESS_PORT = 7900
 
-export function sgeAuth(
-  account:  string,
-  password: string,
-  onLog?:   (line: string) => void
-): Promise<SGEAuthResult> {
+export function sgeAuth(account: string, password: string, onLog?: (line: string) => void): Promise<SGEAuthResult> {
   const log = (msg: string) => onLog?.(msg)
 
-  return new Promise((resolve) => {
+  return new Promise(resolve => {
     const sock = new Socket()
-    let   buf  = ''
-    let   step: 'k' | 'auth' | 'instances' = 'k'
-    let   settled = false
+    let buf = ''
+    let step: 'k' | 'auth' | 'instances' = 'k'
+    let settled = false
 
     const fail = (msg: string) => {
       if (settled) return
@@ -61,8 +67,10 @@ export function sgeAuth(
     sock.setEncoding('latin1')
     sock.setTimeout(20_000)
     sock.on('timeout', () => fail('Connection to eaccess.play.net timed out (20s).'))
-    sock.on('error',   (e) => fail(`Socket error: ${e.message}`))
-    sock.on('close',   () => { if (!settled) fail('Connection closed unexpectedly.') })
+    sock.on('error', e => fail(`Socket error: ${e.message}`))
+    sock.on('close', () => {
+      if (!settled) fail('Connection closed unexpectedly.')
+    })
 
     const send = (s: string) => {
       log(`→ ${s.replace(/\t/g, '\\t')}`)
@@ -123,8 +131,7 @@ export function sgeAuth(
             resolve({
               ok: true,
               instances,
-              selectInstance: (code: string) =>
-                selectInstance(sock, code, onLog)
+              selectInstance: (code: string) => selectInstance(sock, code, onLog),
             })
           }
           break
@@ -139,15 +146,11 @@ export function sgeAuth(
   })
 }
 
-function selectInstance(
-  sock:   Socket,
-  code:   string,
-  onLog?: (s: string) => void
-): Promise<SGEInstanceResult> {
+function selectInstance(sock: Socket, code: string, onLog?: (s: string) => void): Promise<SGEInstanceResult> {
   const log = (msg: string) => onLog?.(msg)
 
-  return new Promise((resolve) => {
-    let buf  = ''
+  return new Promise(resolve => {
+    let buf = ''
     // We need to go through F → G → P → C in sequence
     let step: 'sub' | 'game' | 'price' | 'chars' = 'sub'
 
@@ -217,7 +220,7 @@ function selectInstance(
           for (const offset of [5, 3]) {
             const candidates: SGECharacter[] = []
             for (let i = offset; i + 1 < parts.length; i += 2) {
-              const id   = parts[i]?.trim()
+              const id = parts[i]?.trim()
               const name = parts[i + 1]?.trim()
               if (id && name && name.length >= 2 && !/^\d+$/.test(name)) {
                 candidates.push({ id, name })
@@ -238,7 +241,7 @@ function selectInstance(
           resolve({
             ok: true,
             characters,
-            selectCharacter: (charId: string) => selectCharacter(sock, charId, onLog)
+            selectCharacter: (charId: string) => selectCharacter(sock, charId, onLog),
           })
           break
         }
@@ -250,11 +253,7 @@ function selectInstance(
   })
 }
 
-function selectCharacter(
-  sock:   Socket,
-  charId: string,
-  onLog?: (s: string) => void
-): Promise<SGELaunchKey> {
+function selectCharacter(sock: Socket, charId: string, onLog?: (s: string) => void): Promise<SGELaunchKey> {
   const log = (msg: string) => onLog?.(msg)
 
   return new Promise((resolve, reject) => {
@@ -297,7 +296,7 @@ function selectCharacter(
         resolve({
           host: kv['GAMEHOST'],
           port: parseInt(kv['GAMEPORT'] ?? '4901', 10),
-          key:  kv['KEY'],
+          key: kv['KEY'],
         })
       }
     }

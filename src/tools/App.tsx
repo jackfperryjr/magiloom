@@ -12,19 +12,21 @@ const ItemAnalyzer = lazy(() => import('./pages/ItemAnalyzer').then(m => ({ defa
 // Hash routing — GitHub Pages has no rewrite rules, so a real path would 404 on
 // refresh or on a shared link. A handful of pages doesn't justify a router dependency.
 const PAGES = [
-  { id: 'log',       label: 'Log Analyzer',       el: () => <Analyzer /> },
-  { id: 'tdp',       label: 'TDP Analyzer',       el: () => <Planner  /> },
-  { id: 'exp',       label: 'Exp Analyzer',       el: () => <Circles  /> },
-  { id: 'items',     label: 'Item Cost Analyzer', el: () => <ItemAnalyzer /> },
+  { id: 'log', label: 'Log Analyzer', el: () => <Analyzer /> },
+  { id: 'tdp', label: 'TDP Analyzer', el: () => <Planner /> },
+  { id: 'exp', label: 'Exp Analyzer', el: () => <Circles /> },
+  { id: 'items', label: 'Item Cost Analyzer', el: () => <ItemAnalyzer /> },
 ] as const
 
-type PageId = typeof PAGES[number]['id']
+type PageId = (typeof PAGES)[number]['id']
 
 // Addresses from before the tabs were renamed (set 285). Bookmarks and shared links
 // still use these, so they're rewritten in place to the new address, query included
 // (#/analyzer?sample -> #/log?sample).
 const LEGACY: Record<string, PageId> = {
-  analyzer: 'log', planner: 'tdp', circles: 'exp',
+  analyzer: 'log',
+  planner: 'tdp',
+  circles: 'exp',
 }
 
 function currentPage(): PageId {
@@ -35,7 +37,7 @@ function currentPage(): PageId {
     history.replaceState(null, '', `#/${[moved, ...query].join('?')}`)
     return moved
   }
-  return PAGES.some(p => p.id === id) ? id as PageId : 'log'
+  return PAGES.some(p => p.id === id) ? (id as PageId) : 'log'
 }
 
 export function App(): React.JSX.Element {
@@ -59,21 +61,29 @@ export function App(): React.JSX.Element {
     <>
       <nav className="topbar">
         <div className="topbar-inner">
-          <a className="brand" href="../">Magiloom</a>
+          <a className="brand" href="../">
+            Magiloom
+          </a>
           <div className="tabs">
             {PAGES.map(p => (
-              <a
-                key={p.id}
-                className={`tab${p.id === page ? ' active' : ''}`}
-                href={`#/${p.id}`}
-              >{p.label}</a>
+              <a key={p.id} className={`tab${p.id === page ? ' active' : ''}`} href={`#/${p.id}`}>
+                {p.label}
+              </a>
             ))}
           </div>
-          <a className="tab" href="../app/">Play →</a>
+          <a className="tab" href="../app/">
+            Play →
+          </a>
         </div>
       </nav>
       <div className="shell">
-        <Suspense fallback={<p className="muted" style={{ padding: '40px 0' }}>Loading…</p>}>
+        <Suspense
+          fallback={
+            <p className="muted" style={{ padding: '40px 0' }}>
+              Loading…
+            </p>
+          }
+        >
           {active.el()}
         </Suspense>
       </div>

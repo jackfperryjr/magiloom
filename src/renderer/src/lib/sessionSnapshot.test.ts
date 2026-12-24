@@ -11,9 +11,7 @@
  * Run: npm run test:tools
  */
 
-import {
-  parseSnapshot, isWorthSaving, SNAPSHOT_TTL_MS, type SessionSnapshot,
-} from './sessionSnapshot'
+import { parseSnapshot, isWorthSaving, SNAPSHOT_TTL_MS, type SessionSnapshot } from './sessionSnapshot'
 
 let passed = 0
 const failures: string[] = []
@@ -70,7 +68,7 @@ const json = (s: SessionSnapshot): string => JSON.stringify(s)
 {
   const old = snap({ at: NOW - SNAPSHOT_TTL_MS - 1 })
   eq('past the TTL it is refused', parseSnapshot(json(old), 'Kaelith', NOW), null)
-  const recent = snap({ at: NOW - 5000 })  // a real update takes seconds
+  const recent = snap({ at: NOW - 5000 }) // a real update takes seconds
   check('seconds old is exactly the case this is for', Boolean(parseSnapshot(json(recent), 'Kaelith', NOW)))
   const future = snap({ at: NOW + 60_000 })
   eq('a future timestamp is refused (clock skew)', parseSnapshot(json(future), 'Kaelith', NOW), null)

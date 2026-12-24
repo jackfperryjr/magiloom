@@ -36,14 +36,20 @@ export function useMaintenance(): Maintenance {
   const refresh = useCallback(() => {
     const get = window.dr.maintenance?.get
     if (!get) return
-    get().then(setState).catch(() => { /* unreachable / older server: no banner */ })
+    get()
+      .then(setState)
+      .catch(() => {
+        /* unreachable / older server: no banner */
+      })
   }, [])
   useEffect(() => {
     if (!window.dr.maintenance) return
     refresh()
     const id = window.setInterval(refresh, POLL_MS)
     // A backgrounded tab's timers are throttled; catch up the moment it's looked at.
-    const onVis = () => { if (document.visibilityState === 'visible') refresh() }
+    const onVis = () => {
+      if (document.visibilityState === 'visible') refresh()
+    }
     document.addEventListener('visibilitychange', onVis)
     // Signing in as an admin changes the answer (held updates, the Hold button).
     window.addEventListener('settings:saved', refresh)
@@ -73,7 +79,9 @@ function useNow(active: boolean): number {
 function fmtCountdown(ms: number): string {
   if (ms <= 0) return 'any moment now'
   const s = Math.floor(ms / 1000)
-  const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), sec = s % 60
+  const h = Math.floor(s / 3600),
+    m = Math.floor((s % 3600) / 60),
+    sec = s % 60
   if (h) return `in ${h}h ${String(m).padStart(2, '0')}m`
   if (m) return `in ${m}m ${String(sec).padStart(2, '0')}s`
   return `in ${sec}s`
@@ -87,7 +95,11 @@ function fmtWhen(at: number, now: number): string {
 
 const dismissKey = (n: MaintenanceNotice): string => `${n.phase}:${n.at}`
 function readDismissed(): string {
-  try { return localStorage.getItem(DISMISS_KEY) ?? '' } catch { return '' }
+  try {
+    return localStorage.getItem(DISMISS_KEY) ?? ''
+  } catch {
+    return ''
+  }
 }
 
 /** The in-game strip: owns its own poll. */
@@ -115,16 +127,24 @@ export function MaintenanceBanner({ variant, m }: { variant: 'strip' | 'pill'; m
 
   const dismiss = () => {
     const k = dismissKey(notice)
-    try { localStorage.setItem(DISMISS_KEY, k) } catch { /* private mode */ }
+    try {
+      localStorage.setItem(DISMISS_KEY, k)
+    } catch {
+      /* private mode */
+    }
     setDismissed(k)
   }
   const hold = (on: boolean) => {
     const set = window.dr.maintenance?.setHold
     if (!set) return
-    setBusy(true); setError('')
+    setBusy(true)
+    setError('')
     set(on)
       .then(r => {
-        if (!r.ok) { setError(r.error ?? 'Could not change the hold.'); return }
+        if (!r.ok) {
+          setError(r.error ?? 'Could not change the hold.')
+          return
+        }
         if (state) setState({ ...state, notice: r.notice ?? null })
         else refresh()
       })
@@ -132,22 +152,39 @@ export function MaintenanceBanner({ variant, m }: { variant: 'strip' | 'pill'; m
       .finally(() => setBusy(false))
   }
 
-  const versions = notice.from && notice.to
-    ? <> (<b>{notice.from}</b> → <b>{notice.to}</b>)</>
-    : null
+  const versions =
+    notice.from && notice.to ? (
+      <>
+        {' '}
+        (<b>{notice.from}</b> → <b>{notice.to}</b>)
+      </>
+    ) : null
   // A Lich bump names its versions; any other server update (a feature set) is just
   // "a server update" — players don't need the set number.
   const lich = notice.kind !== 'server-update'
   const what = lich ? <>Lich update{versions}</> : <>Server update</>
-  const message = notice.phase === 'merging'
-    ? <>{lich ? <>Updating Lich{versions}</> : <>Updating Lantern&rsquo;s server</>} now. It will restart within a few minutes and you&rsquo;ll need to reconnect.</>
-    : notice.phase === 'held'
-      ? <>{what} is <b>on hold</b>{!lich && notice.title ? <> ({notice.title})</> : null}. No restart is scheduled.</>
-      : <>{what}: Lantern&rsquo;s server restarts at <b>{fmtWhen(notice.at, now)}</b> (<span className="maint-countdown">{fmtCountdown(left)}</span>). Game sessions will disconnect briefly.</>
+  const message =
+    notice.phase === 'merging' ? (
+      <>
+        {lich ? <>Updating Lich{versions}</> : <>Updating Lantern&rsquo;s server</>} now. It will restart within a few minutes and
+        you&rsquo;ll need to reconnect.
+      </>
+    ) : notice.phase === 'held' ? (
+      <>
+        {what} is <b>on hold</b>
+        {!lich && notice.title ? <> ({notice.title})</> : null}. No restart is scheduled.
+      </>
+    ) : (
+      <>
+        {what}: Lantern&rsquo;s server restarts at <b>{fmtWhen(notice.at, now)}</b> (
+        <span className="maint-countdown">{fmtCountdown(left)}</span>). Game sessions will disconnect briefly.
+      </>
+    )
 
-  const cls = variant === 'strip'
-    ? 'maint-banner maint-strip' + (left <= RECALL_MS || notice.phase === 'merging' ? ' maint-soon' : '')
-    : 'login-lich-update maint-banner maint-pill'
+  const cls =
+    variant === 'strip'
+      ? 'maint-banner maint-strip' + (left <= RECALL_MS || notice.phase === 'merging' ? ' maint-soon' : '')
+      : 'login-lich-update maint-banner maint-pill'
 
   return (
     <div className={cls} role="status" aria-live="polite">
@@ -156,9 +193,13 @@ export function MaintenanceBanner({ variant, m }: { variant: 'strip' | 'pill'; m
         {error && <span className="maint-error">{error}</span>}
       </div>
       {state?.canHold && notice.phase !== 'merging' && (
-        <Tooltip text={notice.phase === 'held'
-          ? 'Release the hold. The restart is rescheduled with a fresh notice period.'
-          : 'Admin: stop this restart. Adds the hold label to its PR (and any paired PR).'}>
+        <Tooltip
+          text={
+            notice.phase === 'held'
+              ? 'Release the hold. The restart is rescheduled with a fresh notice period.'
+              : 'Admin: stop this restart. Adds the hold label to its PR (and any paired PR).'
+          }
+        >
           <button className="maint-action" disabled={busy} onClick={() => hold(notice.phase !== 'held')}>
             {busy ? '…' : notice.phase === 'held' ? 'Resume' : 'Hold'}
           </button>
@@ -166,7 +207,9 @@ export function MaintenanceBanner({ variant, m }: { variant: 'strip' | 'pill'; m
       )}
       {variant === 'strip' && notice.phase === 'scheduled' && (
         <Tooltip text="Hide until 15 minutes before the restart">
-          <button className="maint-close" onClick={dismiss} aria-label="Dismiss">✕</button>
+          <button className="maint-close" onClick={dismiss} aria-label="Dismiss">
+            ✕
+          </button>
         </Tooltip>
       )}
     </div>

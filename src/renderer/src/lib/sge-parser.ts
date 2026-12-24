@@ -18,18 +18,18 @@ export type StreamId = 'main' | 'exp' | 'combat' | 'atmo' | 'inv' | 'familiar' |
 // INFO's attribute block is two columns: Strength/Agility/Discipline/Intelligence on
 // the left, Reflex/Charisma/Wisdom/Stamina on the right. A lone left-column cell
 // (nothing after its value) is a row that was cut at a buffed stat's preset tag.
-const INFO_LEFT_ATTR_RE  = /^(?:Strength|Agility|Discipline|Intelligence)\s*:\s*\d+(?:\s*[+-]\d+)?$/
+const INFO_LEFT_ATTR_RE = /^(?:Strength|Agility|Discipline|Intelligence)\s*:\s*\d+(?:\s*[+-]\d+)?$/
 const INFO_RIGHT_ATTR_RE = /^(?:Reflex|Charisma|Wisdom|Stamina)\s*:\s*\d+(?:\s*[+-]\d+)?$/
 
 export interface TextStyle {
-  bold?:   boolean
-  color?:  string
+  bold?: boolean
+  color?: string
   preset?: string
 }
 
 export interface LinkSpan {
   text: string
-  cmd:  string
+  cmd: string
 }
 
 /**
@@ -48,35 +48,35 @@ export interface LinkSpan {
  * the server's own command beats guessing one client-side.
  */
 export interface InjuryImage {
-  id:    string
-  name:  string
+  id: string
+  name: string
   scar?: string
-  cmd?:  string
+  cmd?: string
 }
 
 export interface InvEnvelope {
-  id:     string
-  room:   string
-  root?:  string
+  id: string
+  room: string
+  root?: string
   after?: string
   state?: string
-  items:         Record<string, string>[]
+  items: Record<string, string>[]
   continuations: Record<string, string>[]
 }
 
 export type GameEvent =
-  | { type: 'text';      text: string;   styles: TextStyle[]; stream: StreamId; links?: LinkSpan[]; bolds?: string[] }
-  | { type: 'roomName';  name: string }
-  | { type: 'roomId';    uid: string }
-  | { type: 'roomDesc';  description: string }
+  | { type: 'text'; text: string; styles: TextStyle[]; stream: StreamId; links?: LinkSpan[]; bolds?: string[] }
+  | { type: 'roomName'; name: string }
+  | { type: 'roomId'; uid: string }
+  | { type: 'roomDesc'; description: string }
   | { type: 'roomExits'; exits: string[] }
-  | { type: 'roomObjs';  objs: string }
+  | { type: 'roomObjs'; objs: string }
   | { type: 'roomPlayers'; players: string }
   | { type: 'playerArrived'; player: string }
   | { type: 'playerDeparted'; player: string }
-  | { type: 'expSkill';  name: string; rank: number; pct: number; mind: string; mindWord?: string }
-  | { type: 'expClear';  name: string }   // empty <component id='exp X'/> — the skill decayed back to clear
-  | { type: 'expMeta';   tdps?: number; favors?: number }
+  | { type: 'expSkill'; name: string; rank: number; pct: number; mind: string; mindWord?: string }
+  | { type: 'expClear'; name: string } // empty <component id='exp X'/> — the skill decayed back to clear
+  | { type: 'expMeta'; tdps?: number; favors?: number }
   // Seconds. The second source for rested exp — `<component id='exp rexp'>` has
   // only ever arrived empty here, so in practice the panel is fed by the report
   // text instead (see parseRestedExp in lib/exp-parser.ts).
@@ -84,27 +84,27 @@ export type GameEvent =
   // `<component id='exp sleep'>` — DR's "you are resting" notice, empty when
   // awake. Reported empty and all, since that empty push is the only way to
   // learn the character woke up.
-  | { type: 'expSleep';  text: string }
-  | { type: 'vitals';    field: VitalField; value: number; max?: number; text?: string }
+  | { type: 'expSleep'; text: string }
+  | { type: 'vitals'; field: VitalField; value: number; max?: number; text?: string }
   | { type: 'indicator'; id: string; active: boolean }
-  | { type: 'spell';     name: string }
+  | { type: 'spell'; name: string }
   | { type: 'roundtime'; expires: number }
   | { type: 'cast_time'; expires: number }
-  | { type: 'percClear' }   // <clearStream id='percWindow'/> — active-spell list is being refreshed
+  | { type: 'percClear' } // <clearStream id='percWindow'/> — active-spell list is being refreshed
   // <dialogData id='injuries'> snapshot. `dialogId` distinguishes the character's
   // own window ("injuries") from the per-person windows DR opens for an empath
   // ("injuries<Name>"); `title` carries that window's caption.
-  | { type: 'injuries';  images: InjuryImage[]; dialogId: string; title: string }
-  | { type: 'inventoryTree'; envelope: InvEnvelope }  // <inventoryManager> — reply to `_inventory manager <id>`
+  | { type: 'injuries'; images: InjuryImage[]; dialogId: string; title: string }
+  | { type: 'inventoryTree'; envelope: InvEnvelope } // <inventoryManager> — reply to `_inventory manager <id>`
   // <resource picture='N'/> — official artwork for what's about to be described
   // (an NPC portrait on LOOK, an event scene). Never emitted for picture 0, which
   // DR sends on every room change as "no art here". See lib/artwork.ts.
-  | { type: 'artwork';   picture: string; stream: StreamId }
+  | { type: 'artwork'; picture: string; stream: StreamId }
   // <drWeather room status text/> — the server's own weather snapshot for a room
   // ("0" = the current one). `known` carries the same sentence WEATHER prints;
   // `unavailable` means there's no sky to read from here.
   | { type: 'drWeather'; room: string; status: 'known' | 'unavailable'; text: string }
-  | { type: 'prompt';    time: number }
+  | { type: 'prompt'; time: number }
 
 export type VitalField = 'health' | 'mana' | 'stamina' | 'spirit'
 
@@ -124,18 +124,18 @@ export type VitalField = 'health' | 'mana' | 'stamina' | 'spirit'
  * different conversation from the one happening in the room.
  */
 const STREAM_MAP: Record<string, StreamId> = {
-  exp:      'exp',
-  combat:   'combat',
-  atmo:     'atmo',
-  inv:      'inv',
+  exp: 'exp',
+  combat: 'combat',
+  atmo: 'atmo',
+  inv: 'inv',
   familiar: 'familiar',
-  speech:       'speech',
-  talk:         'speech',
-  whisper:      'speech',
-  whispers:     'speech',
+  speech: 'speech',
+  talk: 'speech',
+  whisper: 'speech',
+  whispers: 'speech',
   conversation: 'speech',
   thoughts: 'thoughts',
-  thought:  'thoughts',
+  thought: 'thoughts',
 }
 
 /**
@@ -150,78 +150,78 @@ const STREAM_MAP: Record<string, StreamId> = {
  * Ranks and totals are matched with commas allowed: DR groups four-digit figures
  * ("TDPs: 3,348"), and a bare \d+ stopped at the comma — turning 3,348 TDPs into 3.
  */
-const EXP_COMP_RE      = /:?\s*([\d,]+)\s+(\d+)%\s+(?:([a-zA-Z][a-zA-Z ]*?)\s+)?[[(]\s*(\d+\/\d+)\s*[\])]/
+const EXP_COMP_RE = /:?\s*([\d,]+)\s+(\d+)%\s+(?:([a-zA-Z][a-zA-Z ]*?)\s+)?[[(]\s*(\d+\/\d+)\s*[\])]/
 const EXP_COMP_WORD_RE = /:\s*([\d,]+)\s+(\d+)%\s+([a-zA-Z][a-zA-Z ]*?)\s*$/
 
 /** Parse a possibly comma-grouped integer ("3,348" → 3348). */
 const num = (s: string): number => parseInt(s.replace(/,/g, ''), 10) || 0
 
 // ── Module-level stream state ──────────────────────────────────────────────────
-let _stream:     StreamId = 'main'
-let _inRoomDesc  = false
-let _inExits     = false
-let _inRoomName  = false
-let _inRoomObjs  = false
+let _stream: StreamId = 'main'
+let _inRoomDesc = false
+let _inExits = false
+let _inRoomName = false
+let _inRoomObjs = false
 let _inRoomPlayers = false
-let _inAlsoHere  = false
-let _suppressComp    = false  // swallow room objs/players components
-let _suppressExits   = false  // suppress plain-text exits after XML exits parsed
-let _exitsBuf: string | null = null  // accumulate plain-text "Obvious paths:" across lines
+let _inAlsoHere = false
+let _suppressComp = false // swallow room objs/players components
+let _suppressExits = false // suppress plain-text exits after XML exits parsed
+let _exitsBuf: string | null = null // accumulate plain-text "Obvious paths:" across lines
 let _alsoHereBuf = ''
-let _inExpSkill  = ''    // skill name when inside <component id='exp X'>
+let _inExpSkill = '' // skill name when inside <component id='exp X'>
 let _roomDescBuf = ''
 let _roomNameBuf = ''
 let _roomExitBuf = ''
 let _roomObjsBuf = ''
 let _roomPlayersBuf = ''
 let _compassDirs: string[] = []
-let _preXmlPhase        = true   // true until the first XML line arrives after connect
-let _inInitialInventory = false  // suppress initial container dump until --- separator
-let _shopDetailBuf = ''  // accumulate SHOP item details across lines
-let _monoMode = false    // inside <output class="mono">…<output class=""> — render ASCII verbatim (guild registers, maps, tables)
-let _lastRoomName = ''   // dedup: both the id='main' and id='room' streamWindows carry the same subtitle
-let _inInjuries  = false // inside an injuries <dialogData> — collecting body-injury <image> tags
-let _injuryDialog = ''   // that dialog's id ('injuries' = self, 'injuries<Name>' = someone else)
-let _injuryTitle  = ''   // and its caption, which names the person the window is about
+let _preXmlPhase = true // true until the first XML line arrives after connect
+let _inInitialInventory = false // suppress initial container dump until --- separator
+let _shopDetailBuf = '' // accumulate SHOP item details across lines
+let _monoMode = false // inside <output class="mono">…<output class=""> — render ASCII verbatim (guild registers, maps, tables)
+let _lastRoomName = '' // dedup: both the id='main' and id='room' streamWindows carry the same subtitle
+let _inInjuries = false // inside an injuries <dialogData> — collecting body-injury <image> tags
+let _injuryDialog = '' // that dialog's id ('injuries' = self, 'injuries<Name>' = someone else)
+let _injuryTitle = '' // and its caption, which names the person the window is about
 let _injuryImages: InjuryImage[] = []
-let _invMgr: InvEnvelope | null = null  // inside <inventoryManager> — collecting <i>/<continuation>
+let _invMgr: InvEnvelope | null = null // inside <inventoryManager> — collecting <i>/<continuation>
 
 export function resetParser(): void {
-  _stream             = 'main'
-  _inRoomDesc         = false
-  _inExits            = false
-  _inRoomName         = false
-  _inRoomObjs         = false
-  _inRoomPlayers      = false
-  _inAlsoHere         = false
-  _suppressComp       = false
-  _suppressExits      = false
-  _exitsBuf           = null
-  _alsoHereBuf        = ''
-  _inExpSkill         = ''
-  _roomDescBuf        = ''
-  _roomNameBuf        = ''
-  _roomExitBuf        = ''
-  _roomObjsBuf        = ''
-  _roomPlayersBuf     = ''
-  _compassDirs        = []
-  _preXmlPhase        = true
+  _stream = 'main'
+  _inRoomDesc = false
+  _inExits = false
+  _inRoomName = false
+  _inRoomObjs = false
+  _inRoomPlayers = false
+  _inAlsoHere = false
+  _suppressComp = false
+  _suppressExits = false
+  _exitsBuf = null
+  _alsoHereBuf = ''
+  _inExpSkill = ''
+  _roomDescBuf = ''
+  _roomNameBuf = ''
+  _roomExitBuf = ''
+  _roomObjsBuf = ''
+  _roomPlayersBuf = ''
+  _compassDirs = []
+  _preXmlPhase = true
   _inInitialInventory = false
-  _shopDetailBuf      = ''
-  _monoMode           = false
-  _lastRoomName       = ''
-  _inInjuries         = false
-  _injuryDialog       = ''
-  _injuryTitle        = ''
-  _injuryImages       = []
-  _invMgr             = null
+  _shopDetailBuf = ''
+  _monoMode = false
+  _lastRoomName = ''
+  _inInjuries = false
+  _injuryDialog = ''
+  _injuryTitle = ''
+  _injuryImages = []
+  _invMgr = null
 }
 
 function decodeEntities(s: string): string {
   return s
-    .replace(/&gt;/g,   '>')
-    .replace(/&lt;/g,   '<')
-    .replace(/&amp;/g,  '&')
+    .replace(/&gt;/g, '>')
+    .replace(/&lt;/g, '<')
+    .replace(/&amp;/g, '&')
     .replace(/&quot;/g, '"')
     .replace(/&apos;/g, "'")
     .replace(/&#(\d+);/g, (_, n) => String.fromCharCode(parseInt(n, 10)))
@@ -236,9 +236,9 @@ const TAG_RE = /<([^>]+)>|([^<]+)/g
 
 export function parseLine(raw: string): GameEvent[] {
   const events: GameEvent[] = []
-  let styles: TextStyle[]   = []
-  let buf    = ''
-  let links: LinkSpan[]     = []
+  let styles: TextStyle[] = []
+  let buf = ''
+  let links: LinkSpan[] = []
   let inLink = false
   let linkCmd = ''
   let linkBuf = ''
@@ -246,7 +246,7 @@ export function parseLine(raw: string): GameEvent[] {
   // stays on the same line as its surrounding text (like links do), instead of
   // flushing and splitting the sentence across separate output lines.
   let bolds: string[] = []
-  let inBold  = false
+  let inBold = false
   let boldBuf = ''
 
   const flush = (forcePreset?: string) => {
@@ -254,16 +254,28 @@ export function parseLine(raw: string): GameEvent[] {
     // (</preset>, </bold>, etc.) so /component can parse the full abbrev+data.
     // The <d> link text has already been appended to buf via buf+=linkBuf in </d>,
     // so we only need to discard the stale link ref.
-    if (_inExpSkill) { links = []; bolds = []; return }
+    if (_inExpSkill) {
+      links = []
+      bolds = []
+      return
+    }
     // An inventory response is data, never output. Its <i/> tags are self-closing so
     // there is normally nothing to swallow, but a stray text node inside the envelope
     // must not reach the game window.
-    if (_invMgr) { buf = ''; links = []; bolds = []; return }
+    if (_invMgr) {
+      buf = ''
+      links = []
+      bolds = []
+      return
+    }
 
-    const text = buf.replace(/[\r\n]+/g, ' ').replace(/  +/g, ' ').trim()
+    const text = buf
+      .replace(/[\r\n]+/g, ' ')
+      .replace(/  +/g, ' ')
+      .trim()
     buf = ''
     if (!text || text === '>') return
-    const s  = forcePreset ? [{ preset: forcePreset }] : [...styles]
+    const s = forcePreset ? [{ preset: forcePreset }] : [...styles]
     const ls = links.length > 0 ? [...links] : undefined
     links = []
     const bs = bolds.length > 0 ? [...bolds] : undefined
@@ -291,23 +303,39 @@ export function parseLine(raw: string): GameEvent[] {
     }
 
     // Suppress output when inside special components
-    if (_suppressComp)    return  // room objs/players — swallowed
-    if (_inInitialInventory || (_preXmlPhase && _stream === 'inv')) { buf = ''; return }
-    if (_inRoomDesc) { _roomDescBuf += ' ' + text; return }
-    if (_inExits)    { _roomExitBuf += ' ' + text; return }
-    if (_inRoomObjs) { _roomObjsBuf += ' ' + text; return }
-    if (_inRoomPlayers) { _roomPlayersBuf += ' ' + text; return }
+    if (_suppressComp) return // room objs/players — swallowed
+    if (_inInitialInventory || (_preXmlPhase && _stream === 'inv')) {
+      buf = ''
+      return
+    }
+    if (_inRoomDesc) {
+      _roomDescBuf += ' ' + text
+      return
+    }
+    if (_inExits) {
+      _roomExitBuf += ' ' + text
+      return
+    }
+    if (_inRoomObjs) {
+      _roomObjsBuf += ' ' + text
+      return
+    }
+    if (_inRoomPlayers) {
+      _roomPlayersBuf += ' ' + text
+      return
+    }
     // Buffer "Also here / You also see" content even when it arrives via the XML path
     // (NPC names are often bold-tagged, so they come through flush() not the plain-text branch)
     if (_inAlsoHere) {
       const trimmed = text.trim()
       _alsoHereBuf += trimmed.startsWith(',') ? trimmed : ' ' + trimmed
       if (/\.$/.test(trimmed) || trimmed === '') {
-        const combined = _alsoHereBuf.replace(/[\r\n]+/g, ' ').replace(/  +/g, ' ').trim()
+        const combined = _alsoHereBuf
+          .replace(/[\r\n]+/g, ' ')
+          .replace(/  +/g, ' ')
+          .trim()
         if (combined) {
-          events.push(looksLikeNpcList(combined)
-            ? { type: 'roomObjs', objs: combined }
-            : { type: 'roomPlayers', players: combined })
+          events.push(looksLikeNpcList(combined) ? { type: 'roomObjs', objs: combined } : { type: 'roomPlayers', players: combined })
           events.push({ type: 'text', text: combined, styles: [], stream: _stream })
         } else {
           events.push({ type: 'roomPlayers', players: '' })
@@ -320,11 +348,12 @@ export function parseLine(raw: string): GameEvent[] {
     }
     const alsoFlushMatch = text.match(/^(You also see|Also here:)\s*(.*)$/i)
     if (alsoFlushMatch) {
-      const normalized = text.replace(/[\r\n]+/g, ' ').replace(/  +/g, ' ').trim()
+      const normalized = text
+        .replace(/[\r\n]+/g, ' ')
+        .replace(/  +/g, ' ')
+        .trim()
       if (alsoFlushMatch[2].trim()) {
-        events.push(looksLikeNpcList(normalized)
-          ? { type: 'roomObjs', objs: normalized }
-          : { type: 'roomPlayers', players: normalized })
+        events.push(looksLikeNpcList(normalized) ? { type: 'roomObjs', objs: normalized } : { type: 'roomPlayers', players: normalized })
         events.push({ type: 'text', text: normalized, styles: [], stream: _stream })
       } else {
         events.push({ type: 'roomPlayers', players: '' })
@@ -339,21 +368,23 @@ export function parseLine(raw: string): GameEvent[] {
     // Reflex : 80 +16</preset>"), so the tag boundary flushes mid-row. When the buffed
     // stat is the RIGHT column (or both are buffed), the left column came out as a line
     // of its own and the row broke into two. Rejoin the right half onto its left half.
-    if (last?.type === 'text' && last.stream === _stream &&
-        INFO_LEFT_ATTR_RE.test(last.text) && INFO_RIGHT_ATTR_RE.test(text)) {
+    if (last?.type === 'text' && last.stream === _stream && INFO_LEFT_ATTR_RE.test(last.text) && INFO_RIGHT_ATTR_RE.test(text)) {
       events[events.length - 1] = { ...last, text: `${last.text}   ${text}` }
       return
     }
     // Merge trailing text (e.g. ', "Hello."') onto the previous speech/whisper/thought event
     // so that "You say, "Hello."" appears as one line and is fully captured in conv panel.
     const SPEECH_PRESETS = new Set(['speech', 'whisper', 'thought'])
-    if (last?.type === 'text' && last.stream === _stream &&
-        last.styles.some(st => SPEECH_PRESETS.has(st.preset ?? '')) &&
-        !s.some(st => SPEECH_PRESETS.has(st.preset ?? ''))) {
+    if (
+      last?.type === 'text' &&
+      last.stream === _stream &&
+      last.styles.some(st => SPEECH_PRESETS.has(st.preset ?? '')) &&
+      !s.some(st => SPEECH_PRESETS.has(st.preset ?? ''))
+    ) {
       events[events.length - 1] = {
         ...last,
         text: last.text + text,
-        links: ls ? [...(last.links ?? []), ...ls] : last.links
+        links: ls ? [...(last.links ?? []), ...ls] : last.links,
       }
       return
     }
@@ -382,11 +413,26 @@ export function parseLine(raw: string): GameEvent[] {
     }
     const text = decodeEntities(raw).trim()
     if (!text || text === '>') return events
-    if (_inRoomDesc) { _roomDescBuf += ' ' + text; return events }
-    if (_inExits)    { _roomExitBuf += ' ' + text; return events }
-    if (_inRoomName) { _roomNameBuf += ' ' + text; return events }
-    if (_inRoomObjs) { _roomObjsBuf += ' ' + text; return events }
-    if (_inRoomPlayers) { _roomPlayersBuf += ' ' + text; return events }
+    if (_inRoomDesc) {
+      _roomDescBuf += ' ' + text
+      return events
+    }
+    if (_inExits) {
+      _roomExitBuf += ' ' + text
+      return events
+    }
+    if (_inRoomName) {
+      _roomNameBuf += ' ' + text
+      return events
+    }
+    if (_inRoomObjs) {
+      _roomObjsBuf += ' ' + text
+      return events
+    }
+    if (_inRoomPlayers) {
+      _roomPlayersBuf += ' ' + text
+      return events
+    }
 
     // Parse player movement messages to update room player list
     const arrivalMatch = text.match(/^(\w+) just arrived(?:\.|!)?$/i)
@@ -404,11 +450,12 @@ export function parseLine(raw: string): GameEvent[] {
       _alsoHereBuf += trimmed.startsWith(',') ? trimmed : ' ' + trimmed
       const complete = /\.$/.test(trimmed) || trimmed === ''
       if (complete) {
-        const combined = _alsoHereBuf.replace(/[\r\n]+/g, ' ').replace(/  +/g, ' ').trim()
+        const combined = _alsoHereBuf
+          .replace(/[\r\n]+/g, ' ')
+          .replace(/  +/g, ' ')
+          .trim()
         if (combined) {
-          events.push(looksLikeNpcList(combined)
-            ? { type: 'roomObjs', objs: combined }
-            : { type: 'roomPlayers', players: combined })
+          events.push(looksLikeNpcList(combined) ? { type: 'roomObjs', objs: combined } : { type: 'roomPlayers', players: combined })
           events.push({ type: 'text', text: combined, styles: [], stream: _stream })
         } else {
           // Empty "Also here:" means no one here
@@ -418,15 +465,16 @@ export function parseLine(raw: string): GameEvent[] {
         _inAlsoHere = false
         _alsoHereBuf = ''
       }
-      return events  // never emit continuation lines as individual text events
+      return events // never emit continuation lines as individual text events
     } else {
       const alsoMatch = text.match(/^(You also see|Also here:)\s*(.*)$/i)
       if (alsoMatch) {
-        const normalized = text.replace(/[\r\n]+/g, ' ').replace(/  +/g, ' ').trim()
+        const normalized = text
+          .replace(/[\r\n]+/g, ' ')
+          .replace(/  +/g, ' ')
+          .trim()
         if (alsoMatch[2].trim()) {
-          events.push(looksLikeNpcList(normalized)
-            ? { type: 'roomObjs', objs: normalized }
-            : { type: 'roomPlayers', players: normalized })
+          events.push(looksLikeNpcList(normalized) ? { type: 'roomObjs', objs: normalized } : { type: 'roomPlayers', players: normalized })
           events.push({ type: 'text', text: normalized, styles: [], stream: _stream })
         } else {
           // Empty "Also here:" line means any previous visitor list is gone.
@@ -435,13 +483,13 @@ export function parseLine(raw: string): GameEvent[] {
           _inAlsoHere = true
           _alsoHereBuf = normalized
         }
-        return events  // don't fall through to the generic text push below
+        return events // don't fall through to the generic text push below
       }
     }
     // Suppress duplicate plain-text exits (DR sends exits both as XML component and plain text)
     if (_suppressExits && /^obvious\s+paths?/i.test(text)) {
       _suppressExits = false
-      return events  // already showed these as clickable links
+      return events // already showed these as clickable links
     }
     _suppressExits = false
 
@@ -455,16 +503,41 @@ export function parseLine(raw: string): GameEvent[] {
       if (text.trim().endsWith('.') || !text.trim().endsWith(',')) {
         const joined = _exitsBuf
         _exitsBuf = null
-        const DIRS = new Set(['north','south','east','west','northeast','northwest',
-          'southeast','southwest','up','down','out','in','ne','nw','se','sw','n','s','e','w'])
+        const DIRS = new Set([
+          'north',
+          'south',
+          'east',
+          'west',
+          'northeast',
+          'northwest',
+          'southeast',
+          'southwest',
+          'up',
+          'down',
+          'out',
+          'in',
+          'ne',
+          'nw',
+          'se',
+          'sw',
+          'n',
+          's',
+          'e',
+          'w',
+        ])
         const pathPart = joined.replace(/obvious\s+(?:paths?|exits?)\s*:?\s*/i, '')
-        const dirs = pathPart.replace(/[.,]/g, ' ').split(/\s+/)
-          .map(d => d.trim().toLowerCase()).filter(d => DIRS.has(d))
+        const dirs = pathPart
+          .replace(/[.,]/g, ' ')
+          .split(/\s+/)
+          .map(d => d.trim().toLowerCase())
+          .filter(d => DIRS.has(d))
         const exitLinks = dirs.map(d => ({ text: d, cmd: d }))
         events.push({
-          type: 'text', text: joined,
-          styles: [{ preset: 'roomexits' }], stream: 'main' as StreamId,
-          links: exitLinks.length > 0 ? exitLinks : undefined
+          type: 'text',
+          text: joined,
+          styles: [{ preset: 'roomexits' }],
+          stream: 'main' as StreamId,
+          links: exitLinks.length > 0 ? exitLinks : undefined,
         })
         if (dirs.length > 0) events.push({ type: 'roomExits', exits: dirs })
       }
@@ -474,20 +547,45 @@ export function parseLine(raw: string): GameEvent[] {
       // Start accumulating — strip trailing period, will join continuations
       _exitsBuf = text.replace(/\.$/, '').trim()
       // If already complete (ends with . or contains directions after colon on same line)
-      const DIRS = new Set(['north','south','east','west','northeast','northwest',
-        'southeast','southwest','up','down','out','in','ne','nw','se','sw','n','s','e','w'])
+      const DIRS = new Set([
+        'north',
+        'south',
+        'east',
+        'west',
+        'northeast',
+        'northwest',
+        'southeast',
+        'southwest',
+        'up',
+        'down',
+        'out',
+        'in',
+        'ne',
+        'nw',
+        'se',
+        'sw',
+        'n',
+        's',
+        'e',
+        'w',
+      ])
       const pathPart = _exitsBuf.replace(/obvious\s+(?:paths?|exits?)\s*:?\s*/i, '')
-      const dirs = pathPart.replace(/[.,]/g, ' ').split(/\s+/)
-        .map(d => d.trim().toLowerCase()).filter(d => DIRS.has(d))
+      const dirs = pathPart
+        .replace(/[.,]/g, ' ')
+        .split(/\s+/)
+        .map(d => d.trim().toLowerCase())
+        .filter(d => DIRS.has(d))
       if (dirs.length > 0 && !text.trim().endsWith(',')) {
         // Complete on one line
         const joined = _exitsBuf
         _exitsBuf = null
         const exitLinks = dirs.map(d => ({ text: d, cmd: d }))
         events.push({
-          type: 'text', text: joined,
-          styles: [{ preset: 'roomexits' }], stream: 'main' as StreamId,
-          links: exitLinks.length > 0 ? exitLinks : undefined
+          type: 'text',
+          text: joined,
+          styles: [{ preset: 'roomexits' }],
+          stream: 'main' as StreamId,
+          links: exitLinks.length > 0 ? exitLinks : undefined,
         })
         events.push({ type: 'roomExits', exits: dirs })
       }
@@ -501,13 +599,12 @@ export function parseLine(raw: string): GameEvent[] {
     if (/^\[lich\d*-update:/i.test(text)) return events
 
     // Lich script output — route to lich stream so it can be styled/suppressed
-    const lichOutput = (
+    const lichOutput =
       /^--- Lich[: ]/.test(text) ||
-      /^\[\w[\w-]*:/.test(text) ||           // [scriptname: ...]
-      /^\[lich\d*:/.test(text) ||             // [lich5-update: ...]
-      /^[+|][-=+|\s]/.test(text)               // ASCII table lines: +---+  | col |  | Title |
-    )
-    const effectiveStream = lichOutput ? 'lich' as StreamId : _stream
+      /^\[\w[\w-]*:/.test(text) || // [scriptname: ...]
+      /^\[lich\d*:/.test(text) || // [lich5-update: ...]
+      /^[+|][-=+|\s]/.test(text) // ASCII table lines: +---+  | col |  | Title |
+    const effectiveStream = lichOutput ? ('lich' as StreamId) : _stream
     events.push({ type: 'text', text, styles: [], stream: effectiveStream })
     return events
   }
@@ -521,24 +618,26 @@ export function parseLine(raw: string): GameEvent[] {
     if (textNode !== undefined) {
       const decoded = decodeEntities(textNode)
       if (inLink) linkBuf += decoded
-      else { buf += decoded; if (inBold) boldBuf += decoded }
+      else {
+        buf += decoded
+        if (inBold) boldBuf += decoded
+      }
       continue
     }
     if (!tag) continue
 
     const spaceIdx = tag.search(/\s/)
-    const rawName  = spaceIdx === -1 ? tag : tag.slice(0, spaceIdx)
-    const tagName  = rawName.toLowerCase().replace(/\/$/, '')
-    const isClose  = tagName.startsWith('/')
-    const attrs    = parseAttrs(tag)
+    const rawName = spaceIdx === -1 ? tag : tag.slice(0, spaceIdx)
+    const tagName = rawName.toLowerCase().replace(/\/$/, '')
+    const isClose = tagName.startsWith('/')
+    const attrs = parseAttrs(tag)
 
     switch (tagName) {
-
       // ── Clickable link: <d cmd='go north'>north</d> or bare <d>north</d> ──
       case 'd': {
         // No flush here — keeps the link inline with surrounding text so that
         // lines like "Obvious paths: <d>sw</d>, <d>w</d>" stay on one line.
-        inLink  = true
+        inLink = true
         linkCmd = attrs['cmd'] ?? ''
         linkBuf = ''
         break
@@ -549,7 +648,7 @@ export function parseLine(raw: string): GameEvent[] {
           links.push({ text: linkBuf.trim(), cmd })
           buf += linkBuf
         }
-        inLink  = false
+        inLink = false
         linkCmd = ''
         linkBuf = ''
         break
@@ -560,34 +659,31 @@ export function parseLine(raw: string): GameEvent[] {
         flush()
         const id = (attrs['id'] ?? '').toLowerCase()
         if (id.startsWith('exp ')) {
-          const skill = (attrs['id'] ?? '').slice(4).trim()  // preserve case
+          const skill = (attrs['id'] ?? '').slice(4).trim() // preserve case
           // A self-closing component has no body and no </component> to close it.
           // Emit the clear here and stay closed — leaving _inExpSkill set would
           // make the NEXT component's body get read as this skill's exp.
           if (tag.trimEnd().endsWith('/')) {
-            events.push(skill.toLowerCase() === 'sleep'
-              ? { type: 'expSleep', text: '' }
-              : { type: 'expClear', name: skill })
-          }
-          else _inExpSkill = skill
+            events.push(skill.toLowerCase() === 'sleep' ? { type: 'expSleep', text: '' } : { type: 'expClear', name: skill })
+          } else _inExpSkill = skill
         } else if (id === 'room desc') {
-          _inRoomDesc  = true
+          _inRoomDesc = true
           _roomDescBuf = ''
           styles = [{ preset: 'roomdesc' }]
         } else if (id === 'room exits') {
-          _inExits     = true
+          _inExits = true
           _roomExitBuf = ''
           styles = [{ preset: 'roomexits' }]
         } else if (id === 'room name') {
-          _inRoomName  = true
+          _inRoomName = true
           _roomNameBuf = ''
           styles = []
         } else if (id === 'room objs') {
-          _inRoomObjs  = true
+          _inRoomObjs = true
           _roomObjsBuf = ''
           styles = []
         } else if (id === 'room players') {
-          _inRoomPlayers  = true
+          _inRoomPlayers = true
           _roomPlayersBuf = ''
           styles = []
         } else {
@@ -610,7 +706,7 @@ export function parseLine(raw: string): GameEvent[] {
             events.push({ type: 'expSleep', text: raw2 })
             _inExpSkill = ''
             styles = []
-            links  = []
+            links = []
             break
           }
           const rx = _inExpSkill.toLowerCase() === 'rexp' ? parseRestedExp(raw2) : null
@@ -620,21 +716,21 @@ export function parseLine(raw: string): GameEvent[] {
             events.push({ type: 'expRested', ...rx })
           } else if (sm) {
             events.push({
-              type:     'expSkill',
-              name:     _inExpSkill,
-              rank:     num(sm[1]),
-              pct:      parseInt(sm[2]),
+              type: 'expSkill',
+              name: _inExpSkill,
+              rank: num(sm[1]),
+              pct: parseInt(sm[2]),
               mindWord: sm[3]?.trim(),
-              mind:     sm[4],
+              mind: sm[4],
             })
           } else if (wm) {
             events.push({
-              type:     'expSkill',
-              name:     _inExpSkill,
-              rank:     num(wm[1]),
-              pct:      parseInt(wm[2]),
+              type: 'expSkill',
+              name: _inExpSkill,
+              rank: num(wm[1]),
+              pct: parseInt(wm[2]),
               mindWord: wm[3].trim(),
-              mind:     '',
+              mind: '',
             })
           } else if (!raw2) {
             // An exp component with no body at all is how DR says "this skill has
@@ -649,70 +745,106 @@ export function parseLine(raw: string): GameEvent[] {
             const favM = raw2.match(/Favors?:\s*([\d,]+)/i)
             if (tdpM || favM) {
               events.push({
-                type:   'expMeta',
-                tdps:   tdpM ? num(tdpM[1]) : undefined,
+                type: 'expMeta',
+                tdps: tdpM ? num(tdpM[1]) : undefined,
                 favors: favM ? num(favM[1]) : undefined,
               })
             }
           }
           _inExpSkill = ''
           styles = []
-          links  = []
+          links = []
         } else if (_suppressComp) {
           buf = ''
           _suppressComp = false
           styles = []
         } else if (_inRoomDesc) {
-          const raw3 = (_roomDescBuf + ' ' + buf).replace(/[\r\n]+/g, ' ').replace(/  +/g, ' ').trim()
+          const raw3 = (_roomDescBuf + ' ' + buf)
+            .replace(/[\r\n]+/g, ' ')
+            .replace(/  +/g, ' ')
+            .trim()
           buf = ''
           _roomDescBuf = ''
-          _inRoomDesc  = false
+          _inRoomDesc = false
           if (raw3) {
             events.push({ type: 'roomDesc', description: raw3 })
           }
           styles = []
         } else if (_inExits) {
-          const raw2 = (_roomExitBuf + ' ' + buf).replace(/[\r\n,.]+/g, ' ').replace(/  +/g, ' ').trim()
+          const raw2 = (_roomExitBuf + ' ' + buf)
+            .replace(/[\r\n,.]+/g, ' ')
+            .replace(/  +/g, ' ')
+            .trim()
           buf = ''
           _roomExitBuf = ''
-          _inExits     = false
+          _inExits = false
           if (raw2) {
             const exitLinks = links.filter(l => l.cmd.startsWith('go '))
             links = []
-            const DIRS = new Set(['north','south','east','west','northeast','northwest',
-              'southeast','southwest','up','down','out','in','ne','nw','se','sw','n','s','e','w'])
+            const DIRS = new Set([
+              'north',
+              'south',
+              'east',
+              'west',
+              'northeast',
+              'northwest',
+              'southeast',
+              'southwest',
+              'up',
+              'down',
+              'out',
+              'in',
+              'ne',
+              'nw',
+              'se',
+              'sw',
+              'n',
+              's',
+              'e',
+              'w',
+            ])
             const pathPart = raw2.replace(/obvious\s+(?:paths?|exits?)\s*:?\s*/i, '')
-            const textExits = pathPart.split(/[\s,.]+/).map(e => e.trim().toLowerCase()).filter(e => DIRS.has(e))
-            const allExits  = exitLinks.length > 0
-              ? exitLinks.map(l => l.cmd.replace('go ', ''))
-              : textExits
+            const textExits = pathPart
+              .split(/[\s,.]+/)
+              .map(e => e.trim().toLowerCase())
+              .filter(e => DIRS.has(e))
+            const allExits = exitLinks.length > 0 ? exitLinks.map(l => l.cmd.replace('go ', '')) : textExits
             events.push({ type: 'roomExits', exits: allExits })
             // Feed the room panel only. The flowing text render that follows
             // (the trailing "Obvious paths: <d>…</d>." line) supplies the single
             // scroll line, in natural order after the name/desc/objs. Emitting a
             // line here too would show exits twice and above the room name.
-            _suppressExits = true  // suppress any plain-text exits duplicate
+            _suppressExits = true // suppress any plain-text exits duplicate
           }
           styles = []
         } else if (_inRoomObjs) {
-          const raw = (_roomObjsBuf + ' ' + buf).replace(/[\r\n]+/g, ' ').replace(/  +/g, ' ').trim()
+          const raw = (_roomObjsBuf + ' ' + buf)
+            .replace(/[\r\n]+/g, ' ')
+            .replace(/  +/g, ' ')
+            .trim()
           buf = ''
           _roomObjsBuf = ''
-          _inRoomObjs  = false
+          _inRoomObjs = false
           if (raw) {
             events.push({ type: 'roomObjs', objs: raw })
           }
           styles = []
         } else if (_inRoomPlayers) {
-          const raw = (_roomPlayersBuf + ' ' + buf).replace(/[\r\n]+/g, ' ').replace(/  +/g, ' ').trim()
+          const raw = (_roomPlayersBuf + ' ' + buf)
+            .replace(/[\r\n]+/g, ' ')
+            .replace(/  +/g, ' ')
+            .trim()
           buf = ''
           _roomPlayersBuf = ''
-          _inRoomPlayers  = false
+          _inRoomPlayers = false
           // Always emit roomPlayers event, even if empty (to clear the list)
           events.push({ type: 'roomPlayers', players: raw })
           styles = []
         } else if (_inRoomName) {
-          const raw = (_roomNameBuf + ' ' + buf).replace(/[\r\n]+/g, ' ').replace(/  +/g, ' ').trim()
+          const raw = (_roomNameBuf + ' ' + buf)
+            .replace(/[\r\n]+/g, ' ')
+            .replace(/  +/g, ' ')
+            .trim()
           buf = ''
           _roomNameBuf = ''
           _inRoomName = false
@@ -736,9 +868,9 @@ export function parseLine(raw: string): GameEvent[] {
       case 'inventorymanager': {
         flush()
         const env: InvEnvelope = {
-          id:    attrs['id']   ?? '',
-          room:  attrs['room'] ?? '',
-          ...(attrs['root']  != null ? { root:  attrs['root']  } : {}),
+          id: attrs['id'] ?? '',
+          room: attrs['room'] ?? '',
+          ...(attrs['root'] != null ? { root: attrs['root'] } : {}),
           ...(attrs['after'] != null ? { after: attrs['after'] } : {}),
           ...(attrs['state'] != null ? { state: attrs['state'] } : {}),
           items: [],
@@ -758,7 +890,10 @@ export function parseLine(raw: string): GameEvent[] {
         if (_invMgr) _invMgr.continuations.push(attrs)
         break
       case '/inventorymanager':
-        if (_invMgr) { events.push({ type: 'inventoryTree', envelope: _invMgr }); _invMgr = null }
+        if (_invMgr) {
+          events.push({ type: 'inventoryTree', envelope: _invMgr })
+          _invMgr = null
+        }
         buf = ''
         break
 
@@ -805,10 +940,12 @@ export function parseLine(raw: string): GameEvent[] {
 
       // ── Room name ─────────────────────────────────────────────────────────
       case 'roomname':
-        flush(); styles = [{ preset: 'roomname' }]
+        flush()
+        styles = [{ preset: 'roomname' }]
         break
       case '/roomname': {
-        const name = buf.trim(); buf = ''
+        const name = buf.trim()
+        buf = ''
         styles = []
         if (name) {
           events.push({ type: 'roomName', name })
@@ -821,21 +958,20 @@ export function parseLine(raw: string): GameEvent[] {
       case 'vitals': {
         // <vitals health="83" mana="95" stamina="100" spirit="100" encumbrance="3"/>
         flush()
-        const validFields: VitalField[] = ['health','mana','stamina','spirit']
+        const validFields: VitalField[] = ['health', 'mana', 'stamina', 'spirit']
         for (const f of validFields) {
-          if (attrs[f] !== undefined)
-            events.push({ type: 'vitals', field: f, value: parseInt(attrs[f], 10), max: undefined })
+          if (attrs[f] !== undefined) events.push({ type: 'vitals', field: f, value: parseInt(attrs[f], 10), max: undefined })
         }
         break
       }
       case 'stat': {
         // <stat name="health" value="85" max="150"/> — includes real max
         flush()
-        const field = ((attrs['name'] ?? attrs['id'] ?? attrs['type']) ?? '').toLowerCase() as VitalField
-        const val   = parseInt(attrs['value'] ?? '0', 10)
-        const max   = attrs['max'] !== undefined ? parseInt(attrs['max'], 10) : undefined
-        const text  = attrs['text']
-        const valid: VitalField[] = ['health','mana','stamina','spirit']
+        const field = (attrs['name'] ?? attrs['id'] ?? attrs['type'] ?? '').toLowerCase() as VitalField
+        const val = parseInt(attrs['value'] ?? '0', 10)
+        const max = attrs['max'] !== undefined ? parseInt(attrs['max'], 10) : undefined
+        const text = attrs['text']
+        const valid: VitalField[] = ['health', 'mana', 'stamina', 'spirit']
         if (valid.includes(field)) events.push({ type: 'vitals', field, value: val, max, text })
         break
       }
@@ -843,13 +979,20 @@ export function parseLine(raw: string): GameEvent[] {
       // ── Progress bars inside <dialogData> — carries HP/MP/etc as 0-100 pct ─
       case 'progressbar': {
         flush()
-        const id    = (attrs['id'] ?? '').toLowerCase()
+        const id = (attrs['id'] ?? '').toLowerCase()
         const value = parseInt(attrs['value'] ?? '0', 10)
         const VITAL_MAP: Record<string, VitalField> = {
-          health:        'health',  health2:        'health',
-          mana:          'mana',    mana2:          'mana',    concentration: 'mana',
-          stamina:       'stamina', stamina2:       'stamina', fatigue:       'stamina', fatigue2: 'stamina',
-          spirit:        'spirit',  spirit2:        'spirit',
+          health: 'health',
+          health2: 'health',
+          mana: 'mana',
+          mana2: 'mana',
+          concentration: 'mana',
+          stamina: 'stamina',
+          stamina2: 'stamina',
+          fatigue: 'stamina',
+          fatigue2: 'stamina',
+          spirit: 'spirit',
+          spirit2: 'spirit',
         }
         const field = VITAL_MAP[id]
         if (field) events.push({ type: 'vitals', field, value, max: 100, text: attrs['text'] })
@@ -868,9 +1011,18 @@ export function parseLine(raw: string): GameEvent[] {
         flush()
         if (_compassDirs.length > 0) {
           const EXPAND: Record<string, string> = {
-            n:'north', s:'south', e:'east', w:'west',
-            ne:'northeast', nw:'northwest', se:'southeast', sw:'southwest',
-            u:'up', d:'down', out:'out', in:'in',
+            n: 'north',
+            s: 'south',
+            e: 'east',
+            w: 'west',
+            ne: 'northeast',
+            nw: 'northwest',
+            se: 'southeast',
+            sw: 'southwest',
+            u: 'up',
+            d: 'down',
+            out: 'out',
+            in: 'in',
           }
           events.push({ type: 'roomExits', exits: _compassDirs.map(d => EXPAND[d] ?? d) })
         }
@@ -888,10 +1040,14 @@ export function parseLine(raw: string): GameEvent[] {
 
       // ── Spell ─────────────────────────────────────────────────────────────
       case 'spell':
-        flush(); buf = ''; break
+        flush()
+        buf = ''
+        break
       case '/spell':
         if (buf.trim()) events.push({ type: 'spell', name: buf.trim() })
-        buf = ''; styles = []; break
+        buf = ''
+        styles = []
+        break
 
       // ── Timers ────────────────────────────────────────────────────────────
       case 'roundtime':
@@ -934,23 +1090,48 @@ export function parseLine(raw: string): GameEvent[] {
         break
 
       // ── Styled text ───────────────────────────────────────────────────────
-      case 'preset':  flush(); styles = attrs['id'] ? [{ preset: attrs['id'] }] : []; break
-      case '/preset': flush(); styles = []; break
-      case 'style':   flush(); styles = attrs['id'] ? [{ preset: attrs['id'] }] : []; break
-      case '/style':  flush(); styles = []; break
-      case 'color':   flush(); styles = attrs['fg'] ? [{ color: attrs['fg'] }] : []; break
-      case '/color':  flush(); styles = []; break
+      case 'preset':
+        flush()
+        styles = attrs['id'] ? [{ preset: attrs['id'] }] : []
+        break
+      case '/preset':
+        flush()
+        styles = []
+        break
+      case 'style':
+        flush()
+        styles = attrs['id'] ? [{ preset: attrs['id'] }] : []
+        break
+      case '/style':
+        flush()
+        styles = []
+        break
+      case 'color':
+        flush()
+        styles = attrs['fg'] ? [{ color: attrs['fg'] }] : []
+        break
+      case '/color':
+        flush()
+        styles = []
+        break
       // Bold is inline emphasis (creatures, nouns) — keep it on the same line as
       // its surrounding text by accumulating the substring rather than flushing.
       case 'bold':
       case 'pushbold':
-        inBold = true; boldBuf = ''; break
+        inBold = true
+        boldBuf = ''
+        break
       case '/bold':
       case 'popbold':
       case '/pushbold': {
-        const b = boldBuf.replace(/[\r\n]+/g, ' ').replace(/  +/g, ' ').trim()
+        const b = boldBuf
+          .replace(/[\r\n]+/g, ' ')
+          .replace(/  +/g, ' ')
+          .trim()
         if (inBold && b) bolds.push(b)
-        inBold = false; boldBuf = ''; break
+        inBold = false
+        boldBuf = ''
+        break
       }
 
       // ── Container inventory dump — suppress from main output always ──────────
@@ -977,7 +1158,7 @@ export function parseLine(raw: string): GameEvent[] {
         flush()
         const subtitle = attrs['subtitle'] ?? ''
         if (subtitle.startsWith(' - ')) {
-          const roomName = subtitle.slice(3).trim()  // Remove " - " prefix
+          const roomName = subtitle.slice(3).trim() // Remove " - " prefix
           // A room feed carries this subtitle on both the id='main' and id='room'
           // streamWindows — emit the name only once per distinct room.
           if (roomName && roomName !== _lastRoomName) {
@@ -1004,7 +1185,8 @@ export function parseLine(raw: string): GameEvent[] {
         break
       }
       case '/nav':
-        flush(); break
+        flush()
+        break
 
       // ── Monospace toggle: <output class="mono"/> … <output class=""/> ──────
       // DR wraps ASCII-art blocks (guild/hall registers, maps, tables) in a mono
@@ -1033,9 +1215,9 @@ export function parseLine(raw: string): GameEvent[] {
         flush()
         const did = (attrs['id'] ?? '').trim()
         if (did.toLowerCase().startsWith('injuries')) {
-          _inInjuries   = true
+          _inInjuries = true
           _injuryDialog = did
-          _injuryTitle  = (attrs['title'] ?? '').trim()
+          _injuryTitle = (attrs['title'] ?? '').trim()
           _injuryImages = []
         }
         break
@@ -1044,9 +1226,9 @@ export function parseLine(raw: string): GameEvent[] {
         flush()
         if (_inInjuries) {
           events.push({ type: 'injuries', images: _injuryImages, dialogId: _injuryDialog, title: _injuryTitle })
-          _inInjuries   = false
+          _inInjuries = false
           _injuryDialog = ''
-          _injuryTitle  = ''
+          _injuryTitle = ''
           _injuryImages = []
         }
         break
@@ -1055,7 +1237,7 @@ export function parseLine(raw: string): GameEvent[] {
         if (_inInjuries && attrs['id']) {
           const img: InjuryImage = { id: attrs['id'], name: attrs['name'] ?? '' }
           if (attrs['scar']) img.scar = attrs['scar']
-          if (attrs['cmd'])  img.cmd  = attrs['cmd']
+          if (attrs['cmd']) img.cmd = attrs['cmd']
           _injuryImages.push(img)
         }
         break
@@ -1066,7 +1248,10 @@ export function parseLine(raw: string): GameEvent[] {
       // and leads every room title, so it's the overwhelmingly common case.
       case 'resource': {
         const pic = (attrs['picture'] ?? '').trim()
-        if (isArtworkId(pic)) { flush(); events.push({ type: 'artwork', picture: pic, stream: _stream }) }
+        if (isArtworkId(pic)) {
+          flush()
+          events.push({ type: 'artwork', picture: pic, stream: _stream })
+        }
         break
       }
 
@@ -1076,22 +1261,38 @@ export function parseLine(raw: string): GameEvent[] {
       // and a sane-length sentence. Anything off-shape is dropped, not guessed at.
       case 'drweather': {
         if (_stream !== 'main') break
-        const room   = (attrs['room'] ?? '0').trim()
+        const room = (attrs['room'] ?? '0').trim()
         const status = attrs['status']
-        const text   = decodeEntities(attrs['text'] ?? '').trim()
+        const text = decodeEntities(attrs['text'] ?? '').trim()
         if (!/^(0|[1-9]\d{0,9})$/.test(room)) break
-        if (status === 'unavailable') { flush(); events.push({ type: 'drWeather', room, status, text: '' }); break }
-        if (status === 'known' && text && text.length <= 4096) { flush(); events.push({ type: 'drWeather', room, status, text }) }
+        if (status === 'unavailable') {
+          flush()
+          events.push({ type: 'drWeather', room, status, text: '' })
+          break
+        }
+        if (status === 'known' && text && text.length <= 4096) {
+          flush()
+          events.push({ type: 'drWeather', room, status, text })
+        }
         break
       }
 
-      case 'left': case 'right':
-        flush(); styles = [{ preset: tagName }]; break
-      case '/left': case '/right':
-        flush(); styles = []; break
+      case 'left':
+      case 'right':
+        flush()
+        styles = [{ preset: tagName }]
+        break
+      case '/left':
+      case '/right':
+        flush()
+        styles = []
+        break
 
       default:
-        if (isClose) { flush(); styles = [] }
+        if (isClose) {
+          flush()
+          styles = []
+        }
         break
     }
   }
@@ -1113,7 +1314,10 @@ function parseAttrs(tag: string): Record<string, string> {
   let m: RegExpExecArray | null
   let first = true
   while ((m = re.exec(tag)) !== null) {
-    if (first) { first = false; continue }
+    if (first) {
+      first = false
+      continue
+    }
     out[m[1]] = m[2] ?? m[3] ?? ''
   }
   return out

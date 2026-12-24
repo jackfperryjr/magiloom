@@ -8,7 +8,8 @@ const ACCOUNT = { id: 'u1', email: 'a@example.com' }
 
 function setup(signIn: (e: string, p: string) => Promise<unknown>) {
   installDr({ account: { signIn, signUp: signIn, inviteOnly: async () => false } })
-  const onClose = vi.fn(), onSignedIn = vi.fn()
+  const onClose = vi.fn(),
+    onSignedIn = vi.fn()
   render(<AccountSignInModal onClose={onClose} onSignedIn={onSignedIn} />)
   return { onClose, onSignedIn }
 }

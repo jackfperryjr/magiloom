@@ -13,16 +13,30 @@
  */
 
 import {
-  CIRCLE_REQS, GUILDS, SKILLSETS, parseSlot, guildFromSkills,
-  checkCircle, reqsFor, highestCircleMet, GUILD_BY_SKILL, PRIMARY_MAGIC_BY_GUILD, circleForSlot, canonicalSkill,
-  isProjectedCircle, nthPool,
+  CIRCLE_REQS,
+  GUILDS,
+  SKILLSETS,
+  parseSlot,
+  guildFromSkills,
+  checkCircle,
+  reqsFor,
+  highestCircleMet,
+  GUILD_BY_SKILL,
+  PRIMARY_MAGIC_BY_GUILD,
+  circleForSlot,
+  canonicalSkill,
+  isProjectedCircle,
+  nthPool,
 } from './circleReqs'
 import { EXP_GROUPS } from '../../renderer/src/lib/expGroups'
 
 let passed = 0
 const failures: string[] = []
 function check(name: string, cond: boolean, detail = ''): void {
-  if (cond) { passed++; return }
+  if (cond) {
+    passed++
+    return
+  }
   failures.push(`${name}${detail ? ` — ${detail}` : ''}`)
 }
 function eq<T>(name: string, actual: T, expected: T): void {
@@ -37,13 +51,16 @@ for (const guild of GUILDS) {
   check(`${guild}: scraped through circle 200`, g.scrapedThrough === 200, `got ${g.scrapedThrough}`)
   check(`${guild}: starts at circle 2`, g.firstCircle === 2, `got ${g.firstCircle}`)
   eq(`${guild}: one row per circle`, g.table.length, g.lastCircle - g.firstCircle + 1)
-  check(`${guild}: every row matches slot count`,
-        g.table.every(r => r.length === g.slots.length))
-  check(`${guild}: no negative requirements`,
-        g.table.every(r => r.every(v => v >= 0)))
+  check(
+    `${guild}: every row matches slot count`,
+    g.table.every(r => r.length === g.slots.length),
+  )
+  check(
+    `${guild}: no negative requirements`,
+    g.table.every(r => r.every(v => v >= 0)),
+  )
   // Requirements never go DOWN as you circle — a decrease would mean a scrape error.
-  const monotonic = g.table.every((row, i) =>
-    i === 0 || row.every((v, j) => v >= g.table[i - 1][j]))
+  const monotonic = g.table.every((row, i) => i === 0 || row.every((v, j) => v >= g.table[i - 1][j]))
   check(`${guild}: requirements never decrease with circle`, monotonic)
 }
 
@@ -54,8 +71,7 @@ for (const guild of GUILDS) {
 
   // Named slots must name a skill we actually know about, or the alias table is stale.
   for (const p of parsed.filter(p => p.skill)) {
-    const known = Object.values(SKILLSETS).some(list =>
-      list.some(s => s.toLowerCase() === p.skill!.toLowerCase()))
+    const known = Object.values(SKILLSETS).some(list => list.some(s => s.toLowerCase() === p.skill!.toLowerCase()))
     check(`${guild}: named slot "${p.label}" is a known skill`, known, p.skill!)
   }
   // Best-of slots must offer candidates.
@@ -65,9 +81,12 @@ for (const guild of GUILDS) {
   // Every slot must resolve to exactly one kind — an unclassified slot would silently
   // report zero ranks forever.
   for (const p of parsed) {
-    const kinds = [p.skill ? 1 : 0, p.bestOf ? 1 : 0, (p.skillset && p.position) ? 1 : 0]
-    eq(`${guild}: slot "${p.label}" has exactly one interpretation`,
-       kinds.reduce((a, b) => a + b, 0), 1)
+    const kinds = [p.skill ? 1 : 0, p.bestOf ? 1 : 0, p.skillset && p.position ? 1 : 0]
+    eq(
+      `${guild}: slot "${p.label}" has exactly one interpretation`,
+      kinds.reduce((a, b) => a + b, 0),
+      1,
+    )
   }
 
   // Positional depth per skillset must not exceed what's left in the pool.
@@ -78,8 +97,11 @@ for (const guild of GUILDS) {
   }
   for (const [set, depth] of deepest) {
     const available = nthPool(guild, set).length
-    check(`${guild}: ${set} has ${depth} slots and ${available} skills to fill them`,
-          available >= depth, `needs ${depth}, pool has ${available}`)
+    check(
+      `${guild}: ${set} has ${depth} slots and ${available} skills to fill them`,
+      available >= depth,
+      `needs ${depth}, pool has ${available}`,
+    )
   }
 }
 
@@ -95,26 +117,23 @@ for (const guild of GUILDS) {
   // an earlier version "corrected" them to Bows/Crossbows on that basis — but real
   // Lich XML captures show the stream sending <component id='exp Bow'>. A live game
   // log beats the wiki, which lists article titles rather than skill names.
-  const OBSOLETE = [
-    'Light Edged', 'Medium Edged', 'Heavy Edged',
-    'Light Blunt', 'Medium Blunt', 'Heavy Blunt',
-  ]
+  const OBSOLETE = ['Light Edged', 'Medium Edged', 'Heavy Edged', 'Light Blunt', 'Medium Blunt', 'Heavy Blunt']
   const everySkill = Object.values(SKILLSETS).flat()
   for (const dead of OBSOLETE) {
-    check(`obsolete: "${dead}" is not in any skillset`,
-          !everySkill.some(s => s.toLowerCase() === dead.toLowerCase()))
+    check(`obsolete: "${dead}" is not in any skillset`, !everySkill.some(s => s.toLowerCase() === dead.toLowerCase()))
   }
   // And the current names ARE present, so the list wasn't just emptied.
   for (const live of ['Small Edged', 'Large Edged', 'Small Blunt', 'Large Blunt', 'Bow', 'Crossbow']) {
-    check(`current: "${live}" is in the Weapon skillset`,
-          SKILLSETS.Weapon.some(s => s === live))
+    check(
+      `current: "${live}" is in the Weapon skillset`,
+      SKILLSETS.Weapon.some(s => s === live),
+    )
   }
   // The client's own exp-window taxonomy must agree, or the game panel groups a real
   // skill into "Other" while this file resolves it fine.
   const clientSkills = EXP_GROUPS.flatMap(g => g.skills)
   for (const dead of OBSOLETE) {
-    check(`obsolete: "${dead}" is not in the client's exp groups`,
-          !clientSkills.some(s => s.toLowerCase() === dead.toLowerCase()))
+    check(`obsolete: "${dead}" is not in the client's exp groups`, !clientSkills.some(s => s.toLowerCase() === dead.toLowerCase()))
   }
   for (const live of ['Small Edged', 'Large Edged', 'Bow', 'Crossbow']) {
     check(`current: "${live}" is in the client's exp groups`, clientSkills.includes(live))
@@ -124,8 +143,7 @@ for (const guild of GUILDS) {
 // Every guild's primary magic skill must be a real Magic skill, since some tables
 // name it directly (Thief's "Inner Magic", Barbarian's "Inner Fire").
 for (const [guild, skill] of Object.entries(PRIMARY_MAGIC_BY_GUILD)) {
-  check(`primary magic: ${guild}'s ${skill} is a Magic skill`,
-        SKILLSETS.Magic.includes(skill), skill)
+  check(`primary magic: ${guild}'s ${skill} is a Magic skill`, SKILLSETS.Magic.includes(skill), skill)
   check(`primary magic: ${guild} has a requirement table`, CIRCLE_REQS[guild] !== undefined)
 }
 eq('primary magic: one entry per guild', Object.keys(PRIMARY_MAGIC_BY_GUILD).length, GUILDS.length)
@@ -133,9 +151,9 @@ eq('primary magic: one entry per guild', Object.keys(PRIMARY_MAGIC_BY_GUILD).len
 // ── Slot parsing ───────────────────────────────────────────────────────────────
 eq('slot: positional position', parseSlot('3rd Survival').position, 3)
 eq('slot: positional skillset', parseSlot('3rd Survival').skillset, 'Survival')
-eq('slot: 8th parses',          parseSlot('8th Survival').position, 8)
-eq('slot: named skill',         parseSlot('Parry Ability').skill, 'Parry Ability')
-eq('slot: alias resolved',      parseSlot('Outdoors').skill, 'Outdoorsmanship')
+eq('slot: 8th parses', parseSlot('8th Survival').position, 8)
+eq('slot: named skill', parseSlot('Parry Ability').skill, 'Parry Ability')
+eq('slot: alias resolved', parseSlot('Outdoors').skill, 'Outdoorsmanship')
 // DR 3.0 names pass straight through — mapping them anywhere would be a rename in
 // the wrong direction (Light/Medium Edged were merged INTO Small Edged, not from it).
 eq('slot: DR 3.0 weapon name is canonical', parseSlot('Small Edged').skill, 'Small Edged')
@@ -147,7 +165,7 @@ check('slot: named has no position', parseSlot('Stealth').position === undefined
 // their guild couldn't be identified and the page had nothing to say at all.
 {
   eq('rename: Scouting resolves to Instinct', canonicalSkill('Scouting'), 'Instinct')
-  eq('rename: case-insensitive',              canonicalSkill('  scouting '), 'Instinct')
+  eq('rename: case-insensitive', canonicalSkill('  scouting '), 'Instinct')
   eq('rename: Blindside resolves to Backstab', canonicalSkill('Blindside'), 'Backstab')
   eq('rename: Music Theory resolves to Bardic Lore', canonicalSkill('Music Theory'), 'Bardic Lore')
   eq('rename: an unknown name passes through', canonicalSkill('Evasion'), 'Evasion')
@@ -167,9 +185,15 @@ check('slot: named has no position', parseSlot('Stealth').position === undefined
   eq('rename: and picks up the ranks', slot.have, 120)
 
   // Both spellings of a skill must never be counted as two separate skills.
-  const both = checkCircle('Ranger', 2, new Map([['Instinct', 120], ['Scouting', 120]]))!
-  eq('rename: duplicate spellings do not double up',
-     both.slots.find(s => s.slot === 'Scouting')!.have, 120)
+  const both = checkCircle(
+    'Ranger',
+    2,
+    new Map([
+      ['Instinct', 120],
+      ['Scouting', 120],
+    ]),
+  )!
+  eq('rename: duplicate spellings do not double up', both.slots.find(s => s.slot === 'Scouting')!.have, 120)
 
   // Every guild must still be identifiable — this is what would have caught the
   // Ranger bug before a user did.
@@ -179,28 +203,36 @@ check('slot: named has no position', parseSlot('Stealth').position === undefined
     if (skill) eq(`rename: ${guild} is identified by ${skill}`, guildFromSkills([skill]), guild)
   }
   // Obsolete guild-skill names must not be in any skillset under the old spelling.
-  check('rename: Scouting is not in the Survival skillset',
-        !SKILLSETS.Survival.includes('Scouting'))
-  check('rename: Instinct IS in the Survival skillset',
-        SKILLSETS.Survival.includes('Instinct'))
-  check("rename: the client's exp groups list Instinct, not Scouting",
-        EXP_GROUPS.flatMap(g => g.skills).includes('Instinct') &&
-        !EXP_GROUPS.flatMap(g => g.skills).includes('Scouting'))
+  check('rename: Scouting is not in the Survival skillset', !SKILLSETS.Survival.includes('Scouting'))
+  check('rename: Instinct IS in the Survival skillset', SKILLSETS.Survival.includes('Instinct'))
+  check(
+    "rename: the client's exp groups list Instinct, not Scouting",
+    EXP_GROUPS.flatMap(g => g.skills).includes('Instinct') && !EXP_GROUPS.flatMap(g => g.skills).includes('Scouting'),
+  )
 }
 
 // ── Guild identification from the report ───────────────────────────────────────
-eq('guild: Backstab → Thief',        guildFromSkills(['Evasion', 'Backstab']), 'Thief')
-eq('guild: Empathy → Empath',        guildFromSkills(['Empathy']), 'Empath')
+eq('guild: Backstab → Thief', guildFromSkills(['Evasion', 'Backstab']), 'Thief')
+eq('guild: Empathy → Empath', guildFromSkills(['Empathy']), 'Empath')
 eq('guild: Summoning → Warrior Mage', guildFromSkills(['Summoning']), 'Warrior Mage')
-eq('guild: none present → null',     guildFromSkills(['Evasion', 'Athletics']), null)
-check('guild: every guild skill maps to a guild that has a table',
-      Object.values(GUILD_BY_SKILL).every(g => CIRCLE_REQS[g] !== undefined))
+eq('guild: none present → null', guildFromSkills(['Evasion', 'Athletics']), null)
+check(
+  'guild: every guild skill maps to a guild that has a table',
+  Object.values(GUILD_BY_SKILL).every(g => CIRCLE_REQS[g] !== undefined),
+)
 eq('guild: one guild skill per guild', new Set(Object.values(GUILD_BY_SKILL)).size, GUILDS.length)
 
 // Barbarian's mastery slot picks whichever mastery is higher — a missile Barbarian
 // must not be told to train Melee Mastery.
 {
-  const missile = checkCircle('Barbarian', 5, new Map([['Missile Mastery', 40], ['Melee Mastery', 3]]))!
+  const missile = checkCircle(
+    'Barbarian',
+    5,
+    new Map([
+      ['Missile Mastery', 40],
+      ['Melee Mastery', 3],
+    ]),
+  )!
   const slot = missile.slots.find(s => s.slot === 'Primary Mastery')!
   eq('mastery: picks the higher of the two', slot.skill, 'Missile Mastery')
   eq('mastery: uses its rank', slot.have, 40)
@@ -212,24 +244,25 @@ eq('guild: one guild skill per guild', new Set(Object.values(GUILD_BY_SKILL)).si
   const req = reqsFor('Thief', 2)!
   check('reqs: Thief circle 2 exists', !!req)
   eq('reqs: 1st Weapon is 6 at circle 2', req.values[req.slots.indexOf('1st Weapon')], 6)
-  eq('reqs: 1st Weapon is 90 at circle 30',
-     reqsFor('Thief', 30)!.values[req.slots.indexOf('1st Weapon')], 90)
+  eq('reqs: 1st Weapon is 90 at circle 30', reqsFor('Thief', 30)!.values[req.slots.indexOf('1st Weapon')], 90)
 
   // A character with nothing is short by the full requirement everywhere.
   const empty = checkCircle('Thief', 2, new Map())!
   check('check: empty character is not ready', !empty.ready)
-  check('check: every non-zero slot is unmet',
-        empty.unmet.length === empty.slots.filter(s => s.needed > 0).length)
+  check('check: every non-zero slot is unmet', empty.unmet.length === empty.slots.filter(s => s.needed > 0).length)
 
   // A generously-trained character meets circle 2 easily.
   const strong = new Map<string, number>(
-    [...SKILLSETS.Weapon, ...SKILLSETS.Armor, ...SKILLSETS.Survival,
-     ...SKILLSETS.Lore, ...SKILLSETS.Magic].map(s => [s, 500]))
+    [...SKILLSETS.Weapon, ...SKILLSETS.Armor, ...SKILLSETS.Survival, ...SKILLSETS.Lore, ...SKILLSETS.Magic].map(s => [s, 500]),
+  )
   const ok = checkCircle('Thief', 2, strong)!
   check('check: well-trained character is ready at circle 2', ok.ready)
   eq('check: nothing short', ok.totalShort, 0)
-  check('check: every slot resolved to a skill', ok.slots.every(s => s.skill !== null),
-        JSON.stringify(ok.slots.filter(s => s.skill === null)))
+  check(
+    'check: every slot resolved to a skill',
+    ok.slots.every(s => s.skill !== null),
+    JSON.stringify(ok.slots.filter(s => s.skill === null)),
+  )
 }
 
 // ── Which skills can fill an Nth slot ───────────────────────────────────────────
@@ -240,7 +273,14 @@ eq('guild: one guild skill per guild', new Set(Object.values(GUILD_BY_SKILL)).si
 
   // Mastery skills never count, for any guild. Offhand Weapon was the one reported:
   // a Thief with a high Offhand Weapon was being told it was their best weapon.
-  const offhand = slotOf('Thief', [['Offhand Weapon', 900], ['Small Edged', 40]], '1st Weapon')
+  const offhand = slotOf(
+    'Thief',
+    [
+      ['Offhand Weapon', 900],
+      ['Small Edged', 40],
+    ],
+    '1st Weapon',
+  )
   eq('mastery: Offhand Weapon is not a weapon for Nth purposes', offhand.skill, 'Small Edged')
   eq('mastery: so the real weapon rank is what is checked', offhand.have, 40)
   for (const guild of GUILDS) {
@@ -252,10 +292,30 @@ eq('guild: one guild skill per guild', new Set(Object.values(GUILD_BY_SKILL)).si
     check(`mastery: ${primary} never fills ${guild} Nth Magic`, !nthPool(guild, 'Magic').includes(primary))
   }
   // Trader names no Parry requirement, so "named skills are excluded" never caught it.
-  eq('mastery: Parry does not count for a guild that does not name it',
-    slotOf('Trader', [['Parry Ability', 900], ['Staves', 25]], '1st Weapon').skill, 'Staves')
-  eq('mastery: Defending is not armor for a Thief',
-    slotOf('Thief', [['Defending', 900], ['Light Armor', 30]], '1st Armor').skill, 'Light Armor')
+  eq(
+    'mastery: Parry does not count for a guild that does not name it',
+    slotOf(
+      'Trader',
+      [
+        ['Parry Ability', 900],
+        ['Staves', 25],
+      ],
+      '1st Weapon',
+    ).skill,
+    'Staves',
+  )
+  eq(
+    'mastery: Defending is not armor for a Thief',
+    slotOf(
+      'Thief',
+      [
+        ['Defending', 900],
+        ['Light Armor', 30],
+      ],
+      '1st Armor',
+    ).skill,
+    'Light Armor',
+  )
 
   // Soft requirements are checked on their own AND count as Nth skills.
   const soft: [string, number][] = [['Stealth', 999]]
@@ -265,17 +325,19 @@ eq('guild: one guild skill per guild', new Set(Object.values(GUILD_BY_SKILL)).si
   check('soft: Tactics counts toward a Paladin Nth Lore', nthPool('Paladin', 'Lore').includes('Tactics'))
 
   // Hard requirements are checked on their own and can NOT also be an Nth skill.
-  eq('hard: Evasion fills the Barbarian Evasion slot',
-    slotOf('Barbarian', [['Evasion', 999]], 'Evasion').have, 999)
-  check('hard: but not its 1st Survival',
-    slotOf('Barbarian', [['Evasion', 999]], '1st Survival').skill !== 'Evasion')
+  eq('hard: Evasion fills the Barbarian Evasion slot', slotOf('Barbarian', [['Evasion', 999]], 'Evasion').have, 999)
+  check('hard: but not its 1st Survival', slotOf('Barbarian', [['Evasion', 999]], '1st Survival').skill !== 'Evasion')
   check('hard: Appraisal is not one of a Trader Nth Lore', !nthPool('Trader', 'Lore').includes('Appraisal'))
-  check('hard: Tactics is hard for a Barbarian though soft for a Bard',
-    !nthPool('Barbarian', 'Lore').includes('Tactics') && nthPool('Bard', 'Lore').includes('Tactics'))
+  check(
+    'hard: Tactics is hard for a Barbarian though soft for a Bard',
+    !nthPool('Barbarian', 'Lore').includes('Tactics') && nthPool('Bard', 'Lore').includes('Tactics'),
+  )
 
   // Barred per guild.
-  check('barred: Sorcery and Thievery do not count for a Cleric',
-    !nthPool('Cleric', 'Magic').includes('Sorcery') && !nthPool('Cleric', 'Survival').includes('Thievery'))
+  check(
+    'barred: Sorcery and Thievery do not count for a Cleric',
+    !nthPool('Cleric', 'Magic').includes('Sorcery') && !nthPool('Cleric', 'Survival').includes('Thievery'),
+  )
   check('barred: Sorcery does count for a Moon Mage', nthPool('Moon Mage', 'Magic').includes('Sorcery'))
   check('barred: Expertise is not one of a Barbarian weapons', !nthPool('Barbarian', 'Weapon').includes('Expertise'))
 
@@ -286,12 +348,14 @@ eq('guild: one guild skill per guild', new Set(Object.values(GUILD_BY_SKILL)).si
 // Positional ordering really is by rank, highest first.
 {
   const ranks = new Map<string, number>([
-    ['Athletics', 10], ['Perception', 50], ['Skinning', 30],
+    ['Athletics', 10],
+    ['Perception', 50],
+    ['Skinning', 30],
   ])
   const c = checkCircle('Moon Mage', 2, ranks)!
   eq('order: 1st Survival is the highest', c.slots.find(s => s.slot === '1st Survival')?.skill, 'Perception')
-  eq('order: 2nd Survival is the next',    c.slots.find(s => s.slot === '2nd Survival')?.skill, 'Skinning')
-  eq('order: 3rd Survival is the next',    c.slots.find(s => s.slot === '3rd Survival')?.skill, 'Athletics')
+  eq('order: 2nd Survival is the next', c.slots.find(s => s.slot === '2nd Survival')?.skill, 'Skinning')
+  eq('order: 3rd Survival is the next', c.slots.find(s => s.slot === '3rd Survival')?.skill, 'Athletics')
 }
 
 // Ties are reported, so the UI doesn't recommend one arbitrarily-chosen skill.
@@ -299,7 +363,7 @@ eq('guild: one guild skill per guild', new Set(Object.values(GUILD_BY_SKILL)).si
   // One weapon trained; every other Weapon skill sits at 0, so "2nd Weapon" is a tie
   // among all of them and naming just one would be misleading advice.
   const c = checkCircle('Thief', 2, new Map([['Small Edged', 50]]))!
-  const first  = c.slots.find(s => s.slot === '1st Weapon')!
+  const first = c.slots.find(s => s.slot === '1st Weapon')!
   const second = c.slots.find(s => s.slot === '2nd Weapon')!
   eq('ties: the trained weapon is unambiguous', first.tiedWith, 0)
   eq('ties: 1st Weapon is the trained one', first.skill, 'Small Edged')
@@ -310,11 +374,16 @@ eq('guild: one guild skill per guild', new Set(Object.values(GUILD_BY_SKILL)).si
   eq('ties: an unambiguous slot lists no tie', first.tied.length, 0)
 
   // With two distinct weapons there's no tie for either slot.
-  const two = checkCircle('Thief', 2, new Map([['Small Edged', 50], ['Bow', 20]]))!
-  eq('ties: 2nd Weapon is unambiguous once trained',
-     two.slots.find(s => s.slot === '2nd Weapon')!.tiedWith, 0)
-  eq('ties: and names the right skill',
-     two.slots.find(s => s.slot === '2nd Weapon')!.skill, 'Bow')
+  const two = checkCircle(
+    'Thief',
+    2,
+    new Map([
+      ['Small Edged', 50],
+      ['Bow', 20],
+    ]),
+  )!
+  eq('ties: 2nd Weapon is unambiguous once trained', two.slots.find(s => s.slot === '2nd Weapon')!.tiedWith, 0)
+  eq('ties: and names the right skill', two.slots.find(s => s.slot === '2nd Weapon')!.skill, 'Bow')
 }
 
 // ── Per-slot circle ────────────────────────────────────────────────────────────
@@ -326,8 +395,7 @@ eq('guild: one guild skill per guild', new Set(Object.values(GUILD_BY_SKILL)).si
   eq('slot circle: rank 90 reaches circle 30', circleForSlot('Thief', weaponIdx, 90), 30)
   eq('slot circle: rank 89 falls short of 30', circleForSlot('Thief', weaponIdx, 89), 29)
   eq('slot circle: rank 0 is below the first', circleForSlot('Thief', weaponIdx, 0), g.firstCircle - 1)
-  eq('slot circle: a huge rank caps at the table end',
-     circleForSlot('Thief', weaponIdx, 999_999), g.lastCircle)
+  eq('slot circle: a huge rank caps at the table end', circleForSlot('Thief', weaponIdx, 999_999), g.lastCircle)
 
   // The binary search must agree with a linear scan at every slot — this is the check
   // that would catch a non-monotonic column breaking the search.
@@ -338,7 +406,8 @@ eq('guild: one guild skill per guild', new Set(Object.values(GUILD_BY_SKILL)).si
       for (const rank of [0, 1, 7, 50, 123, 400, 1500]) {
         let linear = gg.firstCircle - 1
         for (let c = gg.firstCircle; c <= gg.lastCircle; c++) {
-          if (gg.table[c - gg.firstCircle][slot] <= rank) linear = c; else break
+          if (gg.table[c - gg.firstCircle][slot] <= rank) linear = c
+          else break
         }
         if (circleForSlot(guild, slot, rank) !== linear) mismatches++
       }
@@ -353,16 +422,18 @@ eq('guild: one guild skill per guild', new Set(Object.values(GUILD_BY_SKILL)).si
   check('highest: untrained character is below circle 2', none < 2, `got ${none}`)
 
   const strong = new Map<string, number>(
-    Object.values(SKILLSETS).flat().map(s => [s, 60]))
+    Object.values(SKILLSETS)
+      .flat()
+      .map(s => [s, 60]),
+  )
   const got = highestCircleMet('Thief', strong)
   check('highest: 60 ranks everywhere clears some circles', got >= 2, `got ${got}`)
   // And the circle above it must genuinely fail, or the search is off by one.
-  check('highest: the next circle is not met',
-        checkCircle('Thief', got + 1, strong)?.ready === false, `got ${got}`)
+  check('highest: the next circle is not met', checkCircle('Thief', got + 1, strong)?.ready === false, `got ${got}`)
 }
 
 // ── Unknown inputs ─────────────────────────────────────────────────────────────
-eq('unknown guild yields null',  reqsFor('Commoner', 2), null)
+eq('unknown guild yields null', reqsFor('Commoner', 2), null)
 eq('circle below range yields null', reqsFor('Thief', 1), null)
 eq('circle above range yields null', reqsFor('Thief', 301), null)
 eq('checkCircle on unknown guild', checkCircle('Commoner', 2, new Map()), null)

@@ -10,11 +10,16 @@
 
 type SpeechRecognitionCtor = new () => SpeechRecognitionLike
 interface SpeechRecognitionLike {
-  lang: string; interimResults: boolean; continuous: boolean; maxAlternatives: number
-  start(): void; stop(): void; abort(): void
+  lang: string
+  interimResults: boolean
+  continuous: boolean
+  maxAlternatives: number
+  start(): void
+  stop(): void
+  abort(): void
   onresult: ((ev: SpeechResultEvent) => void) | null
-  onerror:  ((ev: { error?: string }) => void) | null
-  onend:    (() => void) | null
+  onerror: ((ev: { error?: string }) => void) | null
+  onend: (() => void) | null
 }
 interface SpeechResultEvent {
   resultIndex: number
@@ -30,23 +35,29 @@ export function sttAvailable(): boolean {
   return typeof window !== 'undefined' && !!ctor()
 }
 
-export interface DictationHandle { stop(): void }
+export interface DictationHandle {
+  stop(): void
+}
 
 export function startDictation(opts: {
-  onText:   (text: string, final: boolean) => void
+  onText: (text: string, final: boolean) => void
   onError?: (err: string) => void
-  onEnd?:   () => void
+  onEnd?: () => void
   continuous?: boolean
 }): DictationHandle | null {
   const Ctor = ctor()
-  if (!Ctor) { opts.onError?.('unavailable'); return null }
+  if (!Ctor) {
+    opts.onError?.('unavailable')
+    return null
+  }
   const rec = new Ctor()
   rec.lang = 'en-US'
   rec.interimResults = true
   rec.continuous = !!opts.continuous
   rec.maxAlternatives = 1
-  rec.onresult = (ev) => {
-    let interim = '', finalText = ''
+  rec.onresult = ev => {
+    let interim = '',
+      finalText = ''
     for (let i = ev.resultIndex; i < ev.results.length; i++) {
       const r = ev.results[i]
       if (r.isFinal) finalText += r[0].transcript
@@ -55,8 +66,21 @@ export function startDictation(opts: {
     if (finalText) opts.onText(finalText.trim(), true)
     else if (interim) opts.onText(interim.trim(), false)
   }
-  rec.onerror = (e) => opts.onError?.(e.error || 'error')
+  rec.onerror = e => opts.onError?.(e.error || 'error')
   rec.onend = () => opts.onEnd?.()
-  try { rec.start() } catch { opts.onError?.('start-failed'); return null }
-  return { stop: () => { try { rec.stop() } catch { /* ignore */ } } }
+  try {
+    rec.start()
+  } catch {
+    opts.onError?.('start-failed')
+    return null
+  }
+  return {
+    stop: () => {
+      try {
+        rec.stop()
+      } catch {
+        /* ignore */
+      }
+    },
+  }
 }

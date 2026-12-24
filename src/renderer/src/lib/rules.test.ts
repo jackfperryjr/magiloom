@@ -17,10 +17,7 @@
  */
 
 import { safeRegex, regexStatus, safeTest, _clearRegexCache } from './regexSafety'
-import {
-  matchHighlight, applyGagSub, alertMatches, alertMatcher, patternMatches,
-  previewHighlights, type TextRule,
-} from './rules'
+import { matchHighlight, applyGagSub, alertMatches, alertMatcher, patternMatches, previewHighlights, type TextRule } from './rules'
 import { matchTriggers, expandAlias, type Trigger, type Alias } from './automation'
 import type { Highlight } from './themes'
 
@@ -34,8 +31,14 @@ const eq = (name: string, got: unknown, want: unknown): void =>
   check(name, got === want, `got ${JSON.stringify(got)}, wanted ${JSON.stringify(want)}`)
 
 const hl = (o: Partial<Highlight>): Highlight => ({
-  id: Math.random().toString(36).slice(2), pattern: '', isRegex: false,
-  color: '#fff', bgcolor: '', bold: false, enabled: true, ...o,
+  id: Math.random().toString(36).slice(2),
+  pattern: '',
+  isRegex: false,
+  color: '#fff',
+  bgcolor: '',
+  bold: false,
+  enabled: true,
+  ...o,
 })
 
 // ── 1. The guard benches catastrophic patterns ───────────────────────────────
@@ -43,13 +46,7 @@ const hl = (o: Partial<Highlight>): Highlight => ({
   _clearRegexCache()
 
   // The classic traps. Each is a VALID regex that takes exponential time to fail.
-  const evil = [
-    '(a+)+$',
-    '(a|a)+$',
-    '(a*)*$',
-    '([a-zA-Z]+)*$',
-    '(\\s*\\w*)*$',
-  ]
+  const evil = ['(a+)+$', '(a|a)+$', '(a*)*$', '([a-zA-Z]+)*$', '(\\s*\\w*)*$']
   for (const p of evil) {
     const t0 = Date.now()
     const { status, re } = safeRegex(p)
@@ -137,8 +134,7 @@ const hl = (o: Partial<Highlight>): Highlight => ({
 
   // Class gating.
   check('a classed rule matches when its class is on', matchHighlight('classed line', rules)?.pattern === 'classed')
-  eq('a classed rule is skipped when its class is off',
-    matchHighlight('classed line', rules, new Set(['combat'])), null)
+  eq('a classed rule is skipped when its class is off', matchHighlight('classed line', rules, new Set(['combat'])), null)
 
   // First match wins, in list order.
   const ordered = [hl({ pattern: 'orc', color: '#111' }), hl({ pattern: 'orc', color: '#222' })]
@@ -158,26 +154,30 @@ const hl = (o: Partial<Highlight>): Highlight => ({
   eq('a gag suppresses the line', applyGagSub('a boring message', [gag]), null)
   eq('a gag leaves other lines alone', applyGagSub('a fine message', [gag]), 'a fine message')
   eq('a substitute rewrites', applyGagSub('an ugly thing', [sub]), 'an pretty thing')
-  eq('a substitute replaces every occurrence',
-    applyGagSub('ugly and ugly', [sub]), 'pretty and pretty')
-  eq('a blank replacement removes the text',
+  eq('a substitute replaces every occurrence', applyGagSub('ugly and ugly', [sub]), 'pretty and pretty')
+  eq(
+    'a blank replacement removes the text',
     applyGagSub('say hello loudly', [{ pattern: 'hello ', isRegex: false, action: 'sub', replace: '', enabled: true }]),
-    'say loudly')
+    'say loudly',
+  )
 
   // A literal pattern's metacharacters are taken at face value, not as regex.
-  eq('a literal pattern is escaped',
+  eq(
+    'a literal pattern is escaped',
     applyGagSub('cost is 5 (gold)', [{ pattern: '(gold)', isRegex: false, action: 'sub', replace: 'silver', enabled: true }]),
-    'cost is 5 silver')
+    'cost is 5 silver',
+  )
 
   // A disabled or class-gated rule is skipped.
   eq('a disabled gag does nothing', applyGagSub('a boring message', [{ ...gag, enabled: false }]), 'a boring message')
-  eq('a class-gated gag is skipped',
-    applyGagSub('a boring message', [{ ...gag, class: 'spam' }], new Set(['spam'])), 'a boring message')
+  eq('a class-gated gag is skipped', applyGagSub('a boring message', [{ ...gag, class: 'spam' }], new Set(['spam'])), 'a boring message')
 
   // A benched substitute leaves the line untouched instead of throwing.
-  eq('a benched substitute is inert',
+  eq(
+    'a benched substitute is inert',
     applyGagSub('aaaaaaaaaaaaaaaaaaaa!', [{ pattern: '(a+)+$', isRegex: true, action: 'sub', replace: 'X', enabled: true }]),
-    'aaaaaaaaaaaaaaaaaaaa!')
+    'aaaaaaaaaaaaaaaaaaaa!',
+  )
 }
 
 // ── 7. The Test box preview matches the real pipeline ────────────────────────
@@ -191,10 +191,7 @@ const hl = (o: Partial<Highlight>): Highlight => ({
 
   // Substitutes run before colouring, and the colour is matched on the REWRITTEN
   // text — the ordering the live client uses.
-  const withSub = [
-    hl({ pattern: 'a goblin', action: 'sub', replace: 'a friend' }),
-    hl({ pattern: 'friend', color: '#0f0' }),
-  ]
+  const withSub = [hl({ pattern: 'a goblin', action: 'sub', replace: 'a friend' }), hl({ pattern: 'friend', color: '#0f0' })]
   const subbed = previewHighlights('you see a goblin', withSub)
   eq('the preview applies the substitute', subbed.text, 'you see a friend')
   check('the preview reports the change', subbed.changed)
@@ -214,10 +211,8 @@ const hl = (o: Partial<Highlight>): Highlight => ({
     { id: '3', pattern: '(a+)+$', isRegex: true, command: 'boom', enabled: true },
   ]
   eq('a substring trigger fires', matchTriggers('You are stunned!', triggers).join(','), 'stand')
-  eq('a regex trigger fills capture groups',
-    matchTriggers('Bob whispers something', triggers).join(','), 'reply Bob')
-  eq('a benched trigger never fires',
-    matchTriggers('aaaaaaaaaaaaaaaaaaaa!', triggers).join(','), '')
+  eq('a regex trigger fills capture groups', matchTriggers('Bob whispers something', triggers).join(','), 'reply Bob')
+  eq('a benched trigger never fires', matchTriggers('aaaaaaaaaaaaaaaaaaaa!', triggers).join(','), '')
 
   const aliases: Alias[] = [
     { id: '1', pattern: 'kk', command: 'kill %1', enabled: true },
@@ -234,8 +229,7 @@ const hl = (o: Partial<Highlight>): Highlight => ({
   eq('a substring alert matches', alertMatches({ pattern: 'Bob', isRegex: false, enabled: true }, 'Bob arrives.'), true)
   eq('and is case-insensitive', alertMatches({ pattern: 'bob', isRegex: false, enabled: true }, 'BOB arrives.'), true)
   eq('a regex alert matches', alertMatches({ pattern: '^\\w+ has died', isRegex: true, enabled: true }, 'Fred has died!'), true)
-  eq('a benched alert never matches',
-    alertMatches({ pattern: '(a+)+$', isRegex: true, enabled: true }, 'aaaaaaaaaaaaaaaaaaaa!'), false)
+  eq('a benched alert never matches', alertMatches({ pattern: '(a+)+$', isRegex: true, enabled: true }, 'aaaaaaaaaaaaaaaaaaaa!'), false)
   eq('a blank alert never matches', alertMatches({ pattern: '  ', isRegex: false, enabled: true }, 'anything'), false)
 
   // The compiled matcher agrees with the one-shot form, and is reusable.

@@ -15,13 +15,13 @@ import type { Season } from './elanthianTime'
 import type { RoomLocale } from './roomLocale'
 
 export type ArtLight = 'day' | 'twilight' | 'night'
-export type ArtSet   = Season | 'city'
+export type ArtSet = Season | 'city'
 
 export interface ArtLayer {
-  light:   ArtLight
+  light: ArtLight
   opacity: number
   /** Mirror horizontally: twilight in the morning, so the glow sits in the east. */
-  flip:    boolean
+  flip: boolean
 }
 
 /**
@@ -40,7 +40,12 @@ export function skyArtLayers(daylight: number, morning: boolean): [ArtLayer, Art
 // The paintings are 1376×768 and their painted horizon sits where the panel's
 // horizon line is (y = 62 of the core) when the image covers the core.
 
-export interface Box { x: number; y: number; w: number; h: number }
+export interface Box {
+  x: number
+  y: number
+  w: number
+  h: number
+}
 
 export const CORE: Box = { x: 0, y: 0, w: 200, h: 104 }
 export const ART_HORIZON = 62
@@ -59,7 +64,8 @@ const HORIZON_FRAC = (ART_HORIZON - (CORE.h - BASE_H) / 2) / BASE_H
  */
 export function fillViewBox(width: number, height: number): Box {
   if (!(width > 0) || !(height > 0)) return CORE
-  const ratio = width / height, core = CORE.w / CORE.h
+  const ratio = width / height,
+    core = CORE.w / CORE.h
   if (ratio >= core) {
     const w = CORE.h * ratio
     return { x: (CORE.w - w) / 2, y: 0, w, h: CORE.h }
@@ -75,9 +81,9 @@ export function fillViewBox(width: number, height: number): Box {
  */
 export function paintingBox(view: Box): Box {
   const h = Math.max(
-    (ART_HORIZON - view.y) / HORIZON_FRAC,                    // reaches the top of the view
-    (view.y + view.h - ART_HORIZON) / (1 - HORIZON_FRAC),     // reaches the bottom
-    view.w / ART_ASPECT,                                      // reaches both sides
+    (ART_HORIZON - view.y) / HORIZON_FRAC, // reaches the top of the view
+    (view.y + view.h - ART_HORIZON) / (1 - HORIZON_FRAC), // reaches the bottom
+    view.w / ART_ASPECT, // reaches both sides
   )
   const w = h * ART_ASPECT
   return { x: CORE.w / 2 - w / 2, y: ART_HORIZON - HORIZON_FRAC * h, w, h }
@@ -91,8 +97,7 @@ export function paintingBox(view: Box): Box {
  */
 export function skyArtSet(locale: RoomLocale, season: Season, previous: ArtSet | null): ArtSet {
   if (locale === 'urban') return 'city'
-  if (locale === 'forest' || locale === 'water' || locale === 'village' ||
-      locale === 'mountain' || locale === 'desert') return season
+  if (locale === 'forest' || locale === 'water' || locale === 'village' || locale === 'mountain' || locale === 'desert') return season
   if (previous === 'city') return 'city'
   return season
 }

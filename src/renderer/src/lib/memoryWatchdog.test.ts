@@ -16,7 +16,7 @@ const eq = (name: string, got: unknown, want: unknown): void => {
 }
 
 const LATE = 2 * 3600_000
-const DAY  = MAX_PAGE_AGE_MS
+const DAY = MAX_PAGE_AGE_MS
 
 eq('threshold: 1 GB under a 4 GB limit', watchdogThreshold(4096), 1024)
 eq('threshold: half a small limit', watchdogThreshold(1024), 512)

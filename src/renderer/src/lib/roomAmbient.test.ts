@@ -35,13 +35,16 @@ const eq = (name: string, got: unknown, want: unknown): void =>
   // Description fallback: prose describing a fire that is actually burning. This is
   // the real text of [Riverhaven Forging Society, Crucible], which has no fire word
   // in its title at all and is reached entirely through its description.
-  eq('a described burning fire is embers',
-    classifyAmbience('[Riverhaven Forging Society, Crucible]',
+  eq(
+    'a described burning fire is embers',
+    classifyAmbience(
+      '[Riverhaven Forging Society, Crucible]',
       'A large granite crucible hanging over a glowing fire rests in the center of the room. ' +
-      'The fire pit beneath the crucible forms a star pattern from the way in which its stones arrange.'),
-    'embers')
-  eq('glowing coals are embers',
-    classifyAmbience('[Some Hall]', 'Glowing coals bank the low hearth.'), 'embers')
+        'The fire pit beneath the crucible forms a star pattern from the way in which its stones arrange.',
+    ),
+    'embers',
+  )
+  eq('glowing coals are embers', classifyAmbience('[Some Hall]', 'Glowing coals bank the low hearth.'), 'embers')
 }
 
 // ── Embers: what must NOT match ──────────────────────────────────────────────
@@ -49,28 +52,32 @@ const eq = (name: string, got: unknown, want: unknown): void =>
   // The thoroughfare trap, the one roomType.ts documents. DR names roads after the
   // businesses on them, and [The Crossing, Smithy Lane] is a dozen rooms of open
   // street — it filled a public road with forge embers before the guard went in.
-  eq('a lane named for a smithy is not embers',
-    classifyAmbience('[The Crossing, Smithy Lane]'), null)
-  eq('an approach is not embers',
-    classifyAmbience("[The Crossing, Immortals' Approach]"), null)
+  eq('a lane named for a smithy is not embers', classifyAmbience('[The Crossing, Smithy Lane]'), null)
+  eq('an approach is not embers', classifyAmbience("[The Crossing, Immortals' Approach]"), null)
 
   // Shops describe their STOCK, not their hearth.
-  eq('a forge supply shop is not embers',
-    classifyAmbience('[Iltesh Neg Degti, Forge Supply Shop]'), null)
+  eq('a forge supply shop is not embers', classifyAmbience('[Iltesh Neg Degti, Forge Supply Shop]'), null)
   eq('a salesroom is not embers', classifyAmbience("[Krrikt'k's Forge, Salesroom]"), null)
 
   // A cold noun on its own is not a fire. The real text of [The Noble's Barn,
   // Fanciful Fireplaces] — a shop full of unlit fireplaces, which is exactly the
   // room the "burning verb" requirement in EMBERS_BODY exists to keep out.
-  eq('a shop full of unlit fireplaces is not embers',
-    classifyAmbience("[The Noble's Barn, Fanciful Fireplaces]",
+  eq(
+    'a shop full of unlit fireplaces is not embers',
+    classifyAmbience(
+      "[The Noble's Barn, Fanciful Fireplaces]",
       'The floor has been lined with riverstone concrete and the walls covered with brick, ' +
-      'creating the feeling of stepping inside the hearth of a fireplace. A tickling hickory ' +
-      'smell lingers in the room.'), null)
-  eq('a bare mention of a fireplace is not embers',
-    classifyAmbience('[A Parlor]', 'A dusty fireplace stands cold against the far wall.'), null)
-  eq('an ordinary room is nothing', classifyAmbience('[The Crossing, Town Square]',
-    'Cobblestones fan out beneath your feet.'), null)
+        'creating the feeling of stepping inside the hearth of a fireplace. A tickling hickory ' +
+        'smell lingers in the room.',
+    ),
+    null,
+  )
+  eq(
+    'a bare mention of a fireplace is not embers',
+    classifyAmbience('[A Parlor]', 'A dusty fireplace stands cold against the far wall.'),
+    null,
+  )
+  eq('an ordinary room is nothing', classifyAmbience('[The Crossing, Town Square]', 'Cobblestones fan out beneath your feet.'), null)
 }
 
 // ── Underwater ───────────────────────────────────────────────────────────────
@@ -82,17 +89,23 @@ const eq = (name: string, got: unknown, want: unknown): void =>
 
   // "sunken" on its own described [Sunken Pit, Mass Graveyard] — dry ground whose
   // prose is about skeletons left out in the weather. Things sink into earth too.
-  eq('a sunken pit is not underwater',
-    classifyAmbience('[Sunken Pit, Mass Graveyard]',
-      'The lifeless ground is covered in a massive tangle of skeletons.'), null)
+  eq(
+    'a sunken pit is not underwater',
+    classifyAmbience('[Sunken Pit, Mass Graveyard]', 'The lifeless ground is covered in a massive tangle of skeletons.'),
+    null,
+  )
   // Prose about water is not a claim that you are IN it — this matched a room in the
   // middle of a desert city because its description mentions swimming.
-  eq('prose mentioning swimming is not underwater',
-    classifyAmbience("[Muspar'i, Street of Nobles]",
-      'A mosaic shows figures swimming in a cool blue pool.'), null)
-  eq('a riverbank is not underwater',
-    classifyAmbience('[Sandcastle Cove, Faldesu Riverbank]',
-      'Submerged roots break the surface near the bank.'), null)
+  eq(
+    'prose mentioning swimming is not underwater',
+    classifyAmbience("[Muspar'i, Street of Nobles]", 'A mosaic shows figures swimming in a cool blue pool.'),
+    null,
+  )
+  eq(
+    'a riverbank is not underwater',
+    classifyAmbience('[Sandcastle Cove, Faldesu Riverbank]', 'Submerged roots break the surface near the bank.'),
+    null,
+  )
 }
 
 // ── Wire format ──────────────────────────────────────────────────────────────

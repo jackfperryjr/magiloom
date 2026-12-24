@@ -13,6 +13,7 @@ import tseslint from 'typescript-eslint'
 import reactHooks from 'eslint-plugin-react-hooks'
 import jsxA11y from 'eslint-plugin-jsx-a11y'
 import eslintComments from '@eslint-community/eslint-plugin-eslint-comments'
+import prettier from 'eslint-config-prettier'
 
 export default tseslint.config(
   { ignores: ['dist/**', 'out/**', 'docs/**', 'build/**', 'src/renderer/public/**'] },
@@ -60,4 +61,8 @@ export default tseslint.config(
       }],
     },
   },
+
+  // Formatting is Prettier's job (npm run format); this switches off any lint rule
+  // that would argue with it. Keep it last.
+  prettier,
 )

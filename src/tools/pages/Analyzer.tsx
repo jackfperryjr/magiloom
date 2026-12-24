@@ -1,7 +1,15 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import {
-  currentAccount, listLogs, readLog, readLogEvents, readLichLog, logout, authToken,
-  type Account, type LogFileEntry, type LichLogEntry,
+  currentAccount,
+  listLogs,
+  readLog,
+  readLogEvents,
+  readLichLog,
+  logout,
+  authToken,
+  type Account,
+  type LogFileEntry,
+  type LichLogEntry,
 } from '../api'
 import { parseJsonl } from '../../main/stream-events'
 import { SignIn } from '../components/SignIn'
@@ -24,22 +32,27 @@ import { parseLichLog, parseLichXml } from '../lib/lichLog'
 export function Analyzer(): React.JSX.Element {
   // undefined = still checking, null = signed out.
   const [account, setAccount] = useState<Account | null | undefined>(undefined)
-  const [files, setFiles]     = useState<LogFileEntry[]>([])
+  const [files, setFiles] = useState<LogFileEntry[]>([])
   // Lich's own server-side logs, kept separate from Magiloom's: different directory,
   // different handle (a relative path, not a filename) and a different reader.
-  const [lichFiles, setLich]  = useState<LichLogEntry[]>([])
+  const [lichFiles, setLich] = useState<LichLogEntry[]>([])
   const [pickedLich, setPickedLich] = useState<Set<string>>(new Set())
-  const [picked, setPicked]   = useState<Set<string>>(new Set())
-  const [local, setLocal]     = useState<Analysis[]>([])
-  const [remote, setRemote]   = useState<Analysis[]>([])
-  const [busy, setBusy]       = useState(false)
-  const [error, setError]     = useState('')
+  const [picked, setPicked] = useState<Set<string>>(new Set())
+  const [local, setLocal] = useState<Analysis[]>([])
+  const [remote, setRemote] = useState<Analysis[]>([])
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
   const [dragOver, setDragOver] = useState(false)
   const resultsRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
-    if (!authToken()) { setAccount(null); return }
-    currentAccount().then(a => setAccount(a)).catch(() => setAccount(null))
+    if (!authToken()) {
+      setAccount(null)
+      return
+    }
+    currentAccount()
+      .then(a => setAccount(a))
+      .catch(() => setAccount(null))
   }, [])
 
   // #/log?sample loads the demo straight away, so the page can be linked to as
@@ -75,7 +88,8 @@ export function Analyzer(): React.JSX.Element {
 
   const toggle = (name: string): void => {
     const next = new Set(picked)
-    if (next.has(name)) next.delete(name); else next.add(name)
+    if (next.has(name)) next.delete(name)
+    else next.add(name)
     setPicked(next)
   }
 
@@ -83,7 +97,10 @@ export function Analyzer(): React.JSX.Element {
     const names = files.filter(f => f.char === char).map(f => f.name)
     const allOn = names.every(n => picked.has(n))
     const next = new Set(picked)
-    for (const n of names) { if (allOn) next.delete(n); else next.add(n) }
+    for (const n of names) {
+      if (allOn) next.delete(n)
+      else next.add(n)
+    }
     setPicked(next)
   }
 
@@ -100,7 +117,8 @@ export function Analyzer(): React.JSX.Element {
 
   const toggleLich = (path: string): void => {
     const next = new Set(pickedLich)
-    if (next.has(path)) next.delete(path); else next.add(path)
+    if (next.has(path)) next.delete(path)
+    else next.add(path)
     setPickedLich(next)
   }
 
@@ -108,12 +126,16 @@ export function Analyzer(): React.JSX.Element {
     const paths = lichFiles.filter(f => f.char === char).map(f => f.path)
     const allOn = paths.every(p => pickedLich.has(p))
     const next = new Set(pickedLich)
-    for (const p of paths) { if (allOn) next.delete(p); else next.add(p) }
+    for (const p of paths) {
+      if (allOn) next.delete(p)
+      else next.add(p)
+    }
     setPickedLich(next)
   }
 
   async function analyzeSelected(): Promise<void> {
-    setBusy(true); setError('')
+    setBusy(true)
+    setError('')
     try {
       // Sequential rather than Promise.all: a month of logs would otherwise open
       // thirty simultaneous multi-megabyte reads against a small server.
@@ -124,9 +146,11 @@ export function Analyzer(): React.JSX.Element {
         // is exact, and analyze() will prefer it over anything scraped from the text.
         const hasSidecar = files.find(f => f.name === name)?.events
         const sidecar = hasSidecar ? await readLogEvents(name) : null
-        out.push(analyze(parseLogFile(file.name, file.content), {
-          streamEvents: sidecar ? parseJsonl(sidecar.content) : undefined,
-        }))
+        out.push(
+          analyze(parseLogFile(file.name, file.content), {
+            streamEvents: sidecar ? parseJsonl(sidecar.content) : undefined,
+          }),
+        )
       }
       // Lich's server-side logs go through the same analysis, but arrive as raw
       // stream rather than flattened text, so they carry their own events.
@@ -161,7 +185,7 @@ export function Analyzer(): React.JSX.Element {
 
     try {
       const all = Array.from(fileList)
-      const sidecars = new Map<string, string>()   // "refia-2026-07-09" → jsonl content
+      const sidecars = new Map<string, string>() // "refia-2026-07-09" → jsonl content
       for (const f of all.filter(f => f.name.endsWith('.jsonl'))) {
         sidecars.set(f.name.replace(/\.jsonl$/, ''), await f.text())
       }
@@ -181,10 +205,16 @@ export function Analyzer(): React.JSX.Element {
           out.push(analyze(lich.log, { streamEvents: lich.events }))
           continue
         }
-        if (lich.kind === 'text') { flattenedLich++; continue }
+        if (lich.kind === 'text') {
+          flattenedLich++
+          continue
+        }
 
         const parsed = parseLogFile(f.name, text)
-        if (!parsed.lines.length) { rejected.push(f.name); continue }
+        if (!parsed.lines.length) {
+          rejected.push(f.name)
+          continue
+        }
         const sidecar = sidecars.get(f.name.replace(/\.log$/, ''))
         out.push(analyze(parsed, { streamEvents: sidecar ? parseJsonl(sidecar) : undefined }))
       }
@@ -192,8 +222,9 @@ export function Analyzer(): React.JSX.Element {
       if (flattenedLich && !out.length) {
         setError(
           `Those ${flattenedLich === 1 ? 'is a Lich .log file' : `are ${flattenedLich} Lich .log files`}, ` +
-          'which record no per-line times — nothing can be measured from them. Use the ' +
-          '.xml file saved next to each one instead; it holds the full stream.')
+            'which record no per-line times — nothing can be measured from them. Use the ' +
+            '.xml file saved next to each one instead; it holds the full stream.',
+        )
       } else if (!out.length && sidecars.size && !rejected.length) {
         setError('Those are sidecar files. Add the .log files too — ideally both together.')
       } else if (rejected.length) {
@@ -222,12 +253,15 @@ export function Analyzer(): React.JSX.Element {
     <>
       <h1>Log Analyzer</h1>
       <p className="lede">
-        Turn your play logs into something you can read: experience gained per skill,
-        where your hours actually went, and what you fought. Every character you play
-        through Magiloom, in one place.
+        Turn your play logs into something you can read: experience gained per skill, where your hours actually went, and what you fought.
+        Every character you play through Magiloom, in one place.
       </p>
 
-      {account === undefined && <div className="card"><p className="muted">Checking your account…</p></div>}
+      {account === undefined && (
+        <div className="card">
+          <p className="muted">Checking your account…</p>
+        </div>
+      )}
 
       {account === null && <SignIn onSignedIn={a => setAccount(a)} />}
 
@@ -236,7 +270,16 @@ export function Analyzer(): React.JSX.Element {
           <div className="row" style={{ marginBottom: 14 }}>
             <h2 style={{ margin: 0, flex: 1 }}>Your logs</h2>
             <span className="muted shrink">{account.email}</span>
-            <button className="ghost small shrink" onClick={() => { logout(); setAccount(null); setFiles([]); setLich([]); setRemote([]) }}>
+            <button
+              className="ghost small shrink"
+              onClick={() => {
+                logout()
+                setAccount(null)
+                setFiles([])
+                setLich([])
+                setRemote([])
+              }}
+            >
               Sign out
             </button>
           </div>
@@ -245,11 +288,9 @@ export function Analyzer(): React.JSX.Element {
 
           {files.length === 0 && lichFiles.length === 0 && !error && (
             <p className="empty">
-              No logs on the server yet.<br />
-              <span className="muted">
-                Turn on logging in the app (Settings → Logs) and play a while — or drop a
-                desktop log below.
-              </span>
+              No logs on the server yet.
+              <br />
+              <span className="muted">Turn on logging in the app (Settings → Logs) and play a while — or drop a desktop log below.</span>
             </p>
           )}
 
@@ -266,7 +307,14 @@ export function Analyzer(): React.JSX.Element {
                   <label className="fileitem" key={f.name}>
                     <input type="checkbox" checked={picked.has(f.name)} onChange={() => toggle(f.name)} />
                     <span className="fname mono">{f.day}</span>
-                    {f.events && <span className="pill" data-tooltip="Structured data was recorded alongside this log — its experience figures are exact.">exact</span>}
+                    {f.events && (
+                      <span
+                        className="pill"
+                        data-tooltip="Structured data was recorded alongside this log — its experience figures are exact."
+                      >
+                        exact
+                      </span>
+                    )}
                     <span className="fsize">{(f.size / 1024).toFixed(0)} KB</span>
                   </label>
                 ))}
@@ -280,10 +328,8 @@ export function Analyzer(): React.JSX.Element {
                 From Lich <span className="pill">exact</span>
               </h3>
               <p className="note" style={{ marginTop: 4 }}>
-                When the server runs Lich for you it keeps its own record of the raw game
-                stream — a better source than the text log, since nothing has been stripped
-                out of it. Lich starts a new file each time it reconnects, so there are
-                usually several a day.
+                When the server runs Lich for you it keeps its own record of the raw game stream — a better source than the text log, since
+                nothing has been stripped out of it. Lich starts a new file each time it reconnects, so there are usually several a day.
               </p>
               {lichByChar.map(([char, list]) => (
                 <div key={char} style={{ marginBottom: 16 }}>
@@ -296,9 +342,10 @@ export function Analyzer(): React.JSX.Element {
                   <div className="filelist">
                     {list.map(f => (
                       <label className="fileitem" key={f.path}>
-                        <input type="checkbox" checked={pickedLich.has(f.path)}
-                               onChange={() => toggleLich(f.path)} />
-                        <span className="fname mono">{f.day} <span className="muted">{f.time}</span></span>
+                        <input type="checkbox" checked={pickedLich.has(f.path)} onChange={() => toggleLich(f.path)} />
+                        <span className="fname mono">
+                          {f.day} <span className="muted">{f.time}</span>
+                        </span>
                         <span className="fsize">{(f.size / 1024 / 1024).toFixed(1)} MB</span>
                       </label>
                     ))}
@@ -320,51 +367,78 @@ export function Analyzer(): React.JSX.Element {
         <h2>Or drop a log file</h2>
         <div
           className={`drop${dragOver ? ' over' : ''}`}
-          onDragOver={e => { e.preventDefault(); setDragOver(true) }}
+          onDragOver={e => {
+            e.preventDefault()
+            setDragOver(true)
+          }}
           onDragLeave={() => setDragOver(false)}
-          onDrop={e => { e.preventDefault(); setDragOver(false); void addLocalFiles(e.dataTransfer.files) }}
+          onDrop={e => {
+            e.preventDefault()
+            setDragOver(false)
+            void addLocalFiles(e.dataTransfer.files)
+          }}
         >
-          <p style={{ margin: '0 0 10px' }}>
-            Drag log files here — or
-          </p>
+          <p style={{ margin: '0 0 10px' }}>Drag log files here — or</p>
           <div className="row" style={{ justifyContent: 'center' }}>
             <label className="btn shrink" style={{ display: 'inline-block' }}>
               Choose files
-              <input type="file" multiple accept=".log,.xml,.jsonl,.txt" style={{ display: 'none' }}
-                     onChange={e => { void addLocalFiles(e.target.files); e.target.value = '' }} />
+              <input
+                type="file"
+                multiple
+                accept=".log,.xml,.jsonl,.txt"
+                style={{ display: 'none' }}
+                onChange={e => {
+                  void addLocalFiles(e.target.files)
+                  e.target.value = ''
+                }}
+              />
             </label>
             {/* A folder pick is the only way the browser hands us the path, and a Lich
                 log records its character nowhere else — the name lives in the
                 DR-<Character> directory, not in the file. */}
             <label className="btn ghost shrink" style={{ display: 'inline-block' }}>
               Choose a folder
-              <input type="file" multiple style={{ display: 'none' }}
-                     // @ts-expect-error — non-standard but supported everywhere that matters
-                     webkitdirectory="" directory=""
-                     onChange={e => { void addLocalFiles(e.target.files); e.target.value = '' }} />
+              <input
+                type="file"
+                multiple
+                style={{ display: 'none' }}
+                webkitdirectory=""
+                // @ts-expect-error — non-standard but supported everywhere that matters
+                directory=""
+                onChange={e => {
+                  void addLocalFiles(e.target.files)
+                  e.target.value = ''
+                }}
+              />
             </label>
           </div>
           <p className="muted" style={{ margin: '12px 0 0', fontSize: '.85rem' }}>
-            Magiloom's own logs are in its data folder under <span className="mono">logs/</span>.
-            Lich keeps its own too, under <span className="mono">Lich5/logs/DR-&lt;Character&gt;/</span> —
-            drop the <span className="mono">.xml</span> files, which hold the full game stream and give
-            exact results. Picking the whole folder also picks up which character each log belongs to.
-            Nothing is uploaded either way.
+            Magiloom's own logs are in its data folder under <span className="mono">logs/</span>. Lich keeps its own too, under{' '}
+            <span className="mono">Lich5/logs/DR-&lt;Character&gt;/</span> — drop the <span className="mono">.xml</span> files, which hold
+            the full game stream and give exact results. Picking the whole folder also picks up which character each log belongs to. Nothing
+            is uploaded either way.
           </p>
         </div>
         {local.length > 0 && (
           <p className="note">
             {local.length} dropped log{local.length === 1 ? '' : 's'} included.{' '}
-            <button className="ghost small" onClick={() => setLocal([])}>Remove</button>
+            <button className="ghost small" onClick={() => setLocal([])}>
+              Remove
+            </button>
           </p>
         )}
         {results.length === 0 && (
           <p className="note">
             Not sure what you'd get?{' '}
-            <button className="ghost small" onClick={() => {
-              const s = sampleLog()
-              setLocal([analyze(parseLogFile(s.name, s.content))])
-            }}>Load a sample log</button>
+            <button
+              className="ghost small"
+              onClick={() => {
+                const s = sampleLog()
+                setLocal([analyze(parseLogFile(s.name, s.content))])
+              }}
+            >
+              Load a sample log
+            </button>
           </p>
         )}
       </div>

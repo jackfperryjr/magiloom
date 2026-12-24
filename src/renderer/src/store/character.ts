@@ -13,13 +13,16 @@ import { connectionStatusAtom } from './session'
 // from there.
 
 // ── Vitals ────────────────────────────────────────────────────────────────────
-export interface VitalState { value: number; max: number }
+export interface VitalState {
+  value: number
+  max: number
+}
 
 export const vitalsAtom = atom<Record<VitalField, VitalState>>({
-  health:  { value: 100, max: 100 },
-  mana:    { value: 100, max: 100 },
+  health: { value: 100, max: 100 },
+  mana: { value: 100, max: 100 },
   stamina: { value: 100, max: 100 },
-  spirit:  { value: 100, max: 100 },
+  spirit: { value: 100, max: 100 },
 })
 
 // The same fact for the UI: the HUD keeps its bars up after a disconnect, but only if
@@ -36,7 +39,10 @@ export const bodyInjuriesAtom = atom<Injuries>({})
 // another player's health; that data has no dialogData feed we can rely on, so
 // this is populated best-effort / for preview (a sample or a future PERCEIVE
 // parse) and keyed by the patient's name. `null` = no patient loaded.
-export interface PatientBody { name: string; injuries: Injuries }
+export interface PatientBody {
+  name: string
+  injuries: Injuries
+}
 export const patientBodyAtom = atom<PatientBody | null>(null)
 
 // Which body the Body panel/overlay is showing. Shared so the panel and its
@@ -84,7 +90,10 @@ export const setBodyTextModeAtom = atom(null, (_get, set, on: boolean) => {
 // ("Melete's Injuries"). Prefer the title — it's the human-readable one — and fall
 // back to the id suffix. Returns null for our own window.
 export function injuryDialogSubject(dialogId: string, title = ''): string | null {
-  const suffix = dialogId.trim().replace(/^injuries/i, '').replace(/[^A-Za-z]/g, '')
+  const suffix = dialogId
+    .trim()
+    .replace(/^injuries/i, '')
+    .replace(/[^A-Za-z]/g, '')
   if (!suffix) return null
   const fromTitle = title.match(/([A-Z][a-z]+)(?:'s)?\s+injur/i)?.[1]
   const name = fromTitle || suffix
@@ -124,7 +133,7 @@ export const autoIdleAtom = atom(false)
 // `avatars`). Shared so the character bar and the conversation panel resolve
 // from one source. selfNameAtom is the logged-in character, so "You" speech
 // resolves to their avatar. See lib/avatar.ts for the resolution precedence.
-export const avatarsAtom  = atom<Record<string, string>>({})
+export const avatarsAtom = atom<Record<string, string>>({})
 export const selfNameAtom = atom<string>('')
 
 // Per-character crop (pan/zoom) for the avatar circle. The stored image is the
@@ -144,11 +153,11 @@ export const aiAvatarsAtom = atom<Record<string, string | null>>({})
 
 // ── Profile (PROFILE <name> summary shown in the character menu) ────────────────
 export interface ProfileInfo {
-  name?:     string
-  guild?:    string   // PROFILE's Guild (or Profession) line, when it has one
-  spouse?:   string
+  name?: string
+  guild?: string // PROFILE's Guild (or Profession) line, when it has one
+  spouse?: string
   roleplay?: string
-  pvp?:      string
+  pvp?: string
 }
 // Parsed PROFILE summaries, keyed by lowercased character name (self + others
 // viewed from the conversation panel).

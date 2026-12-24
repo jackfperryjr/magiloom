@@ -1,7 +1,13 @@
 import { useState, useEffect, useRef, forwardRef, useImperativeHandle } from 'react'
 import { useAtomValue, useAtom } from 'jotai'
 import {
-  presenceModeAtom, autoIdleAtom, avatarsAtom, avatarCropsAtom, serverAvatarsAtom, linkModeAtom, broadcastReceiveAtom,
+  presenceModeAtom,
+  autoIdleAtom,
+  avatarsAtom,
+  avatarCropsAtom,
+  serverAvatarsAtom,
+  linkModeAtom,
+  broadcastReceiveAtom,
   appearanceAtom,
   selfGuildAtom,
 } from '../../store/game'
@@ -16,8 +22,16 @@ import { GuildRow } from '../ui/GuildRow'
 import { useEnsureAvatars } from '../../hooks/useAvatars'
 import { useIsMobile } from '../../hooks/useIsMobile'
 import {
-  IconCog, IconPaintBrush, IconPanelInventory, IconPhoto, IconPower, IconBolt, IconBroadcast, IconSwitch,
-  IconSun, IconMoon,
+  IconCog,
+  IconPaintBrush,
+  IconPanelInventory,
+  IconPhoto,
+  IconPower,
+  IconBolt,
+  IconBroadcast,
+  IconSwitch,
+  IconSun,
+  IconMoon,
 } from '../ui/Icons'
 import { Tooltip } from '../ui/Tooltip'
 import { BroadcastModal } from '../ui/BroadcastModal'
@@ -30,15 +44,17 @@ function readImageFile(file: File): Promise<string> {
   return new Promise((resolve, reject) => {
     const reader = new FileReader()
     reader.onerror = () => reject(new Error('read failed'))
-    reader.onload  = () => resolve(reader.result as string)
+    reader.onload = () => resolve(reader.result as string)
     reader.readAsDataURL(file)
   })
 }
 
 // Interactive avatar cropper: pan (drag) + zoom (slider/wheel) a source image
 // within a circular frame; export() bakes the framed region to a 256px square.
-export interface AvatarCropHandle { export: () => { url: string; crop: AvatarCrop } }
-const PREVIEW = 240  // matches .avatar-cropper-frame / .avatar-modal-preview img
+export interface AvatarCropHandle {
+  export: () => { url: string; crop: AvatarCrop }
+}
+const PREVIEW = 240 // matches .avatar-cropper-frame / .avatar-modal-preview img
 
 // Keep the image covering the circle — no gaps at the edges.
 function clampOffset(o: { x: number; y: number }, dispW: number, dispH: number): { x: number; y: number } {
@@ -49,18 +65,20 @@ function clampOffset(o: { x: number; y: number }, dispW: number, dispH: number):
 
 const AvatarCropper = forwardRef<AvatarCropHandle, { src: string }>(({ src }, ref) => {
   const imgRef = useRef<HTMLImageElement>(null)
-  const [nat,  setNat]  = useState<{ w: number; h: number } | null>(null)
-  const [zoom, setZoom] = useState(1)                 // multiplier over the cover-fit scale
-  const [off,  setOff]  = useState({ x: 0, y: 0 })    // pan, in preview px
+  const [nat, setNat] = useState<{ w: number; h: number } | null>(null)
+  const [zoom, setZoom] = useState(1) // multiplier over the cover-fit scale
+  const [off, setOff] = useState({ x: 0, y: 0 }) // pan, in preview px
   const drag = useRef<{ px: number; py: number; ox: number; oy: number } | null>(null)
 
-  const base  = nat ? Math.max(PREVIEW / nat.w, PREVIEW / nat.h) : 1
+  const base = nat ? Math.max(PREVIEW / nat.w, PREVIEW / nat.h) : 1
   const scale = base * zoom
   const dispW = nat ? nat.w * scale : PREVIEW
   const dispH = nat ? nat.h * scale : PREVIEW
 
   const clamp = (o: { x: number; y: number }) => clampOffset(o, dispW, dispH)
-  useEffect(() => { setOff(o => clampOffset(o, dispW, dispH)) }, [dispW, dispH])
+  useEffect(() => {
+    setOff(o => clampOffset(o, dispW, dispH))
+  }, [dispW, dispH])
 
   const onDown = (e: React.PointerEvent) => {
     e.currentTarget.setPointerCapture(e.pointerId)
@@ -72,7 +90,11 @@ const AvatarCropper = forwardRef<AvatarCropHandle, { src: string }>(({ src }, re
   }
   const onUp = (e: React.PointerEvent) => {
     drag.current = null
-    try { e.currentTarget.releasePointerCapture(e.pointerId) } catch { /* noop */ }
+    try {
+      e.currentTarget.releasePointerCapture(e.pointerId)
+    } catch {
+      /* noop */
+    }
   }
   const onWheel = (e: React.WheelEvent) => {
     setZoom(z => Math.min(3, Math.max(1, z - e.deltaY * 0.0015)))
@@ -80,38 +102,63 @@ const AvatarCropper = forwardRef<AvatarCropHandle, { src: string }>(({ src }, re
 
   // Keep the full (downscaled) image; return the pan/zoom as size-independent
   // fractions so any circle can reproduce this exact framing.
-  useImperativeHandle(ref, () => ({
-    export: () => {
-      const maxX = Math.max(0, (dispW - PREVIEW) / 2)
-      const maxY = Math.max(0, (dispH - PREVIEW) / 2)
-      return { url: src, crop: { zoom, px: maxX ? off.x / maxX : 0, py: maxY ? off.y / maxY : 0 } }
-    },
-  }), [dispW, dispH, off, zoom, src])
+  useImperativeHandle(
+    ref,
+    () => ({
+      export: () => {
+        const maxX = Math.max(0, (dispW - PREVIEW) / 2)
+        const maxY = Math.max(0, (dispH - PREVIEW) / 2)
+        return { url: src, crop: { zoom, px: maxX ? off.x / maxX : 0, py: maxY ? off.y / maxY : 0 } }
+      },
+    }),
+    [dispW, dispH, off, zoom, src],
+  )
 
   return (
     <div className="avatar-cropper">
-      <div className="avatar-cropper-frame" onPointerDown={onDown} onPointerMove={onMove}
-           onPointerUp={onUp} onPointerCancel={onUp} onWheel={onWheel}>
+      <div
+        className="avatar-cropper-frame"
+        onPointerDown={onDown}
+        onPointerMove={onMove}
+        onPointerUp={onUp}
+        onPointerCancel={onUp}
+        onWheel={onWheel}
+      >
         <img
-          ref={imgRef} src={src} alt="" draggable={false}
-          onLoad={e => { setNat({ w: e.currentTarget.naturalWidth, h: e.currentTarget.naturalHeight }); setZoom(1); setOff({ x: 0, y: 0 }) }}
+          ref={imgRef}
+          src={src}
+          alt=""
+          draggable={false}
+          onLoad={e => {
+            setNat({ w: e.currentTarget.naturalWidth, h: e.currentTarget.naturalHeight })
+            setZoom(1)
+            setOff({ x: 0, y: 0 })
+          }}
           style={{ width: dispW, height: dispH, transform: `translate(calc(-50% + ${off.x}px), calc(-50% + ${off.y}px))` }}
         />
       </div>
-      <input className="avatar-cropper-zoom" type="range" min={1} max={3} step={0.01}
-             value={zoom} onChange={e => setZoom(Number(e.target.value))} aria-label="Zoom" />
+      <input
+        className="avatar-cropper-zoom"
+        type="range"
+        min={1}
+        max={3}
+        step={0.01}
+        value={zoom}
+        onChange={e => setZoom(Number(e.target.value))}
+        aria-label="Zoom"
+      />
       <div className="avatar-cropper-hint">Drag to reposition · scroll or slider to zoom</div>
     </div>
   )
 })
 AvatarCropper.displayName = 'AvatarCropper'
 
-const IDLE_MS = 5 * 60 * 1000  // auto-idle after 5 min of no input
+const IDLE_MS = 5 * 60 * 1000 // auto-idle after 5 min of no input
 
 const PRESENCE_LABEL: Record<PresenceMode, string> = {
   online: 'Online',
-  idle:   'Idle',
-  dnd:    'Do Not Disturb',
+  idle: 'Idle',
+  dnd: 'Do Not Disturb',
 }
 
 // Flip to idle after IDLE_MS with no keyboard/pointer activity. Publishes to the
@@ -129,7 +176,10 @@ function useAutoIdle(): boolean {
     const events = ['keydown', 'mousedown', 'mousemove', 'wheel']
     events.forEach(e => window.addEventListener(e, reset))
     reset()
-    return () => { window.clearTimeout(timer); events.forEach(e => window.removeEventListener(e, reset)) }
+    return () => {
+      window.clearTimeout(timer)
+      events.forEach(e => window.removeEventListener(e, reset))
+    }
   }, [setIdle])
   return idle
 }
@@ -138,12 +188,11 @@ function useAutoIdle(): boolean {
 // presence, and auto-idle. Presence only applies while connected.
 function presenceFor(status: ConnectionStatus, mode: PresenceMode, autoIdle: boolean): { dot: string; label: string } {
   if (status === 'connecting') return { dot: 'connecting', label: 'Connecting…' }
-  if (status !== 'connected')  return { dot: 'offline',    label: 'Offline' }
-  if (mode === 'dnd')                 return { dot: 'dnd',  label: PRESENCE_LABEL.dnd }
-  if (mode === 'idle' || autoIdle)    return { dot: 'idle', label: PRESENCE_LABEL.idle }
+  if (status !== 'connected') return { dot: 'offline', label: 'Offline' }
+  if (mode === 'dnd') return { dot: 'dnd', label: PRESENCE_LABEL.dnd }
+  if (mode === 'idle' || autoIdle) return { dot: 'idle', label: PRESENCE_LABEL.idle }
   return { dot: 'online', label: PRESENCE_LABEL.online }
 }
-
 
 // ── Light / dark, for the one DUAL theme ──────────────────────────────────────
 // Ashfall is the only theme with two faces, so this lives in the character bar
@@ -154,7 +203,11 @@ function presenceFor(status: ConnectionStatus, mode: PresenceMode, autoIdle: boo
 // The write goes to all three places that have an opinion: the atom (so this bar
 // and the Settings modal agree), the document (so it takes effect now), and the
 // character's settings.json (so it survives a restart).
-interface ThemeToggle { dual: boolean; mode: ThemeMode; toggle: () => void }
+interface ThemeToggle {
+  dual: boolean
+  mode: ThemeMode
+  toggle: () => void
+}
 
 function useThemeMode(charName: string): ThemeToggle {
   const [appearance, setAppearance] = useAtom(appearanceAtom)
@@ -171,42 +224,68 @@ function useThemeMode(charName: string): ThemeToggle {
 
 /** Label and icon describe the mode the button switches TO, not the one you're in. */
 const modeLabel = (mode: ThemeMode): string => (mode === 'light' ? 'Switch to dark' : 'Switch to light')
-const ModeIcon  = ({ mode, size }: { mode: ThemeMode; size: number }) =>
+const ModeIcon = ({ mode, size }: { mode: ThemeMode; size: number }) =>
   mode === 'light' ? <IconMoon size={size} /> : <IconSun size={size} />
 
 function CharacterMenu({
-  status, presenceMode, onSetPresence, onEditAvatar, avatar, crop, initial, charName, profile,
-  onDisconnect, onConnect, onSwitchCharacter, magiAccount, onSignIn, onSignOut, watching, onLeaveWatch, sessions, onViewSession, onClose, showActions, onBroadcast, onHighlights, onHoldings, onSettings,
+  status,
+  presenceMode,
+  onSetPresence,
+  onEditAvatar,
+  avatar,
+  crop,
+  initial,
+  charName,
+  profile,
+  onDisconnect,
+  onConnect,
+  onSwitchCharacter,
+  magiAccount,
+  onSignIn,
+  onSignOut,
+  watching,
+  onLeaveWatch,
+  sessions,
+  onViewSession,
+  onClose,
+  showActions,
+  onBroadcast,
+  onHighlights,
+  onHoldings,
+  onSettings,
   themeMode,
 }: {
-  status:        ConnectionStatus
-  presenceMode:  PresenceMode
+  status: ConnectionStatus
+  presenceMode: PresenceMode
   onSetPresence: (m: PresenceMode) => void
-  onEditAvatar:  () => void
-  avatar:        string | null
-  crop?:         AvatarCrop
-  initial:       string
-  charName:      string
-  profile:       ProfileInfo | null
-  onDisconnect:  () => void
-  onConnect:     () => void
+  onEditAvatar: () => void
+  avatar: string | null
+  crop?: AvatarCrop
+  initial: string
+  charName: string
+  profile: ProfileInfo | null
+  onDisconnect: () => void
+  onConnect: () => void
   onSwitchCharacter?: () => void
-  magiAccount:   MagiloomAccount | null
-  onSignIn:      () => void
-  onSignOut:     () => void
-  watching?:     boolean
+  magiAccount: MagiloomAccount | null
+  onSignIn: () => void
+  onSignOut: () => void
+  watching?: boolean
   onLeaveWatch?: () => void
-  sessions:      WatchSession[]
+  sessions: WatchSession[]
   onViewSession?: (s: WatchSession) => void
-  onClose:       () => void
-  showActions:   boolean        // mobile: quick actions live here instead of the bar
-  onBroadcast:   () => void
-  onHighlights:  () => void
-  onHoldings:    () => void
-  onSettings:    () => void
-  themeMode:     ThemeToggle
+  onClose: () => void
+  showActions: boolean // mobile: quick actions live here instead of the bar
+  onBroadcast: () => void
+  onHighlights: () => void
+  onHoldings: () => void
+  onSettings: () => void
+  themeMode: ThemeToggle
 }) {
-  const run = (fn: () => void) => () => { onClose(); fn() }
+  const run = (fn: () => void) => () => {
+    onClose()
+    fn()
+  }
   useEscapeKey(onClose)
   // PROFILE may not name the guild for yourself; INFO always does.
   const selfGuild = useAtomValue(selfGuildAtom)
@@ -217,24 +296,39 @@ function CharacterMenu({
         <div className="char-menu-head">
           <Tooltip text="Change avatar">
             <button className="char-menu-avatar" onClick={run(onEditAvatar)}>
-              {avatar
-                ? <CircleAvatar className="char-menu-avatar-img" src={avatar} crop={crop} alt="" />
-                : <span className="char-menu-avatar-initial">{initial}</span>}
-              <span className="char-menu-avatar-edit"><IconPhoto size={20} /></span>
+              {avatar ? (
+                <CircleAvatar className="char-menu-avatar-img" src={avatar} crop={crop} alt="" />
+              ) : (
+                <span className="char-menu-avatar-initial">{initial}</span>
+              )}
+              <span className="char-menu-avatar-edit">
+                <IconPhoto size={20} />
+              </span>
             </button>
           </Tooltip>
           <div className="char-menu-profile">
             <div className="char-menu-name">{profile?.name || charName || 'Unknown'}</div>
             <GuildRow guild={profile?.guild ?? selfGuild} />
-            <div className="char-menu-field"><span className="char-menu-k">Spouse</span><span className="char-menu-v">{profile?.spouse ?? '—'}</span></div>
-            <div className="char-menu-field"><span className="char-menu-k">Roleplay</span><span className="char-menu-v">{profile?.roleplay ?? '—'}</span></div>
-            <div className="char-menu-field"><span className="char-menu-k">PvP</span><span className="char-menu-v">{profile?.pvp ?? '—'}</span></div>
+            <div className="char-menu-field">
+              <span className="char-menu-k">Spouse</span>
+              <span className="char-menu-v">{profile?.spouse ?? '—'}</span>
+            </div>
+            <div className="char-menu-field">
+              <span className="char-menu-k">Roleplay</span>
+              <span className="char-menu-v">{profile?.roleplay ?? '—'}</span>
+            </div>
+            <div className="char-menu-field">
+              <span className="char-menu-k">PvP</span>
+              <span className="char-menu-v">{profile?.pvp ?? '—'}</span>
+            </div>
           </div>
         </div>
         <div className="char-menu-sep" />
         {showActions && (
           <>
-            <button className="char-menu-item" onClick={run(onBroadcast)}><IconBroadcast size={15} /> Broadcast</button>
+            <button className="char-menu-item" onClick={run(onBroadcast)}>
+              <IconBroadcast size={15} /> Broadcast
+            </button>
             {/* Mobile hides .char-actions entirely, so the dual theme's light/dark
                 switch has to appear here or it would be unreachable on a phone. */}
             {themeMode.dual && (
@@ -242,13 +336,19 @@ function CharacterMenu({
                 <ModeIcon mode={themeMode.mode} size={15} /> {modeLabel(themeMode.mode)}
               </button>
             )}
-            <button className="char-menu-item" onClick={run(onHighlights)}><IconPaintBrush size={15} /> Highlights</button>
-            <button className="char-menu-item" onClick={run(onSettings)}><IconCog size={15} /> Settings</button>
+            <button className="char-menu-item" onClick={run(onHighlights)}>
+              <IconPaintBrush size={15} /> Highlights
+            </button>
+            <button className="char-menu-item" onClick={run(onSettings)}>
+              <IconCog size={15} /> Settings
+            </button>
             <div className="char-menu-sep" />
           </>
         )}
         {/* Not a quick action on the bar, so it is offered here on every layout. */}
-        <button className="char-menu-item" onClick={run(onHoldings)}><IconPanelInventory size={15} /> Account inventory</button>
+        <button className="char-menu-item" onClick={run(onHoldings)}>
+          <IconPanelInventory size={15} /> Account inventory
+        </button>
         <div className="char-menu-sep" />
         {status === 'connected' && (
           <>
@@ -286,8 +386,13 @@ function CharacterMenu({
             <div className="char-menu-account-label char-menu-section">Running sessions</div>
             <div className="char-menu-sessions">
               {sessions.map(s => (
-                <button key={s.conn} className="char-menu-item" disabled={s.current}
-                  aria-current={s.current} onClick={run(() => onViewSession(s))}>
+                <button
+                  key={s.conn}
+                  className="char-menu-item"
+                  disabled={s.current}
+                  aria-current={s.current}
+                  onClick={run(() => onViewSession(s))}
+                >
                   <span className="char-menu-dot status-online" />
                   <span className="char-menu-session-name">{s.charName || 'Connecting…'}</span>
                   {s.own && <span className="char-menu-session-own">this device</span>}
@@ -307,13 +412,20 @@ function CharacterMenu({
               <div className="char-menu-account">
                 <div className="char-menu-account-info">
                   <span className="char-menu-account-label">Magiloom</span>
-                  <span className="char-menu-account-email" data-tooltip={magiAccount.email}>{magiAccount.email}</span>
+                  <span className="char-menu-account-email" data-tooltip={magiAccount.email}>
+                    {magiAccount.email}
+                  </span>
                 </div>
-                <button className="char-menu-account-signout" onClick={run(onSignOut)}>Sign out</button>
+                <button className="char-menu-account-signout" onClick={run(onSignOut)}>
+                  Sign out
+                </button>
               </div>
             ) : (
               <button className="char-menu-item" onClick={run(onSignIn)}>
-                <span className="char-menu-cloud" aria-hidden>☁</span> Sign in to Magiloom
+                <span className="char-menu-cloud" aria-hidden>
+                  ☁
+                </span>{' '}
+                Sign in to Magiloom
               </button>
             )}
           </>
@@ -331,19 +443,30 @@ function CharacterMenu({
 }
 
 export function CharacterBar({
-  charName, accountName, status, watching = false, onLeaveWatch, onViewSession, onHighlights, onHoldings, onSettings, onDisconnect, onConnect, onSwitchCharacter,
+  charName,
+  accountName,
+  status,
+  watching = false,
+  onLeaveWatch,
+  onViewSession,
+  onHighlights,
+  onHoldings,
+  onSettings,
+  onDisconnect,
+  onConnect,
+  onSwitchCharacter,
 }: {
-  charName:     string
-  accountName:  string
-  status:       ConnectionStatus
-  watching?:    boolean
+  charName: string
+  accountName: string
+  status: ConnectionStatus
+  watching?: boolean
   onLeaveWatch?: () => void
   onViewSession?: (s: WatchSession) => void
   onHighlights: () => void
-  onHoldings:   () => void
-  onSettings:   () => void
+  onHoldings: () => void
+  onSettings: () => void
   onDisconnect: () => void
-  onConnect:    () => void
+  onConnect: () => void
   onSwitchCharacter?: () => void
 }) {
   const [menuOpen, setMenuOpen] = useState(false)
@@ -356,26 +479,36 @@ export function CharacterBar({
   useEffect(() => {
     if (window.dr.account?.isSignedIn()) window.dr.account.current().then(a => setMagiAccount(a))
   }, [])
-  const onSignOut = () => { window.dr.account?.signOut(); setMagiAccount(null) }
+  const onSignOut = () => {
+    window.dr.account?.signOut()
+    setMagiAccount(null)
+  }
   // Other running sessions to switch to (paid, web): re-read each time the menu opens.
   const [sessions, setSessions] = useState<WatchSession[]>([])
   const canWatch = magiAccount?.tier === 'paid'
   useEffect(() => {
     if (!menuOpen || !canWatch) return
     let stale = false
-    window.dr.account?.sessions()
-      .then(l => { if (!stale) setSessions(l.filter(s => s.connected || s.current)) })
-      .catch(() => { if (!stale) setSessions([]) })
-    return () => { stale = true }
+    window.dr.account
+      ?.sessions()
+      .then(l => {
+        if (!stale) setSessions(l.filter(s => s.connected || s.current))
+      })
+      .catch(() => {
+        if (!stale) setSessions([])
+      })
+    return () => {
+      stale = true
+    }
   }, [menuOpen, canWatch])
   const isMobile = useIsMobile()
   const linkMode = useAtomValue(linkModeAtom)
-  const receive  = useAtomValue(broadcastReceiveAtom)
+  const receive = useAtomValue(broadcastReceiveAtom)
   const [showAvatar, setShowAvatar] = useState(false)
   // Pending avatar edit in the modal: null = no change; { url } stages a new image
   // (url === null means "remove"). Committed only on Save.
   const [avatarDraft, setAvatarDraft] = useState<{ url: string | null } | null>(null)
-  const [cropSrc, setCropSrc] = useState<string | null>(null)   // raw picked image, being cropped
+  const [cropSrc, setCropSrc] = useState<string | null>(null) // raw picked image, being cropped
   const cropperRef = useRef<AvatarCropHandle>(null)
   const [presenceMode, setPresenceMode] = useAtom(presenceModeAtom)
   const themeMode = useThemeMode(charName)
@@ -426,7 +559,7 @@ export function CharacterBar({
   }, [svcEnabled, share, charName, localAvatar, avatarKey])
 
   const presence = presenceFor(status, presenceMode, autoIdle)
-  const initial  = charName.trim().charAt(0).toUpperCase() || '?'
+  const initial = charName.trim().charAt(0).toUpperCase() || '?'
 
   const onPickFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0]
@@ -434,36 +567,50 @@ export function CharacterBar({
     if (!file || !charName) return
     // Downscale to fit the avatar bucket cap (200KB) while keeping the whole
     // image + aspect ratio; the circle crop is applied on top, not baked in.
-    try { setCropSrc(await downscaleToFit(await readImageFile(file))) } catch { /* ignore bad image */ }
+    try {
+      setCropSrc(await downscaleToFit(await readImageFile(file)))
+    } catch {
+      /* ignore bad image */
+    }
   }
 
-  const closeAvatar = () => { setAvatarDraft(null); setCropSrc(null); setShowAvatar(false) }
+  const closeAvatar = () => {
+    setAvatarDraft(null)
+    setCropSrc(null)
+    setShowAvatar(false)
+  }
   useEscapeKey(closeAvatar, showAvatar)
 
   const onSaveAvatar = async () => {
-    if (!charName || (!avatarDraft && !cropSrc)) { closeAvatar(); return }
+    if (!charName || (!avatarDraft && !cropSrc)) {
+      closeAvatar()
+      return
+    }
     // A picked image saves the full original + its crop box; otherwise the
     // staged draft (a removal, or the existing image) with no new crop.
     const result = cropSrc ? cropperRef.current?.export() : undefined
-    const url  = result ? result.url : (avatarDraft?.url ?? null)
+    const url = result ? result.url : (avatarDraft?.url ?? null)
     const crop = result?.crop
 
     const nextAvatars = { ...avatars }
-    const nextCrops   = { ...avatarCrops }
+    const nextCrops = { ...avatarCrops }
     if (url) {
       nextAvatars[avatarKey] = url
-      if (crop) nextCrops[avatarKey] = crop; else delete nextCrops[avatarKey]
+      if (crop) nextCrops[avatarKey] = crop
+      else delete nextCrops[avatarKey]
     } else {
-      delete nextAvatars[avatarKey]; delete nextCrops[avatarKey]
+      delete nextAvatars[avatarKey]
+      delete nextCrops[avatarKey]
     }
     await window.dr.settings.patch({ avatars: nextAvatars, avatarCrops: nextCrops })
-    setAvatars(nextAvatars); setAvatarCrops(nextCrops)
+    setAvatars(nextAvatars)
+    setAvatarCrops(nextCrops)
     // Mirror the change to the shared service when publishing is enabled. A
     // removal always unpublishes; new images only publish with consent. (The
     // crop is local for now; other viewers see the image center-cropped.)
     if (svcEnabled) {
       if (url && share) window.dr.avatar.publish(charName, url).catch(() => {})
-      else if (!url)    window.dr.avatar.remove(charName).catch(() => {})
+      else if (!url) window.dr.avatar.remove(charName).catch(() => {})
     }
     closeAvatar()
   }
@@ -475,7 +622,7 @@ export function CharacterBar({
     await window.dr.settings.patch({ avatarShare: next })
     if (!charName) return
     if (next && avatar) window.dr.avatar.publish(charName, avatar).catch(() => {})
-    else if (!next)     window.dr.avatar.remove(charName).catch(() => {})
+    else if (!next) window.dr.avatar.remove(charName).catch(() => {})
   }
 
   // What the modal shows: the staged draft if editing, else the saved avatar
@@ -483,15 +630,14 @@ export function CharacterBar({
 
   return (
     <div className="character-bar">
-      <input
-        ref={fileRef} type="file" accept="image/*"
-        hidden onChange={onPickFile}
-      />
+      <input ref={fileRef} type="file" accept="image/*" hidden onChange={onPickFile} />
       <button className="char-identity" onClick={() => setMenuOpen(o => !o)}>
         <span className="char-avatar">
-          {avatar
-            ? <CircleAvatar className="char-avatar-img" src={avatar} crop={avatarCrop} alt="" />
-            : <span className="char-avatar-initial">{initial}</span>}
+          {avatar ? (
+            <CircleAvatar className="char-avatar-img" src={avatar} crop={avatarCrop} alt="" />
+          ) : (
+            <span className="char-avatar-initial">{initial}</span>
+          )}
           <span className={`char-status-dot status-${presence.dot}`} />
         </span>
         <span className="char-identity-text">
@@ -512,25 +658,23 @@ export function CharacterBar({
             </button>
           </Tooltip>
         )}
-        <Tooltip text={
-          linkMode ? 'Broadcast · Link on'
-          : receive ? 'Broadcast · Receiving'
-          : 'Broadcast · Off'
-        }>
+        <Tooltip text={linkMode ? 'Broadcast · Link on' : receive ? 'Broadcast · Receiving' : 'Broadcast · Off'}>
           <button
-            className={'char-action-btn char-action-broadcast '
-              + (linkMode || receive ? 'bc-on' : 'bc-off')
-              + (linkMode ? ' live' : '')}
+            className={'char-action-btn char-action-broadcast ' + (linkMode || receive ? 'bc-on' : 'bc-off') + (linkMode ? ' live' : '')}
             onClick={() => setShowBroadcast(true)}
           >
             <IconBroadcast size={22} />
           </button>
         </Tooltip>
         <Tooltip text="Highlight Options">
-          <button className="char-action-btn char-action-brush" onClick={onHighlights}><IconPaintBrush size={16} /></button>
+          <button className="char-action-btn char-action-brush" onClick={onHighlights}>
+            <IconPaintBrush size={16} />
+          </button>
         </Tooltip>
         <Tooltip text="User Settings">
-          <button className="char-action-btn char-action-gear" onClick={onSettings}><IconCog size={22} /></button>
+          <button className="char-action-btn char-action-gear" onClick={onSettings}>
+            <IconCog size={22} />
+          </button>
         </Tooltip>
       </div>
       {menuOpen && (
@@ -568,26 +712,39 @@ export function CharacterBar({
           <div className="avatar-modal">
             <div className="avatar-modal-header">
               <span className="modal-title">{charName || 'Avatar'}</span>
-              <button className="modal-close" aria-label="Close" onClick={closeAvatar}>×</button>
+              <button className="modal-close" aria-label="Close" onClick={closeAvatar}>
+                ×
+              </button>
             </div>
-            {cropSrc
-              ? <AvatarCropper ref={cropperRef} src={cropSrc} />
-              : previewUrl
-                ? (
-                  <div className="avatar-modal-facewrap">
-                    <CircleAvatar className="avatar-modal-face" src={previewUrl}
-                                  crop={previewUrl === avatar ? avatarCrop : undefined} />
-                  </div>
-                )
-                : <div className="avatar-modal-preview"><span className="avatar-modal-initial">{initial}</span></div>}
+            {cropSrc ? (
+              <AvatarCropper ref={cropperRef} src={cropSrc} />
+            ) : previewUrl ? (
+              <div className="avatar-modal-facewrap">
+                <CircleAvatar className="avatar-modal-face" src={previewUrl} crop={previewUrl === avatar ? avatarCrop : undefined} />
+              </div>
+            ) : (
+              <div className="avatar-modal-preview">
+                <span className="avatar-modal-initial">{initial}</span>
+              </div>
+            )}
             <div className="avatar-modal-actions">
               <button className="login-btn-secondary" onClick={() => fileRef.current?.click()}>
                 {previewUrl || cropSrc ? 'Replace' : 'Upload'}
               </button>
               {(previewUrl || cropSrc) && (
-                <button className="login-btn-secondary" onClick={() => { setCropSrc(null); setAvatarDraft({ url: null }) }}>Remove</button>
+                <button
+                  className="login-btn-secondary"
+                  onClick={() => {
+                    setCropSrc(null)
+                    setAvatarDraft({ url: null })
+                  }}
+                >
+                  Remove
+                </button>
               )}
-              <button className="login-btn" onClick={onSaveAvatar} disabled={!avatarDraft && !cropSrc}>Save</button>
+              <button className="login-btn" onClick={onSaveAvatar} disabled={!avatarDraft && !cropSrc}>
+                Save
+              </button>
             </div>
             {svcEnabled && (
               <label className="avatar-modal-share">
@@ -602,7 +759,10 @@ export function CharacterBar({
       {showSignIn && (
         <AccountSignInModal
           onClose={() => setShowSignIn(false)}
-          onSignedIn={a => { setMagiAccount(a); setShowSignIn(false) }}
+          onSignedIn={a => {
+            setMagiAccount(a)
+            setShowSignIn(false)
+          }}
         />
       )}
     </div>

@@ -23,31 +23,11 @@ const eq = (name: string, got: unknown, want: unknown): void =>
 // ── Stages ───────────────────────────────────────────────────────────────────
 eq('nothing logged yet', loginProgress([]).stage, 'starting')
 
-eq(
-  'launching lich',
-  loginProgress(['[lich] Launching Lich: C:\\Ruby4Lich5\\ruby.exe lich.rbw --dragonrealms']).stage,
-  'lich',
-)
-eq(
-  'headless lich counts too',
-  loginProgress(['[lich] Launching Lich (headless, port 11024): ruby lich.rbw']).stage,
-  'lich',
-)
-eq(
-  'reaching the game',
-  loginProgress(['[game] Attempting to connect to dr.simutronics.net:11024...']).stage,
-  'connecting',
-)
-eq(
-  'socket open, handshaking',
-  loginProgress(['[game] Connected to Lich on port 11024, sending key + FE token...']).stage,
-  'handshake',
-)
-eq(
-  'the direct connection reports it differently',
-  loginProgress(['[game] Connected to dr.simutronics.net:4901']).stage,
-  'handshake',
-)
+eq('launching lich', loginProgress(['[lich] Launching Lich: C:\\Ruby4Lich5\\ruby.exe lich.rbw --dragonrealms']).stage, 'lich')
+eq('headless lich counts too', loginProgress(['[lich] Launching Lich (headless, port 11024): ruby lich.rbw']).stage, 'lich')
+eq('reaching the game', loginProgress(['[game] Attempting to connect to dr.simutronics.net:11024...']).stage, 'connecting')
+eq('socket open, handshaking', loginProgress(['[game] Connected to Lich on port 11024, sending key + FE token...']).stage, 'handshake')
+eq('the direct connection reports it differently', loginProgress(['[game] Connected to dr.simutronics.net:4901']).stage, 'handshake')
 
 // A whole Lich login in order.
 {
@@ -76,10 +56,7 @@ eq(
 // Ordinary Lich chatter is not a stage.
 eq(
   'unrelated lines do not advance it',
-  loginProgress([
-    '[lich] --- Lich: no active scripts',
-    '[lich] Still waiting for Lich to start… (3s elapsed)',
-  ]).stage,
+  loginProgress(['[lich] --- Lich: no active scripts', '[lich] Still waiting for Lich to start… (3s elapsed)']).stage,
   'starting',
 )
 

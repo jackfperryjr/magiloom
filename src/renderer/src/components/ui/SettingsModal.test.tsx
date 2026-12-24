@@ -8,10 +8,14 @@ import { installDr, dr } from '../../test/fakeDr'
 function setup() {
   installDr({
     settings: { getAll: async () => ({}), getChar: async () => ({}) },
-    app:      { platform: 'win32', getVersion: async () => '1.2.3' },
+    app: { platform: 'win32', getVersion: async () => '1.2.3' },
   })
   const onClose = vi.fn()
-  render(<Provider><SettingsModal onClose={onClose} /></Provider>)
+  render(
+    <Provider>
+      <SettingsModal onClose={onClose} />
+    </Provider>,
+  )
   return { onClose }
 }
 

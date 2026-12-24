@@ -7,17 +7,23 @@ import styles from './AppearanceTab.module.css'
 // Game-output logging used to live here as a global toggle; it's per character now
 // and moved to Settings → Lich → Logs, next to the log files themselves.
 export function AppearanceTab({
-  theme, previewTheme, density, setDensity, fontFamily, setFontFamily,
-  fontSize, setFontSize,
+  theme,
+  previewTheme,
+  density,
+  setDensity,
+  fontFamily,
+  setFontFamily,
+  fontSize,
+  setFontSize,
 }: {
-  theme:               string
-  previewTheme:        (id: string) => void
-  density:             'cozy' | 'compact'
-  setDensity:          Dispatch<SetStateAction<'cozy' | 'compact'>>
-  fontFamily:          string
-  setFontFamily:       Dispatch<SetStateAction<string>>
-  fontSize:            number
-  setFontSize:         Dispatch<SetStateAction<number>>
+  theme: string
+  previewTheme: (id: string) => void
+  density: 'cozy' | 'compact'
+  setDensity: Dispatch<SetStateAction<'cozy' | 'compact'>>
+  fontFamily: string
+  setFontFamily: Dispatch<SetStateAction<string>>
+  fontSize: number
+  setFontSize: Dispatch<SetStateAction<number>>
 }) {
   return (
     <>
@@ -31,14 +37,14 @@ export function AppearanceTab({
               data-theme-id={t.id}
               className={'theme-swatch' + (theme === t.id ? ' active' : '')}
               style={{
-                background:  t.vars['--bg-panel'],
+                background: t.vars['--bg-panel'],
                 borderColor: theme === t.id ? t.vars['--accent'] : t.vars['--border'],
-                boxShadow:   theme === t.id ? `0 0 10px ${t.vars['--accent-glow']}` : 'none',
+                boxShadow: theme === t.id ? `0 0 10px ${t.vars['--accent-glow']}` : 'none',
               }}
               onClick={() => previewTheme(t.id)}
             >
               <div className={styles.stripes}>
-                {['--health-color','--mana-color','--stamina-color','--accent','--color-roomname'].map(k => (
+                {['--health-color', '--mana-color', '--stamina-color', '--accent', '--color-roomname'].map(k => (
                   <div key={k} className={styles.stripe} style={{ background: t.vars[k] }} />
                 ))}
               </div>
@@ -58,11 +64,7 @@ export function AppearanceTab({
       <div className="settings-section">
         <div className="settings-section-label">Layout</div>
         <SettingRow label="Density" hint="How much breathing room panels and rows get.">
-          <select
-            className="settings-input"
-            value={density}
-            onChange={e => setDensity(e.target.value as 'cozy' | 'compact')}
-          >
+          <select className="settings-input" value={density} onChange={e => setDensity(e.target.value as 'cozy' | 'compact')}>
             <option value="cozy">Cozy</option>
             <option value="compact">Compact</option>
           </select>
@@ -72,11 +74,7 @@ export function AppearanceTab({
       <div className="settings-section">
         <div className="settings-section-label">Display</div>
         <SettingRow label="Font family" hint="Used for game output and anything else monospaced.">
-          <select
-            className="settings-input"
-            value={fontFamily}
-            onChange={e => setFontFamily(e.target.value)}
-          >
+          <select className="settings-input" value={fontFamily} onChange={e => setFontFamily(e.target.value)}>
             <option>Cascadia Code</option>
             <option>Fira Code</option>
             <option>Consolas</option>
@@ -87,7 +85,10 @@ export function AppearanceTab({
         <SettingRow label="Font size">
           <input
             className="settings-range"
-            type="range" min={10} max={18} value={fontSize}
+            type="range"
+            min={10}
+            max={18}
+            value={fontSize}
             aria-label="Font size"
             onChange={e => setFontSize(Number(e.target.value))}
           />

@@ -47,21 +47,21 @@ import type { StreamEvent } from '../../main/stream-events'
 
 export interface RawLine {
   /** Epoch ms. Reconstructed from the file's day plus the line's clock time. */
-  at:   number
+  at: number
   text: string
 }
 
 export interface ParsedLog {
   /** Character slug from the filename, or 'unknown' for a pasted/renamed file. */
-  char:  string
+  char: string
   /** YYYY-MM-DD from the filename, or the empty string when it had none. */
-  day:   string
-  name:  string
+  day: string
+  name: string
   lines: RawLine[]
 }
 
 const LOG_NAME = /^([a-z0-9]+)-(\d{4}-\d{2}-\d{2})\.log$/i
-const LINE_RE  = /^\[(\d{2}):(\d{2}):(\d{2})\]\s?(.*)$/
+const LINE_RE = /^\[(\d{2}):(\d{2}):(\d{2})\]\s?(.*)$/
 
 /**
  * Parse one log file. Unparseable lines are skipped rather than thrown on — a log
@@ -71,7 +71,7 @@ const LINE_RE  = /^\[(\d{2}):(\d{2}):(\d{2})\]\s?(.*)$/
 export function parseLogFile(name: string, content: string): ParsedLog {
   const m = LOG_NAME.exec(name.trim())
   const char = m ? m[1].toLowerCase() : 'unknown'
-  const day  = m ? m[2] : ''
+  const day = m ? m[2] : ''
 
   // No day in the filename → anchor to the epoch so intervals stay meaningful even
   // though absolute dates don't.
@@ -85,7 +85,7 @@ export function parseLogFile(name: string, content: string): ParsedLog {
   for (const raw of content.split(/\r?\n/)) {
     const lm = LINE_RE.exec(raw)
     if (!lm) continue
-    const sec = (+lm[1]) * 3600 + (+lm[2]) * 60 + (+lm[3])
+    const sec = +lm[1] * 3600 + +lm[2] * 60 + +lm[3]
     // Clock went backwards → the session crossed midnight. (A file is one calendar
     // day by name, but a session started at 23:58 keeps writing past 00:00.)
     if (prevSec >= 0 && sec < prevSec - 60) dayOffset += DAY_MS
@@ -101,24 +101,24 @@ export function parseLogFile(name: string, content: string): ParsedLog {
 // ── Experience ──────────────────────────────────────────────────────────────────
 
 export interface ExpSample {
-  at:    number
+  at: number
   skill: string
-  rank:  number
-  pct:   number
+  rank: number
+  pct: number
   /** rank + pct/100 — a single monotonic number, so deltas are just subtraction. */
   value: number
   /**
    * How we learned it, best first: `event` from the structured sidecar (exact),
    * `tick` reconstructed from a split pair of text lines, `report` from a typed EXP.
    */
-  via:   'event' | 'tick' | 'report'
+  via: 'event' | 'tick' | 'report'
 }
 
 // The numbers half of a split live update: ": 305 66% [ 1/34]". Mind-state word
 // ("Mind lock", "clear") is optional and ignored here.
 const EXP_FRAGMENT_RE = /^:\s*(\d+)\s+(\d+)%\s*(?:[a-zA-Z][a-zA-Z ]*?\s*)?[[(]\s*\d+\/\d+\s*[\])]\s*$/
 // The abbreviation half. Short, wordy, no punctuation — "Aug", "L Armor", "TM".
-const EXP_ABBREV_RE   = /^[A-Za-z][A-Za-z' ]{0,15}$/
+const EXP_ABBREV_RE = /^[A-Za-z][A-Za-z' ]{0,15}$/
 
 /**
  * Recover live experience ticks from abbreviation/numbers line pairs. Only pairs
@@ -134,8 +134,9 @@ export function readExpFragments(lines: RawLine[]): ExpSample[] {
     if (prev.at !== lines[i].at) continue
     if (!EXP_ABBREV_RE.test(prev.text)) continue
     const skill = resolveSkillAbbrev(prev.text)
-    if (!skill) continue      // ambiguous — better absent than wrong
-    const rank = +nm[1], pct = +nm[2]
+    if (!skill) continue // ambiguous — better absent than wrong
+    const rank = +nm[1],
+      pct = +nm[2]
     out.push({ at: lines[i].at, skill, rank, pct, value: rank + pct / 100, via: 'tick' })
   }
   return out
@@ -155,8 +156,12 @@ export function readExpEvents(events: StreamEvent[]): ExpSample[] {
     if (ev.e !== 'exp') continue
     if (!Number.isFinite(ev.rank) || !Number.isFinite(ev.pct)) continue
     out.push({
-      at: ev.t, skill: ev.skill, rank: ev.rank, pct: ev.pct,
-      value: ev.rank + ev.pct / 100, via: 'event',
+      at: ev.t,
+      skill: ev.skill,
+      rank: ev.rank,
+      pct: ev.pct,
+      value: ev.rank + ev.pct / 100,
+      via: 'event',
     })
   }
   return out
@@ -171,7 +176,8 @@ export function readExpReports(lines: RawLine[]): ExpSample[] {
     const skills = parseExpSkills(line.text)
     if (!skills.length) continue
     for (const s of skills) {
-      const rank = +s.rank, pct = +s.pct
+      const rank = +s.rank,
+        pct = +s.pct
       if (!Number.isFinite(rank) || !Number.isFinite(pct)) continue
       out.push({ at: line.at, skill: s.name, rank, pct, value: rank + pct / 100, via: 'report' })
     }
@@ -180,18 +186,18 @@ export function readExpReports(lines: RawLine[]): ExpSample[] {
 }
 
 export interface SkillProgress {
-  skill:       string
-  startRank:   number
-  startPct:    number
-  endRank:     number
-  endPct:      number
+  skill: string
+  startRank: number
+  startPct: number
+  endRank: number
+  endPct: number
   /** Fractional ranks gained across the window. Never negative. */
   ranksGained: number
-  firstAt:     number
-  lastAt:      number
-  samples:     number
+  firstAt: number
+  lastAt: number
+  samples: number
   /** Ranks per hour over this skill's own observed span (not the whole session). */
-  perHour:     number
+  perHour: number
 }
 
 /**
@@ -209,17 +215,21 @@ export function skillProgress(samples: ExpSample[]): SkillProgress[] {
   const out: SkillProgress[] = []
   for (const [skill, arr] of by) {
     arr.sort((a, b) => a.at - b.at)
-    const first = arr[0], last = arr[arr.length - 1]
+    const first = arr[0],
+      last = arr[arr.length - 1]
     // Guard against a rank that appears to go backwards (a stale report interleaved
     // with ticks); clamp at zero rather than reporting negative progress.
     const gained = Math.max(0, last.value - first.value)
-    const spanH  = (last.at - first.at) / 3_600_000
+    const spanH = (last.at - first.at) / 3_600_000
     out.push({
       skill,
-      startRank: first.rank, startPct: first.pct,
-      endRank:   last.rank,  endPct:   last.pct,
+      startRank: first.rank,
+      startPct: first.pct,
+      endRank: last.rank,
+      endPct: last.pct,
       ranksGained: gained,
-      firstAt: first.at, lastAt: last.at,
+      firstAt: first.at,
+      lastAt: last.at,
       samples: arr.length,
       perHour: spanH > 0 ? gained / spanH : 0,
     })
@@ -264,8 +274,8 @@ function looksLikeNoise(text: string): boolean {
 }
 
 export interface RoomStat {
-  room:    string
-  visits:  number
+  room: string
+  visits: number
   /** ACTIVE time in this room — see the accounting note on `roomStats`. */
   msSpent: number
 }
@@ -283,11 +293,7 @@ export interface RoomStat {
  * you stood still for ten quiet minutes reads as less time than the wall clock says,
  * which is the honest answer to "where did my playing time actually go".
  */
-export function roomStats(
-  lines: RawLine[],
-  idleMs = DEFAULT_IDLE_MS,
-  events?: StreamEvent[],
-): RoomStat[] {
+export function roomStats(lines: RawLine[], idleMs = DEFAULT_IDLE_MS, events?: StreamEvent[]): RoomStat[] {
   const stats = new Map<string, RoomStat>()
   let cur: RoomStat | null = null
 
@@ -357,7 +363,10 @@ function roomTitlesFromText(lines: RawLine[]): Map<number, string> {
     if (looksLikeNoise(name)) continue
     candidates.push({ i, name })
     for (let j = i + 1; j < Math.min(i + 1 + CORROBORATION_WINDOW, lines.length); j++) {
-      if (CORROBORATION_RE.test(lines[j].text)) { confirmed.add(name); break }
+      if (CORROBORATION_RE.test(lines[j].text)) {
+        confirmed.add(name)
+        break
+      }
     }
   }
 
@@ -382,23 +391,17 @@ export const PATTERNS = {
     /\bYou(?:r \w+)? (?:kill|slay)s? (?:the|an?)\s+(.+?)[.!]/i,
   ] as RegExp[],
   /** The character's own death. */
-  death: [
-    /^You are dead\b/i,
-    /^You have been (?:killed|slain)\b/i,
-    /\byour spirit (?:slips|departs|leaves)\b/i,
-  ] as RegExp[],
+  death: [/^You are dead\b/i, /^You have been (?:killed|slain)\b/i, /\byour spirit (?:slips|departs|leaves)\b/i] as RegExp[],
   /** Coins gained. Capture group 1 must be the amount. */
-  coins: [
-    /\byou (?:pick up|gather|find|count out)\s+([\d,]+)\s+(?:copper|silver|gold|platinum)?\s*coins?\b/i,
-  ] as RegExp[],
+  coins: [/\byou (?:pick up|gather|find|count out)\s+([\d,]+)\s+(?:copper|silver|gold|platinum)?\s*coins?\b/i] as RegExp[],
 } as const
 
 export interface HeuristicCounts {
-  kills:      { name: string; count: number }[]
+  kills: { name: string; count: number }[]
   totalKills: number
-  deaths:     number
+  deaths: number
   deathTimes: number[]
-  coins:      number
+  coins: number
   /** Always 'heuristic' — a standing reminder to the UI to label these as estimates. */
   confidence: 'heuristic'
 }
@@ -433,12 +436,14 @@ export function heuristicCounts(lines: RawLine[]): HeuristicCounts {
     }
     for (const re of PATTERNS.coins) {
       const m = re.exec(t)
-      if (m) { coins += +m[1].replace(/,/g, '') || 0; break }
+      if (m) {
+        coins += +m[1].replace(/,/g, '') || 0
+        break
+      }
     }
   }
 
-  const list = [...kills].map(([name, count]) => ({ name, count }))
-                         .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name))
+  const list = [...kills].map(([name, count]) => ({ name, count })).sort((a, b) => b.count - a.count || a.name.localeCompare(b.name))
   return {
     kills: list,
     totalKills: list.reduce((n, k) => n + k.count, 0),
@@ -454,25 +459,28 @@ export function heuristicCounts(lines: RawLine[]): HeuristicCounts {
 /** Silence longer than this ends a play session (and stops a room's clock). */
 export const DEFAULT_IDLE_MS = 5 * 60_000
 
-export interface Span { start: number; end: number }
+export interface Span {
+  start: number
+  end: number
+}
 
 export interface Analysis {
-  char:      string
-  day:       string
-  name:      string
+  char: string
+  day: string
+  name: string
   lineCount: number
   /** Wall-clock first line → last line. */
-  start:     number
-  end:       number
-  wallMs:    number
+  start: number
+  end: number
+  wallMs: number
   /** Wall time minus every gap longer than the idle threshold — real time played. */
-  activeMs:  number
+  activeMs: number
   /** Contiguous stretches of play, split on idle gaps. */
-  sessions:  Span[]
-  skills:    SkillProgress[]
+  sessions: Span[]
+  skills: SkillProgress[]
   /** Sum of fractional ranks gained across every skill. */
-  totalRanks:    number
-  ranksPerHour:  number
+  totalRanks: number
+  ranksPerHour: number
   /** True when experience came only from typed EXP reports (coarse timing). */
   expFromReportsOnly: boolean
   /** Where the experience figures came from — drives how confidently the UI states them. */
@@ -483,8 +491,8 @@ export interface Analysis {
    * and flattening deletes it. Only 'events' is reliable.
    */
   roomSource: 'events' | 'text'
-  rooms:     RoomStat[]
-  events:    HeuristicCounts
+  rooms: RoomStat[]
+  events: HeuristicCounts
 }
 
 export interface AnalyzeOptions {
@@ -502,16 +510,28 @@ export function analyze(log: ParsedLog, opts: AnalyzeOptions = {}): Analysis {
 
   if (!lines.length) {
     return {
-      char: log.char, day: log.day, name: log.name, lineCount: 0,
-      start: 0, end: 0, wallMs: 0, activeMs: 0, sessions: [],
-      skills: [], totalRanks: 0, ranksPerHour: 0,
-      expFromReportsOnly: false, expSource: 'none',
-      rooms: [], events: heuristicCounts([]), roomSource: 'text',
+      char: log.char,
+      day: log.day,
+      name: log.name,
+      lineCount: 0,
+      start: 0,
+      end: 0,
+      wallMs: 0,
+      activeMs: 0,
+      sessions: [],
+      skills: [],
+      totalRanks: 0,
+      ranksPerHour: 0,
+      expFromReportsOnly: false,
+      expSource: 'none',
+      rooms: [],
+      events: heuristicCounts([]),
+      roomSource: 'text',
     }
   }
 
   const start = lines[0].at
-  const end   = lines[lines.length - 1].at
+  const end = lines[lines.length - 1].at
 
   // Split on idle gaps; active time is the sum of the resulting spans. A span of
   // zero length (one isolated line surrounded by silence) contributes nothing and is
@@ -534,10 +554,10 @@ export function analyze(log: ParsedLog, opts: AnalyzeOptions = {}): Analysis {
   // widen a skill's observed span and drag its rate the wrong way. One source of
   // truth per log.
   const fromEvents = streamEvents ? readExpEvents(streamEvents) : []
-  const ticks   = fromEvents.length ? [] : readExpFragments(lines)
+  const ticks = fromEvents.length ? [] : readExpFragments(lines)
   const reports = fromEvents.length ? [] : readExpReports(lines)
   const samples = fromEvents.length ? fromEvents : [...ticks, ...reports]
-  const skills  = skillProgress(samples)
+  const skills = skillProgress(samples)
   const totalRanks = skills.reduce((n, s) => n + s.ranksGained, 0)
 
   // Rate against ACTIVE time — idling in town shouldn't dilute a hunting session.
@@ -545,9 +565,12 @@ export function analyze(log: ParsedLog, opts: AnalyzeOptions = {}): Analysis {
   const hours = (activeMs || wallMsOf(start, end)) / 3_600_000
 
   return {
-    char: log.char, day: log.day, name: log.name,
+    char: log.char,
+    day: log.day,
+    name: log.name,
     lineCount: lines.length,
-    start, end,
+    start,
+    end,
     wallMs: end - start,
     activeMs,
     sessions,
@@ -562,24 +585,26 @@ export function analyze(log: ParsedLog, opts: AnalyzeOptions = {}): Analysis {
   }
 }
 
-function wallMsOf(start: number, end: number): number { return Math.max(0, end - start) }
+function wallMsOf(start: number, end: number): number {
+  return Math.max(0, end - start)
+}
 
 // ── Combining several logs ──────────────────────────────────────────────────────
 
 export interface Combined {
-  logs:       Analysis[]
-  chars:      string[]
-  days:       string[]
-  activeMs:   number
+  logs: Analysis[]
+  chars: string[]
+  days: string[]
+  activeMs: number
   totalRanks: number
   ranksPerHour: number
   /** Per-skill totals across every selected log. */
-  skills:     { skill: string; ranksGained: number; perHour: number }[]
-  rooms:      RoomStat[]
-  kills:      { name: string; count: number }[]
+  skills: { skill: string; ranksGained: number; perHour: number }[]
+  rooms: RoomStat[]
+  kills: { name: string; count: number }[]
   totalKills: number
-  deaths:     number
-  coins:      number
+  deaths: number
+  coins: number
 }
 
 /**
@@ -589,18 +614,20 @@ export interface Combined {
  */
 export function combine(list: Analysis[]): Combined {
   const skills = new Map<string, number>()
-  const rooms  = new Map<string, RoomStat>()
-  const kills  = new Map<string, number>()
-  let activeMs = 0, deaths = 0, coins = 0
+  const rooms = new Map<string, RoomStat>()
+  const kills = new Map<string, number>()
+  let activeMs = 0,
+    deaths = 0,
+    coins = 0
 
   for (const a of list) {
     activeMs += a.activeMs
-    deaths   += a.events.deaths
-    coins    += a.events.coins
+    deaths += a.events.deaths
+    coins += a.events.coins
     for (const s of a.skills) skills.set(s.skill, (skills.get(s.skill) ?? 0) + s.ranksGained)
     for (const r of a.rooms) {
       const cur = rooms.get(r.room) ?? rooms.set(r.room, { room: r.room, visits: 0, msSpent: 0 }).get(r.room)!
-      cur.visits  += r.visits
+      cur.visits += r.visits
       cur.msSpent += r.msSpent
     }
     for (const k of a.events.kills) kills.set(k.name, (kills.get(k.name) ?? 0) + k.count)
@@ -608,19 +635,22 @@ export function combine(list: Analysis[]): Combined {
 
   const hours = activeMs / 3_600_000
   const totalRanks = [...skills.values()].reduce((n, v) => n + v, 0)
-  const killList = [...kills].map(([name, count]) => ({ name, count }))
-                             .sort((a, b) => b.count - a.count)
+  const killList = [...kills].map(([name, count]) => ({ name, count })).sort((a, b) => b.count - a.count)
 
   return {
     logs: list,
     chars: [...new Set(list.map(a => a.char))].sort(),
-    days:  [...new Set(list.map(a => a.day).filter(Boolean))].sort(),
+    days: [...new Set(list.map(a => a.day).filter(Boolean))].sort(),
     activeMs,
     totalRanks,
     ranksPerHour: hours > 0 ? totalRanks / hours : 0,
-    skills: [...skills].map(([skill, ranksGained]) => ({
-      skill, ranksGained, perHour: hours > 0 ? ranksGained / hours : 0,
-    })).sort((a, b) => b.ranksGained - a.ranksGained),
+    skills: [...skills]
+      .map(([skill, ranksGained]) => ({
+        skill,
+        ranksGained,
+        perHour: hours > 0 ? ranksGained / hours : 0,
+      }))
+      .sort((a, b) => b.ranksGained - a.ranksGained),
     rooms: [...rooms.values()].sort((a, b) => b.msSpent - a.msSpent),
     kills: killList,
     totalKills: killList.reduce((n, k) => n + k.count, 0),
@@ -633,7 +663,8 @@ export function combine(list: Analysis[]): Combined {
 
 export function fmtDuration(ms: number): string {
   const s = Math.floor(ms / 1000)
-  const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60)
+  const h = Math.floor(s / 3600),
+    m = Math.floor((s % 3600) / 60)
   if (h) return `${h}h ${m}m`
   // Trailing "0s" on a whole number of minutes is noise in a table of room times.
   if (m) return s % 60 ? `${m}m ${s % 60}s` : `${m}m`

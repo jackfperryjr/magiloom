@@ -5,15 +5,22 @@ import { LoginFlow } from './LoginFlow'
 import { installDr, dr } from '../../test/fakeDr'
 
 const BEACON = {
-  id: 'b1', account: 'ACCT1', game: 'DR', instance: 'DR', instanceName: 'Prime',
-  charId: 'c1', charName: 'Refia', lich: false, usedAt: 1,
+  id: 'b1',
+  account: 'ACCT1',
+  game: 'DR',
+  instance: 'DR',
+  instanceName: 'Prime',
+  charId: 'c1',
+  charName: 'Refia',
+  lich: false,
+  usedAt: 1,
 }
 
 function setup(settings: Record<string, unknown> = {}, auth: Record<string, unknown> = {}) {
   installDr({
     settings: { getAll: async () => settings },
-    lich:     { detectPath: async () => '' },
-    auth:     { getPassword: async () => '', ...auth },
+    lich: { detectPath: async () => '' },
+    auth: { getPassword: async () => '', ...auth },
   })
   const props = { onEnterGame: vi.fn(), onViewSession: vi.fn(), onOpenSettings: vi.fn() }
   render(<LoginFlow {...props} />)
@@ -25,7 +32,7 @@ describe('LoginFlow', () => {
     setup({ accounts: [{ name: 'ACCT1' }], lastAccount: 'ACCT1' })
     expect(await screen.findByDisplayValue('ACCT1')).toBeInTheDocument()
     expect(screen.getByRole('tab', { name: 'Sign in' })).toHaveAttribute('aria-selected', 'true')
-    expect(screen.getByRole('button', { name: 'Sign in' })).toBeDisabled()   // no password yet
+    expect(screen.getByRole('button', { name: 'Sign in' })).toBeDisabled() // no password yet
   })
 
   it('shows the login error and stays on the form', async () => {
@@ -44,7 +51,7 @@ describe('LoginFlow', () => {
     expect(screen.getByText('Your accounts')).toBeInTheDocument()
     await userEvent.click(screen.getAllByRole('button', { name: 'Forget saved password' })[0])
     expect(dr('auth.forgetPassword')).toHaveBeenCalledWith('ACCT1')
-    expect(screen.getByText('Your accounts')).toBeInTheDocument()   // still on the list
+    expect(screen.getByText('Your accounts')).toBeInTheDocument() // still on the list
   })
 
   it('picking an account returns to sign-in with it filled in', async () => {

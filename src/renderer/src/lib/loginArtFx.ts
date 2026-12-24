@@ -45,7 +45,10 @@ export function fitCanvas(cv: HTMLCanvasElement): { ctx: Ctx; w: number; h: numb
   const h = cv.clientHeight
   const bw = Math.max(1, Math.round(w * dpr))
   const bh = Math.max(1, Math.round(h * dpr))
-  if (cv.width !== bw || cv.height !== bh) { cv.width = bw; cv.height = bh }
+  if (cv.width !== bw || cv.height !== bh) {
+    cv.width = bw
+    cv.height = bh
+  }
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
   return { ctx, w, h }
 }
@@ -54,22 +57,29 @@ export function fitCanvas(cv: HTMLCanvasElement): { ctx: Ctx; w: number; h: numb
 // Downpour. Long thin streaks on a slant, denser and shorter far away. The
 // painting's lantern pools its light around the middle of the frame, so drops
 // crossing that band are brighter — rain is only visible where light hits it.
-interface Drop { x: number; y: number; len: number; v: number; a: number; w: number }
+interface Drop {
+  x: number
+  y: number
+  len: number
+  v: number
+  a: number
+  w: number
+}
 
 function rain(): Fx {
   let ps: Drop[] = []
   // Negative: the painted rain leans LEFT as it falls, and drawn rain going the
   // other way against it reads instantly as two different storms.
-  const SLANT = -0.20
+  const SLANT = -0.2
   const spawn = (w: number, h: number, above: boolean): Drop => {
     const near = Math.random()
     return {
       x: rand(-0.1 * w, 1.1 * w),
       y: above ? rand(-0.4 * h, 0) : rand(0, h),
       len: h * (0.02 + near * 0.055),
-      v:   h * (0.85 + near * 0.85),
-      a:   0.10 + near * 0.28,
-      w:   0.7 + near * 1.1,
+      v: h * (0.85 + near * 0.85),
+      a: 0.1 + near * 0.28,
+      w: 0.7 + near * 1.1,
     }
   }
   return {
@@ -83,7 +93,10 @@ function rain(): Fx {
         const p = ps[i]
         p.y += p.v * dt
         p.x += p.v * SLANT * dt
-        if (p.y - p.len > h) { ps[i] = spawn(w, h, true); continue }
+        if (p.y - p.len > h) {
+          ps[i] = spawn(w, h, true)
+          continue
+        }
         // Brighter through the lit middle of the frame, dim at the edges.
         const lit = 1 - Math.min(1, Math.abs(p.x / w - 0.58) / 0.42)
         ctx.strokeStyle = `rgba(206,220,246,${(p.a * (0.55 + lit * 0.8)).toFixed(3)})`
@@ -101,7 +114,15 @@ function rain(): Fx {
 // Snowfall and Yule. Flakes wander as they fall rather than dropping straight —
 // a vertical line of snow reads as static. `warm` tints the flakes on that side
 // of the frame, for Yule, where the light spills in from off-frame right.
-interface Flake { x: number; y: number; r: number; v: number; ph: number; sw: number; a: number }
+interface Flake {
+  x: number
+  y: number
+  r: number
+  v: number
+  ph: number
+  sw: number
+  a: number
+}
 
 function snow(opts: { per: number; warm?: boolean } = { per: 7000 }): Fx {
   let ps: Flake[] = []
@@ -126,7 +147,10 @@ function snow(opts: { per: number; warm?: boolean } = { per: 7000 }): Fx {
       for (let i = 0; i < ps.length; i++) {
         const p = ps[i]
         p.y += p.v * dt
-        if (p.y - p.r > h) { ps[i] = spawn(w, h, true); continue }
+        if (p.y - p.r > h) {
+          ps[i] = spawn(w, h, true)
+          continue
+        }
         const x = p.x + Math.sin(t * 0.6 + p.ph) * p.sw
         const warm = opts.warm ? Math.max(0, x / w - 0.45) / 0.55 : 0
         const g = 246 - warm * 10
@@ -144,7 +168,16 @@ function snow(opts: { per: number; warm?: boolean } = { per: 7000 }): Fx {
 // Forge. The painted fire sits a little right of centre and its sparks climb the
 // full height, so these spawn in a band around it and cool as they rise — hot
 // yellow at the coals, dull red by the roof.
-interface Ember { x: number; y: number; vx: number; vy: number; r: number; ph: number; life: number; max: number }
+interface Ember {
+  x: number
+  y: number
+  vx: number
+  vy: number
+  r: number
+  ph: number
+  life: number
+  max: number
+}
 
 function embers(): Fx {
   let ps: Ember[] = []
@@ -171,10 +204,13 @@ function embers(): Fx {
       for (let i = 0; i < ps.length; i++) {
         const p = ps[i]
         p.life += dt
-        if (p.life > p.max || p.y < -4) { ps[i] = spawn(w, h, false); continue }
+        if (p.life > p.max || p.y < -4) {
+          ps[i] = spawn(w, h, false)
+          continue
+        }
         p.y += p.vy * dt
         p.x += (p.vx + Math.sin(t * 1.5 + p.ph) * 13) * dt
-        const k = p.life / p.max                    // 0 hot → 1 spent
+        const k = p.life / p.max // 0 hot → 1 spent
         const a = Math.sin(Math.min(1, k * 1.05) * Math.PI) * 0.85
         const col = k < 0.4 ? '255,206,128' : k < 0.72 ? '248,146,58' : '206,72,34'
         ctx.fillStyle = `rgba(${col},${a.toFixed(3)})`
@@ -191,7 +227,18 @@ function embers(): Fx {
 // Blossom. The canopy runs across the top of the painting, so petals enter from
 // above the frame anywhere along its width. They tumble — the ellipse is squashed
 // by the cosine of its own rotation, which reads as a petal turning edge-on.
-interface Petal { x: number; y: number; r: number; rot: number; vr: number; v: number; ph: number; sw: number; a: number; hue: number }
+interface Petal {
+  x: number
+  y: number
+  r: number
+  rot: number
+  vr: number
+  v: number
+  ph: number
+  sw: number
+  a: number
+  hue: number
+}
 
 function petals(): Fx {
   let ps: Petal[] = []
@@ -220,7 +267,10 @@ function petals(): Fx {
         const p = ps[i]
         p.y += p.v * dt
         p.rot += p.vr * dt
-        if (p.y - p.r > h * 0.94) { ps[i] = spawn(w, h, true); continue }
+        if (p.y - p.r > h * 0.94) {
+          ps[i] = spawn(w, h, true)
+          continue
+        }
         const x = p.x + Math.sin(t * 0.5 + p.ph) * p.sw
         // Settle out just above the grass rather than vanishing mid-air. Clamped
         // at both ends: a petal is recycled a little BELOW the fade line (it has
@@ -230,9 +280,7 @@ function petals(): Fx {
         ctx.save()
         ctx.translate(x, p.y)
         ctx.rotate(p.rot * 0.35)
-        ctx.fillStyle = p.hue < 0.55
-          ? `rgba(255,247,246,${(p.a * fade).toFixed(3)})`
-          : `rgba(250,226,229,${(p.a * fade).toFixed(3)})`
+        ctx.fillStyle = p.hue < 0.55 ? `rgba(255,247,246,${(p.a * fade).toFixed(3)})` : `rgba(250,226,229,${(p.a * fade).toFixed(3)})`
         ctx.beginPath()
         ctx.ellipse(0, 0, p.r, p.r * 0.55 * Math.abs(Math.cos(p.rot)), 0, 0, 6.2832)
         ctx.fill()
@@ -246,7 +294,14 @@ function petals(): Fx {
 // Clear Day. A handful of distant birds in the empty sky above the horizon, drawn
 // as two short strokes whose angle flaps. Deliberately few and small: this scene
 // is about the space, and a busy sky ruins it.
-interface Bird { x: number; y: number; s: number; v: number; ph: number; rate: number }
+interface Bird {
+  x: number
+  y: number
+  s: number
+  v: number
+  ph: number
+  rate: number
+}
 
 function birds(): Fx {
   let ps: Bird[] = []
@@ -271,11 +326,14 @@ function birds(): Fx {
       for (let i = 0; i < ps.length; i++) {
         const p = ps[i]
         p.x += p.v * dt
-        if (p.x - p.s > w * 1.08) { ps[i] = spawn(w, h, true); continue }
+        if (p.x - p.s > w * 1.08) {
+          ps[i] = spawn(w, h, true)
+          continue
+        }
         // Wings sweep between a flat glide and a deep downbeat.
         const flap = Math.sin(t * p.rate + p.ph)
         const lift = p.s * (0.34 + flap * 0.42)
-        ctx.strokeStyle = `rgba(48,54,66,${(0.30 + p.s * 0.035).toFixed(3)})`
+        ctx.strokeStyle = `rgba(48,54,66,${(0.3 + p.s * 0.035).toFixed(3)})`
         ctx.lineWidth = Math.max(0.9, p.s * 0.17)
         ctx.beginPath()
         ctx.moveTo(p.x - p.s, p.y - lift * 0.35)
@@ -291,8 +349,24 @@ function birds(): Fx {
 // Three Moons and Clear Night. Both paintings already have a full star field, so
 // this does NOT add another one — it's a sparse set of faint points that pulse,
 // sitting among the painted stars. Too many and the sky starts to fizz.
-interface Star { x: number; y: number; r: number; a: number; ph: number; sp: number; warm: number; glow: boolean }
-interface Shoot { x: number; y: number; vx: number; vy: number; life: number; max: number }
+interface Star {
+  x: number
+  y: number
+  r: number
+  a: number
+  ph: number
+  sp: number
+  warm: number
+  glow: boolean
+}
+interface Shoot {
+  x: number
+  y: number
+  vx: number
+  vy: number
+  life: number
+  max: number
+}
 
 function twinkle(opts: { skyTop: number; skyBottom: number; shooting?: boolean }): Fx {
   let ps: Star[] = []
@@ -302,7 +376,7 @@ function twinkle(opts: { skyTop: number; skyBottom: number; shooting?: boolean }
     seed(w, h) {
       const n = Math.round((w * h) / 9000)
       ps = Array.from({ length: n }, () => {
-        const b = Math.pow(Math.random(), 1.7)     // mostly faint, a few real ones
+        const b = Math.pow(Math.random(), 1.7) // mostly faint, a few real ones
         return {
           x: rand(0, w),
           y: rand(h * opts.skyTop, h * opts.skyBottom),
@@ -366,9 +440,12 @@ function twinkle(opts: { skyTop: number; skyBottom: number; shooting?: boolean }
           next -= dt
           if (next <= 0) {
             shoot = {
-              x: rand(w * 0.25, w * 0.95), y: rand(h * 0.06, h * 0.3),
-              vx: -rand(w * 0.22, w * 0.42), vy: rand(h * 0.10, h * 0.24),
-              life: 0, max: rand(0.7, 1.2),
+              x: rand(w * 0.25, w * 0.95),
+              y: rand(h * 0.06, h * 0.3),
+              vx: -rand(w * 0.22, w * 0.42),
+              vy: rand(h * 0.1, h * 0.24),
+              life: 0,
+              max: rand(0.7, 1.2),
             }
             next = rand(10, 26)
           }
@@ -383,7 +460,15 @@ function twinkle(opts: { skyTop: number; skyBottom: number; shooting?: boolean }
 // Hallows. The painting's fog bank lies across the middle of the frame; these are
 // slow wide wisps drifting through it. Alpha is deliberately tiny — painted fog
 // plus drawn fog turns the whole scene to milk very fast.
-interface Wisp { x: number; y: number; w: number; h: number; a: number; v: number; ph: number }
+interface Wisp {
+  x: number
+  y: number
+  w: number
+  h: number
+  a: number
+  v: number
+  ph: number
+}
 
 function fog(): Fx {
   let ps: Wisp[] = []
@@ -410,10 +495,7 @@ function fog(): Fx {
   })
   return {
     seed(w, h) {
-      ps = [
-        ...Array.from({ length: 7 }, () => spawn(w, h, false)),
-        ...Array.from({ length: 5 }, () => spawnGround(w, h, false)),
-      ]
+      ps = [...Array.from({ length: 7 }, () => spawn(w, h, false)), ...Array.from({ length: 5 }, () => spawnGround(w, h, false))]
     },
     draw(ctx, w, h, t, dt) {
       for (let i = 0; i < ps.length; i++) {
@@ -450,9 +532,31 @@ function fog(): Fx {
 // The fireworks painting is deliberately an EMPTY sky with the mascot watching, so
 // every burst here is live. Shells rise from below the frame and open left of him
 // — he is looking that way, and bursting over his head would hide him.
-interface Shell { x: number; y: number; vx: number; vy: number; top: number }
-interface Spark { x: number; y: number; vx: number; vy: number; life: number; max: number; hue: string; r: number }
-interface Flash { x: number; y: number; life: number; max: number; r: number; hue: string }
+interface Shell {
+  x: number
+  y: number
+  vx: number
+  vy: number
+  top: number
+}
+interface Spark {
+  x: number
+  y: number
+  vx: number
+  vy: number
+  life: number
+  max: number
+  hue: string
+  r: number
+}
+interface Flash {
+  x: number
+  y: number
+  life: number
+  max: number
+  r: number
+  hue: string
+}
 
 const HUES = ['255,206,120', '255,132,150', '150,200,255', '186,150,255', '150,255,196', '255,178,96']
 
@@ -477,16 +581,24 @@ function fireworks(): Fx {
       const a = (i / n) * 6.2832 + rand(-0.06, 0.06)
       const v = speed * rand(0.45, 1)
       const p: Spark = {
-        x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v,
-        life: 0, max: rand(1.6, 2.8), hue, r: rand(1.5, 3.4),
+        x,
+        y,
+        vx: Math.cos(a) * v,
+        vy: Math.sin(a) * v,
+        life: 0,
+        max: rand(1.6, 2.8),
+        hue,
+        r: rand(1.5, 3.4),
       }
       // Fast-forward, so a freshly-mounted scene opens mid-bloom instead of on an
       // empty sky for the first two seconds.
       if (age) {
         for (let k = 0; k < Math.round(age / 0.016); k++) {
-          p.x += p.vx * 0.016; p.y += p.vy * 0.016
+          p.x += p.vx * 0.016
+          p.y += p.vy * 0.016
           p.vy += h * 0.17 * 0.016
-          p.vx *= 1 - 0.9 * 0.016; p.vy *= 1 - 0.35 * 0.016
+          p.vx *= 1 - 0.9 * 0.016
+          p.vy *= 1 - 0.35 * 0.016
         }
         p.life = age
       }
@@ -500,9 +612,9 @@ function fireworks(): Fx {
     // Ends of the sweep burst low, the middle bursts high — the arc.
     const arc = Math.sin(u * Math.PI)
     shells.push({
-      x:  w * (0.06 + u * 0.64),
-      y:  h * HORIZON,
-      vx: w * rand(0.02, 0.06),          // angled, always leaning right
+      x: w * (0.06 + u * 0.64),
+      y: h * HORIZON,
+      vx: w * rand(0.02, 0.06), // angled, always leaning right
       vy: -h * rand(0.34, 0.46),
       top: h * (0.46 - 0.28 * arc),
     })
@@ -514,8 +626,8 @@ function fireworks(): Fx {
       sparks = []
       flashes = []
       // Open mid-display rather than on an empty sky, on the same left-to-right arc.
-      burst(w * 0.18, h * 0.40, h, rand(0.15, 0.45))
-      burst(w * 0.46, h * 0.22, h, rand(0.30, 0.70))
+      burst(w * 0.18, h * 0.4, h, rand(0.15, 0.45))
+      burst(w * 0.46, h * 0.22, h, rand(0.3, 0.7))
       launch(w, h)
       next = rand(0.8, 2.0)
     },
@@ -523,7 +635,10 @@ function fireworks(): Fx {
       ctx.globalCompositeOperation = 'lighter'
 
       next -= dt
-      if (next <= 0 && shells.length < 3) { launch(w, h); next = rand(1.1, 3.0) }
+      if (next <= 0 && shells.length < 3) {
+        launch(w, h)
+        next = rand(1.1, 3.0)
+      }
 
       for (let i = shells.length - 1; i >= 0; i--) {
         const s = shells[i]
@@ -554,7 +669,10 @@ function fireworks(): Fx {
       for (let i = flashes.length - 1; i >= 0; i--) {
         const f = flashes[i]
         f.life += dt
-        if (f.life > f.max) { flashes.splice(i, 1); continue }
+        if (f.life > f.max) {
+          flashes.splice(i, 1)
+          continue
+        }
         const k = f.life / f.max
         const a = Math.min(1, (1 - k) * (1 - k) * 0.9)
         const r = f.r * (0.4 + k * 1.5)
@@ -571,16 +689,22 @@ function fireworks(): Fx {
       for (let i = sparks.length - 1; i >= 0; i--) {
         const p = sparks[i]
         p.life += dt
-        if (p.life > p.max) { sparks.splice(i, 1); continue }
+        if (p.life > p.max) {
+          sparks.splice(i, 1)
+          continue
+        }
         p.x += p.vx * dt
         p.y += p.vy * dt
-        p.vy += h * 0.17 * dt          // gravity
-        p.vx *= 1 - 0.9 * dt           // drag
+        p.vy += h * 0.17 * dt // gravity
+        p.vx *= 1 - 0.9 * dt // drag
         p.vy *= 1 - 0.35 * dt
         // Nothing survives to the treeline: a spark drifting down over the ground
         // reads as debris, not a firework. They burn out in the last stretch of
         // sky above it rather than blinking off at a hard line.
-        if (p.y >= h * HORIZON) { sparks.splice(i, 1); continue }
+        if (p.y >= h * HORIZON) {
+          sparks.splice(i, 1)
+          continue
+        }
         const clear = Math.min(1, (h * HORIZON - p.y) / (h * 0.12))
         const k = p.life / p.max
         // Holds near full brightness for the first third and then falls away,
@@ -607,18 +731,18 @@ function fireworks(): Fx {
  * motion that overlays can't improve on).
  */
 export const SCENE_FX: Record<string, FxFactory> = {
-  downpour:   rain,
-  snowfall:   () => snow({ per: 6200 }),
-  clearDay:   birds,
-  moons:      () => twinkle({ skyTop: 0.04, skyBottom: 0.62, shooting: true }),
-  forge:      embers,
-  blossom:    petals,
-  hallows:    fog,
-  yule:       () => snow({ per: 11000, warm: true }),
-  fireworks:  fireworks,
+  downpour: rain,
+  snowfall: () => snow({ per: 6200 }),
+  clearDay: birds,
+  moons: () => twinkle({ skyTop: 0.04, skyBottom: 0.62, shooting: true }),
+  forge: embers,
+  blossom: petals,
+  hallows: fog,
+  yule: () => snow({ per: 11000, warm: true }),
+  fireworks: fireworks,
   clearNight: () => twinkle({ skyTop: 0.03, skyBottom: 0.5, shooting: true }),
   // Tales: only the two with open sky across the top. The rest have ceilings, a
   // dome or a painted fire that a generic overlay would sit badly against.
-  road:       birds,
-  fishing:    birds,
+  road: birds,
+  fishing: birds,
 }

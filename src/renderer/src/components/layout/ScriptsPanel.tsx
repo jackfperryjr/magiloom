@@ -8,7 +8,11 @@ import { quickActionCommand, quickActionLabel, type QuickAction } from '../../li
 // player configured (Settings → Hotkeys), and everything currently active —
 // native .cmd scripts and, when Lich is attached, Lich's own. The .cmd library
 // listing lives in Settings → Scripts; this panel deliberately doesn't repeat it.
-interface ScriptStatus { id: number; name: string; state: string }
+interface ScriptStatus {
+  id: number
+  name: string
+  state: string
+}
 
 // The engine's `pause` command parks a script in a 'paused' state, but a timed
 // pause is just part of running — only a genuine wait (matchwait/waitfor) is
@@ -20,18 +24,23 @@ const scriptStateLabel = (state: string): string => (state === 'paused' ? 'runni
 // and its reply is swallowed (see beginLichListAtom), so this is invisible.
 const LICH_LIST_POLL_MS = 10_000
 
-const FK_ORDER = ['F1','F2','F3','F4','F5','F6','F7','F8','F9','F10','F11','F12']
+const FK_ORDER = ['F1', 'F2', 'F3', 'F4', 'F5', 'F6', 'F7', 'F8', 'F9', 'F10', 'F11', 'F12']
 
-export function ScriptsPanel({ send, echo, connected, charName }: {
-  send:      (cmd: string) => void
-  echo:      (cmd: string) => void
+export function ScriptsPanel({
+  send,
+  echo,
+  connected,
+  charName,
+}: {
+  send: (cmd: string) => void
+  echo: (cmd: string) => void
   connected: boolean
-  charName:  string
+  charName: string
 }) {
-  const [quick,   setQuick]   = useState<QuickAction[]>([])
+  const [quick, setQuick] = useState<QuickAction[]>([])
   const [running, setRunning] = useState<ScriptStatus[]>([])
-  const [fkeys,   setFkeys]   = useState<Record<string, string>>({})
-  const lich          = useAtomValue(lichScriptsAtom)
+  const [fkeys, setFkeys] = useState<Record<string, string>>({})
+  const lich = useAtomValue(lichScriptsAtom)
   const beginLichList = useSetAtom(beginLichListAtom)
 
   const pollLich = useCallback(() => {
@@ -43,10 +52,11 @@ export function ScriptsPanel({ send, echo, connected, charName }: {
   // Quick buttons and function keys are both per-character, and both editable
   // mid-session in Settings → Hotkeys.
   useEffect(() => {
-    const load = () => window.dr.settings.getChar(charName).then(c => {
-      setQuick(c.quickActions || [])
-      setFkeys(c.functionKeys || {})
-    })
+    const load = () =>
+      window.dr.settings.getChar(charName).then(c => {
+        setQuick(c.quickActions || [])
+        setFkeys(c.functionKeys || {})
+      })
     load()
     window.addEventListener('settings:saved', load)
     return () => window.removeEventListener('settings:saved', load)
@@ -76,9 +86,7 @@ export function ScriptsPanel({ send, echo, connected, charName }: {
     send(cmd)
   }
 
-  const fkeyList = FK_ORDER
-    .map(key => ({ key, cmd: fkeys[key]?.trim() ?? '' }))
-    .filter(f => f.cmd)
+  const fkeyList = FK_ORDER.map(key => ({ key, cmd: fkeys[key]?.trim() ?? '' })).filter(f => f.cmd)
 
   // Lich confirms a kill in its own time, and the next scheduled poll can be ten
   // seconds out — long enough for the row to look stuck. Re-ask shortly after.
@@ -99,12 +107,7 @@ export function ScriptsPanel({ send, echo, connected, charName }: {
       {(quick.length > 0 || fkeyList.length > 0) && (
         <div className="quick-grid">
           {quick.map(a => (
-            <button
-              key={a.id}
-              className={'quick-btn quick-btn-' + a.kind}
-              onClick={() => runQuick(a)}
-              data-tooltip={quickActionCommand(a)}
-            >
+            <button key={a.id} className={'quick-btn quick-btn-' + a.kind} onClick={() => runQuick(a)} data-tooltip={quickActionCommand(a)}>
               {quickActionLabel(a)}
             </button>
           ))}
@@ -112,10 +115,14 @@ export function ScriptsPanel({ send, echo, connected, charName }: {
             <button
               key={f.key}
               className="quick-btn quick-btn-fkey"
-              onClick={() => { echo(f.cmd); send(f.cmd) }}
+              onClick={() => {
+                echo(f.cmd)
+                send(f.cmd)
+              }}
               data-tooltip={f.cmd}
             >
-              <span className="quick-fkey">{f.key}</span>{f.cmd}
+              <span className="quick-fkey">{f.key}</span>
+              {f.cmd}
             </button>
           ))}
         </div>
@@ -123,8 +130,14 @@ export function ScriptsPanel({ send, echo, connected, charName }: {
 
       <div className="lich-panel-status">
         <span>{activeCount === 0 ? 'Nothing running' : `${activeCount} active`}</span>
-        {activeCount > 0 && <button className="script-stopall" onClick={stopAll}>Stop all</button>}
-        <button className="script-refresh" onClick={pollLich} aria-label="Refresh the script list" data-tooltip="Ask Lich what's running">⟳</button>
+        {activeCount > 0 && (
+          <button className="script-stopall" onClick={stopAll}>
+            Stop all
+          </button>
+        )}
+        <button className="script-refresh" onClick={pollLich} aria-label="Refresh the script list" data-tooltip="Ask Lich what's running">
+          ⟳
+        </button>
       </div>
 
       {running.map(r => (
@@ -132,7 +145,9 @@ export function ScriptsPanel({ send, echo, connected, charName }: {
           <span className="script-badge script-badge-cmd">.cmd</span>
           <span className="script-name">{r.name}</span>
           <span className="script-state">{scriptStateLabel(r.state)}</span>
-          <button className="script-stop-btn" onClick={() => window.dr.script.stop(r.id)} aria-label={`Stop ${r.name}`} data-tooltip="Stop">■</button>
+          <button className="script-stop-btn" onClick={() => window.dr.script.stop(r.id)} aria-label={`Stop ${r.name}`} data-tooltip="Stop">
+            ■
+          </button>
         </div>
       ))}
 
@@ -146,14 +161,14 @@ export function ScriptsPanel({ send, echo, connected, charName }: {
             onClick={() => killLich(`;kill ${s.name}`)}
             aria-label={`Stop ${s.name}`}
             data-tooltip={`;kill ${s.name}`}
-          >■</button>
+          >
+            ■
+          </button>
         </div>
       ))}
 
       {activeCount === 0 && quick.length === 0 && fkeyList.length === 0 && (
-        <div className="lich-panel-empty">
-          Nothing running. Add quick buttons in Settings → Hotkeys.
-        </div>
+        <div className="lich-panel-empty">Nothing running. Add quick buttons in Settings → Hotkeys.</div>
       )}
     </div>
   )

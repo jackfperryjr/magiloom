@@ -31,8 +31,8 @@ import type { ParsedLog, RawLine } from './logAnalysis'
 export type LichKind = 'xml' | 'text' | 'not-lich'
 
 export interface LichParsed {
-  kind:   LichKind
-  log:    ParsedLog
+  kind: LichKind
+  log: ParsedLog
   events: StreamEvent[]
 }
 
@@ -103,11 +103,16 @@ export function parseLichXml(fileName: string, content: string, path = ''): Lich
     if (!segment) return
     try {
       events.push(...extractor.feed(segment, at))
-    } catch { /* a malformed run costs its events, not the whole file */ }
+    } catch {
+      /* a malformed run costs its events, not the whole file */
+    }
     // Same flattening the text logs get, so prose matching (kills, deaths, coins)
     // behaves identically whichever kind of log it came from.
     for (const raw of stripToLines(segment)) {
-      const t = raw.replace(/[\r\n]+/g, ' ').replace(/  +/g, ' ').trim()
+      const t = raw
+        .replace(/[\r\n]+/g, ' ')
+        .replace(/  +/g, ' ')
+        .trim()
       if (!t || t === '>' || t === 'R>') continue
       lines.push({ at, text: t })
     }

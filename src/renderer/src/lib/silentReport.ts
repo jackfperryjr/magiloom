@@ -24,26 +24,29 @@
  */
 export class SilentReport {
   private pending = false
-  private active  = false
-  private budget  = 0
+  private active = false
+  private budget = 0
 
   /**
    * @param start  matches the first line of the reply (trimmed)
    * @param giveUp prompts to wait for a reply before standing down
    */
-  constructor(private readonly start: RegExp, private readonly giveUp = 4) {}
+  constructor(
+    private readonly start: RegExp,
+    private readonly giveUp = 4,
+  ) {}
 
   /** The command has just been sent; its reply should be hidden. */
   begin(): void {
     this.pending = true
-    this.active  = false
-    this.budget  = this.giveUp
+    this.active = false
+    this.budget = this.giveUp
   }
 
   /** Stand down — the player asked for this report themselves, so show it. */
   cancel(): void {
     this.pending = false
-    this.active  = false
+    this.active = false
   }
 
   /** One main-stream line. True when it is part of the hidden reply. */
@@ -55,7 +58,10 @@ export class SilentReport {
 
   /** A prompt arrived. True when it closed a reply that was being hidden. */
   prompt(): boolean {
-    if (this.active) { this.cancel(); return true }
+    if (this.active) {
+      this.cancel()
+      return true
+    }
     if (this.pending && --this.budget <= 0) this.pending = false
     return false
   }

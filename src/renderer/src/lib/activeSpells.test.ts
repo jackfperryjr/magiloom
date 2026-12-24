@@ -18,25 +18,27 @@ function check(name: string, cond: boolean, detail = ''): void {
 }
 // Key-order-independent: objects are compared with their keys sorted.
 const canon = (v: unknown): string =>
-  JSON.stringify(v, (_k, x) => x && typeof x === 'object' && !Array.isArray(x)
-    ? Object.fromEntries(Object.entries(x).sort(([a], [b]) => a.localeCompare(b))) : x)
+  JSON.stringify(v, (_k, x) =>
+    x && typeof x === 'object' && !Array.isArray(x) ? Object.fromEntries(Object.entries(x).sort(([a], [b]) => a.localeCompare(b))) : x,
+  )
 const eq = (name: string, got: unknown, want: unknown): void =>
   check(name, canon(got) === canon(want), `got ${canon(got)}, wanted ${canon(want)}`)
 
 const base = { roisaen: 0, percent: 0, expires: 0 }
 
 // ── Seen in real logs ────────────────────────────────────────────────────────
-eq('plural roisaen', parse('Skein of Shadows  (28 roisaen)', false),
-  { ...base, name: 'Skein of Shadows', kind: 'timed', roisaen: 28 })
-eq('singular roisan (final minute) — used to leak into main', parse('Bloodthorns  (1 roisan)', false),
-  { ...base, name: 'Bloodthorns', kind: 'timed', roisaen: 1 })
-eq('Fading — used to leak into main', parse('Bloodthorns  (Fading)', false),
-  { ...base, name: 'Bloodthorns', kind: 'fading' })
+eq('plural roisaen', parse('Skein of Shadows  (28 roisaen)', false), { ...base, name: 'Skein of Shadows', kind: 'timed', roisaen: 28 })
+eq('singular roisan (final minute) — used to leak into main', parse('Bloodthorns  (1 roisan)', false), {
+  ...base,
+  name: 'Bloodthorns',
+  kind: 'timed',
+  roisaen: 1,
+})
+eq('Fading — used to leak into main', parse('Bloodthorns  (Fading)', false), { ...base, name: 'Bloodthorns', kind: 'fading' })
 eq('apostrophe in name', parse("Redeemer's Pride  (3 roisaen)", false)?.name, "Redeemer's Pride")
 
 // ── Khri (Lich's documented shape) ───────────────────────────────────────────
-eq('khri timed', parse('Khri Sagacity  (1 roisan)', false),
-  { ...base, name: 'Khri Sagacity', kind: 'timed', roisaen: 1 })
+eq('khri timed', parse('Khri Sagacity  (1 roisan)', false), { ...base, name: 'Khri Sagacity', kind: 'timed', roisaen: 1 })
 eq('khri plural', parse('Khri Hasten  (12 roisaen)', false)?.roisaen, 12)
 
 // ── Untimed shapes: only inside a percWindow refresh ─────────────────────────

@@ -23,17 +23,13 @@
 
 // ── Attributes ──────────────────────────────────────────────────────────────────
 
-export const STATS = [
-  'Strength', 'Reflex', 'Agility', 'Charisma',
-  'Discipline', 'Wisdom', 'Intelligence', 'Stamina',
-] as const
+export const STATS = ['Strength', 'Reflex', 'Agility', 'Charisma', 'Discipline', 'Wisdom', 'Intelligence', 'Stamina'] as const
 
-export type StatName = typeof STATS[number]
+export type StatName = (typeof STATS)[number]
 
 export type StatBlock = Record<StatName, number>
 
-export const emptyStats = (): StatBlock =>
-  Object.fromEntries(STATS.map(s => [s, 0])) as StatBlock
+export const emptyStats = (): StatBlock => Object.fromEntries(STATS.map(s => [s, 0])) as StatBlock
 
 // ── Races ───────────────────────────────────────────────────────────────────────
 
@@ -44,16 +40,16 @@ export const emptyStats = (): StatBlock =>
  * can't source simply isn't offered.
  */
 export const RACIAL_MODIFIERS: Record<string, Partial<Record<StatName, number>>> = {
-  Human:       {},
-  Dwarf:       { Strength: +1, Reflex: +1, Agility: -1, Charisma: -1 },
-  Elf:         { Agility: +1, Charisma: -1, Discipline: -1, Wisdom: -1, Intelligence: +1, Stamina: +1 },
-  Elothean:    { Reflex: +1, Charisma: -1, Discipline: -1, Wisdom: -1, Intelligence: +2 },
-  Gnome:       { Strength: +3, Agility: -2, Charisma: -1, Discipline: -2, Intelligence: +2 },
-  "Gor'Tog":   { Strength: -3, Reflex: +1, Agility: +2, Charisma: +2, Wisdom: -2 },
-  Halfling:    { Strength: +2, Agility: -1, Charisma: -2, Discipline: +1, Wisdom: +1, Intelligence: -1 },
-  Kaldar:      { Strength: -1, Reflex: -1, Agility: +1, Charisma: +1 },
-  Prydaen:     { Strength: -2, Reflex: -1, Agility: +1, Discipline: +2 },
-  Rakash:      { Strength: -1, Reflex: +1, Agility: -1, Charisma: +1, Discipline: +2, Wisdom: -2 },
+  Human: {},
+  Dwarf: { Strength: +1, Reflex: +1, Agility: -1, Charisma: -1 },
+  Elf: { Agility: +1, Charisma: -1, Discipline: -1, Wisdom: -1, Intelligence: +1, Stamina: +1 },
+  Elothean: { Reflex: +1, Charisma: -1, Discipline: -1, Wisdom: -1, Intelligence: +2 },
+  Gnome: { Strength: +3, Agility: -2, Charisma: -1, Discipline: -2, Intelligence: +2 },
+  "Gor'Tog": { Strength: -3, Reflex: +1, Agility: +2, Charisma: +2, Wisdom: -2 },
+  Halfling: { Strength: +2, Agility: -1, Charisma: -2, Discipline: +1, Wisdom: +1, Intelligence: -1 },
+  Kaldar: { Strength: -1, Reflex: -1, Agility: +1, Charisma: +1 },
+  Prydaen: { Strength: -2, Reflex: -1, Agility: +1, Discipline: +2 },
+  Rakash: { Strength: -1, Reflex: +1, Agility: -1, Charisma: +1, Discipline: +2, Wisdom: -2 },
   "S'Kra Mur": { Strength: -1, Reflex: -1, Agility: +1, Charisma: +1 },
 }
 
@@ -65,9 +61,7 @@ export function modifierFor(race: string, stat: StatName): number {
 
 /** Test hook: every race's modifiers must sum to zero (see the file header). */
 export function racialSumsAreBalanced(): boolean {
-  return Object.values(RACIAL_MODIFIERS).every(
-    mods => Object.values(mods).reduce((n, v) => n + (v ?? 0), 0) === 0,
-  )
+  return Object.values(RACIAL_MODIFIERS).every(mods => Object.values(mods).reduce((n, v) => n + (v ?? 0), 0) === 0)
 }
 
 // ── Cost ────────────────────────────────────────────────────────────────────────
@@ -99,15 +93,15 @@ export function costForRange(from: number, to: number, racial: number): number {
 }
 
 export interface StatPlanRow {
-  stat:     StatName
-  from:     number
-  to:       number
-  racial:   number
-  cost:     number
+  stat: StatName
+  from: number
+  to: number
+  racial: number
+  cost: number
 }
 
 export interface StatPlan {
-  rows:  StatPlanRow[]
+  rows: StatPlanRow[]
   total: number
 }
 
@@ -116,7 +110,7 @@ export function planCost(race: string, current: StatBlock, target: StatBlock): S
   const rows: StatPlanRow[] = []
   for (const stat of STATS) {
     const from = current[stat] || 0
-    const to   = target[stat]  || 0
+    const to = target[stat] || 0
     if (to <= from) continue
     const racial = modifierFor(race, stat)
     rows.push({ stat, from, to, racial, cost: costForRange(from, to, racial) })
@@ -181,8 +175,8 @@ export const POOL_PER_TDP = 200
 
 export interface SkillIncome {
   /** Total pool points contributed by all supplied ranks. */
-  points:    number
-  tdps:      number
+  points: number
+  tdps: number
   /** Points left over toward the next TDP. */
   remainder: number
 }
@@ -196,7 +190,7 @@ export function tdpsFromSkills(ranks: number[]): SkillIncome {
   const points = ranks.reduce((n, r) => n + poolPointsForSkill(r), 0)
   return {
     points,
-    tdps:      Math.floor(points / POOL_PER_TDP),
+    tdps: Math.floor(points / POOL_PER_TDP),
     remainder: points % POOL_PER_TDP,
   }
 }

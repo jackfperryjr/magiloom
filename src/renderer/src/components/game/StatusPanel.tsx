@@ -68,24 +68,28 @@ export function StatusPanel({ status }: { status: ConnectionStatus }) {
           )
         })}
       </span>
-      {isMobile && showConds && <>
-        <div className="status-pop-backdrop" role="presentation" onClick={() => setShowConds(false)} />
-        <div className="status-pop">
-          <span className="status-pop-posture"><PostureFrame posture={posture} /> {cap(posture)}</span>
-          {stale && <span className="status-pop-stale">As of when you disconnected</span>}
-          <div className="status-pop-grid">
-            {CONDITIONS.map(c => {
-              const on = !!indicators[c.id]
-              return (
-                <div key={c.id} className={'status-pop-row' + (on ? (c.danger ? ' active-danger' : ' active-good') : '')}>
-                  <span className="status-pop-icon">{c.icon}</span>
-                  <span className="status-pop-label">{on ? c.label : `Not ${c.label}`}</span>
-                </div>
-              )
-            })}
+      {isMobile && showConds && (
+        <>
+          <div className="status-pop-backdrop" role="presentation" onClick={() => setShowConds(false)} />
+          <div className="status-pop">
+            <span className="status-pop-posture">
+              <PostureFrame posture={posture} /> {cap(posture)}
+            </span>
+            {stale && <span className="status-pop-stale">As of when you disconnected</span>}
+            <div className="status-pop-grid">
+              {CONDITIONS.map(c => {
+                const on = !!indicators[c.id]
+                return (
+                  <div key={c.id} className={'status-pop-row' + (on ? (c.danger ? ' active-danger' : ' active-good') : '')}>
+                    <span className="status-pop-icon">{c.icon}</span>
+                    <span className="status-pop-label">{on ? c.label : `Not ${c.label}`}</span>
+                  </div>
+                )
+              })}
+            </div>
           </div>
-        </div>
-      </>}
+        </>
+      )}
     </div>
   )
 }

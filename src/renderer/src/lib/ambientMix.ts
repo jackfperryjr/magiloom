@@ -15,10 +15,10 @@ import type { RoomAmbience } from './roomAmbient'
 import { SILENT, type AmbientLevels } from './ambientAudio'
 
 export interface AmbientMixInput {
-  weather:  WeatherState | null
+  weather: WeatherState | null
   ambience: RoomAmbience | null
   /** False while disconnected / on the login screen — everything goes quiet. */
-  active:   boolean
+  active: boolean
 }
 
 /**
@@ -41,7 +41,7 @@ export function ambientLevels({ weather, ambience, active }: AmbientMixInput): A
   // ── Room ambience ──────────────────────────────────────────────────────────
   // A room's own character is always at full strength: unlike weather it has no
   // intensity scale, and a forge you can barely hear is worse than no forge.
-  if (ambience === 'embers')     out.fire  = 1
+  if (ambience === 'embers') out.fire = 1
   if (ambience === 'underwater') out.water = 1
 
   // Underwater, the sky is not what you can hear. Suppressing weather here also

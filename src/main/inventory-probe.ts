@@ -22,41 +22,54 @@ import { join } from 'path'
  * its two listeners in index.ts once the question is settled.
  */
 
-const WINDOW_MS = 8000            // how long to capture after a probe command
-const MAX_BYTES = 512 * 1024      // hard cap, in case a window opens during a flood
+const WINDOW_MS = 8000 // how long to capture after a probe command
+const MAX_BYTES = 512 * 1024 // hard cap, in case a window opens during a flood
 
-export const inventoryProbeEnabled =
-  !app.isPackaged || process.env.MAGILOOM_INVENTORY_PROBE === '1'
+export const inventoryProbeEnabled = !app.isPackaged || process.env.MAGILOOM_INVENTORY_PROBE === '1'
 
-let capturing  = false
-let captured   = ''
-let sentCmd    = ''
-let sentAt     = 0
+let capturing = false
+let captured = ''
+let sentCmd = ''
+let sentAt = 0
 let timer: ReturnType<typeof setTimeout> | null = null
 
 function logFile(): string {
   const dir = join(app.getPath('userData'), 'logs')
-  try { mkdirSync(dir, { recursive: true }) } catch { /* fall through to append error */ }
+  try {
+    mkdirSync(dir, { recursive: true })
+  } catch {
+    /* fall through to append error */
+  }
   return join(dir, 'inventory-probe.log')
 }
 
 function write(text: string): void {
-  try { appendFileSync(logFile(), text, 'utf8') } catch { /* a probe must never break the session */ }
+  try {
+    appendFileSync(logFile(), text, 'utf8')
+  } catch {
+    /* a probe must never break the session */
+  }
 }
 
 function closeWindow(): void {
   if (!capturing) return
-  if (timer) { clearTimeout(timer); timer = null }
+  if (timer) {
+    clearTimeout(timer)
+    timer = null
+  }
   capturing = false
 
-  const elapsed  = Date.now() - sentAt
-  const sawTree  = captured.includes('<inventoryManager')
-  const sawItem  = captured.includes('<inventoryViewItem')
-  const verdict  = sawTree ? 'GOT <inventoryManager>'
-                 : sawItem ? 'GOT <inventoryViewItem>'
-                 : captured.trim() ? 'no inventory XML — see the raw bytes above'
-                 : 'NOTHING received'
-  const summary  = `--- ${verdict} (${captured.length} bytes in ${elapsed}ms) ---`
+  const elapsed = Date.now() - sentAt
+  const sawTree = captured.includes('<inventoryManager')
+  const sawItem = captured.includes('<inventoryViewItem')
+  const verdict = sawTree
+    ? 'GOT <inventoryManager>'
+    : sawItem
+      ? 'GOT <inventoryViewItem>'
+      : captured.trim()
+        ? 'no inventory XML — see the raw bytes above'
+        : 'NOTHING received'
+  const summary = `--- ${verdict} (${captured.length} bytes in ${elapsed}ms) ---`
 
   write(captured + '\n' + summary + '\n\n')
   console.log(`[inventory-probe] "${sentCmd}" → ${verdict}`)
@@ -69,13 +82,13 @@ export function probeSent(cmd: string): void {
   if (!inventoryProbeEnabled) return
   if (!/^\s*_inventory\b/i.test(cmd)) return
 
-  closeWindow()   // a second probe before the first window expires closes it out first
+  closeWindow() // a second probe before the first window expires closes it out first
 
   capturing = true
-  captured  = ''
-  sentCmd   = cmd.trim()
-  sentAt    = Date.now()
-  timer     = setTimeout(closeWindow, WINDOW_MS)
+  captured = ''
+  sentCmd = cmd.trim()
+  sentAt = Date.now()
+  timer = setTimeout(closeWindow, WINDOW_MS)
 
   write(`\n=== ${new Date().toISOString()}  SENT: ${sentCmd} ===\n`)
   console.log(`[inventory-probe] sent "${sentCmd}" — capturing ${WINDOW_MS}ms → ${logFile()}`)

@@ -24,7 +24,10 @@ const eq = (name: string, got: unknown, want: unknown): void =>
 function run(lines: string[]): (CardTag | null | '>')[] {
   const t = new CardTracker()
   return lines.map(l => {
-    if (l === '>') { t.end(); return '>' }
+    if (l === '>') {
+      t.end()
+      return '>'
+    }
     return t.line(l)
   })
 }
@@ -57,9 +60,12 @@ eq('ordinary prose', cardOpener('You recall the face of an old friend.'), null)
 
 // ── EXP: Circle then SKILL header is ONE card ────────────────────────────────
 {
-  const got = run(['Circle: 200', 'Showing all skills that you have skill in.',
+  const got = run([
+    'Circle: 200',
+    'Showing all skills that you have skill in.',
     '          SKILL: Rank/Percent towards next rank/Amount learning/Mindstate Fraction',
-    'EXP HELP for more information'])
+    'EXP HELP for more information',
+  ])
   eq('EXP opens', got[0], { card: 'exp', cardStart: true })
   eq('EXP SKILL header continues', got[2], { card: 'exp' })
   eq('EXP footer joins', got[3], { card: 'exp' })

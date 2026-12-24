@@ -18,8 +18,14 @@
  */
 
 import {
-  weatherFromLine, weatherFromReportLine, weatherFromCorpus, regionFromLine,
-  isWeatherHeaderLine, weatherLabel, trendLabel, CLEAR,
+  weatherFromLine,
+  weatherFromReportLine,
+  weatherFromCorpus,
+  regionFromLine,
+  isWeatherHeaderLine,
+  weatherLabel,
+  trendLabel,
+  CLEAR,
 } from './weather'
 import { WEATHER_TABLE } from './weatherTable'
 
@@ -70,8 +76,7 @@ const eq = (name: string, got: unknown, want: unknown): void =>
   eq('summer reads it as severity 7', summer?.severity, 7)
   eq('both are rain', `${spring?.kind}/${summer?.kind}`, 'rain/rain')
   // The render intensity follows severity, so the overlay is denser in summer.
-  check('the summer reading draws heavier', (summer?.level ?? 0) > (spring?.level ?? 0),
-    `${spring?.level} vs ${summer?.level}`)
+  check('the summer reading draws heavier', (summer?.level ?? 0) > (spring?.level ?? 0), `${spring?.level} vs ${summer?.level}`)
 }
 
 // ── 3. Direction and stars ───────────────────────────────────────────────────
@@ -98,8 +103,7 @@ const eq = (name: string, got: unknown, want: unknown): void =>
 
 // ── 4. Region ────────────────────────────────────────────────────────────────
 {
-  eq('desert prose latches the Muspari region',
-    regionFromLine('A low haze of swirling sand obstructs most of the night sky.'), 'muspari')
+  eq('desert prose latches the Muspari region', regionFromLine('A low haze of swirling sand obstructs most of the night sky.'), 'muspari')
   eq('temperate prose does not', regionFromLine("It's raining steadily."), null)
 
   const sand = weatherFromLine('The wind howls, completely obscuring the horizon in a veil of sand and dust.', undefined, 'muspari')
@@ -119,8 +123,7 @@ const eq = (name: string, got: unknown, want: unknown): void =>
   // Layer 3: only via the report path, so ambient cloud prose can't blank live rain.
   const keyword = weatherFromReportLine('Sheets of sleet hammer down from a bruised sky.')
   eq('an unknown precipitation wording still picks the right mode', keyword?.kind, 'snow')
-  check('the same line is not graded by the always-on matcher',
-    weatherFromLine('Sheets of sleet hammer down from a bruised sky.') === null)
+  check('the same line is not graded by the always-on matcher', weatherFromLine('Sheets of sleet hammer down from a bruised sky.') === null)
 
   // Non-weather prose is never a reading, on either path.
   for (const line of ['A goblin ambushes you!', 'You feel fully rested.', '>', '']) {

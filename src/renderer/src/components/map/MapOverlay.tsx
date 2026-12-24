@@ -18,20 +18,22 @@ const NODE_COLORS = ['', '#e0b050', '#6bc5a0', '#5fbcd4', '#7b8fe8', '#e06060', 
 /** One row of the room context menu: a menu item that Enter and Space pick too. */
 function MenuItem({ onPick, danger, children }: { onPick: () => void; danger?: boolean; children: React.ReactNode }) {
   return (
-    <div className={'map-ctx-item' + (danger ? ' map-ctx-danger' : '')} role="menuitem" tabIndex={0}
-      onClick={onPick} onKeyDown={onActivateKey(onPick)}>
+    <div
+      className={'map-ctx-item' + (danger ? ' map-ctx-danger' : '')}
+      role="menuitem"
+      tabIndex={0}
+      onClick={onPick}
+      onKeyDown={onActivateKey(onPick)}
+    >
       {children}
     </div>
   )
 }
 
-export function MapFull({ onWalkTo, onStopWalk }: {
-  onWalkTo:   (id: string) => void
-  onStopWalk: () => void
-}) {
-  const [db, setDb]   = useAtom(mapDbAtom)
+export function MapFull({ onWalkTo, onStopWalk }: { onWalkTo: (id: string) => void; onStopWalk: () => void }) {
+  const [db, setDb] = useAtom(mapDbAtom)
   const currentNodeId = useAtomValue(currentNodeIdAtom)
-  const walk          = useAtomValue(walkStateAtom)
+  const walk = useAtomValue(walkStateAtom)
   // Web uses the shared server map; desktop uses a local per-user one. A few
   // destructive affordances differ between the two (see "Clear all" below).
   const isWeb = window.dr.app.platform === 'web'
@@ -43,7 +45,7 @@ export function MapFull({ onWalkTo, onStopWalk }: {
   // one-room stubs. An area merges the zones a town's streets are split across.
   const areas = useMemo(() => listAreas(db), [db])
 
-  const [query, setQuery]   = useState('')
+  const [query, setQuery] = useState('')
   // Browsing pins the view. `focusId` is set by the area picker, the search results,
   // and by clicking a room or an edge portal — anything that means "show me somewhere
   // else". While it is set the map stays where you put it instead of following the
@@ -59,14 +61,13 @@ export function MapFull({ onWalkTo, onStopWalk }: {
   const zoneId = nodeZoneId(db, rootId ?? '') ?? null
   // Which area entry is showing — matched by membership, since any of its rooms
   // roots the same layout.
-  const areaKey = useMemo(
-    () => areas.find(a => zone.nodes[a.id])?.id ?? '',
-    [areas, zone],
-  )
+  const areaKey = useMemo(() => areas.find(a => zone.nodes[a.id])?.id ?? '', [areas, zone])
   const [ctx, setCtx] = useState<{ id: string; x: number; y: number } | null>(null)
-  useEscapeKey(() => { setCtx(null) }, !!ctx)
+  useEscapeKey(() => {
+    setCtx(null)
+  }, !!ctx)
   // Custom (non-native) replacements for prompt()/confirm()/alert():
-  const [status, setStatus]   = useState('')                                   // transient header notice
+  const [status, setStatus] = useState('') // transient header notice
   const [confirmState, setConfirmState] = useState<{ kind: 'zone' | 'all'; label: string } | null>(null)
   const [edit, setEdit] = useState<{ id: string; field: 'tag' | 'note'; value: string } | null>(null)
 
@@ -77,7 +78,12 @@ export function MapFull({ onWalkTo, onStopWalk }: {
     if (statusTimer.current) clearTimeout(statusTimer.current)
     statusTimer.current = setTimeout(() => setStatus(''), 4000)
   }
-  useEffect(() => () => { if (statusTimer.current) clearTimeout(statusTimer.current) }, [])
+  useEffect(
+    () => () => {
+      if (statusTimer.current) clearTimeout(statusTimer.current)
+    },
+    [],
+  )
 
   const results = useMemo(() => {
     const q = query.trim().toLowerCase()
@@ -87,11 +93,12 @@ export function MapFull({ onWalkTo, onStopWalk }: {
       for (const n of Object.values(z.nodes)) {
         // Region and forageables are searchable too, which is what turns the box
         // into "where can I pick jadice flowers" rather than only room-name lookup.
-        const hit = n.title.toLowerCase().includes(q)
-          || (n.note ?? '').toLowerCase().includes(q)
-          || (n.tag ?? '').toLowerCase().includes(q)
-          || (n.region ?? '').toLowerCase().includes(q)
-          || (n.forage ?? []).some(f => f.toLowerCase().includes(q))
+        const hit =
+          n.title.toLowerCase().includes(q) ||
+          (n.note ?? '').toLowerCase().includes(q) ||
+          (n.tag ?? '').toLowerCase().includes(q) ||
+          (n.region ?? '').toLowerCase().includes(q) ||
+          (n.forage ?? []).some(f => f.toLowerCase().includes(q))
         if (hit) {
           out.push({ id: n.id, title: n.title, zoneId: z.id, zoneName: n.region || z.name })
           if (out.length >= 40) return out
@@ -110,7 +117,8 @@ export function MapFull({ onWalkTo, onStopWalk }: {
     const zid = nodeZoneId(db, nodeId)
     if (!zid) return
     setDb(prev => {
-      const z = prev.zones[zid]; if (!z) return prev
+      const z = prev.zones[zid]
+      if (!z) return prev
       const z2: Zone = { ...z, nodes: { ...z.nodes, [nodeId]: { ...z.nodes[nodeId], ...patch } } }
       persist(z2)
       return { ...prev, zones: { ...prev.zones, [zid]: z2 } }
@@ -121,8 +129,10 @@ export function MapFull({ onWalkTo, onStopWalk }: {
     const zid = nodeZoneId(db, nodeId)
     if (!zid) return
     setDb(prev => {
-      const z = prev.zones[zid]; if (!z) return prev
-      const nodes = { ...z.nodes }; delete nodes[nodeId]
+      const z = prev.zones[zid]
+      if (!z) return prev
+      const nodes = { ...z.nodes }
+      delete nodes[nodeId]
       const z2: Zone = { ...z, nodes, arcs: z.arcs.filter(a => a.from !== nodeId && a.to !== nodeId) }
       persist(z2)
       return { ...prev, zones: { ...prev.zones, [zid]: z2 } }
@@ -170,7 +180,7 @@ export function MapFull({ onWalkTo, onStopWalk }: {
   }
 
   const focusResult = (r: { id: string; zoneId: string }) => {
-    setFocusId(r.id)   // re-roots the component view around the searched room
+    setFocusId(r.id) // re-roots the component view around the searched room
     setQuery('')
   }
 
@@ -178,17 +188,15 @@ export function MapFull({ onWalkTo, onStopWalk }: {
     <div className="map-overlay">
       <div className="map-overlay-head">
         <span className="map-overlay-title">World Map</span>
-        <select className="map-zone-select" value={areaKey}
-                onChange={e => setFocusId(e.target.value || null)}>
+        <select className="map-zone-select" value={areaKey} onChange={e => setFocusId(e.target.value || null)}>
           {areas.length === 0 && <option value="">No maps yet</option>}
           {areas.map(a => (
-            <option key={a.id} value={a.id}>{a.name} ({a.rooms})</option>
+            <option key={a.id} value={a.id}>
+              {a.name} ({a.rooms})
+            </option>
           ))}
         </select>
-        <input
-          className="map-search" placeholder="Search rooms…"
-          value={query} onChange={e => setQuery(e.target.value)}
-        />
+        <input className="map-search" placeholder="Search rooms…" value={query} onChange={e => setQuery(e.target.value)} />
         <div className="map-overlay-spacer" />
         {/* Only offered while the view is pinned somewhere else — when it is already
             following, the button would do nothing and its absence says so. */}
@@ -196,7 +204,10 @@ export function MapFull({ onWalkTo, onStopWalk }: {
           <button
             className="map-tb-btn map-text-btn map-follow-btn"
             data-tooltip="Jump back to your character and follow as you move"
-            onClick={() => { setFocusId(null); setQuery('') }}
+            onClick={() => {
+              setFocusId(null)
+              setQuery('')
+            }}
           >
             ◎ Follow
           </button>
@@ -213,10 +224,28 @@ export function MapFull({ onWalkTo, onStopWalk }: {
             would only ever raise an error. Desktop's map is the user's own local DB,
             where clearing is legitimate. */}
         {!isWeb && (
-          <button className="map-tb-btn map-text-btn" onClick={() => zoneId && setConfirmState({ kind: 'zone', label: `Clear the rooms you recorded in "${db.zones[zoneId]?.name ?? 'this zone'}"? Rooms from the shipped map are kept.` })} disabled={!zoneId}>Clear zone</button>
+          <button
+            className="map-tb-btn map-text-btn"
+            onClick={() =>
+              zoneId &&
+              setConfirmState({
+                kind: 'zone',
+                label: `Clear the rooms you recorded in "${db.zones[zoneId]?.name ?? 'this zone'}"? Rooms from the shipped map are kept.`,
+              })
+            }
+            disabled={!zoneId}
+          >
+            Clear zone
+          </button>
         )}
         {!isWeb && (
-          <button className="map-tb-btn map-text-btn" onClick={() => setConfirmState({ kind: 'all', label: 'Delete the ENTIRE recorded world map? This cannot be undone.' })} disabled={areas.length === 0}>Clear all</button>
+          <button
+            className="map-tb-btn map-text-btn"
+            onClick={() => setConfirmState({ kind: 'all', label: 'Delete the ENTIRE recorded world map? This cannot be undone.' })}
+            disabled={areas.length === 0}
+          >
+            Clear all
+          </button>
         )}
       </div>
 
@@ -227,7 +256,9 @@ export function MapFull({ onWalkTo, onStopWalk }: {
           <button className="map-tb-btn map-text-btn map-confirm-yes" onClick={runConfirm}>
             {confirmState.kind === 'zone' ? 'Clear' : 'Delete'}
           </button>
-          <button className="map-tb-btn map-text-btn" onClick={() => setConfirmState(null)}>Cancel</button>
+          <button className="map-tb-btn map-text-btn" onClick={() => setConfirmState(null)}>
+            Cancel
+          </button>
         </div>
       )}
 
@@ -239,8 +270,16 @@ export function MapFull({ onWalkTo, onStopWalk }: {
                 <span className="map-search-room">{r.title || '(unnamed)'}</span>
                 <span className="map-search-zone">{r.zoneName}</span>
               </button>
-              <button className="map-search-walk" data-tooltip="Walk here"
-                      onClick={() => { onWalkTo(r.id); setQuery('') }}>▸ walk</button>
+              <button
+                className="map-search-walk"
+                data-tooltip="Walk here"
+                onClick={() => {
+                  onWalkTo(r.id)
+                  setQuery('')
+                }}
+              >
+                ▸ walk
+              </button>
             </div>
           ))}
         </div>
@@ -253,100 +292,158 @@ export function MapFull({ onWalkTo, onStopWalk }: {
         <div className="map-overlay-body map-nopos">
           <div className="map-nopos-title">Locating you…</div>
           <div className="map-nopos-hint">
-            The map is watching for a room it recognises and will pick you up on its own.
-            If it stays lost, this room isn't on the map yet — walk to a known one, or turn
-            on auto-record to add it. You can still pick an area above to browse.
+            The map is watching for a room it recognises and will pick you up on its own. If it stays lost, this room isn't on the map yet —
+            walk to a known one, or turn on auto-record to add it. You can still pick an area above to browse.
           </div>
         </div>
       )}
 
       {rootId && (
-      <div className="map-overlay-body" role="presentation" onClick={() => setCtx(null)}>
-        <MapView
-          db={db}
-          zone={zone}
-          exits={area.exits}
-      labels={area.labels}
-          onExitClick={id => setFocusId(id)}   // step through to the next area
-          currentNodeId={currentNodeId}
-          selectedId={focusId ?? (walk.active ? walk.targetId : null)}
-          focusId={focusId}
-          onNodeClick={id => { setFocusId(id); setCtx(null) }}
-          onNodeContext={(id, e) => setCtx({ id, x: e.clientX, y: e.clientY })}
-          onNodeDrag={(id, x, y) => patchNode(id, { pin: { x: Math.round(x), y: Math.round(y) } })}
-          walkActive={walk.active}
-          onStopWalk={onStopWalk}
-          className="map-view-large"
-        />
-      </div>
+        <div className="map-overlay-body" role="presentation" onClick={() => setCtx(null)}>
+          <MapView
+            db={db}
+            zone={zone}
+            exits={area.exits}
+            labels={area.labels}
+            onExitClick={id => setFocusId(id)} // step through to the next area
+            currentNodeId={currentNodeId}
+            selectedId={focusId ?? (walk.active ? walk.targetId : null)}
+            focusId={focusId}
+            onNodeClick={id => {
+              setFocusId(id)
+              setCtx(null)
+            }}
+            onNodeContext={(id, e) => setCtx({ id, x: e.clientX, y: e.clientY })}
+            onNodeDrag={(id, x, y) => patchNode(id, { pin: { x: Math.round(x), y: Math.round(y) } })}
+            walkActive={walk.active}
+            onStopWalk={onStopWalk}
+            className="map-view-large"
+          />
+        </div>
       )}
 
-      {ctx && (() => {
-        const node = zone?.nodes[ctx.id]
-        const editing = edit && edit.id === ctx.id
-        const commitEdit = () => {
-          if (!edit) return
-          const v = edit.value.trim() || undefined
-          patchNode(edit.id, edit.field === 'tag' ? { tag: v } : { note: v })
-          setEdit(null); setCtx(null)
-        }
-        return (
-          <div className="map-ctx-menu" role="menu" style={{ left: ctx.x, top: ctx.y }}>
-            <div className="map-ctx-title">{node?.title || 'Room'}</div>
-            {editing ? (() => {
-              const hasValue = edit!.field === 'tag' ? !!node?.tag : !!node?.note
-              const removeField = () => {
-                patchNode(edit!.id, edit!.field === 'tag' ? { tag: undefined } : { note: undefined })
-                setEdit(null); setCtx(null)
-              }
-              return (
-                <div className="map-ctx-edit">
-                  <input
-                    autoFocus className="map-ctx-input"
-                    placeholder={edit!.field === 'tag' ? 'Label — shown in the legend (first 3 chars on the node)' : 'Note'}
-                    value={edit!.value}
-                    onChange={e => setEdit({ ...edit!, value: e.target.value })}
-                    onKeyDown={e => { if (e.key === 'Enter') commitEdit(); if (e.key === 'Escape') { e.preventDefault(); setEdit(null) } }}
-                  />
-                  <div className="map-ctx-edit-actions">
-                    <button className="map-tb-btn map-text-btn" onClick={commitEdit}>Save</button>
-                    {hasValue && <button className="map-tb-btn map-text-btn map-ctx-danger" onClick={removeField}>Remove</button>}
-                    <button className="map-tb-btn map-text-btn" onClick={() => setEdit(null)}>Cancel</button>
-                  </div>
-                </div>
-              )
-            })() : (
-              <>
-                <MenuItem onPick={() => { onWalkTo(ctx.id); setCtx(null) }}>Walk here</MenuItem>
-                <MenuItem onPick={() => setEdit({ id: ctx.id, field: 'tag', value: node?.tag ?? '' })}>{node?.tag ? 'Edit label…' : 'Set label…'}</MenuItem>
-                <MenuItem onPick={() => setEdit({ id: ctx.id, field: 'note', value: node?.note ?? '' })}>{node?.note ? 'Edit note…' : 'Add note…'}</MenuItem>
-                {/* Dragging a room stores a manual `pin`; this is the way back. Only
+      {ctx &&
+        (() => {
+          const node = zone?.nodes[ctx.id]
+          const editing = edit && edit.id === ctx.id
+          const commitEdit = () => {
+            if (!edit) return
+            const v = edit.value.trim() || undefined
+            patchNode(edit.id, edit.field === 'tag' ? { tag: v } : { note: v })
+            setEdit(null)
+            setCtx(null)
+          }
+          return (
+            <div className="map-ctx-menu" role="menu" style={{ left: ctx.x, top: ctx.y }}>
+              <div className="map-ctx-title">{node?.title || 'Room'}</div>
+              {editing ? (
+                (() => {
+                  const hasValue = edit!.field === 'tag' ? !!node?.tag : !!node?.note
+                  const removeField = () => {
+                    patchNode(edit!.id, edit!.field === 'tag' ? { tag: undefined } : { note: undefined })
+                    setEdit(null)
+                    setCtx(null)
+                  }
+                  return (
+                    <div className="map-ctx-edit">
+                      <input
+                        autoFocus
+                        className="map-ctx-input"
+                        placeholder={edit!.field === 'tag' ? 'Label — shown in the legend (first 3 chars on the node)' : 'Note'}
+                        value={edit!.value}
+                        onChange={e => setEdit({ ...edit!, value: e.target.value })}
+                        onKeyDown={e => {
+                          if (e.key === 'Enter') commitEdit()
+                          if (e.key === 'Escape') {
+                            e.preventDefault()
+                            setEdit(null)
+                          }
+                        }}
+                      />
+                      <div className="map-ctx-edit-actions">
+                        <button className="map-tb-btn map-text-btn" onClick={commitEdit}>
+                          Save
+                        </button>
+                        {hasValue && (
+                          <button className="map-tb-btn map-text-btn map-ctx-danger" onClick={removeField}>
+                            Remove
+                          </button>
+                        )}
+                        <button className="map-tb-btn map-text-btn" onClick={() => setEdit(null)}>
+                          Cancel
+                        </button>
+                      </div>
+                    </div>
+                  )
+                })()
+              ) : (
+                <>
+                  <MenuItem
+                    onPick={() => {
+                      onWalkTo(ctx.id)
+                      setCtx(null)
+                    }}
+                  >
+                    Walk here
+                  </MenuItem>
+                  <MenuItem onPick={() => setEdit({ id: ctx.id, field: 'tag', value: node?.tag ?? '' })}>
+                    {node?.tag ? 'Edit label…' : 'Set label…'}
+                  </MenuItem>
+                  <MenuItem onPick={() => setEdit({ id: ctx.id, field: 'note', value: node?.note ?? '' })}>
+                    {node?.note ? 'Edit note…' : 'Add note…'}
+                  </MenuItem>
+                  {/* Dragging a room stores a manual `pin`; this is the way back. Only
                     offered on a room that actually carries one, so the menu doesn't
                     advertise an action that would do nothing. Dropping the pin is all
                     that's needed — the layout is recomputed from the grid on every
                     render, so the room snaps back as soon as the override is gone. */}
-                {node?.pin && (
-                  <MenuItem onPick={() => { patchNode(ctx.id, { pin: undefined }); setCtx(null) }}>
-                    Reset position
+                  {node?.pin && (
+                    <MenuItem
+                      onPick={() => {
+                        patchNode(ctx.id, { pin: undefined })
+                        setCtx(null)
+                      }}
+                    >
+                      Reset position
+                    </MenuItem>
+                  )}
+                  <div className="map-ctx-colors">
+                    {NODE_COLORS.map(c => (
+                      <button
+                        key={c || 'none'}
+                        className="map-ctx-swatch"
+                        aria-label={`Colour: ${c || 'default (plain)'}`}
+                        data-tooltip={c || 'default (plain)'}
+                        style={{ background: c || 'var(--panel-border, #444)' }}
+                        onClick={() => patchNode(ctx.id, { color: c || 'none' })}
+                      />
+                    ))}
+                    <input
+                      type="color"
+                      className="map-ctx-colorpick"
+                      data-tooltip="Custom colour"
+                      value={node?.color && node.color !== 'none' ? node.color : '#9a95ff'}
+                      onChange={e => patchNode(ctx.id, { color: e.target.value })}
+                    />
+                  </div>
+                  <div className="map-ctx-hint">
+                    Give a room a colour + a label to add your own category to the legend. The first swatch resets to plain (no colour, even
+                    if auto-classified).
+                  </div>
+                  <MenuItem
+                    danger
+                    onPick={() => {
+                      deleteNode(ctx.id)
+                      setCtx(null)
+                    }}
+                  >
+                    Delete room
                   </MenuItem>
-                )}
-                <div className="map-ctx-colors">
-                  {NODE_COLORS.map(c => (
-                    <button key={c || 'none'} className="map-ctx-swatch" aria-label={`Colour: ${c || 'default (plain)'}`} data-tooltip={c || 'default (plain)'}
-                            style={{ background: c || 'var(--panel-border, #444)' }}
-                            onClick={() => patchNode(ctx.id, { color: c || 'none' })} />
-                  ))}
-                  <input type="color" className="map-ctx-colorpick" data-tooltip="Custom colour"
-                         value={node?.color && node.color !== 'none' ? node.color : '#9a95ff'}
-                         onChange={e => patchNode(ctx.id, { color: e.target.value })} />
-                </div>
-                <div className="map-ctx-hint">Give a room a colour + a label to add your own category to the legend. The first swatch resets to plain (no colour, even if auto-classified).</div>
-                <MenuItem danger onPick={() => { deleteNode(ctx.id); setCtx(null) }}>Delete room</MenuItem>
-              </>
-            )}
-          </div>
-        )
-      })()}
+                </>
+              )}
+            </div>
+          )
+        })()}
     </div>
   )
 }

@@ -24,11 +24,11 @@ export interface LoginProgress {
 }
 
 const STAGES: Record<LoginStage, { label: string; value: number }> = {
-  starting:   { label: 'Starting up…',              value: 0.08 },
-  lich:       { label: 'Launching Lich…',           value: 0.28 },
-  connecting: { label: 'Reaching DragonRealms…',    value: 0.55 },
-  handshake:  { label: 'Signing in to the game…',   value: 0.82 },
-  entering:   { label: 'Entering Elanthia…',        value: 1 },
+  starting: { label: 'Starting up…', value: 0.08 },
+  lich: { label: 'Launching Lich…', value: 0.28 },
+  connecting: { label: 'Reaching DragonRealms…', value: 0.55 },
+  handshake: { label: 'Signing in to the game…', value: 0.82 },
+  entering: { label: 'Entering Elanthia…', value: 1 },
 }
 
 const ORDER: LoginStage[] = ['starting', 'lich', 'connecting', 'handshake', 'entering']

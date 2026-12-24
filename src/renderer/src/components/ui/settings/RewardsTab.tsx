@@ -21,9 +21,21 @@ const TIMES = Array.from({ length: 48 }, (_, i) => `${String(Math.floor(i / 2)).
 /** Epoch ms of HH:MM today in `tz` — so the picker can say what that is locally. */
 function instantIn(hhmm: string, tz: string, now = Date.now()): number {
   const [hh, mm] = hhmm.split(':').map(Number) as [number, number]
-  const parts = (t: number): Record<string, number> => Object.fromEntries(
-    new Intl.DateTimeFormat('en-US', { timeZone: tz, hourCycle: 'h23', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric' })
-      .formatToParts(t).filter(p => p.type !== 'literal').map(p => [p.type, Number(p.value)]))
+  const parts = (t: number): Record<string, number> =>
+    Object.fromEntries(
+      new Intl.DateTimeFormat('en-US', {
+        timeZone: tz,
+        hourCycle: 'h23',
+        year: 'numeric',
+        month: 'numeric',
+        day: 'numeric',
+        hour: 'numeric',
+        minute: 'numeric',
+      })
+        .formatToParts(t)
+        .filter(p => p.type !== 'literal')
+        .map(p => [p.type, Number(p.value)]),
+    )
   const d = parts(now)
   let guess = Date.UTC(d.year!, d.month! - 1, d.day!, hh, mm)
   // Two passes settle the zone's offset (and its DST change, if today has one).
@@ -48,13 +60,16 @@ function ago(ms: number): string {
 
 export function RewardsTab() {
   const api = window.dr.rewards
-  const [view, setView]   = useState<RewardsView | null>(null)
+  const [view, setView] = useState<RewardsView | null>(null)
   const [error, setError] = useState('')
-  const [busy, setBusy]   = useState(false)
+  const [busy, setBusy] = useState(false)
 
   const load = useCallback(() => {
     if (!api) return
-    api.get().then(setView).catch(e => setError(String(e).replace(/^Error:\s*/, '')))
+    api
+      .get()
+      .then(setView)
+      .catch(e => setError(String(e).replace(/^Error:\s*/, '')))
   }, [api])
   useEffect(load, [load])
 
@@ -67,16 +82,32 @@ export function RewardsTab() {
   }, [active, load])
 
   if (!api) return null
-  if (!view) return <div className="settings-section"><div className="settings-section-label">Daily rewards</div>{error && <div className="lf-error">{error}</div>}</div>
+  if (!view)
+    return (
+      <div className="settings-section">
+        <div className="settings-section-label">Daily rewards</div>
+        {error && <div className="lf-error">{error}</div>}
+      </div>
+    )
 
   const set = async (patch: Partial<RewardsConfig>) => {
     setError('')
-    try { setView(await api.set(patch)) } catch (e) { setError(String(e).replace(/^Error:\s*/, '')) }
+    try {
+      setView(await api.set(patch))
+    } catch (e) {
+      setError(String(e).replace(/^Error:\s*/, ''))
+    }
   }
   const runNow = async () => {
-    setError(''); setBusy(true)
-    try { setView(await api.run()) } catch (e) { setError(String(e).replace(/^Error:\s*/, '')) }
-    finally { setBusy(false) }
+    setError('')
+    setBusy(true)
+    try {
+      setView(await api.run())
+    } catch (e) {
+      setError(String(e).replace(/^Error:\s*/, ''))
+    } finally {
+      setBusy(false)
+    }
   }
 
   if (!view.available) {
@@ -96,7 +127,8 @@ export function RewardsTab() {
   const sameZone = clock(localAt) === clock(localAt, tz)
   const toggleAccount = (name: string, on: boolean) => {
     const next = new Set(ticked)
-    if (on) next.add(name.toLowerCase()); else next.delete(name.toLowerCase())
+    if (on) next.add(name.toLowerCase())
+    else next.delete(name.toLowerCase())
     void set({ accounts: [...next] })
   }
 
@@ -106,59 +138,89 @@ export function RewardsTab() {
         <div className="settings-section-label">Daily rewards</div>
         <SettingRow
           label="Claim daily rewards"
-          hint={<>Every day, Lantern’s server claims each ticked account’s subscription reward and logs each of
-            its characters in for the daily login reward. A character you’re playing through Lantern at the time
-            is left alone. Runs whether or not Lantern is open.</>}
+          hint={
+            <>
+              Every day, Lantern’s server claims each ticked account’s subscription reward and logs each of its characters in for the daily
+              login reward. A character you’re playing through Lantern at the time is left alone. Runs whether or not Lantern is open.
+            </>
+          }
         >
           <Toggle
             checked={cfg.enabled}
             label="Claim daily rewards"
-            onChange={on => void set(on && !cfg.accounts.length
-              // First switch-on: start with every account that can run.
-              ? { enabled: true, accounts: saved.map(a => a.toLowerCase()) }
-              : { enabled: on })}
+            onChange={on =>
+              void set(
+                on && !cfg.accounts.length
+                  ? // First switch-on: start with every account that can run.
+                    { enabled: true, accounts: saved.map(a => a.toLowerCase()) }
+                  : { enabled: on },
+              )
+            }
           />
         </SettingRow>
         <SettingRow
           label="Time"
-          hint={<>Central time{sameZone ? '' : <> — {clock(localAt)} where you are</>}. Server updates install at
-            2:00 AM Central, so a time just after that may start a few minutes late.</>}
+          hint={
+            <>
+              Central time{sameZone ? '' : <> — {clock(localAt)} where you are</>}. Server updates install at 2:00 AM Central, so a time
+              just after that may start a few minutes late.
+            </>
+          }
           disabled={!cfg.enabled}
         >
-          <select className="settings-input" value={cfg.at} disabled={!cfg.enabled}
-            onChange={e => void set({ at: e.target.value })}>
-            {TIMES.map(t => <option key={t} value={t}>{clock(instantIn(t, tz), tz)}</option>)}
+          <select className="settings-input" value={cfg.at} disabled={!cfg.enabled} onChange={e => void set({ at: e.target.value })}>
+            {TIMES.map(t => (
+              <option key={t} value={t}>
+                {clock(instantIn(t, tz), tz)}
+              </option>
+            ))}
           </select>
         </SettingRow>
         <SettingRow label="Game" disabled={!cfg.enabled}>
-          <select className="settings-input" value={cfg.game} disabled={!cfg.enabled}
-            onChange={e => void set({ game: e.target.value })}>
-            {view.games.map(g => <option key={g} value={g}>{GAME_LABEL[g] ?? g}</option>)}
+          <select className="settings-input" value={cfg.game} disabled={!cfg.enabled} onChange={e => void set({ game: e.target.value })}>
+            {view.games.map(g => (
+              <option key={g} value={g}>
+                {GAME_LABEL[g] ?? g}
+              </option>
+            ))}
           </select>
         </SettingRow>
         <SettingRow
           label="Take stock of inventory"
-          hint={<>While each character is logged in, also run <code>look in my portal</code>, <code>inventory
-            list</code> and <code>vault standard</code>, so the account inventory is never more than a day old.
-            Adds about 10 seconds a character. Vault reports are free for Premium accounts and cost an urchin
-            runner otherwise.</>}
+          hint={
+            <>
+              While each character is logged in, also run <code>look in my portal</code>, <code>inventory list</code> and{' '}
+              <code>vault standard</code>, so the account inventory is never more than a day old. Adds about 10 seconds a character. Vault
+              reports are free for Premium accounts and cost an urchin runner otherwise.
+            </>
+          }
           disabled={!cfg.enabled}
         >
-          <Toggle checked={cfg.inventory} disabled={!cfg.enabled} label="Take stock of inventory"
-            onChange={on => void set({ inventory: on })} />
+          <Toggle
+            checked={cfg.inventory}
+            disabled={!cfg.enabled}
+            label="Take stock of inventory"
+            onChange={on => void set({ inventory: on })}
+          />
         </SettingRow>
       </div>
 
       <div className="settings-section">
         <div className="settings-section-label">Accounts</div>
         {saved.length === 0 && (
-          <div className="rw-note">No accounts can run yet. Sign in to an account once in Lantern and it appears
-            here: the server logs in with the password saved when you signed in.</div>
+          <div className="rw-note">
+            No accounts can run yet. Sign in to an account once in Lantern and it appears here: the server logs in with the password saved
+            when you signed in.
+          </div>
         )}
         {saved.map(name => (
           <SettingRow key={name} label={name} disabled={!cfg.enabled}>
-            <Toggle checked={ticked.has(name.toLowerCase())} disabled={!cfg.enabled} label={`Include ${name}`}
-              onChange={on => toggleAccount(name, on)} />
+            <Toggle
+              checked={ticked.has(name.toLowerCase())}
+              disabled={!cfg.enabled}
+              label={`Include ${name}`}
+              onChange={on => toggleAccount(name, on)}
+            />
           </SettingRow>
         ))}
       </div>
@@ -168,14 +230,32 @@ export function RewardsTab() {
         <div className="rw-status">
           <div className="rw-status-row">
             <span>
-              {st.running ? <>Running{st.progress ? <> · {st.progress}</> : '…'}</>
-                : st.queued ? 'Waiting for another run to finish…'
-                : st.lastFinishedAt ? <>Finished {ago(st.lastFinishedAt)}{st.lastResult && st.lastResult !== 'ok'
-                    ? <> · <span className="rw-bad">{st.lastResult === 'partial' ? 'some problems' : 'failed'}</span></> : null}</>
-                : 'Hasn’t run yet.'}
-              {cfg.enabled && st.nextRun && !st.running && !st.queued && <> · next {new Date(st.nextRun).toLocaleString([], { weekday: 'short', hour: 'numeric', minute: '2-digit' })}</>}
+              {st.running ? (
+                <>Running{st.progress ? <> · {st.progress}</> : '…'}</>
+              ) : st.queued ? (
+                'Waiting for another run to finish…'
+              ) : st.lastFinishedAt ? (
+                <>
+                  Finished {ago(st.lastFinishedAt)}
+                  {st.lastResult && st.lastResult !== 'ok' ? (
+                    <>
+                      {' '}
+                      · <span className="rw-bad">{st.lastResult === 'partial' ? 'some problems' : 'failed'}</span>
+                    </>
+                  ) : null}
+                </>
+              ) : (
+                'Hasn’t run yet.'
+              )}
+              {cfg.enabled && st.nextRun && !st.running && !st.queued && (
+                <> · next {new Date(st.nextRun).toLocaleString([], { weekday: 'short', hour: 'numeric', minute: '2-digit' })}</>
+              )}
             </span>
-            <button className="login-btn-secondary" disabled={busy || st.running || st.queued || !cfg.accounts.length} onClick={() => void runNow()}>
+            <button
+              className="login-btn-secondary"
+              disabled={busy || st.running || st.queued || !cfg.accounts.length}
+              onClick={() => void runNow()}
+            >
               {st.running ? 'Running…' : 'Run now'}
             </button>
           </div>
@@ -185,7 +265,14 @@ export function RewardsTab() {
               <div className="rw-account-head">
                 <b>{a.account}</b>
                 <span className={a.store.ok ? 'rw-dim' : 'rw-bad'}>
-                  {a.store.ok ? <>{a.store.message}{a.store.balance ? <> · {a.store.balance}</> : null}</> : a.store.message}
+                  {a.store.ok ? (
+                    <>
+                      {a.store.message}
+                      {a.store.balance ? <> · {a.store.balance}</> : null}
+                    </>
+                  ) : (
+                    a.store.message
+                  )}
                 </span>
               </div>
               {a.error && <div className="rw-bad rw-err">{a.error}</div>}
@@ -199,9 +286,13 @@ export function RewardsTab() {
                         {c.notes?.length ? <span className="rw-dim"> · {c.notes.join(' · ')}</span> : null}
                       </td>
                       <td className="rw-count">
-                        {c.status === 'ok' && (c.inv != null || c.vault != null)
-                          ? <>{c.inv != null ? `${c.inv} carried` : ''}{c.inv != null && c.vault != null ? ' · ' : ''}{c.vault != null ? `${c.vault} in vault` : ''}</>
-                          : null}
+                        {c.status === 'ok' && (c.inv != null || c.vault != null) ? (
+                          <>
+                            {c.inv != null ? `${c.inv} carried` : ''}
+                            {c.inv != null && c.vault != null ? ' · ' : ''}
+                            {c.vault != null ? `${c.vault} in vault` : ''}
+                          </>
+                        ) : null}
                       </td>
                     </tr>
                   ))}

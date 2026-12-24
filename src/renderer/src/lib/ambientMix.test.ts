@@ -58,8 +58,10 @@ const CLEAR = weather('clear', 0)
 
   const dust = ambientLevels({ weather: weather('dust', 9), ambience: null, active: true })
   eq('a full sandstorm is the loudest wind', dust.wind, 1)
-  check('sand is windier than snow at equal severity',
-    ambientLevels({ weather: weather('dust', 6), ambience: null, active: true }).wind > snow.wind)
+  check(
+    'sand is windier than snow at equal severity',
+    ambientLevels({ weather: weather('dust', 6), ambience: null, active: true }).wind > snow.wind,
+  )
 }
 
 // ── Clear skies are silent ─────────────────────────────────────────────────────
@@ -99,8 +101,7 @@ const CLEAR = weather('clear', 0)
       for (const amb of [null, 'embers', 'underwater'] as const) {
         const l = ambientLevels({ weather: weather(kind, sev), ambience: amb, active: true })
         for (const id of AMBIENT_SOUND_IDS) {
-          check(`${kind}/${sev}/${amb}/${id} in range`,
-            Number.isFinite(l[id]) && l[id] >= 0 && l[id] <= 1, `got ${l[id]}`)
+          check(`${kind}/${sev}/${amb}/${id} in range`, Number.isFinite(l[id]) && l[id] >= 0 && l[id] <= 1, `got ${l[id]}`)
         }
       }
     }

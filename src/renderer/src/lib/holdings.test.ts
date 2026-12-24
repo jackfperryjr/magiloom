@@ -20,7 +20,13 @@ import { tmpdir } from 'os'
 import { join } from 'path'
 import { parseLine, resetParser, type GameEvent } from './sge-parser'
 import {
-  HoldingsReader, holdingsView, searchSnapshot, ageLabel, holdingsText, holdingsFileName, stamp,
+  HoldingsReader,
+  holdingsView,
+  searchSnapshot,
+  ageLabel,
+  holdingsText,
+  holdingsFileName,
+  stamp,
   type HoldingsCapture,
 } from './holdings'
 import { HoldingsStore } from '../../../main/holdings-store'
@@ -32,8 +38,7 @@ function check(name: string, cond: boolean, detail = ''): void {
   else failures.push(name + (detail ? ` — ${detail}` : ''))
 }
 const eq = (name: string, got: unknown, want: unknown): void =>
-  check(name, JSON.stringify(got) === JSON.stringify(want),
-    `got ${JSON.stringify(got)}, wanted ${JSON.stringify(want)}`)
+  check(name, JSON.stringify(got) === JSON.stringify(want), `got ${JSON.stringify(got)}, wanted ${JSON.stringify(want)}`)
 
 type TextEvent = Extract<GameEvent, { type: 'text' }>
 /** Run raw stream lines through the parser into a reader, as the store does. */
@@ -116,8 +121,7 @@ const VAULT = [
   r.command('VAULT FAM')
   eq('vault family: abbreviated, any case', read(r, VAULT)?.kind, 'family')
 
-  eq('vault family: from a script’s echo in the stream',
-    read(r, ['[afk2]>vault family', ...VAULT])?.kind, 'family')
+  eq('vault family: from a script’s echo in the stream', read(r, ['[afk2]>vault family', ...VAULT])?.kind, 'family')
 
   // A family request that came to nothing must not label a later standard report.
   r.command('vault family')
@@ -135,15 +139,19 @@ const VAULT = [
   resetParser()
   const r = new HoldingsReader()
   // Plain INVENTORY: the same rows, without INVENTORY LIST's opening line.
-  eq('plain INVENTORY is not a report', read(r, [
-    'You are wearing:',
-    "  <d cmd='remove #1'>a rugged brown backpack</d>",
-    '<prompt time="3">&gt;</prompt>',
-  ]), null)
-  eq('LOOK IN a bag is not a report', read(r, [
-    "In the backpack you see <d cmd='get #2 in #1'>a vial</d> and <d cmd='get #3 in #1'>a jacket</d>.",
-    '<prompt time="4">&gt;</prompt>',
-  ]), null)
+  eq(
+    'plain INVENTORY is not a report',
+    read(r, ['You are wearing:', "  <d cmd='remove #1'>a rugged brown backpack</d>", '<prompt time="3">&gt;</prompt>']),
+    null,
+  )
+  eq(
+    'LOOK IN a bag is not a report',
+    read(r, [
+      "In the backpack you see <d cmd='get #2 in #1'>a vial</d> and <d cmd='get #3 in #1'>a jacket</d>.",
+      '<prompt time="4">&gt;</prompt>',
+    ]),
+    null,
+  )
 
   // An empty vault is still a report: it says the vault is empty.
   const emptyVault = read(r, ['<output class="mono"/>', 'Vault Inventory:', '<output class=""/>', '<prompt time="5">&gt;</prompt>'])
@@ -167,8 +175,11 @@ const VAULT = [
     const acct = other.accounts['jackp']
     eq('accounts are keyed without regard to case', Object.keys(other.accounts), ['jackp'])
     eq('both characters are there', Object.keys(acct.characters).sort(), ['penello', 'refia'])
-    eq('a second report adds to a character rather than replacing it',
-      [acct.characters['refia'].inv?.items[0].name, acct.characters['refia'].vault?.items[0].name], ['a cloak', 'a ring'])
+    eq(
+      'a second report adds to a character rather than replacing it',
+      [acct.characters['refia'].inv?.items[0].name, acct.characters['refia'].vault?.items[0].name],
+      ['a cloak', 'a ring'],
+    )
     eq('the family vault belongs to the account', acct.family?.items[0].name, 'a chest')
     eq('and records who looked', acct.family?.by, 'Refia')
     check('a snapshot is stamped with a time', (acct.characters['refia'].inv?.at ?? 0) > 0)
@@ -176,24 +187,39 @@ const VAULT = [
     // Re-running a report replaces that report and only that one.
     store.put({ account: 'JACKP', character: 'Refia', kind: 'inv', items: [{ name: 'a hat', depth: 0 }] })
     const again = store.get().accounts['jackp'].characters['refia']
-    eq('a re-run replaces the old list', again.inv?.items.map(i => i.name), ['a hat'])
+    eq(
+      'a re-run replaces the old list',
+      again.inv?.items.map(i => i.name),
+      ['a hat'],
+    )
     eq('and leaves the other report alone', again.vault?.items[0].name, 'a ring')
 
     // A character seen before its account was known moves to it once it is.
     store.put({ account: '', character: 'Charleah', kind: 'inv', items: [{ name: 'a lute', depth: 0 }] })
     check('an unknown account files under ""', !!store.get().accounts['']?.characters['charleah'])
     store.put({ account: 'OTHER', character: 'Charleah', kind: 'inv', items: [{ name: 'a lute', depth: 0 }] })
-    check('and the orphan is dropped once the account is known',
-      !store.get().accounts[''] && !!store.get().accounts['other'].characters['charleah'])
+    check(
+      'and the orphan is dropped once the account is known',
+      !store.get().accounts[''] && !!store.get().accounts['other'].characters['charleah'],
+    )
 
     // What arrives is not trusted.
-    store.put({ account: 'JACKP', character: 'Refia', kind: 'inv', items: [
-      { name: '  a wand  ', depth: 2.4 }, { name: '', depth: 0 }, { name: 'x', depth: -3 }, null, 'junk',
-    ] as never })
-    eq('items are cleaned on the way in', store.get().accounts['jackp'].characters['refia'].inv?.items,
-      [{ name: 'a wand', depth: 2 }, { name: 'x', depth: 0 }])
+    store.put({
+      account: 'JACKP',
+      character: 'Refia',
+      kind: 'inv',
+      items: [{ name: '  a wand  ', depth: 2.4 }, { name: '', depth: 0 }, { name: 'x', depth: -3 }, null, 'junk'] as never,
+    })
+    eq('items are cleaned on the way in', store.get().accounts['jackp'].characters['refia'].inv?.items, [
+      { name: 'a wand', depth: 2 },
+      { name: 'x', depth: 0 },
+    ])
     let threw = false
-    try { store.put({ account: 'JACKP', character: '  ', kind: 'inv', items: [] }) } catch { threw = true }
+    try {
+      store.put({ account: 'JACKP', character: '  ', kind: 'inv', items: [] })
+    } catch {
+      threw = true
+    }
     check('a report with no character is refused', threw)
 
     // Forgetting.
@@ -219,30 +245,64 @@ const VAULT = [
   const doc = {
     version: 1 as const,
     accounts: {
-      zeta:  { name: 'ZETA',  characters: { anna: { name: 'Anna', inv: snap([['a hat', 0]]) } } },
-      alpha: { name: 'ALPHA', family: snap([['a chest', 0]]), characters: {
-        penello: { name: 'Penello', vault: snap([['a staff', 0]]) },
-        refia:   { name: 'Refia', inv: snap([['a cloak', 0]]), vault: snap([['a ring', 0]]) },
-        ghost:   { name: 'Ghost' },
-      } },
+      zeta: { name: 'ZETA', characters: { anna: { name: 'Anna', inv: snap([['a hat', 0]]) } } },
+      alpha: {
+        name: 'ALPHA',
+        family: snap([['a chest', 0]]),
+        characters: {
+          penello: { name: 'Penello', vault: snap([['a staff', 0]]) },
+          refia: { name: 'Refia', inv: snap([['a cloak', 0]]), vault: snap([['a ring', 0]]) },
+          ghost: { name: 'Ghost' },
+        },
+      },
     },
   }
   const view = holdingsView(doc, 'refia')
-  eq('accounts A–Z', view.map(a => a.name), ['ALPHA', 'ZETA'])
-  eq('the character being played leads its account', view[0].characters.map(c => c.name), ['Refia', 'Penello'])
-  eq('a character with no reports is left out', view[0].characters.some(c => c.name === 'Ghost'), false)
-  eq('sections in a fixed order', view[0].characters[0].sections.map(s => s.label), ['On person', 'Vault'])
+  eq(
+    'accounts A–Z',
+    view.map(a => a.name),
+    ['ALPHA', 'ZETA'],
+  )
+  eq(
+    'the character being played leads its account',
+    view[0].characters.map(c => c.name),
+    ['Refia', 'Penello'],
+  )
+  eq(
+    'a character with no reports is left out',
+    view[0].characters.some(c => c.name === 'Ghost'),
+    false,
+  )
+  eq(
+    'sections in a fixed order',
+    view[0].characters[0].sections.map(s => s.label),
+    ['On person', 'Vault'],
+  )
   eq('the family vault hangs off the account', view[0].family?.label, 'Family vault')
-  eq('the played character’s account comes first', holdingsView(doc, 'Anna').map(a => a.name), ['ZETA', 'ALPHA'])
+  eq(
+    'the played character’s account comes first',
+    holdingsView(doc, 'Anna').map(a => a.name),
+    ['ZETA', 'ALPHA'],
+  )
 
   const bag = snap([
-    ['a rugged brown backpack', 0], ['a vial of ithor potion', 1], ['a nondescript jacket', 1],
-    ['a steel dragon-skull mask', 2], ['a steel ring', 0],
+    ['a rugged brown backpack', 0],
+    ['a vial of ithor potion', 1],
+    ['a nondescript jacket', 1],
+    ['a steel dragon-skull mask', 2],
+    ['a steel ring', 0],
   ])
-  eq('search: finds by any word, any case', searchSnapshot(bag, 'ITHOR').map(m => m.item.name), ['a vial of ithor potion'])
-  eq('search: every word must match', searchSnapshot(bag, 'steel mask').map(m => m.item.name), ['a steel dragon-skull mask'])
-  eq('search: says which containers it is in',
-    searchSnapshot(bag, 'mask')[0].within, ['a rugged brown backpack', 'a nondescript jacket'])
+  eq(
+    'search: finds by any word, any case',
+    searchSnapshot(bag, 'ITHOR').map(m => m.item.name),
+    ['a vial of ithor potion'],
+  )
+  eq(
+    'search: every word must match',
+    searchSnapshot(bag, 'steel mask').map(m => m.item.name),
+    ['a steel dragon-skull mask'],
+  )
+  eq('search: says which containers it is in', searchSnapshot(bag, 'mask')[0].within, ['a rugged brown backpack', 'a nondescript jacket'])
   eq('search: a top-level item is in nothing', searchSnapshot(bag, 'ring')[0].within, [])
   eq('search: nothing typed, nothing found', searchSnapshot(bag, '  ').length, 0)
 
@@ -264,48 +324,64 @@ const VAULT = [
   const doc = {
     version: 1 as const,
     accounts: {
-      jackp: { name: 'JACKP',
+      jackp: {
+        name: 'JACKP',
         family: { at: taken, by: 'Penello', items: [{ name: 'an ironwood chest', depth: 0 }] },
         characters: {
-          refia: { name: 'Refia',
-            inv:   { at: taken, items: [{ name: 'a backpack', depth: 0 }, { name: 'a vial', depth: 1 }, { name: 'a cork', depth: 2 }] },
-            vault: { at: taken, items: [] } },
+          refia: {
+            name: 'Refia',
+            inv: {
+              at: taken,
+              items: [
+                { name: 'a backpack', depth: 0 },
+                { name: 'a vial', depth: 1 },
+                { name: 'a cork', depth: 2 },
+              ],
+            },
+            vault: { at: taken, items: [] },
+          },
           penello: { name: 'Penello', inv: { at: taken, items: [{ name: 'a staff', depth: 0 }] } },
-        } },
+        },
+      },
     },
   }
   const view = holdingsView(doc, 'Refia')
-  eq('file: everything, nested, each list dated when it was taken', holdingsText(view, saved), [
-    'Lantern — Account inventory',
-    'Saved 2026-10-10 14:32',
-    '', '',
-    'JACKP',
-    '=====',
-    '',
-    'Refia',
-    '-----',
-    '',
-    'On person — 3 items, as of 2026-10-09 08:05',
-    '  a backpack',
-    '    a vial',
-    '      a cork',
-    '',
-    'Vault — 0 items, as of 2026-10-09 08:05',
-    '  (empty)',
-    '',
-    'Penello',
-    '-------',
-    '',
-    'On person — 1 item, as of 2026-10-09 08:05',
-    '  a staff',
-    '',
-    'Family vault',
-    '------------',
-    '',
-    'Seen by Penello — 1 item, as of 2026-10-09 08:05',
-    '  an ironwood chest',
-    '',
-  ].join('\n'))
+  eq(
+    'file: everything, nested, each list dated when it was taken',
+    holdingsText(view, saved),
+    [
+      'Lantern — Account inventory',
+      'Saved 2026-10-10 14:32',
+      '',
+      '',
+      'JACKP',
+      '=====',
+      '',
+      'Refia',
+      '-----',
+      '',
+      'On person — 3 items, as of 2026-10-09 08:05',
+      '  a backpack',
+      '    a vial',
+      '      a cork',
+      '',
+      'Vault — 0 items, as of 2026-10-09 08:05',
+      '  (empty)',
+      '',
+      'Penello',
+      '-------',
+      '',
+      'On person — 1 item, as of 2026-10-09 08:05',
+      '  a staff',
+      '',
+      'Family vault',
+      '------------',
+      '',
+      'Seen by Penello — 1 item, as of 2026-10-09 08:05',
+      '  an ironwood chest',
+      '',
+    ].join('\n'),
+  )
 
   // One character: the same document, cut down to them.
   const one = view.map(a => ({ ...a, family: undefined, characters: a.characters.filter(c => c.name === 'Penello') }))
@@ -314,8 +390,11 @@ const VAULT = [
 
   eq('file name: a character', holdingsFileName('Refia', saved), 'lantern-inventory-refia-2026-10-10.txt')
   eq('file name: everything', holdingsFileName('', saved), 'lantern-inventory-all-2026-10-10.txt')
-  eq('file name: nothing a file system objects to', holdingsFileName('Family vault (JACKP)', saved),
-    'lantern-inventory-family-vault-jackp-2026-10-10.txt')
+  eq(
+    'file name: nothing a file system objects to',
+    holdingsFileName('Family vault (JACKP)', saved),
+    'lantern-inventory-family-vault-jackp-2026-10-10.txt',
+  )
 }
 
 // ── Report ───────────────────────────────────────────────────────────────────

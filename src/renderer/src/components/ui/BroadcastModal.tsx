@@ -10,7 +10,7 @@ import { useEscapeKey } from '../../hooks/useEscapeKey'
 export function BroadcastModal({ charName, onClose }: { charName: string; onClose: () => void }) {
   const [linkMode, setLinkMode] = useAtom(linkModeAtom)
   useEscapeKey(onClose)
-  const [receive,  setReceive]  = useAtom(broadcastReceiveAtom)
+  const [receive, setReceive] = useAtom(broadcastReceiveAtom)
 
   return (
     <div className="modal-overlay modal-overlay-popover" role="presentation" onClick={e => e.target === e.currentTarget && onClose()}>
@@ -23,41 +23,41 @@ export function BroadcastModal({ charName, onClose }: { charName: string; onClos
             <span className="modal-title">Broadcast</span>
             <span className="broadcast-modal-sub">Send commands across your open windows</span>
           </div>
-          <button className="modal-close" aria-label="Close" onClick={onClose}>×</button>
+          <button className="modal-close" aria-label="Close" onClick={onClose}>
+            ×
+          </button>
         </div>
 
         <div className="broadcast-modal-body">
           <label className="broadcast-toggle">
             <div className="broadcast-toggle-text">
               <span className="broadcast-toggle-label">Link mode</span>
-              <span className="broadcast-toggle-hint">
-                Mirror everything I type in {charName || 'this window'} to my other windows.
-              </span>
+              <span className="broadcast-toggle-hint">Mirror everything I type in {charName || 'this window'} to my other windows.</span>
             </div>
-            <input type="checkbox" className="broadcast-switch" checked={linkMode}
-                   onChange={e => setLinkMode(e.target.checked)} />
+            <input type="checkbox" className="broadcast-switch" checked={linkMode} onChange={e => setLinkMode(e.target.checked)} />
           </label>
 
           <label className="broadcast-toggle">
             <div className="broadcast-toggle-text">
               <span className="broadcast-toggle-label">Receive broadcasts</span>
-              <span className="broadcast-toggle-hint">
-                Run commands that my other windows broadcast to this one.
-              </span>
+              <span className="broadcast-toggle-hint">Run commands that my other windows broadcast to this one.</span>
             </div>
-            <input type="checkbox" className="broadcast-switch" checked={receive}
-                   onChange={e => setReceive(e.target.checked)} />
+            <input type="checkbox" className="broadcast-switch" checked={receive} onChange={e => setReceive(e.target.checked)} />
           </label>
 
           <div className="broadcast-help">
             <div className="broadcast-help-title">One-off broadcasts</div>
             <div className="broadcast-help-row">
               <code className="broadcast-key">//</code>
-              <span>cmd → run here <b>and</b> in my other windows</span>
+              <span>
+                cmd → run here <b>and</b> in my other windows
+              </span>
             </div>
             <div className="broadcast-help-row">
               <code className="broadcast-key">/</code>
-              <span>cmd → run in my other windows <b>only</b></span>
+              <span>
+                cmd → run in my other windows <b>only</b>
+              </span>
             </div>
             <div className="broadcast-help-note">
               Other windows only act on broadcasts when their own <b>Receive broadcasts</b> is on.

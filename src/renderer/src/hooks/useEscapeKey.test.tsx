@@ -9,16 +9,28 @@ function Layer({ onEscape, active = true }: { onEscape: () => void; active?: boo
 
 describe('useEscapeKey', () => {
   it('closes only the topmost layer', () => {
-    const below = vi.fn(), top = vi.fn()
-    render(<><Layer onEscape={below} /><Layer onEscape={top} /></>)
+    const below = vi.fn(),
+      top = vi.fn()
+    render(
+      <>
+        <Layer onEscape={below} />
+        <Layer onEscape={top} />
+      </>,
+    )
     fireEvent.keyDown(document, { key: 'Escape' })
     expect(top).toHaveBeenCalledTimes(1)
     expect(below).not.toHaveBeenCalled()
   })
 
   it('an inactive layer is skipped', () => {
-    const below = vi.fn(), top = vi.fn()
-    render(<><Layer onEscape={below} /><Layer onEscape={top} active={false} /></>)
+    const below = vi.fn(),
+      top = vi.fn()
+    render(
+      <>
+        <Layer onEscape={below} />
+        <Layer onEscape={top} active={false} />
+      </>,
+    )
     fireEvent.keyDown(document, { key: 'Escape' })
     expect(below).toHaveBeenCalledTimes(1)
     expect(top).not.toHaveBeenCalled()
@@ -26,7 +38,12 @@ describe('useEscapeKey', () => {
 
   it('leaves Escape to a textarea being typed in', () => {
     const close = vi.fn()
-    const { container } = render(<><Layer onEscape={close} /><textarea /></>)
+    const { container } = render(
+      <>
+        <Layer onEscape={close} />
+        <textarea />
+      </>,
+    )
     fireEvent.keyDown(container.querySelector('textarea')!, { key: 'Escape' })
     expect(close).not.toHaveBeenCalled()
   })

@@ -8,21 +8,26 @@ import { Tooltip } from './Tooltip'
 // a background poll, or any web-build check — go to the panel rail instead (see
 // PanelSidebar). Offline wins if both are true (can't update while offline).
 export function UpdateIcon({ offline, updateReady }: { offline: boolean; updateReady: boolean }) {
-  if (offline) return (
-    <Tooltip text="No internet connection">
-      <button className="update-icon-btn update-error" disabled aria-label="Offline">
-        <IconExclamationTriangle size={15} />
-      </button>
-    </Tooltip>
-  )
-  if (updateReady) return (
-    <Tooltip text="Update available — click to apply">
-      <button className="update-icon-btn update-available" aria-label="Update available — click to apply"
-              onClick={() => window.dr.updater.install()}>
-        <IconArrowDownTray size={15} />
-      </button>
-    </Tooltip>
-  )
+  if (offline)
+    return (
+      <Tooltip text="No internet connection">
+        <button className="update-icon-btn update-error" disabled aria-label="Offline">
+          <IconExclamationTriangle size={15} />
+        </button>
+      </Tooltip>
+    )
+  if (updateReady)
+    return (
+      <Tooltip text="Update available — click to apply">
+        <button
+          className="update-icon-btn update-available"
+          aria-label="Update available — click to apply"
+          onClick={() => window.dr.updater.install()}
+        >
+          <IconArrowDownTray size={15} />
+        </button>
+      </Tooltip>
+    )
   return null
 }
 

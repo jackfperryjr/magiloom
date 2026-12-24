@@ -5,7 +5,11 @@ type IconProps = { size?: number; className?: string; style?: React.CSSPropertie
 export function IconCog({ size = 16, className, style }: IconProps) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" className={className} style={style} aria-hidden>
-      <path fillRule="evenodd" clipRule="evenodd" d="M11.078 2.25c-.917 0-1.699.663-1.85 1.567L9.05 4.889c-.02.12-.115.26-.297.348a7.493 7.493 0 00-.986.57c-.166.115-.334.126-.45.083L6.3 5.508a1.875 1.875 0 00-2.282.819l-.922 1.597a1.875 1.875 0 00.432 2.385l.84.692c.095.078.17.229.154.43a7.598 7.598 0 000 1.139c.015.2-.059.352-.153.43l-.841.692a1.875 1.875 0 00-.432 2.385l.922 1.597a1.875 1.875 0 002.282.818l1.019-.382c.115-.043.283-.031.45.082.312.214.641.405.985.57.182.088.277.228.297.35l.178 1.071c.151.904.933 1.567 1.85 1.567h1.844c.916 0 1.699-.663 1.85-1.567l.178-1.072c.02-.12.114-.26.297-.349.344-.165.673-.356.985-.57.167-.114.335-.125.45-.082l1.02.382a1.875 1.875 0 002.28-.819l.923-1.597a1.875 1.875 0 00-.432-2.385l-.84-.692c-.095-.078-.17-.229-.154-.43a7.614 7.614 0 000-1.139c-.016-.2.059-.352.153-.43l.84-.692c.708-.582.891-1.59.433-2.385l-.922-1.597a1.875 1.875 0 00-2.282-.818l-1.019.382c-.115.043-.283.031-.45-.083a7.49 7.49 0 00-.985-.57c-.183-.087-.277-.227-.297-.348l-.179-1.072a1.875 1.875 0 00-1.85-1.567h-1.843zM12 15.75a3.75 3.75 0 100-7.5 3.75 3.75 0 000 7.5z" />
+      <path
+        fillRule="evenodd"
+        clipRule="evenodd"
+        d="M11.078 2.25c-.917 0-1.699.663-1.85 1.567L9.05 4.889c-.02.12-.115.26-.297.348a7.493 7.493 0 00-.986.57c-.166.115-.334.126-.45.083L6.3 5.508a1.875 1.875 0 00-2.282.819l-.922 1.597a1.875 1.875 0 00.432 2.385l.84.692c.095.078.17.229.154.43a7.598 7.598 0 000 1.139c.015.2-.059.352-.153.43l-.841.692a1.875 1.875 0 00-.432 2.385l.922 1.597a1.875 1.875 0 002.282.818l1.019-.382c.115-.043.283-.031.45.082.312.214.641.405.985.57.182.088.277.228.297.35l.178 1.071c.151.904.933 1.567 1.85 1.567h1.844c.916 0 1.699-.663 1.85-1.567l.178-1.072c.02-.12.114-.26.297-.349.344-.165.673-.356.985-.57.167-.114.335-.125.45-.082l1.02.382a1.875 1.875 0 002.28-.819l.923-1.597a1.875 1.875 0 00-.432-2.385l-.84-.692c-.095-.078-.17-.229-.154-.43a7.614 7.614 0 000-1.139c-.016-.2.059-.352.153-.43l.84-.692c.708-.582.891-1.59.433-2.385l-.922-1.597a1.875 1.875 0 00-2.282-.818l-1.019.382c-.115.043-.283.031-.45-.083a7.49 7.49 0 00-.985-.57c-.183-.087-.277-.227-.297-.348l-.179-1.072a1.875 1.875 0 00-1.85-1.567h-1.843zM12 15.75a3.75 3.75 0 100-7.5 3.75 3.75 0 000 7.5z"
+      />
     </svg>
   )
 }
@@ -22,7 +26,11 @@ export function IconMic({ size = 16, className, style }: IconProps) {
 export function IconArrowDownTray({ size = 16, className, style }: IconProps) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" className={className} style={style} aria-hidden>
-      <path fillRule="evenodd" d="M12 2.25a.75.75 0 01.75.75v11.69l3.22-3.22a.75.75 0 111.06 1.06l-4.5 4.5a.75.75 0 01-1.06 0l-4.5-4.5a.75.75 0 111.06-1.06l3.22 3.22V3a.75.75 0 01.75-.75zm-9 13.5a.75.75 0 01.75.75v2.25a1.5 1.5 0 001.5 1.5h13.5a1.5 1.5 0 001.5-1.5V16.5a.75.75 0 011.5 0v2.25a3 3 0 01-3 3H5.25a3 3 0 01-3-3V16.5a.75.75 0 01.75-.75z" clipRule="evenodd" />
+      <path
+        fillRule="evenodd"
+        d="M12 2.25a.75.75 0 01.75.75v11.69l3.22-3.22a.75.75 0 111.06 1.06l-4.5 4.5a.75.75 0 01-1.06 0l-4.5-4.5a.75.75 0 111.06-1.06l3.22 3.22V3a.75.75 0 01.75-.75zm-9 13.5a.75.75 0 01.75.75v2.25a1.5 1.5 0 001.5 1.5h13.5a1.5 1.5 0 001.5-1.5V16.5a.75.75 0 011.5 0v2.25a3 3 0 01-3 3H5.25a3 3 0 01-3-3V16.5a.75.75 0 01.75-.75z"
+        clipRule="evenodd"
+      />
     </svg>
   )
 }
@@ -30,7 +38,11 @@ export function IconArrowDownTray({ size = 16, className, style }: IconProps) {
 export function IconExclamationTriangle({ size = 16, className, style }: IconProps) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" className={className} style={style} aria-hidden>
-      <path fillRule="evenodd" d="M9.401 3.003c1.155-2 4.043-2 5.197 0l7.355 12.748c1.154 2-.29 4.5-2.599 4.5H4.645c-2.309 0-3.752-2.5-2.598-4.5L9.4 3.003zM12 8.25a.75.75 0 01.75.75v3.75a.75.75 0 01-1.5 0V9a.75.75 0 01.75-.75zm0 8.25a.75.75 0 100-1.5.75.75 0 000 1.5z" clipRule="evenodd" />
+      <path
+        fillRule="evenodd"
+        d="M9.401 3.003c1.155-2 4.043-2 5.197 0l7.355 12.748c1.154 2-.29 4.5-2.599 4.5H4.645c-2.309 0-3.752-2.5-2.598-4.5L9.4 3.003zM12 8.25a.75.75 0 01.75.75v3.75a.75.75 0 01-1.5 0V9a.75.75 0 01.75-.75zm0 8.25a.75.75 0 100-1.5.75.75 0 000 1.5z"
+        clipRule="evenodd"
+      />
     </svg>
   )
 }
@@ -38,7 +50,11 @@ export function IconExclamationTriangle({ size = 16, className, style }: IconPro
 export function IconTrash({ size = 16, className, style }: IconProps) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" className={className} style={style} aria-hidden>
-      <path fillRule="evenodd" clipRule="evenodd" d="M16.5 4.478v.227a48.816 48.816 0 013.878.512.75.75 0 11-.256 1.478l-.209-.035-1.005 13.07a3 3 0 01-2.991 2.77H8.084a3 3 0 01-2.991-2.77L4.087 6.66l-.209.035a.75.75 0 01-.256-1.478A48.567 48.567 0 017.5 4.705v-.227c0-1.564 1.213-2.9 2.816-2.951a52.662 52.662 0 013.369 0c1.603.051 2.815 1.387 2.815 2.951zm-6.136-1.452a51.196 51.196 0 013.273 0C14.39 3.05 15 3.684 15 4.478v.113a49.488 49.488 0 00-6 0v-.113c0-.794.609-1.428 1.364-1.452zm-.355 5.945a.75.75 0 10-1.5.058l.347 9a.75.75 0 101.499-.058l-.346-9zm5.48.058a.75.75 0 10-1.498-.058l-.347 9a.75.75 0 001.5.058l.345-9z" />
+      <path
+        fillRule="evenodd"
+        clipRule="evenodd"
+        d="M16.5 4.478v.227a48.816 48.816 0 013.878.512.75.75 0 11-.256 1.478l-.209-.035-1.005 13.07a3 3 0 01-2.991 2.77H8.084a3 3 0 01-2.991-2.77L4.087 6.66l-.209.035a.75.75 0 01-.256-1.478A48.567 48.567 0 017.5 4.705v-.227c0-1.564 1.213-2.9 2.816-2.951a52.662 52.662 0 013.369 0c1.603.051 2.815 1.387 2.815 2.951zm-6.136-1.452a51.196 51.196 0 013.273 0C14.39 3.05 15 3.684 15 4.478v.113a49.488 49.488 0 00-6 0v-.113c0-.794.609-1.428 1.364-1.452zm-.355 5.945a.75.75 0 10-1.5.058l.347 9a.75.75 0 101.499-.058l-.346-9zm5.48.058a.75.75 0 10-1.498-.058l-.347 9a.75.75 0 001.5.058l.345-9z"
+      />
     </svg>
   )
 }
@@ -46,7 +62,11 @@ export function IconTrash({ size = 16, className, style }: IconProps) {
 export function IconPaintBrush({ size = 16, className, style }: IconProps) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" className={className} style={style} aria-hidden>
-      <path fillRule="evenodd" d="M20.599 1.5c-.376 0-.743.111-1.055.32l-5.08 3.385a18.747 18.747 0 00-3.471 2.987 10.04 10.04 0 014.815 4.815 18.748 18.748 0 002.987-3.472l3.386-5.079A1.902 1.902 0 0020.599 1.5zm-8.3 14.025a18.76 18.76 0 001.896-1.207 8.026 8.026 0 00-4.513-4.513A18.75 18.75 0 008.475 11.7l-.278.5a5.26 5.26 0 013.601 3.602l.502-.278zM6.75 13.5A3.75 3.75 0 003 17.25a1.5 1.5 0 01-1.601 1.497.75.75 0 00-.7 1.123 5.25 5.25 0 009.8-2.62 3.75 3.75 0 00-3.75-3.75z" clipRule="evenodd" />
+      <path
+        fillRule="evenodd"
+        d="M20.599 1.5c-.376 0-.743.111-1.055.32l-5.08 3.385a18.747 18.747 0 00-3.471 2.987 10.04 10.04 0 014.815 4.815 18.748 18.748 0 002.987-3.472l3.386-5.079A1.902 1.902 0 0020.599 1.5zm-8.3 14.025a18.76 18.76 0 001.896-1.207 8.026 8.026 0 00-4.513-4.513A18.75 18.75 0 008.475 11.7l-.278.5a5.26 5.26 0 013.601 3.602l.502-.278zM6.75 13.5A3.75 3.75 0 003 17.25a1.5 1.5 0 01-1.601 1.497.75.75 0 00-.7 1.123 5.25 5.25 0 009.8-2.62 3.75 3.75 0 00-3.75-3.75z"
+        clipRule="evenodd"
+      />
     </svg>
   )
 }
@@ -64,7 +84,11 @@ export function IconSun({ size = 16, className, style }: IconProps) {
 export function IconMoon({ size = 16, className, style }: IconProps) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" className={className} style={style} aria-hidden>
-      <path fillRule="evenodd" d="M9.528 1.718a.75.75 0 01.162.819A8.97 8.97 0 009 6a9 9 0 009 9 8.97 8.97 0 003.463-.69.75.75 0 01.981.98 10.503 10.503 0 01-9.694 6.46c-5.799 0-10.5-4.701-10.5-10.5 0-4.368 2.667-8.112 6.46-9.694a.75.75 0 01.818.162z" clipRule="evenodd" />
+      <path
+        fillRule="evenodd"
+        d="M9.528 1.718a.75.75 0 01.162.819A8.97 8.97 0 009 6a9 9 0 009 9 8.97 8.97 0 003.463-.69.75.75 0 01.981.98 10.503 10.503 0 01-9.694 6.46c-5.799 0-10.5-4.701-10.5-10.5 0-4.368 2.667-8.112 6.46-9.694a.75.75 0 01.818.162z"
+        clipRule="evenodd"
+      />
     </svg>
   )
 }
@@ -72,7 +96,11 @@ export function IconMoon({ size = 16, className, style }: IconProps) {
 export function IconPhoto({ size = 16, className, style }: IconProps) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" className={className} style={style} aria-hidden>
-      <path fillRule="evenodd" d="M1.5 6a2.25 2.25 0 012.25-2.25h16.5A2.25 2.25 0 0122.5 6v12a2.25 2.25 0 01-2.25 2.25H3.75A2.25 2.25 0 011.5 18V6zM3 16.06V18c0 .414.336.75.75.75h16.5A.75.75 0 0021 18v-1.94l-2.69-2.689a1.5 1.5 0 00-2.12 0l-.88.879.97.97a.75.75 0 11-1.06 1.06l-5.16-5.159a1.5 1.5 0 00-2.12 0L3 16.061zm10.125-7.81a1.125 1.125 0 112.25 0 1.125 1.125 0 01-2.25 0z" clipRule="evenodd" />
+      <path
+        fillRule="evenodd"
+        d="M1.5 6a2.25 2.25 0 012.25-2.25h16.5A2.25 2.25 0 0122.5 6v12a2.25 2.25 0 01-2.25 2.25H3.75A2.25 2.25 0 011.5 18V6zM3 16.06V18c0 .414.336.75.75.75h16.5A.75.75 0 0021 18v-1.94l-2.69-2.689a1.5 1.5 0 00-2.12 0l-.88.879.97.97a.75.75 0 11-1.06 1.06l-5.16-5.159a1.5 1.5 0 00-2.12 0L3 16.061zm10.125-7.81a1.125 1.125 0 112.25 0 1.125 1.125 0 01-2.25 0z"
+        clipRule="evenodd"
+      />
     </svg>
   )
 }
@@ -80,7 +108,11 @@ export function IconPhoto({ size = 16, className, style }: IconProps) {
 export function IconPower({ size = 16, className, style }: IconProps) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" className={className} style={style} aria-hidden>
-      <path fillRule="evenodd" d="M12 2.25a.75.75 0 01.75.75v9a.75.75 0 01-1.5 0V3a.75.75 0 01.75-.75zM6.166 5.106a.75.75 0 010 1.06 8.25 8.25 0 1011.668 0 .75.75 0 111.06-1.06c3.808 3.807 3.808 9.98 0 13.788-3.807 3.808-9.98 3.808-13.788 0-3.808-3.807-3.808-9.98 0-13.788a.75.75 0 011.06 0z" clipRule="evenodd" />
+      <path
+        fillRule="evenodd"
+        d="M12 2.25a.75.75 0 01.75.75v9a.75.75 0 01-1.5 0V3a.75.75 0 01.75-.75zM6.166 5.106a.75.75 0 010 1.06 8.25 8.25 0 1011.668 0 .75.75 0 111.06-1.06c3.808 3.807 3.808 9.98 0 13.788-3.807 3.808-9.98 3.808-13.788 0-3.808-3.807-3.808-9.98 0-13.788a.75.75 0 011.06 0z"
+        clipRule="evenodd"
+      />
     </svg>
   )
 }
@@ -89,7 +121,11 @@ export function IconPower({ size = 16, className, style }: IconProps) {
 export function IconSwitch({ size = 16, className, style }: IconProps) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" className={className} style={style} aria-hidden>
-      <path fillRule="evenodd" d="M15.97 2.47a.75.75 0 011.06 0l3.75 3.75a.75.75 0 010 1.06l-3.75 3.75a.75.75 0 11-1.06-1.06l2.47-2.47H4.5a.75.75 0 010-1.5h13.94l-2.47-2.47a.75.75 0 010-1.06zM8.03 13.97a.75.75 0 010 1.06l-2.47 2.47H19.5a.75.75 0 010 1.5H5.56l2.47 2.47a.75.75 0 11-1.06 1.06l-3.75-3.75a.75.75 0 010-1.06l3.75-3.75a.75.75 0 011.06 0z" clipRule="evenodd" />
+      <path
+        fillRule="evenodd"
+        d="M15.97 2.47a.75.75 0 011.06 0l3.75 3.75a.75.75 0 010 1.06l-3.75 3.75a.75.75 0 11-1.06-1.06l2.47-2.47H4.5a.75.75 0 010-1.5h13.94l-2.47-2.47a.75.75 0 010-1.06zM8.03 13.97a.75.75 0 010 1.06l-2.47 2.47H19.5a.75.75 0 010 1.5H5.56l2.47 2.47a.75.75 0 11-1.06 1.06l-3.75-3.75a.75.75 0 010-1.06l3.75-3.75a.75.75 0 011.06 0z"
+        clipRule="evenodd"
+      />
     </svg>
   )
 }
@@ -97,7 +133,11 @@ export function IconSwitch({ size = 16, className, style }: IconProps) {
 export function IconBolt({ size = 16, className, style }: IconProps) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" className={className} style={style} aria-hidden>
-      <path fillRule="evenodd" d="M14.615 1.595a.75.75 0 01.359.852L12.982 9.75h7.268a.75.75 0 01.548 1.262l-10.5 11.25a.75.75 0 01-1.272-.71l1.992-7.302H3.75a.75.75 0 01-.548-1.262l10.5-11.25a.75.75 0 01.913-.143z" clipRule="evenodd" />
+      <path
+        fillRule="evenodd"
+        d="M14.615 1.595a.75.75 0 01.359.852L12.982 9.75h7.268a.75.75 0 01.548 1.262l-10.5 11.25a.75.75 0 01-1.272-.71l1.992-7.302H3.75a.75.75 0 01-.548-1.262l10.5-11.25a.75.75 0 01.913-.143z"
+        clipRule="evenodd"
+      />
     </svg>
   )
 }
@@ -106,7 +146,19 @@ export function IconBolt({ size = 16, className, style }: IconProps) {
 // arcs read as "broadcasting"; the pulse animation scales the whole glyph.
 export function IconBroadcast({ size = 16, className, style }: IconProps) {
   return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" className={className} style={style} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      className={className}
+      style={style}
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden
+    >
       <path d="M12 12m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" />
       <path d="M16.616 13.924a5 5 0 1 0 -9.23 0" />
       <path d="M20.307 15.469a9 9 0 1 0 -16.615 0" />
@@ -120,7 +172,11 @@ export function IconBroadcast({ size = 16, className, style }: IconProps) {
 export function IconPlus({ size = 16, className, style }: IconProps) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" className={className} style={style} aria-hidden>
-      <path fillRule="evenodd" clipRule="evenodd" d="M12 3.75a1.05 1.05 0 011.05 1.05v6.15h6.15a1.05 1.05 0 010 2.1h-6.15v6.15a1.05 1.05 0 01-2.1 0v-6.15H4.8a1.05 1.05 0 010-2.1h6.15V4.8A1.05 1.05 0 0112 3.75z" />
+      <path
+        fillRule="evenodd"
+        clipRule="evenodd"
+        d="M12 3.75a1.05 1.05 0 011.05 1.05v6.15h6.15a1.05 1.05 0 010 2.1h-6.15v6.15a1.05 1.05 0 01-2.1 0v-6.15H4.8a1.05 1.05 0 010-2.1h6.15V4.8A1.05 1.05 0 0112 3.75z"
+      />
     </svg>
   )
 }
@@ -144,7 +200,11 @@ export function IconPaperAirplane({ size = 16, className, style }: IconProps) {
 export function IconPanelRoom({ size = 16, className, style }: IconProps) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" className={className} style={style} aria-hidden>
-      <path fillRule="evenodd" clipRule="evenodd" d="M12 1.75A8.25 8.25 0 0 0 3.75 10v10.5c0 .69.56 1.25 1.25 1.25h14c.69 0 1.25-.56 1.25-1.25V10A8.25 8.25 0 0 0 12 1.75Zm0 3.5A4.75 4.75 0 0 0 7.25 10v9.5h9.5V10A4.75 4.75 0 0 0 12 5.25ZM15.4 15.9a1 1 0 1 0 0-2 1 1 0 0 0 0 2Z" />
+      <path
+        fillRule="evenodd"
+        clipRule="evenodd"
+        d="M12 1.75A8.25 8.25 0 0 0 3.75 10v10.5c0 .69.56 1.25 1.25 1.25h14c.69 0 1.25-.56 1.25-1.25V10A8.25 8.25 0 0 0 12 1.75Zm0 3.5A4.75 4.75 0 0 0 7.25 10v9.5h9.5V10A4.75 4.75 0 0 0 12 5.25ZM15.4 15.9a1 1 0 1 0 0-2 1 1 0 0 0 0 2Z"
+      />
     </svg>
   )
 }
@@ -238,7 +298,11 @@ export function IconPanelAtmo({ size = 16, className, style }: IconProps) {
 export function IconPanelConversation({ size = 16, className, style }: IconProps) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" className={className} style={style} aria-hidden>
-      <path fillRule="evenodd" clipRule="evenodd" d="M4.5 3h15A2.5 2.5 0 0 1 22 5.5v9A2.5 2.5 0 0 1 19.5 17H10.4l-4.2 3.7A.9.9 0 0 1 4.7 20V17h-.2A2.5 2.5 0 0 1 2 14.5v-9A2.5 2.5 0 0 1 4.5 3Zm3 6.25a1.25 1.25 0 1 0 0 2.5 1.25 1.25 0 0 0 0-2.5Zm4.5 0a1.25 1.25 0 1 0 0 2.5 1.25 1.25 0 0 0 0-2.5Zm4.5 0a1.25 1.25 0 1 0 0 2.5 1.25 1.25 0 0 0 0-2.5Z" />
+      <path
+        fillRule="evenodd"
+        clipRule="evenodd"
+        d="M4.5 3h15A2.5 2.5 0 0 1 22 5.5v9A2.5 2.5 0 0 1 19.5 17H10.4l-4.2 3.7A.9.9 0 0 1 4.7 20V17h-.2A2.5 2.5 0 0 1 2 14.5v-9A2.5 2.5 0 0 1 4.5 3Zm3 6.25a1.25 1.25 0 1 0 0 2.5 1.25 1.25 0 0 0 0-2.5Zm4.5 0a1.25 1.25 0 1 0 0 2.5 1.25 1.25 0 0 0 0-2.5Zm4.5 0a1.25 1.25 0 1 0 0 2.5 1.25 1.25 0 0 0 0-2.5Z"
+      />
     </svg>
   )
 }
@@ -268,7 +332,11 @@ export function IconPanelInventory({ size = 16, className, style }: IconProps) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" className={className} style={style} aria-hidden>
       <path d="M3 5.25A1.75 1.75 0 0 1 4.75 3.5h14.5A1.75 1.75 0 0 1 21 5.25v1.5A1.75 1.75 0 0 1 19.25 8.5H4.75A1.75 1.75 0 0 1 3 6.75Z" />
-      <path fillRule="evenodd" clipRule="evenodd" d="M4.25 10h15.5v8.25A2.75 2.75 0 0 1 17 21H7a2.75 2.75 0 0 1-2.75-2.75Zm5 2.75a.9.9 0 0 0 0 1.8h5.5a.9.9 0 0 0 0-1.8Z" />
+      <path
+        fillRule="evenodd"
+        clipRule="evenodd"
+        d="M4.25 10h15.5v8.25A2.75 2.75 0 0 1 17 21H7a2.75 2.75 0 0 1-2.75-2.75Zm5 2.75a.9.9 0 0 0 0 1.8h5.5a.9.9 0 0 0 0-1.8Z"
+      />
     </svg>
   )
 }
@@ -280,7 +348,11 @@ export function IconPanelInventory({ size = 16, className, style }: IconProps) {
 export function IconPanelWealth({ size = 16, className, style }: IconProps) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" className={className} style={style} aria-hidden>
-      <path fillRule="evenodd" clipRule="evenodd" d="M5 5a7 2.8 0 1 0 14 0a7 2.8 0 1 0-14 0Z M6.4 5a5.6 2 0 1 0 11.2 0a5.6 2 0 1 0-11.2 0Z M7.3 5a4.7 1.55 0 1 0 9.4 0a4.7 1.55 0 1 0-9.4 0Z" />
+      <path
+        fillRule="evenodd"
+        clipRule="evenodd"
+        d="M5 5a7 2.8 0 1 0 14 0a7 2.8 0 1 0-14 0Z M6.4 5a5.6 2 0 1 0 11.2 0a5.6 2 0 1 0-11.2 0Z M7.3 5a4.7 1.55 0 1 0 9.4 0a4.7 1.55 0 1 0-9.4 0Z"
+      />
       <path d="M5 6.6a7 2.8 0 0 0 14 0v1.9a7 2.8 0 0 1-14 0Z" />
       <path d="M4 10a7 2.8 0 0 0 14 0v1.9a7 2.8 0 0 1-14 0Z" />
       <path d="M5.6 13.4a7 2.8 0 0 0 14 0v1.9a7 2.8 0 0 1-14 0Z" />
@@ -292,7 +364,11 @@ export function IconPanelWealth({ size = 16, className, style }: IconProps) {
 export function IconPanelDeaths({ size = 16, className, style }: IconProps) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" className={className} style={style} aria-hidden>
-      <path fillRule="evenodd" clipRule="evenodd" d="M12 2.25c-5.1 0-8.75 3.6-8.75 8.4 0 2.9 1.35 5.2 3.4 6.6v2.5A2.25 2.25 0 0 0 8.9 22h6.2a2.25 2.25 0 0 0 2.25-2.25v-2.5c2.05-1.4 3.4-3.7 3.4-6.6 0-4.8-3.65-8.4-8.75-8.4ZM8.6 9.2a2.2 2.2 0 1 0 0 4.4 2.2 2.2 0 0 0 0-4.4Zm6.8 0a2.2 2.2 0 1 0 0 4.4 2.2 2.2 0 0 0 0-4.4Zm-4.8 7.2a1.4 1.4 0 1 0 0 2.8 1.4 1.4 0 0 0 0-2.8Zm2.8 0a1.4 1.4 0 1 0 0 2.8 1.4 1.4 0 0 0 0-2.8Z" />
+      <path
+        fillRule="evenodd"
+        clipRule="evenodd"
+        d="M12 2.25c-5.1 0-8.75 3.6-8.75 8.4 0 2.9 1.35 5.2 3.4 6.6v2.5A2.25 2.25 0 0 0 8.9 22h6.2a2.25 2.25 0 0 0 2.25-2.25v-2.5c2.05-1.4 3.4-3.7 3.4-6.6 0-4.8-3.65-8.4-8.75-8.4ZM8.6 9.2a2.2 2.2 0 1 0 0 4.4 2.2 2.2 0 0 0 0-4.4Zm6.8 0a2.2 2.2 0 1 0 0 4.4 2.2 2.2 0 0 0 0-4.4Zm-4.8 7.2a1.4 1.4 0 1 0 0 2.8 1.4 1.4 0 0 0 0-2.8Zm2.8 0a1.4 1.4 0 1 0 0 2.8 1.4 1.4 0 0 0 0-2.8Z"
+      />
     </svg>
   )
 }
@@ -312,8 +388,19 @@ export function IconPanelConnections({ size = 16, className, style }: IconProps)
 export function IconPanelScripts({ size = 16, className, style }: IconProps) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" className={className} style={style} aria-hidden>
-      <path fillRule="evenodd" clipRule="evenodd" d="M5 3.25h14A2.75 2.75 0 0 1 21.75 6v12A2.75 2.75 0 0 1 19 20.75H5A2.75 2.75 0 0 1 2.25 18V6A2.75 2.75 0 0 1 5 3.25Zm0 2A.75.75 0 0 0 4.25 6v12c0 .41.34.75.75.75h14c.41 0 .75-.34.75-.75V6a.75.75 0 0 0-.75-.75Z" />
-      <path d="M7.4 9.6 10.4 12.4 7.4 15.2" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+      <path
+        fillRule="evenodd"
+        clipRule="evenodd"
+        d="M5 3.25h14A2.75 2.75 0 0 1 21.75 6v12A2.75 2.75 0 0 1 19 20.75H5A2.75 2.75 0 0 1 2.25 18V6A2.75 2.75 0 0 1 5 3.25Zm0 2A.75.75 0 0 0 4.25 6v12c0 .41.34.75.75.75h14c.41 0 .75-.34.75-.75V6a.75.75 0 0 0-.75-.75Z"
+      />
+      <path
+        d="M7.4 9.6 10.4 12.4 7.4 15.2"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
       <path d="M12.8 15.6h4.2" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
     </svg>
   )
@@ -325,7 +412,19 @@ export function IconPanelScripts({ size = 16, className, style }: IconProps) {
 
 export function IconPopOut({ size = 14, className, style }: IconProps) {
   return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" className={className} style={style} aria-hidden>
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={1.8}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+      style={style}
+      aria-hidden
+    >
       <path d="M13.5 6H5.25A2.25 2.25 0 0 0 3 8.25v10.5A2.25 2.25 0 0 0 5.25 21h10.5A2.25 2.25 0 0 0 18 18.75V10.5" />
       <path d="M7.5 16.5 21 3m0 0h-5.25M21 3v5.25" />
     </svg>
@@ -335,7 +434,19 @@ export function IconPopOut({ size = 14, className, style }: IconProps) {
 // The reverse: bring a popped-out window back into the main one.
 export function IconPopIn({ size = 14, className, style }: IconProps) {
   return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" className={className} style={style} aria-hidden>
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={1.8}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+      style={style}
+      aria-hidden
+    >
       <path d="M13.5 6H5.25A2.25 2.25 0 0 0 3 8.25v10.5A2.25 2.25 0 0 0 5.25 21h10.5A2.25 2.25 0 0 0 18 18.75V10.5" />
       <path d="M21 3 9 15m0 0h5.25M9 15V9.75" />
     </svg>
@@ -347,7 +458,7 @@ export function IconPopIn({ size = 14, className, style }: IconProps) {
 export function IconWinMinimize({ size = 10 }: { size?: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 10 1" fill="currentColor" aria-hidden>
-      <rect width="10" height="1"/>
+      <rect width="10" height="1" />
     </svg>
   )
 }
@@ -355,7 +466,7 @@ export function IconWinMinimize({ size = 10 }: { size?: number }) {
 export function IconWinMaximize({ size = 10 }: { size?: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 10 10" fill="none" stroke="currentColor" strokeWidth="1" aria-hidden>
-      <rect x="0.5" y="0.5" width="9" height="9"/>
+      <rect x="0.5" y="0.5" width="9" height="9" />
     </svg>
   )
 }
@@ -363,8 +474,8 @@ export function IconWinMaximize({ size = 10 }: { size?: number }) {
 export function IconWinRestore({ size = 10 }: { size?: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 10 10" fill="none" stroke="currentColor" strokeWidth="1" aria-hidden>
-      <rect x="2.5" y="0.5" width="7" height="7"/>
-      <path d="M0.5 2.5v7h7v-2" strokeLinejoin="round"/>
+      <rect x="2.5" y="0.5" width="7" height="7" />
+      <path d="M0.5 2.5v7h7v-2" strokeLinejoin="round" />
     </svg>
   )
 }
@@ -372,8 +483,8 @@ export function IconWinRestore({ size = 10 }: { size?: number }) {
 export function IconWinClose({ size = 10 }: { size?: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 10 10" fill="none" stroke="currentColor" strokeWidth="1" aria-hidden>
-      <line x1="0" y1="0" x2="10" y2="10"/>
-      <line x1="10" y1="0" x2="0" y2="10"/>
+      <line x1="0" y1="0" x2="10" y2="10" />
+      <line x1="10" y1="0" x2="0" y2="10" />
     </svg>
   )
 }

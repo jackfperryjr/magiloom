@@ -19,7 +19,7 @@
   margin-bottom: 6px;
   font-size: 10.5px;
   text-transform: uppercase;
-  letter-spacing: .06em;
+  letter-spacing: 0.06em;
   color: var(--text-muted);
 }
 .lich-panel-empty {
@@ -29,8 +29,11 @@
 }
 
 /* ── Scripts panel ───────────────────────────────────────────────────────── */
-.script-panel .lich-panel-status { justify-content: flex-start; }
-.script-refresh, .script-stopall {
+.script-panel .lich-panel-status {
+  justify-content: flex-start;
+}
+.script-refresh,
+.script-stopall {
   margin-left: auto;
   background: var(--bg-input);
   border: 1px solid var(--border-soft);
@@ -43,10 +46,21 @@
   text-transform: none;
   padding: 2px 9px;
 }
-.script-stopall { margin-left: auto; color: var(--color-warning); border-color: var(--color-warning); }
-.script-refresh { margin-left: 6px; }
-.script-refresh:hover, .script-stopall:hover { color: var(--text-main); }
-.script-running-list { margin-bottom: 6px; }
+.script-stopall {
+  margin-left: auto;
+  color: var(--color-warning);
+  border-color: var(--color-warning);
+}
+.script-refresh {
+  margin-left: 6px;
+}
+.script-refresh:hover,
+.script-stopall:hover {
+  color: var(--text-main);
+}
+.script-running-list {
+  margin-bottom: 6px;
+}
 
 /* Quick actions: a wrapped chip grid, because the panel column is narrow and its
    width is user-dragged — a fixed column count would clip labels at some sizes. */
@@ -77,33 +91,54 @@
   white-space: nowrap;
 }
 .quick-btn:hover,
-.panel-btn:hover:not(:disabled)  { border-color: var(--accent); color: var(--accent); }
+.panel-btn:hover:not(:disabled) {
+  border-color: var(--accent);
+  color: var(--accent);
+}
 .quick-btn:active,
-.panel-btn:active:not(:disabled) { transform: translateY(1px); }
-.panel-btn:disabled { opacity: 0.45; cursor: default; }
+.panel-btn:active:not(:disabled) {
+  transform: translateY(1px);
+}
+.panel-btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
 /* A left edge in the kind's colour: which of the three a button is matters when
    you're deciding whether it's safe to click mid-fight. */
-.quick-btn-cmd   { border-left: 2px solid var(--color-bonus); }
-.quick-btn-lich  { border-left: 2px solid var(--accent); }
-.quick-btn-fkey  { border-left: 2px solid var(--border); color: var(--text-dim); }
+.quick-btn-cmd {
+  border-left: 2px solid var(--color-bonus);
+}
+.quick-btn-lich {
+  border-left: 2px solid var(--accent);
+}
+.quick-btn-fkey {
+  border-left: 2px solid var(--border);
+  color: var(--text-dim);
+}
 .quick-fkey {
   color: var(--accent);
   font-size: 10px;
-  letter-spacing: .04em;
+  letter-spacing: 0.04em;
   margin-right: 5px;
 }
 /* Pill, like the other sidebar tags (.panel-tag) — but keyed to the engine, so it
    keeps its own colour instead of the neutral one. */
 .script-badge {
   font-size: 9px;
-  letter-spacing: .05em;
+  letter-spacing: 0.05em;
   text-transform: uppercase;
   border-radius: 999px;
   padding: 1px 6px;
   flex: none;
 }
-.script-badge-cmd  { color: var(--color-bonus); background: color-mix(in srgb, var(--color-bonus) 16%, transparent); }
-.script-badge-lich { color: var(--accent);      background: color-mix(in srgb, var(--accent) 16%, transparent); }
+.script-badge-cmd {
+  color: var(--color-bonus);
+  background: color-mix(in srgb, var(--color-bonus) 16%, transparent);
+}
+.script-badge-lich {
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 16%, transparent);
+}
 .script-row {
   display: flex;
   align-items: center;
@@ -111,17 +146,29 @@
   padding: 3px 4px;
   border-radius: 4px;
 }
-.script-row:hover { background: var(--bg-input); }
-.script-row-running { background: color-mix(in srgb, var(--bg-input) 55%, transparent); }
-.script-name { flex: 1; min-width: 0; color: var(--text-main); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.script-row:hover {
+  background: var(--bg-input);
+}
+.script-row-running {
+  background: color-mix(in srgb, var(--bg-input) 55%, transparent);
+}
+.script-name {
+  flex: 1;
+  min-width: 0;
+  color: var(--text-main);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 .script-state {
   flex: none;
   font-size: 10px;
   text-transform: uppercase;
-  letter-spacing: .06em;
+  letter-spacing: 0.06em;
   color: var(--accent);
 }
-.script-run-btn, .script-stop-btn {
+.script-run-btn,
+.script-stop-btn {
   background: none;
   border: none;
   cursor: pointer;
@@ -129,8 +176,12 @@
   padding: 0 4px;
   color: var(--text-dim);
 }
-.script-run-btn:hover  { color: var(--color-bonus); }
-.script-stop-btn:hover { color: var(--color-warning); }
+.script-run-btn:hover {
+  color: var(--color-bonus);
+}
+.script-stop-btn:hover {
+  color: var(--color-warning);
+}
 
 /* ── Sidebar ─────────────────────────────────────────────────────────────── */
 .panel-sidebar {
@@ -152,8 +203,12 @@
   flex-direction: column;
   gap: 6px;
 }
-.panel-sidebar-scroll::-webkit-scrollbar { width: 4px; }
-.panel-sidebar-scroll::-webkit-scrollbar-thumb { background: var(--scrollbar); }
+.panel-sidebar-scroll::-webkit-scrollbar {
+  width: 4px;
+}
+.panel-sidebar-scroll::-webkit-scrollbar-thumb {
+  background: var(--scrollbar);
+}
 
 .panel-sidebar-empty {
   padding: 20px 12px;
@@ -185,7 +240,9 @@
   overflow-y: auto;
   overflow-x: hidden;
 }
-.panel-rail::-webkit-scrollbar { width: 0; }
+.panel-rail::-webkit-scrollbar {
+  width: 0;
+}
 /* Slot wraps the (overflow-hidden) button so the hover pill can sit
    in the right gutter without being clipped. */
 .panel-rail-slot {
@@ -195,13 +252,17 @@
 .panel-rail-slot::after {
   content: '';
   position: absolute;
-  right: -8px; top: 50%;
-  width: 4px; height: 20px;
+  right: -8px;
+  top: 50%;
+  width: 4px;
+  height: 20px;
   border-radius: 3px;
   background: var(--accent);
   opacity: 0;
   transform: translateY(-50%) scaleY(0.3);
-  transition: opacity .16s ease, transform .16s ease;
+  transition:
+    opacity 0.16s ease,
+    transform 0.16s ease;
   pointer-events: none;
 }
 .panel-rail-slot:hover::after {
@@ -210,39 +271,66 @@
 }
 .panel-rail-btn {
   position: relative;
-  width: 42px; height: 42px;
+  width: 42px;
+  height: 42px;
   flex-shrink: 0;
-  display: flex; align-items: center; justify-content: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   border: 1px solid transparent;
   border-radius: 14px;
   background: var(--bg-input);
-  color: var(--text-main);   /* panel glyphs draw in currentColor */
+  color: var(--text-main); /* panel glyphs draw in currentColor */
   cursor: pointer;
   overflow: hidden;
-  transition: background .15s, border-color .15s, border-radius .15s, color .15s;
+  transition:
+    background 0.15s,
+    border-color 0.15s,
+    border-radius 0.15s,
+    color 0.15s;
 }
 .panel-rail-btn:hover {
   border-radius: 16px;
 }
 /* "Add panel" button — the SAME squircle as the other rail buttons; the filled
    plus-circle icon is what sets it apart. Hover highlights a muted accent. */
-.panel-rail-add { color: var(--text-bright); }
-.panel-rail-add:hover { background: color-mix(in srgb, var(--accent) 100%, transparent); }
-.panel-rail-add-icon { display: block; pointer-events: none; }
+.panel-rail-add {
+  color: var(--text-bright);
+}
+.panel-rail-add:hover {
+  background: color-mix(in srgb, var(--accent) 100%, transparent);
+}
+.panel-rail-add-icon {
+  display: block;
+  pointer-events: none;
+}
 /* FF IV: --accent-dim is near-black navy (button reads too dark) and --accent is
    near-white (hover was white-on-white). Lift the resting bg and darken the icon on
    hover so the circle stays visible. */
-[data-theme="ff4"] .panel-rail-add { background: color-mix(in srgb, var(--accent) 22%, var(--accent-dim)); }
-[data-theme="ff4"] .panel-rail-btn:hover { background: var(--border); }
+[data-theme='ff4'] .panel-rail-add {
+  background: color-mix(in srgb, var(--accent) 22%, var(--accent-dim));
+}
+[data-theme='ff4'] .panel-rail-btn:hover {
+  background: var(--border);
+}
 /* Light mode: --text-main is a near-black, so the resting circle read too dark. Use
    the mid-tone --text-dim at rest; keep the (fine) dark icon on the accent hover. */
-[data-mode="light"] .panel-rail-btn { background: var(--text-dim); }
-[data-mode="light"] .panel-rail-btn:hover { background: var(--accent); }
-[data-mode="light"] .panel-rail-add { color: var(--accent-dim); }
+[data-mode='light'] .panel-rail-btn {
+  background: var(--text-dim);
+}
+[data-mode='light'] .panel-rail-btn:hover {
+  background: var(--accent);
+}
+[data-mode='light'] .panel-rail-add {
+  color: var(--accent-dim);
+}
 
 /* "Update available" button — pinned to the very bottom of the rail; a green
    download icon that pulses for attention. Tap reloads into the new build. */
-.panel-rail-update-slot { margin-top: auto; margin-bottom: 10px; }
+.panel-rail-update-slot {
+  margin-top: auto;
+  margin-bottom: 10px;
+}
 .panel-rail-update {
   background: color-mix(in srgb, var(--color-bonus) 22%, transparent);
   color: var(--color-bonus);
@@ -254,8 +342,13 @@
   animation: none;
 }
 @keyframes rail-update-pulse {
-  0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-bonus) 45%, transparent); }
-  55%      { box-shadow: 0 0 0 5px transparent; }
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-bonus) 45%, transparent);
+  }
+  55% {
+    box-shadow: 0 0 0 5px transparent;
+  }
 }
 /* Fallback when a panel has no glyph in RAIL_ICONS: its capital initial, like a
    text avatar. */
@@ -287,20 +380,48 @@
    clears it, so hover is the pure colour and rest is pulled toward --text-main to
    keep the rail calm next to the game text. Light mode and FF4 both swap the tile
    background on hover, and those two tiles are the tight cases — see below. */
-.panel-rail-btn[data-panel="room"]         { --rail-hue: #c8974a; }  /* doorway amber */
-.panel-rail-btn[data-panel="map"]          { --rail-hue: #5f9e63; }  /* moss */
-.panel-rail-btn[data-panel="sky"]          { --rail-hue: #7a7fe0; }  /* night indigo */
-.panel-rail-btn[data-panel="body"]         { --rail-hue: #cf7d8e; }  /* wound rose */
-.panel-rail-btn[data-panel="experience"]   { --rail-hue: #48a89b; }  /* teal */
-.panel-rail-btn[data-panel="spells"]       { --rail-hue: #a96ce2; }  /* violet */
-.panel-rail-btn[data-panel="combat"]       { --rail-hue: #d05a4e; }  /* blood red */
-.panel-rail-btn[data-panel="atmo"]         { --rail-hue: #63a6d6; }  /* weather blue */
-.panel-rail-btn[data-panel="conversation"] { --rail-hue: #d2b455; }  /* speech gold */
-.panel-rail-btn[data-panel="messages"]     { --rail-hue: #5b8ee2; }  /* azure */
-.panel-rail-btn[data-panel="inventory"]    { --rail-hue: #b3805c; }  /* leather */
-.panel-rail-btn[data-panel="deaths"]       { --rail-hue: #9aa2b2; }  /* bone */
-.panel-rail-btn[data-panel="connections"]  { --rail-hue: #4fb389; }  /* emerald */
-.panel-rail-btn[data-panel="scripts"]      { --rail-hue: #5fb2c4; }  /* terminal cyan */
+.panel-rail-btn[data-panel='room'] {
+  --rail-hue: #c8974a;
+} /* doorway amber */
+.panel-rail-btn[data-panel='map'] {
+  --rail-hue: #5f9e63;
+} /* moss */
+.panel-rail-btn[data-panel='sky'] {
+  --rail-hue: #7a7fe0;
+} /* night indigo */
+.panel-rail-btn[data-panel='body'] {
+  --rail-hue: #cf7d8e;
+} /* wound rose */
+.panel-rail-btn[data-panel='experience'] {
+  --rail-hue: #48a89b;
+} /* teal */
+.panel-rail-btn[data-panel='spells'] {
+  --rail-hue: #a96ce2;
+} /* violet */
+.panel-rail-btn[data-panel='combat'] {
+  --rail-hue: #d05a4e;
+} /* blood red */
+.panel-rail-btn[data-panel='atmo'] {
+  --rail-hue: #63a6d6;
+} /* weather blue */
+.panel-rail-btn[data-panel='conversation'] {
+  --rail-hue: #d2b455;
+} /* speech gold */
+.panel-rail-btn[data-panel='messages'] {
+  --rail-hue: #5b8ee2;
+} /* azure */
+.panel-rail-btn[data-panel='inventory'] {
+  --rail-hue: #b3805c;
+} /* leather */
+.panel-rail-btn[data-panel='deaths'] {
+  --rail-hue: #9aa2b2;
+} /* bone */
+.panel-rail-btn[data-panel='connections'] {
+  --rail-hue: #4fb389;
+} /* emerald */
+.panel-rail-btn[data-panel='scripts'] {
+  --rail-hue: #5fb2c4;
+} /* terminal cyan */
 
 .panel-rail-btn[data-panel] {
   color: color-mix(in srgb, var(--rail-hue) 70%, var(--text-main));
@@ -313,34 +434,61 @@
    rest state most of the way to the near-black --text-bright so only a whisper of
    hue remains. Hover flips the tile to the dark accent, so there the glyph has to go
    light instead. */
-[data-mode="light"] .panel-rail-btn[data-panel] {
+[data-mode='light'] .panel-rail-btn[data-panel] {
   color: color-mix(in srgb, var(--rail-hue) 25%, var(--text-bright));
 }
-[data-mode="light"] .panel-rail-btn[data-panel]:hover {
+[data-mode='light'] .panel-rail-btn[data-panel]:hover {
   color: color-mix(in srgb, var(--rail-hue) 55%, #fff);
 }
 /* FF IV hovers to a medium blue (--border), the brightest hover tile of any
    theme; a raw hue on it reads at ~1.7:1. Lift the glyph toward white. */
-[data-theme="ff4"] .panel-rail-btn[data-panel]:hover {
+[data-theme='ff4'] .panel-rail-btn[data-panel]:hover {
   color: color-mix(in srgb, var(--rail-hue) 35%, #fff);
 }
 /* Login: "sync across devices" badge for the Magiloom account (web only). */
 .login-sync-badge {
-  display: flex; align-items: center; gap: 8px;
-  width: 100%; padding: 8px 12px; margin-top: 2px;
-  background: var(--bg-input); border: 1px solid var(--border-soft);
-  border-radius: 8px; cursor: pointer; font-family: var(--font-ui); font-size: 13px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 8px 12px;
+  margin-top: 2px;
+  background: var(--bg-input);
+  border: 1px solid var(--border-soft);
+  border-radius: 8px;
+  cursor: pointer;
+  font-family: var(--font-ui);
+  font-size: 13px;
   color: var(--text-muted);
 }
-.login-sync-badge:hover { border-color: var(--border); color: var(--text-main); }
-.login-sync-on { color: var(--color-bonus); font-weight: 600; flex-shrink: 0; }
-.login-sync-email { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: left; }
-.login-sync-action { color: var(--text-dim); flex-shrink: 0; }
+.login-sync-badge:hover {
+  border-color: var(--border);
+  color: var(--text-main);
+}
+.login-sync-on {
+  color: var(--color-bonus);
+  font-weight: 600;
+  flex-shrink: 0;
+}
+.login-sync-email {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: left;
+}
+.login-sync-action {
+  color: var(--text-dim);
+  flex-shrink: 0;
+}
 
 .panel-rail-dot {
   position: absolute;
-  bottom: -2px; right: -2px;
-  width: 15px; height: 15px;
+  bottom: -2px;
+  right: -2px;
+  width: 15px;
+  height: 15px;
   border-radius: 50%;
   /* Fixed unread red — the old --color-roomname read near-white on some themes and
      vanished. The bg-shell ring keeps it legible on every theme. */
@@ -349,32 +497,54 @@
 }
 
 /* Panel manager popup */
-.panel-manager-backdrop { position: fixed; inset: 0; z-index: 99; }
+.panel-manager-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 99;
+}
 .panel-manager-popup {
-  position: fixed;   /* right/top placed inline, once measured */
+  position: fixed; /* right/top placed inline, once measured */
   max-height: calc(100dvh - 16px);
   overflow-y: auto;
   background: var(--bg-panel);
-  border:none;
+  border: none;
   border-radius: 8px;
-  box-shadow: inset 0 0 0 1px var(--bg-input), 0 8px 32px rgba(0,0,0,0.8);
+  box-shadow:
+    inset 0 0 0 1px var(--bg-input),
+    0 8px 32px rgba(0, 0, 0, 0.8);
   padding: 8px;
   z-index: 100;
   min-width: 150px;
 }
 .panel-manager-title {
-  font-size: 13px; text-transform: uppercase; letter-spacing: .1em;
-  color: var(--accent); padding: 2px 6px 6px; font-family: var(--font-ui);
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--accent);
+  padding: 2px 6px 6px;
+  font-family: var(--font-ui);
 }
 .panel-manager-item {
-  display: flex; align-items: center; gap: 8px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
   padding: 4px 8px;
-  font-size: 14px; cursor: pointer; color: var(--text-dim);
+  font-size: 14px;
+  cursor: pointer;
+  color: var(--text-dim);
   font-family: var(--font-ui);
-  transition: color .1s, background .1s;
+  transition:
+    color 0.1s,
+    background 0.1s;
 }
-.panel-manager-item:hover { background: var(--bg-input); color: var(--text-main); }
-.panel-manager-item input { accent-color: var(--accent); cursor: pointer; }
+.panel-manager-item:hover {
+  background: var(--bg-input);
+  color: var(--text-main);
+}
+.panel-manager-item input {
+  accent-color: var(--accent);
+  cursor: pointer;
+}
 
 /* ── Panel cards — FF4 window style ─────────────────────────────────────── */
 .panel-card {
@@ -398,16 +568,23 @@
 .panel-card[data-drop]::after {
   content: '';
   position: absolute;
-  left: 0; right: 0;
+  left: 0;
+  right: 0;
   height: 2px;
   background: var(--accent);
   box-shadow: 0 0 8px var(--accent-glow);
   z-index: 2;
   pointer-events: none;
 }
-.panel-card[data-drop="top"]::after    { top: 0; }
-.panel-card[data-drop="bottom"]::after { bottom: 0; }
-.panel-card-dragging { opacity: 0.4; }
+.panel-card[data-drop='top']::after {
+  top: 0;
+}
+.panel-card[data-drop='bottom']::after {
+  bottom: 0;
+}
+.panel-card-dragging {
+  opacity: 0.4;
+}
 
 .panel-header {
   display: flex;
@@ -420,44 +597,86 @@
      re-assert the pointer cursor below. */
   cursor: grab;
 }
-.panel-header:active { cursor: grabbing; }
-.panel-header .panel-collapse-btn { cursor: pointer; }
+.panel-header:active {
+  cursor: grabbing;
+}
+.panel-header .panel-collapse-btn {
+  cursor: pointer;
+}
 
 .panel-title {
   font-size: 12px;
   text-transform: uppercase;
-  letter-spacing: .1em;
+  letter-spacing: 0.1em;
   font-weight: 400;
   color: var(--accent);
   font-family: var(--font-ui);
 }
 
-.panel-content { padding: 8px 10px; }
+.panel-content {
+  padding: 8px 10px;
+}
 
 /* The pop-out icon is an inline-flex SVG button; keep it on the text buttons' line. */
-.panel-header-actions { display: flex; align-items: center; gap: 2px; }
+.panel-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
 
 /* What's left in the sidebar while a panel is in its own window (PanelSidebar). */
 .panel-popped-stub {
-  display: flex; align-items: center; justify-content: space-between; gap: 8px;
-  font-size: 12px; color: var(--text-dim); font-style: italic;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--text-dim);
+  font-style: italic;
 }
 
 /* A popped-out panel fills its window; the body is the scroller, like the card's. */
-.panel-window { height: 100vh; display: flex; flex-direction: column; background: var(--bg-panel); }
+.panel-window {
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg-panel);
+}
 /* Two classes deep on purpose: .panel-content-scroll (panels.css, imported AFTER this
    file) caps the sidebar card at 220px, and a single-class override here lost to it,
    so every popped-out panel stayed a 220px strip at the top of its window. */
-.panel-window .panel-window-body { flex: 1; min-height: 0; max-height: none; }
+.panel-window .panel-window-body {
+  flex: 1;
+  min-height: 0;
+  max-height: none;
+}
 /* The Calendar in its own window: the sky takes all the height the window gives
    it, and its painting widens or deepens to fill (CalendarPanel's fill mode). */
-.panel-window .sky-panel { height: 100%; display: flex; flex-direction: column; }
+.panel-window .sky-panel {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
 /* A plain box takes the flex space and the SVG is pinned inside it: an <svg> sized
    by flexbox falls back to its own aspect ratio and overflows the window. */
-.panel-window .sky-stage { flex: 1 1 0; min-height: 120px; position: relative; }
-.panel-window .sky-scene { position: absolute; inset: 0; width: 100%; height: 100%; }
+.panel-window .sky-stage {
+  flex: 1 1 0;
+  min-height: 120px;
+  position: relative;
+}
+.panel-window .sky-scene {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
 /* A pop-out that's its own view (full map, large figure) lays itself out. */
-.panel-window-full { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.panel-window-full {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
 
 /* ── Messages panel (character-to-character) ─────────────────────────────────
    Two modes: contact list ⇄ thread. The head/composer bars are NOT sticky — they
@@ -466,26 +685,60 @@
    scroll meant messages passed visibly behind them and needed an opaque mask;
    with a real inner scroller the content is clipped, so the bars can stay fully
    transparent and the card's background — gradient included — runs unbroken. */
-.msg-panel { flex: 1 1 auto; display: flex; flex-direction: column; min-height: 0; font-family: var(--font-ui); }
+.msg-panel {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  font-family: var(--font-ui);
+}
 /* The messages card's body is a flex column so the inner scroller can size itself
    against it — both when the panel is resized (definite height) and at its default
    content height capped by max-height. */
-.panel-card[data-panel-id="messages"] .panel-content { display: flex; flex-direction: column; }
-.msg-list { flex: 1 1 auto; display: flex; flex-direction: column; min-height: 0; }
-.msg-list-body, .msg-thread-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; }
-.msg-list-body::-webkit-scrollbar, .msg-thread-body::-webkit-scrollbar { width: 4px; }
-.msg-list-body::-webkit-scrollbar-thumb, .msg-thread-body::-webkit-scrollbar-thumb { background: var(--scrollbar); }
+.panel-card[data-panel-id='messages'] .panel-content {
+  display: flex;
+  flex-direction: column;
+}
+.msg-list {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+.msg-list-body,
+.msg-thread-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+}
+.msg-list-body::-webkit-scrollbar,
+.msg-thread-body::-webkit-scrollbar {
+  width: 4px;
+}
+.msg-list-body::-webkit-scrollbar-thumb,
+.msg-thread-body::-webkit-scrollbar-thumb {
+  background: var(--scrollbar);
+}
 
 /* Add-contact bar (fixed at the top of the list) */
 .msg-add {
   flex-shrink: 0;
-  display: flex; gap: 6px; padding-bottom: 8px;
+  display: flex;
+  gap: 6px;
+  padding-bottom: 8px;
   background: transparent;
 }
-.msg-add-input, .msg-composer-input {
-  flex: 1; min-width: 0;
-  background: var(--bg-input); border: 1px solid var(--border-soft); border-radius: 7px;
-  padding: 6px 9px; color: var(--text-bright); font-family: var(--font-ui); font-size: 12.5px;
+.msg-add-input,
+.msg-composer-input {
+  flex: 1;
+  min-width: 0;
+  background: var(--bg-input);
+  border: 1px solid var(--border-soft);
+  border-radius: 7px;
+  padding: 6px 9px;
+  color: var(--text-bright);
+  font-family: var(--font-ui);
+  font-size: 12.5px;
 }
 /* Chat sits at the sidebar's text size on desktop, where it's one panel among a
    column of them. On touch it goes back up: 16px is also the floor below which iOS
@@ -493,148 +746,375 @@
    user-scalable=no in the PWA viewport), and the panel is a full-screen sheet
    there anyway, so there's room for it. */
 @media (pointer: coarse) {
-  .msg-add-input, .msg-composer-input,
-  .msg-contact-row, .msg-thread-name, .msg-confirm-text, .msg-bubble { font-size: 16px; }
+  .msg-add-input,
+  .msg-composer-input,
+  .msg-contact-row,
+  .msg-thread-name,
+  .msg-confirm-text,
+  .msg-bubble {
+    font-size: 16px;
+  }
 }
-.msg-add-input:focus, .msg-composer-input:focus { outline: none; border-color: var(--accent); }
-.msg-add-input::placeholder, .msg-composer-input::placeholder { color: var(--text-dim); }
+.msg-add-input:focus,
+.msg-composer-input:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+.msg-add-input::placeholder,
+.msg-composer-input::placeholder {
+  color: var(--text-dim);
+}
 /* Icon buttons (plus / paper-plane). The add button sits beside its input; the
    send button is tucked INSIDE the composer input (see .msg-input-wrap). */
-.msg-add-btn, .msg-send-btn {
+.msg-add-btn,
+.msg-send-btn {
   flex-shrink: 0;
-  display: inline-flex; align-items: center; justify-content: center;
-  width: 32px; padding: 0;
-  background: var(--accent); border: none; border-radius: 7px;
-  color: #17133a; cursor: pointer; transition: filter .15s;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  padding: 0;
+  background: var(--accent);
+  border: none;
+  border-radius: 7px;
+  color: #17133a;
+  cursor: pointer;
+  transition: filter 0.15s;
 }
-.msg-input-wrap { position: relative; flex: 1; min-width: 0; display: flex; }
-.msg-input-wrap .msg-composer-input { padding-right: 32px; }
+.msg-input-wrap {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  display: flex;
+}
+.msg-input-wrap .msg-composer-input {
+  padding-right: 32px;
+}
 /* Bare glyph inside the field — no filled pill, so it reads as part of the input. */
 .msg-send-btn {
-  position: absolute; right: 7px; top: 50%; transform: translateY(-50%);
-  width: 20px; height: 20px; border-radius: 0;
-  background: none; color: var(--accent);
+  position: absolute;
+  right: 7px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 20px;
+  height: 20px;
+  border-radius: 0;
+  background: none;
+  color: var(--accent);
 }
-.msg-add-btn:hover:not(:disabled), .msg-send-btn:hover:not(:disabled) { filter: brightness(1.12); }
-.msg-add-btn:disabled, .msg-send-btn:disabled { opacity: .4; cursor: default; }
-.msg-add-error { flex-shrink: 0; color: var(--color-warning); font-size: 12px; padding: 0 2px 6px; }
+.msg-add-btn:hover:not(:disabled),
+.msg-send-btn:hover:not(:disabled) {
+  filter: brightness(1.12);
+}
+.msg-add-btn:disabled,
+.msg-send-btn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.msg-add-error {
+  flex-shrink: 0;
+  color: var(--color-warning);
+  font-size: 12px;
+  padding: 0 2px 6px;
+}
 
 .msg-section-label {
-  font-size: 10.5px; text-transform: uppercase; letter-spacing: .06em;
-  color: var(--text-muted); margin: 6px 2px 4px;
+  font-size: 10.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+  margin: 6px 2px 4px;
 }
 
 /* Pending incoming requests */
-.msg-request-row, .msg-pending-row {
-  display: flex; align-items: center; gap: 8px;
-  padding: 5px 6px; border-radius: 7px;
+.msg-request-row,
+.msg-pending-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 6px;
+  border-radius: 7px;
 }
-.msg-request-actions { margin-left: auto; display: flex; gap: 6px; }
-.msg-req-accept, .msg-req-deny {
-  border: none; border-radius: 6px; padding: 3px 9px; font-family: var(--font-ui);
-  font-size: 12px; font-weight: 600; cursor: pointer;
+.msg-request-actions {
+  margin-left: auto;
+  display: flex;
+  gap: 6px;
 }
-.msg-req-accept { background: var(--color-bonus); color: #10240f; }
-.msg-req-deny   { background: var(--bg-input); color: var(--text-dim); }
-.msg-req-deny:hover { color: var(--text-main); }
-.msg-pending-tag { margin-left: auto; font-size: 11px; color: var(--text-dim); font-style: italic; }
+.msg-req-accept,
+.msg-req-deny {
+  border: none;
+  border-radius: 6px;
+  padding: 3px 9px;
+  font-family: var(--font-ui);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.msg-req-accept {
+  background: var(--color-bonus);
+  color: #10240f;
+}
+.msg-req-deny {
+  background: var(--bg-input);
+  color: var(--text-dim);
+}
+.msg-req-deny:hover {
+  color: var(--text-main);
+}
+.msg-pending-tag {
+  margin-left: auto;
+  font-size: 11px;
+  color: var(--text-dim);
+  font-style: italic;
+}
 
 /* Contact roster */
 .msg-contact-row {
-  display: flex; align-items: center; gap: 9px; width: 100%;
-  padding: 7px 6px; border: none; border-radius: 7px; cursor: pointer;
-  background: transparent; color: var(--text-main); font-family: var(--font-ui); font-size: 12.5px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  padding: 7px 6px;
+  border: none;
+  border-radius: 7px;
+  cursor: pointer;
+  background: transparent;
+  color: var(--text-main);
+  font-family: var(--font-ui);
+  font-size: 12.5px;
   text-align: left;
 }
-.msg-contact-row:hover { background: var(--bg-input); }
-.msg-contact-name { color: var(--text-bright); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.msg-contact-row:hover {
+  background: var(--bg-input);
+}
+.msg-contact-name {
+  color: var(--text-bright);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 /* Avatar with a presence dot overlaid at its corner (contact rows + thread head). */
-.msg-avatar-wrap { position: relative; display: inline-flex; flex-shrink: 0; }
+.msg-avatar-wrap {
+  position: relative;
+  display: inline-flex;
+  flex-shrink: 0;
+}
 .msg-avatar {
-  border-radius: 50%; object-fit: cover; display: block;
-  border: 1px solid var(--border-soft); background: var(--accent-dim);
+  border-radius: 50%;
+  object-fit: cover;
+  display: block;
+  border: 1px solid var(--border-soft);
+  background: var(--accent-dim);
 }
 .msg-presence {
-  position: absolute; bottom: -1px; right: -1px;
-  width: 11px; height: 11px; border-radius: 50%;
-  background: var(--text-dim); border: 2px solid var(--bg-panel);
+  position: absolute;
+  bottom: -1px;
+  right: -1px;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: var(--text-dim);
+  border: 2px solid var(--bg-panel);
 }
-.msg-presence.on { background: var(--color-bonus); }
+.msg-presence.on {
+  background: var(--color-bonus);
+}
 .msg-unread {
-  margin-left: auto; flex-shrink: 0;
-  min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px;
-  background: #ff3b30; color: #fff; font-size: 11px; font-weight: 700;
-  display: inline-flex; align-items: center; justify-content: center;
+  margin-left: auto;
+  flex-shrink: 0;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 9px;
+  background: #ff3b30;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }
 
 /* Thread view */
-.msg-thread { flex: 1 1 auto; display: flex; flex-direction: column; min-height: 0; }
+.msg-thread {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
 .msg-thread-head {
   flex-shrink: 0;
-  display: flex; align-items: center; gap: 8px;
-  padding-bottom: 8px; margin-bottom: 2px;
-  background: transparent; border-bottom: 1px solid var(--border-soft);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-bottom: 8px;
+  margin-bottom: 2px;
+  background: transparent;
+  border-bottom: 1px solid var(--border-soft);
 }
 .msg-back {
-  background: none; border: none; color: var(--accent); cursor: pointer;
-  font-size: 22px; line-height: 1; padding: 0 4px; flex-shrink: 0;
+  background: none;
+  border: none;
+  color: var(--accent);
+  cursor: pointer;
+  font-size: 22px;
+  line-height: 1;
+  padding: 0 4px;
+  flex-shrink: 0;
 }
-.msg-thread-name { color: var(--text-bright); font-size: 13px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.msg-thread-name {
+  color: var(--text-bright);
+  font-size: 13px;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 .msg-remove {
-  margin-left: auto; flex-shrink: 0;
-  display: inline-flex; align-items: center; justify-content: center;
-  background: none; border: none; color: var(--text-dim);
-  cursor: pointer; padding: 4px; border-radius: 6px;
-  transition: color .12s, background .12s;
+  margin-left: auto;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: none;
+  border: none;
+  color: var(--text-dim);
+  cursor: pointer;
+  padding: 4px;
+  border-radius: 6px;
+  transition:
+    color 0.12s,
+    background 0.12s;
 }
-.msg-remove:hover { color: var(--color-warning); background: var(--bg-input); }
+.msg-remove:hover {
+  color: var(--color-warning);
+  background: var(--bg-input);
+}
 
 /* Inline remove/delete confirm — swaps into the sticky thread header (no native confirm()). */
-.msg-confirm-text { flex: 1; min-width: 0; color: var(--text-main); font-size: 12.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.msg-confirm-yes, .msg-confirm-no {
-  flex-shrink: 0; border: none; border-radius: 6px; padding: 4px 11px;
-  font-family: var(--font-ui); font-size: 13px; font-weight: 600; cursor: pointer;
+.msg-confirm-text {
+  flex: 1;
+  min-width: 0;
+  color: var(--text-main);
+  font-size: 12.5px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
-.msg-confirm-yes { background: var(--color-warning); color: #fff; }
-.msg-confirm-yes:hover { filter: brightness(1.1); }
-.msg-confirm-no  { background: var(--bg-input); color: var(--text-dim); }
-.msg-confirm-no:hover { color: var(--text-main); }
+.msg-confirm-yes,
+.msg-confirm-no {
+  flex-shrink: 0;
+  border: none;
+  border-radius: 6px;
+  padding: 4px 11px;
+  font-family: var(--font-ui);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.msg-confirm-yes {
+  background: var(--color-warning);
+  color: #fff;
+}
+.msg-confirm-yes:hover {
+  filter: brightness(1.1);
+}
+.msg-confirm-no {
+  background: var(--bg-input);
+  color: var(--text-dim);
+}
+.msg-confirm-no:hover {
+  color: var(--text-main);
+}
 
-.msg-thread-body { display: flex; flex-direction: column; gap: 8px; padding: 8px 0; }
+.msg-thread-body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 8px 0;
+}
 /* Push a short conversation to the bottom of the scroller, chat-app style. */
-.msg-thread-body > :first-child { margin-top: auto; }
+.msg-thread-body > :first-child {
+  margin-top: auto;
+}
 /* A run of consecutive same-sender messages: peer avatar (theirs) beside a bubble
    stack. Mine right-aligned with no avatar; theirs left-aligned with the avatar. */
-.msg-group { display: flex; gap: 8px; align-items: flex-end; }
-.msg-group.mine   { justify-content: flex-end; }
-.msg-group.theirs { justify-content: flex-start; }
-.msg-group-bubbles { display: flex; flex-direction: column; gap: 3px; max-width: 78%; }
-.msg-group.mine   .msg-group-bubbles { align-items: flex-end; }
-.msg-group.theirs .msg-group-bubbles { align-items: flex-start; }
-.msg-bubble {
-  padding: 6px 10px; border-radius: 12px;
-  font-size: 12.5px; line-height: 1.4; word-break: break-word;
+.msg-group {
+  display: flex;
+  gap: 8px;
+  align-items: flex-end;
 }
-.msg-group.theirs .msg-bubble { background: var(--bg-input); color: var(--text-main); border-bottom-left-radius: 4px; }
-.msg-group.mine   .msg-bubble { background: var(--accent); color: #17133a; border-bottom-right-radius: 4px; }
-.msg-bubble-text { display: block; }
-.msg-bubble-time { display: block; margin-top: 2px; font-size: 10px; opacity: .6; text-align: right; }
+.msg-group.mine {
+  justify-content: flex-end;
+}
+.msg-group.theirs {
+  justify-content: flex-start;
+}
+.msg-group-bubbles {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  max-width: 78%;
+}
+.msg-group.mine .msg-group-bubbles {
+  align-items: flex-end;
+}
+.msg-group.theirs .msg-group-bubbles {
+  align-items: flex-start;
+}
+.msg-bubble {
+  padding: 6px 10px;
+  border-radius: 12px;
+  font-size: 12.5px;
+  line-height: 1.4;
+  word-break: break-word;
+}
+.msg-group.theirs .msg-bubble {
+  background: var(--bg-input);
+  color: var(--text-main);
+  border-bottom-left-radius: 4px;
+}
+.msg-group.mine .msg-bubble {
+  background: var(--accent);
+  color: #17133a;
+  border-bottom-right-radius: 4px;
+}
+.msg-bubble-text {
+  display: block;
+}
+.msg-bubble-time {
+  display: block;
+  margin-top: 2px;
+  font-size: 10px;
+  opacity: 0.6;
+  text-align: right;
+}
 
 .msg-composer {
   flex-shrink: 0;
-  display: flex; padding-top: 8px;
-  background: transparent; border-top: 1px solid var(--border-soft);
+  display: flex;
+  padding-top: 8px;
+  background: transparent;
+  border-top: 1px solid var(--border-soft);
 }
 
 /* Rail unread count badge (Messages panel) — like the conversation dot, but numeric. */
 .panel-rail-badge {
   position: absolute;
-  bottom: -3px; right: -3px;
-  min-width: 17px; height: 17px; padding: 0 4px;
+  bottom: -3px;
+  right: -3px;
+  min-width: 17px;
+  height: 17px;
+  padding: 0 4px;
   border-radius: 9px;
-  background: #ff3b30; color: #fff;
-  font-family: var(--font-ui); font-size: 11px; font-weight: 700;
-  display: inline-flex; align-items: center; justify-content: center;
+  background: #ff3b30;
+  color: #fff;
+  font-family: var(--font-ui);
+  font-size: 11px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   border: 2px solid var(--bg-shell);
 }
 
@@ -662,10 +1142,18 @@
 }
 
 /* ── Vitals bar gradients (shared by the HUD mini-bars via `vital-<key>`) ──── */
-.vital-health  { background: linear-gradient(90deg, #6a0808, var(--health-color)); }
-.vital-mana    { background: linear-gradient(90deg, #081038, var(--mana-color)); }
-.vital-stamina { background: linear-gradient(90deg, #302000, var(--stamina-color)); }
-.vital-spirit  { background: linear-gradient(90deg, #200640, var(--spirit-color)); }
+.vital-health {
+  background: linear-gradient(90deg, #6a0808, var(--health-color));
+}
+.vital-mana {
+  background: linear-gradient(90deg, #081038, var(--mana-color));
+}
+.vital-stamina {
+  background: linear-gradient(90deg, #302000, var(--stamina-color));
+}
+.vital-spirit {
+  background: linear-gradient(90deg, #200640, var(--spirit-color));
+}
 /* Light mode: the near-black left stops read as heavy dark blobs on a pale track.
    Run each bar from a tint of its own colour into the full colour instead, so it
    looks like coloured ink washed across the page — still distinct, still dark enough
@@ -673,10 +1161,18 @@
    with color-mix rather than hand-picked, so a theme that recolours its vitals (this
    one's stamina is teal, not green) doesn't need a matching pair of literals here.
    Applies to both the panel bars and the HUD mini-bars — they share these classes. */
-:root[data-mode="light"] .vital-health  { background: linear-gradient(90deg, color-mix(in srgb, var(--health-color)  45%, #fff), var(--health-color)); }
-:root[data-mode="light"] .vital-mana    { background: linear-gradient(90deg, color-mix(in srgb, var(--mana-color)    45%, #fff), var(--mana-color)); }
-:root[data-mode="light"] .vital-stamina { background: linear-gradient(90deg, color-mix(in srgb, var(--stamina-color) 45%, #fff), var(--stamina-color)); }
-:root[data-mode="light"] .vital-spirit  { background: linear-gradient(90deg, color-mix(in srgb, var(--spirit-color)  45%, #fff), var(--spirit-color)); }
+:root[data-mode='light'] .vital-health {
+  background: linear-gradient(90deg, color-mix(in srgb, var(--health-color) 45%, #fff), var(--health-color));
+}
+:root[data-mode='light'] .vital-mana {
+  background: linear-gradient(90deg, color-mix(in srgb, var(--mana-color) 45%, #fff), var(--mana-color));
+}
+:root[data-mode='light'] .vital-stamina {
+  background: linear-gradient(90deg, color-mix(in srgb, var(--stamina-color) 45%, #fff), var(--stamina-color));
+}
+:root[data-mode='light'] .vital-spirit {
+  background: linear-gradient(90deg, color-mix(in srgb, var(--spirit-color) 45%, #fff), var(--spirit-color));
+}
 
 /* Status indicators */
 .active-spell {
@@ -688,21 +1184,55 @@
   border-radius: 999px;
   margin-top: 4px;
   display: inline-block;
-  align-self: flex-start;   /* don't stretch as the first row of .spells-panel */
+  align-self: flex-start; /* don't stretch as the first row of .spells-panel */
 }
 
 /* Active-spells panel — one row per buff with a remaining-duration bar */
-.spells-panel { display: flex; flex-direction: column; gap: 7px; padding: 2px 0; }
-.spell-row { display: flex; flex-direction: column; gap: 3px; }
-.spell-row-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
-.spell-name {
-  font-size: 12.5px; color: var(--text-main);
-  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+.spells-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 2px 0;
 }
-.spell-dur { font-size: 11px; font-variant-numeric: tabular-nums; flex-shrink: 0; }
+.spell-row {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.spell-row-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+.spell-name {
+  font-size: 12.5px;
+  color: var(--text-main);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.spell-dur {
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  flex-shrink: 0;
+}
 .spell-bar-track {
-  height: 5px; border-radius: 3px; overflow: hidden;
+  height: 5px;
+  border-radius: 3px;
+  overflow: hidden;
   background: var(--accent-dim);
 }
-.spell-bar-fill { height: 100%; border-radius: 3px; transition: width .3s ease, background .3s ease; }
-.indicators { display: flex; flex-wrap: wrap; gap: 3px; margin-top: 5px; }
+.spell-bar-fill {
+  height: 100%;
+  border-radius: 3px;
+  transition:
+    width 0.3s ease,
+    background 0.3s ease;
+}
+.indicators {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+  margin-top: 5px;
+}

@@ -12,9 +12,7 @@
  * Run: npm run test:tools
  */
 
-import {
-  extractCommand, matchPrompt, promptKey, isEscalating, isSolicited, PromptTracker, type BlockLine,
-} from './actionPrompt'
+import { extractCommand, matchPrompt, promptKey, isEscalating, isSolicited, PromptTracker, type BlockLine } from './actionPrompt'
 
 let passed = 0
 const failures: string[] = []
@@ -32,10 +30,11 @@ const eq = (name: string, got: unknown, want: unknown): void =>
   eq('quoted after say → say command', extractCommand(`Something wants you to say "apples" aloud.`), 'say apples')
   eq('caps after type', extractCommand(`To continue, type RESPOND now.`), 'respond')
   eq('multi-word caps after please', extractCommand(`Please TOUCH STONE to show you are listening.`), 'touch stone')
-  check('a creature speaking a prompt still counts',
-    matchPrompt(`A small sprite flutters before you and says, "Please type 'blue lantern' now!"`)?.command === 'blue lantern')
-  check('"A voice" is narration, not a player',
-    matchPrompt(`A voice whispers, "type RESPOND"`)?.command === 'respond')
+  check(
+    'a creature speaking a prompt still counts',
+    matchPrompt(`A small sprite flutters before you and says, "Please type 'blue lantern' now!"`)?.command === 'blue lantern',
+  )
+  check('"A voice" is narration, not a player', matchPrompt(`A voice whispers, "type RESPOND"`)?.command === 'respond')
   eq('caps after say', extractCommand(`You feel you should SAY HELLO.`), 'say hello')
   eq('no cue, no command', extractCommand(`The KING of the realm is here.`), null)
   eq('plain prose', extractCommand(`You are standing in a field.`), null)
@@ -45,22 +44,37 @@ const eq = (name: string, got: unknown, want: unknown): void =>
 // ── 1b. Nudges in plain prose ────────────────────────────────────────────────
 {
   const bee = `A silly little bee is flying around your head.`
-  eq('suggested action, "it" is what the line is about',
-    extractCommand(`${bee} Maybe you should swat it.`), 'swat bee')
-  eq('say … to it → say … <thing>',
-    extractCommand(`A silly little bee is buzzing near your hand. Maybe you should say hi to it.`), 'say hi bee')
+  eq('suggested action, "it" is what the line is about', extractCommand(`${bee} Maybe you should swat it.`), 'swat bee')
+  eq(
+    'say … to it → say … <thing>',
+    extractCommand(`A silly little bee is buzzing near your hand. Maybe you should say hi to it.`),
+    'say hi bee',
+  )
   eq('"it" taken from the line before', extractCommand(`Maybe you should swat it.`, bee), 'swat bee')
   eq('"it" left alone when nothing says what it is', extractCommand(`Maybe you should swat it.`), 'swat it')
   eq('capitalised verb, lower-case object', extractCommand(`${bee} Maybe you should SWAT it.`), 'swat bee')
   eq('verb + at → verb + thing', extractCommand(`A tiny moth flutters near your face.  Perhaps you should wave at it.`), 'wave moth')
-  eq('the action stops where the sentence turns',
-    extractCommand(`A glowing wisp drifts in front of you.  You might want to touch it before it fades.`), 'touch wisp')
+  eq(
+    'the action stops where the sentence turns',
+    extractCommand(`A glowing wisp drifts in front of you.  You might want to touch it before it fades.`),
+    'touch wisp',
+  )
   eq('why not …?', extractCommand(`A small frog hops onto your foot.  Why not pet it?`), 'pet frog')
-  eq('adverb between you and should', extractCommand(`A ghostly kitten rubs against your leg. You really should pick it up.`), 'pick kitten up')
+  eq(
+    'adverb between you and should',
+    extractCommand(`A ghostly kitten rubs against your leg. You really should pick it up.`),
+    'pick kitten up',
+  )
   eq('the thing named outright loses its article', extractCommand(`Maybe you should swat the bee.`), 'swat bee')
   eq('your → my', extractCommand(`Something itches.  Perhaps you should scratch your nose.`), 'scratch my nose')
-  check('a tracker remembers the line before',
-    (() => { const t = new PromptTracker(); t.observe(bee, 0); return t.observe(`Maybe you should swat it.`, 5000)?.command === 'swat bee' })())
+  check(
+    'a tracker remembers the line before',
+    (() => {
+      const t = new PromptTracker()
+      t.observe(bee, 0)
+      return t.observe(`Maybe you should swat it.`, 5000)?.command === 'swat bee'
+    })(),
+  )
 
   // Real lines from the log survey that are states, musings, speech or ordinary text.
   const notNudges = [
@@ -84,20 +98,24 @@ const eq = (name: string, got: unknown, want: unknown): void =>
   eq('tells you to X', cmd(`A fluffy white rabbit looks at you and tells you to JUMP.`), 'jump')
   eq('seems to want you to X', cmd(`A fluffy white rabbit thumps its foot at you.  It seems to want you to jump.`), 'jump')
   eq('beckoning you to X', cmd(`A grinning leprechaun dances a jig around you, beckoning you to join in.`), 'join in')
-  eq('a creature\'s order to you', cmd(`A fluffy white rabbit hops up to you and says, "Jump!"`), 'jump')
+  eq("a creature's order to you", cmd(`A fluffy white rabbit hops up to you and says, "Jump!"`), 'jump')
   eq('order by name, "for me" dropped', cmd(`A rabbit tells you, "Refia, jump for me!"`), 'jump')
   eq('"me" is the speaker', cmd(`A leprechaun dances in front of you.  "Wave to me, Refia!" he cries.`), 'wave leprechaun')
   eq('advice inside speech aimed at you', cmd(`A small sprite flits near you and says, "You should nod if you can hear me."`), 'nod')
   eq('a question by name opens with an empty reply', cmd(`A small rabbit hops up to you and asks, "Are you there, Refia?"`), '')
-  eq('…and without the name, it isn\'t aimed at anyone', cmd(`A small rabbit hops about and asks, "Are you there?"`), null)
+  eq("…and without the name, it isn't aimed at anyone", cmd(`A small rabbit hops about and asks, "Are you there?"`), null)
   eq('a player speaking to you is left out', cmd(`Bob smiles at you and says, "Jump, Refia!"`), null)
   eq('a player named after the quote is left out', cmd(`"Congratulations Refia!"  Saishla exclaims, "You are ready to train."`), null)
   eq('a question is not an order', cmd(`A burly Gor'Tog taps you on the shoulder and says, "Bob Smith, roight?"`), '')
-  eq('a spell chant, then combat "at you", is not speech to you',
-    cmd(`An emerald claw troll harshly chants, "Marlu Iyxatis kort.  Thro dyar K'mur."  A blue-tinged shadow envelops its left hand briefly before the troll howls savagely and rips the limb from its arm.  Icy shards fall as the troll hurls the severed, frozen appendage at you!`), null)
-  eq('"at you" in a later sentence doesn\'t aim earlier speech',
-    cmd(`A goblin shouts, "Charge!"  It swings a club at you.`), null)
-  eq('a greeting is not an order',cmd(`The wandering minstrel winks at you, "Now that is music for the eyes!"`), '')
+  eq(
+    'a spell chant, then combat "at you", is not speech to you',
+    cmd(
+      `An emerald claw troll harshly chants, "Marlu Iyxatis kort.  Thro dyar K'mur."  A blue-tinged shadow envelops its left hand briefly before the troll howls savagely and rips the limb from its arm.  Icy shards fall as the troll hurls the severed, frozen appendage at you!`,
+    ),
+    null,
+  )
+  eq('"at you" in a later sentence doesn\'t aim earlier speech', cmd(`A goblin shouts, "Charge!"  It swings a club at you.`), null)
+  eq('a greeting is not an order', cmd(`The wandering minstrel winks at you, "Now that is music for the eyes!"`), '')
 
   const send = matchPrompt(`[SEND] Refia, are you there?  Please respond.`, '', 'Refia')
   check('a SEND is urgent', send?.urgent === true && send.command === '')
@@ -110,7 +128,7 @@ const eq = (name: string, got: unknown, want: unknown): void =>
   check('SEND: shown despite Not a prompt, login window and a recent command', ev?.urgent === true && ev.level === 3)
   const r = new PromptTracker()
   r.setSelf('Refia')
-  check('the tracker uses the character\'s name', r.observe(`A rabbit tells you, "Refia, jump for me!"`, 0)?.command === 'jump')
+  check("the tracker uses the character's name", r.observe(`A rabbit tells you, "Refia, jump for me!"`, 0)?.command === 'jump')
 }
 
 // ── 2. Routine lines (from a survey of real logs) never match ──────────────────
@@ -204,7 +222,8 @@ const eq = (name: string, got: unknown, want: unknown): void =>
   // A response to a command (not ignored) waits for escalation.
   const sol = new PromptTracker()
   check('a response is quiet on first sighting', sol.observe(prompt, 0, false, true) === null)
-  sol.observe(prompt, 60_000, false, true); sol.observe(prompt, 100_000, false, true)
+  sol.observe(prompt, 60_000, false, true)
+  sol.observe(prompt, 100_000, false, true)
   check('…and shows once it clearly speeds up', !!sol.observe(prompt, 125_000, false, true))
 
   // Quiet window (login): only escalating prompts surface.
@@ -221,8 +240,8 @@ const eq = (name: string, got: unknown, want: unknown): void =>
     const t = new PromptTracker()
     const line = 'A voice whispers, "Please type RESPOND now."'
     const first = t.observe(line, 100_000)
-    const dup   = t.observe(line, 100_000)
-    const dup2  = t.observe(line, 100_400)
+    const dup = t.observe(line, 100_000)
+    const dup2 = t.observe(line, 100_400)
     check('a copy in the same burst is not a new sighting', first?.seen === 1 && dup === null && dup2 === null)
     const next = t.observe(line, 105_000)
     check('a sighting a few seconds later counts', next?.seen === 2)
@@ -250,14 +269,33 @@ const eq = (name: string, got: unknown, want: unknown): void =>
   // Real captures (2026-12-13): script responses that kept reopening after "Not a prompt".
   // Both are seed-ignored hints; the old rule let a steady script beat override that.
   const captures: { lines: BlockLine[]; at: number[] }[] = [
-    { lines: [{ text: '', separator: true }, { text: '[custom/hunting-buddy2]>stow feet' },
-              { text: "Stow what?  Type 'STOW HELP' for details." }], at: [0, 40_000, 80_000, 120_000, 160_000] },
-    { lines: [{ text: '', separator: true }, { text: '[custom/pick2]>appraise my lockpick ring quick' },
-              { text: 'Appraise what?  Type APPRAISE HELP for more information.' }], at: [0, 30_000, 60_000] },
+    {
+      lines: [
+        { text: '', separator: true },
+        { text: '[custom/hunting-buddy2]>stow feet' },
+        { text: "Stow what?  Type 'STOW HELP' for details." },
+      ],
+      at: [0, 40_000, 80_000, 120_000, 160_000],
+    },
+    {
+      lines: [
+        { text: '', separator: true },
+        { text: '[custom/pick2]>appraise my lockpick ring quick' },
+        { text: 'Appraise what?  Type APPRAISE HELP for more information.' },
+      ],
+      at: [0, 30_000, 60_000],
+    },
     // The same stow response with room traffic landing between echo and reply.
-    { lines: [{ text: '', separator: true }, { text: '[custom/hunting-buddy2]>stow feet' },
-              { text: 'Qincyne climbed up a steep cliff.' }, { text: 'Qincyne runs northwest.' },
-              { text: "Stow what?  Type 'STOW HELP' for details." }], at: [0, 50_000, 90_000, 115_000, 130_000] },
+    {
+      lines: [
+        { text: '', separator: true },
+        { text: '[custom/hunting-buddy2]>stow feet' },
+        { text: 'Qincyne climbed up a steep cliff.' },
+        { text: 'Qincyne runs northwest.' },
+        { text: "Stow what?  Type 'STOW HELP' for details." },
+      ],
+      at: [0, 50_000, 90_000, 115_000, 130_000],
+    },
   ]
   for (const [n, c] of captures.entries()) {
     const idx = c.lines.length - 1

@@ -16,9 +16,9 @@ export function useEnsureAvatars(names: string[]): void {
 
   // Stable, deduped key list so the effect only re-runs when the set of names
   // actually changes.
-  const keyList = Array.from(
-    new Set(names.map(n => n.trim().toLowerCase()).filter(Boolean)),
-  ).sort().join('|')
+  const keyList = Array.from(new Set(names.map(n => n.trim().toLowerCase()).filter(Boolean)))
+    .sort()
+    .join('|')
 
   useEffect(() => {
     if (enabled === false || !keyList) return
@@ -37,10 +37,12 @@ export function useEnsureAvatars(names: string[]): void {
           if (cancelled) return
           setServer(prev => ({ ...prev, [key]: dataUrl }))
         } catch {
-          requested.delete(key)  // allow a later retry
+          requested.delete(key) // allow a later retry
         }
       }
     })()
-    return () => { cancelled = true }
+    return () => {
+      cancelled = true
+    }
   }, [keyList, setServer])
 }

@@ -55,27 +55,27 @@
  * apart would put the flash near its ceiling on almost every swing.
  */
 const TIERS: Record<string, number> = {
-  brushing:           0.30,
-  grazing:            0.30,
-  light:              0.36,
-  good:               0.42,
-  solid:              0.47,
-  hard:               0.52,
-  strong:             0.56,
-  heavy:              0.60,
-  'very heavy':       0.64,
-  'extremely heavy':  0.68,
-  awesome:            0.70,
-  vicious:            0.70,
-  powerful:           0.71,
-  massive:            0.75,
-  demolishing:        0.75,
-  devastating:        0.75,
+  brushing: 0.3,
+  grazing: 0.3,
+  light: 0.36,
+  good: 0.42,
+  solid: 0.47,
+  hard: 0.52,
+  strong: 0.56,
+  heavy: 0.6,
+  'very heavy': 0.64,
+  'extremely heavy': 0.68,
+  awesome: 0.7,
+  vicious: 0.7,
+  powerful: 0.71,
+  massive: 0.75,
+  demolishing: 0.75,
+  devastating: 0.75,
   // The top of the ladder is hyphenated, which is why the pattern below can't just
   // scan for letters and spaces — these read as misses if the hyphen breaks the
   // match, and they are the last hits that should go unremarked.
-  'spine-rattling':   0.75,
-  'earth-shaking':    0.75,
+  'spine-rattling': 0.75,
+  'earth-shaking': 0.75,
 }
 
 /**
@@ -96,7 +96,7 @@ const LANDS_RE = /\blands an?\s+([a-z][a-z -]{0,20}?)\s+(?:hit|strike|blow)\b/g
  * you made, and it can't collide with an incoming hit (those open with the attacker,
  * "A moth lunges at you") or a bystander's ("Gnarta's bolt lands…").
  */
-const MARKED_RE   = /^<\s*You\b/
+const MARKED_RE = /^<\s*You\b/
 const UNMARKED_RE = /^You\s+\w+\s[^.]*\bat\s+(?:an?|the)\s[^.]*\./
 
 /**

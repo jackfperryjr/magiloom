@@ -7,10 +7,12 @@
   cursor: ns-resize;
   background: transparent;
   border-top: 1px solid var(--border-soft);
-  transition: background .15s;
+  transition: background 0.15s;
   flex-shrink: 0;
 }
-.panel-resize-handle:hover { background: var(--accent-dim); }
+.panel-resize-handle:hover {
+  background: var(--accent-dim);
+}
 .panel-resize-handle-top {
   border-top: none;
   border-bottom: 1px solid var(--border-soft);
@@ -35,41 +37,57 @@
   line-height: 1.4;
   /* Surfaces the primitives below share, so a panel can re-use one without
      re-deriving the mix. */
-  --panel-tile:  color-mix(in srgb, var(--bg-input) 55%, transparent);
+  --panel-tile: color-mix(in srgb, var(--bg-input) 55%, transparent);
   --panel-hover: var(--bg-hover, rgba(255, 255, 255, 0.04));
 }
 
 /* A field name. Small, uppercase, muted — the sidebar's one label style. */
 .panel-key {
   flex: none;
-  font-size: 10.5px; text-transform: uppercase; letter-spacing: .06em;
+  font-size: 10.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
   color: var(--text-muted);
 }
 
 /* A heading over a group of rows inside a panel body. */
 .panel-section {
   padding: 5px 0 3px;
-  font-size: 11px; text-transform: uppercase; letter-spacing: .06em;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
   color: var(--text-muted);
 }
 
 /* Stat tiles — two or three figures across, for the numbers that should stay
    readable without scrolling the panel. */
 .panel-stats {
-  display: flex; gap: 6px;
-  margin-bottom: 8px; padding-top: 6px;
+  display: flex;
+  gap: 6px;
+  margin-bottom: 8px;
+  padding-top: 6px;
   border-top: 1px solid var(--border-soft);
 }
 /* Same tiles at the top of a panel, where there's nothing above to divide from. */
-.panel-stats-lead { margin-bottom: 6px; padding-top: 0; border-top: none; }
+.panel-stats-lead {
+  margin-bottom: 6px;
+  padding-top: 0;
+  border-top: none;
+}
 .panel-stat {
-  flex: 1 1 0; min-width: 0;
-  display: flex; flex-direction: column; align-items: center; gap: 1px;
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
   padding: 4px 2px;
   border-radius: 5px;
   background: var(--panel-tile);
 }
-.panel-stat[data-tooltip] { cursor: help; }
+.panel-stat[data-tooltip] {
+  cursor: help;
+}
 /* Six tiles don't fit across a narrow sidebar in one line. A grid rather than a
    wrapping flex row, so the columns stay aligned down the rows and a leftover
    tile on the last row sits in its column instead of stretching across it. */
@@ -83,102 +101,200 @@
 .panel-stat-word {
   font-size: 11.5px;
   max-width: 100%;
-  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
-.panel-stats-wrap .panel-stat-wide { grid-column: span 2; }
+.panel-stats-wrap .panel-stat-wide {
+  grid-column: span 2;
+}
 .panel-stat-n {
   color: var(--text-main);
   font-variant-numeric: tabular-nums;
-  font-size: 14px; line-height: 1.1;
+  font-size: 14px;
+  line-height: 1.1;
 }
 .panel-stat-k {
   color: var(--text-dim);
-  font-size: 10px; text-transform: uppercase; letter-spacing: .06em;
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
 }
 
 /* A list row: name on the left, a number or tag pushed to the right. */
 .panel-row {
-  display: flex; align-items: center; gap: 8px;
-  padding: 2px; border-radius: 4px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 2px;
+  border-radius: 4px;
 }
-.panel-row-click { cursor: pointer; }
-.panel-row-click:hover { background: var(--panel-hover); }
+.panel-row-click {
+  cursor: pointer;
+}
+.panel-row-click:hover {
+  background: var(--panel-hover);
+}
 /* flex + min-width:0 so a long name truncates instead of shoving whatever sits
    after it off the edge. */
 .panel-row-name {
-  flex: 1 1 auto; min-width: 0; color: var(--text-dim);
-  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  flex: 1 1 auto;
+  min-width: 0;
+  color: var(--text-dim);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
-.panel-row-num { flex: none; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+.panel-row-num {
+  flex: none;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
 
 /* Pills. .panel-tag is state you read; .panel-chip is something you click. */
 .panel-tag {
   flex: none;
-  padding: 0 5px; border-radius: 999px;
-  background: var(--panel-tile); color: var(--text-muted);
-  font-size: 9px; text-transform: uppercase; letter-spacing: .05em;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--panel-tile);
+  color: var(--text-muted);
+  font-size: 9px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
 }
 .panel-tag-warn {
   background: color-mix(in srgb, var(--color-warning) 16%, transparent);
   color: var(--color-warning);
 }
 .panel-chip {
-  display: inline-flex; align-items: center; gap: 5px;
-  background: var(--bg-input); color: var(--text-dim);
-  border: 1px solid var(--border-soft); border-radius: 999px;
-  font-family: var(--font-ui); font-size: 11.5px; line-height: 1.4;
-  padding: 2px 9px; cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: var(--bg-input);
+  color: var(--text-dim);
+  border: 1px solid var(--border-soft);
+  border-radius: 999px;
+  font-family: var(--font-ui);
+  font-size: 11.5px;
+  line-height: 1.4;
+  padding: 2px 9px;
+  cursor: pointer;
 }
-.panel-chip:hover { color: var(--accent); border-color: var(--border); }
+.panel-chip:hover {
+  color: var(--accent);
+  border-color: var(--border);
+}
 
 /* ── Room panel ──────────────────────────────────────────────────────────── */
-.room-panel { display: flex; flex-direction: column; gap: 5px; }
+.room-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
 /* Key + value on one line, the value wrapping under itself rather than back
    beneath the key. Used for "also here" and the object list. */
-.room-line { display: flex; gap: 7px; align-items: baseline; }
-.room-line .panel-key { padding-top: 1px; }
-.room-line-v { flex: 1; min-width: 0; color: var(--text-main); }
+.room-line {
+  display: flex;
+  gap: 7px;
+  align-items: baseline;
+}
+.room-line .panel-key {
+  padding-top: 1px;
+}
+.room-line-v {
+  flex: 1;
+  min-width: 0;
+  color: var(--text-main);
+}
 
 /* ── Experience panel ────────────────────────────────────────────────────── */
-.exp-panel { display: flex; flex-direction: column; gap: 4px; }
-.exp-table { width: 100%; border-collapse: collapse; }
+.exp-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.exp-table {
+  width: 100%;
+  border-collapse: collapse;
+}
 /* Rested EXP stays in view while the skill table scrolls: with a long table it is
    the one block you'd otherwise keep scrolling back up to check. Sticky needs an
    opaque surface or the rows show through, and the panel body is a different
    colour as a sidebar card than as the mobile sheet, hence the variable. The tiles'
    bottom margin moves inside as padding so the gap below them is masked too. */
-.panel-content     { --panel-surface: var(--bg-panel); }
-.panel-mobile-body { --panel-surface: var(--bg-sidebar); }
+.panel-content {
+  --panel-surface: var(--bg-panel);
+}
+.panel-mobile-body {
+  --panel-surface: var(--bg-sidebar);
+}
 .exp-rested {
   /* -8px, not 0: sticky offsets are measured from inside the scroller's padding, so
      0 parks the block 8px below the header (the top padding both hosts use) and
      the rows show in that strip as they pass. */
-  position: sticky; top: -8px; z-index: 1;
+  position: sticky;
+  top: -8px;
+  z-index: 1;
   padding-bottom: 6px;
   background: var(--panel-surface, var(--bg-panel));
 }
-.exp-rested .panel-stats { margin-bottom: 0; }
+.exp-rested .panel-stats {
+  margin-bottom: 0;
+}
 /* The rows lay out as flex, not as table cells — the columns are narrow and fixed
    and a real table column would stretch to its widest skill name. Spelled out here
    rather than inherited from the (unrelated) settings-modal rules of the same name. */
-.exp-row   { display: flex; align-items: center; gap: 6px; padding: 2px 0; }
-.exp-skill { flex: 1; font-size: 12.5px; color: var(--text-dim); padding: 2px 4px 2px 0; }
-.exp-rank  { font-size: 12.5px; color: var(--text-main); text-align: right; padding: 2px 4px; min-width: 30px; font-variant-numeric: tabular-nums; }
-.exp-pct   { font-size: 12.5px; color: var(--accent);    text-align: right; padding: 2px 4px; min-width: 32px; font-variant-numeric: tabular-nums; }
+.exp-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 0;
+}
+.exp-skill {
+  flex: 1;
+  font-size: 12.5px;
+  color: var(--text-dim);
+  padding: 2px 4px 2px 0;
+}
+.exp-rank {
+  font-size: 12.5px;
+  color: var(--text-main);
+  text-align: right;
+  padding: 2px 4px;
+  min-width: 30px;
+  font-variant-numeric: tabular-nums;
+}
+.exp-pct {
+  font-size: 12.5px;
+  color: var(--accent);
+  text-align: right;
+  padding: 2px 4px;
+  min-width: 32px;
+  font-variant-numeric: tabular-nums;
+}
 /* Mindstate colour: the panel sets the HUE per row (0–34 pool → cool to hot) and
    the theme sets the lightness. One ramp can't serve both — 66% reads on the dark
    themes and vanishes in light mode, where it has to go dark instead. Contrast was
    measured against each theme's --bg-panel, not eyeballed: 66% keeps the red end
    at 4.9:1 on dark, 26% keeps the yellow middle — the worst hue — at 4.5:1 on a
    pale panel. A row with no fraction sets `color` inline instead and wins over this. */
-.exp-panel { --mind-l: 66%; }
-:root[data-mode="light"] .exp-panel { --mind-l: 26%; }
-.exp-mind  {
-  font-size: 11px; text-align: left; padding: 2px 0 2px 6px; min-width: 46px;
+.exp-panel {
+  --mind-l: 66%;
+}
+:root[data-mode='light'] .exp-panel {
+  --mind-l: 26%;
+}
+.exp-mind {
+  font-size: 11px;
+  text-align: left;
+  padding: 2px 0 2px 6px;
+  min-width: 46px;
   color: hsl(var(--mind-h, 200) 68% var(--mind-l));
 }
 /* Near mind lock — the skill is about to stop taking field experience. */
-.exp-mind-lock { text-shadow: 0 0 7px hsl(var(--mind-h, 0) 68% var(--mind-l)); }
+.exp-mind-lock {
+  text-shadow: 0 0 7px hsl(var(--mind-h, 0) 68% var(--mind-l));
+}
 /* Sleep notice. DR only says this while the character is resting, and the two
    states differ in what they cost you: resting still absorbs, deep sleep doesn't.
    Deep sleep reads warmer for that reason. */
@@ -186,39 +302,68 @@
   padding: 4px 6px;
   border-radius: 5px;
   background: var(--panel-tile);
-  font-size: 11.5px; line-height: 1.35;
+  font-size: 11.5px;
+  line-height: 1.35;
 }
-.exp-sleep-resting { color: #7b8fe8; }
-.exp-sleep-deep    { color: #d09a4a; }
+.exp-sleep-resting {
+  color: #7b8fe8;
+}
+.exp-sleep-deep {
+  color: #d09a4a;
+}
 
 /* DR skill-group header rows (Guild Skills / Armor / Weapon / …), like the game's
    EXPERIENCE window — the same heading treatment as .panel-section, plus the rule
    the table gives it. */
 .exp-group-head td {
-  font-size: 11px; letter-spacing: .06em; text-transform: uppercase;
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
   color: var(--text-muted);
-  padding: 9px 0 3px; border-bottom: 1px solid var(--border-soft);
+  padding: 9px 0 3px;
+  border-bottom: 1px solid var(--border-soft);
 }
-.exp-group-head:first-child td { padding-top: 2px; }
+.exp-group-head:first-child td {
+  padding-top: 2px;
+}
 
 /* ── Conversation / inventory lines ─────────────────────────────────────── */
 /* ── Conversation panel (grouped chat bubbles) ───────────────────────────── */
-.conv-msg { display: flex; gap: 9px; align-items: flex-start; padding: 4px 0; }
+.conv-msg {
+  display: flex;
+  gap: 9px;
+  align-items: flex-start;
+  padding: 4px 0;
+}
 .conv-avatar {
-  width: 34px; height: 34px; flex: 0 0 34px;
+  width: 34px;
+  height: 34px;
+  flex: 0 0 34px;
   margin-top: 1px;
   border-radius: 50%;
   border: 1px solid var(--border-soft);
   background: var(--accent-dim);
   object-fit: cover;
   cursor: pointer;
-  transition: border-color .12s, box-shadow .12s;
+  transition:
+    border-color 0.12s,
+    box-shadow 0.12s;
 }
-.conv-avatar:hover { border-color: var(--border-accent); box-shadow: 0 0 0 2px var(--accent-glow); }
-.conv-msg-main { flex: 1; min-width: 0; }
+.conv-avatar:hover {
+  border-color: var(--border-accent);
+  box-shadow: 0 0 0 2px var(--accent-glow);
+}
+.conv-msg-main {
+  flex: 1;
+  min-width: 0;
+}
 
 /* Avatar profile popup card (conversation panel) */
-.profile-card-backdrop { position: fixed; inset: 0; z-index: 299; }
+.profile-card-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 299;
+}
 .profile-card {
   position: fixed;
   z-index: 300;
@@ -232,19 +377,43 @@
   gap: 12px;
 }
 .profile-card-avatar {
-  width: 120px; height: 120px; flex-shrink: 0;
+  width: 120px;
+  height: 120px;
+  flex-shrink: 0;
   border-radius: 50%;
   border: none;
   background: var(--accent-dim);
   object-fit: cover;
 }
-.profile-card-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
-.conv-msg-header { display: flex; align-items: baseline; gap: 6px; line-height: 1.2; }
-.conv-msg-name { font-size: 12.5px; font-weight: 600; }
-.conv-msg-verb { font-size: 11px; color: var(--text-muted); }
+.profile-card-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.conv-msg-header {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  line-height: 1.2;
+}
+.conv-msg-name {
+  font-size: 12.5px;
+  font-weight: 600;
+}
+.conv-msg-verb {
+  font-size: 11px;
+  color: var(--text-muted);
+}
 /* Clock pushed to the far edge so the names/verbs line up across a run of
    messages instead of the time landing at a different spot on every row. */
-.conv-msg-time { font-size: 10.5px; color: var(--text-dim); margin-left: auto; font-variant-numeric: tabular-nums; }
+.conv-msg-time {
+  font-size: 10.5px;
+  color: var(--text-dim);
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+}
 .conv-msg-text {
   font-size: 12.5px;
   line-height: 1.4;
@@ -252,17 +421,38 @@
   word-break: break-word;
   white-space: pre-wrap;
 }
-.conv-msg-plain { padding: 2px 0; }
-.conv-msg-plain .conv-msg-text { color: var(--text-dim); }
-.inv-line { font-size: 12.5px; color: var(--text-dim); padding: 1px 0; line-height: 1.35; }
+.conv-msg-plain {
+  padding: 2px 0;
+}
+.conv-msg-plain .conv-msg-text {
+  color: var(--text-dim);
+}
+.inv-line {
+  font-size: 12.5px;
+  color: var(--text-dim);
+  padding: 1px 0;
+  line-height: 1.35;
+}
 
 /* ── Panel empty state ───────────────────────────────────────────────────── */
-.panel-empty { font-size: 12px; color: var(--text-dim); font-style: italic; padding: 4px 0; }
+.panel-empty {
+  font-size: 12px;
+  color: var(--text-dim);
+  font-style: italic;
+  padding: 4px 0;
+}
 
 /* Scrollable panel body */
-.panel-content-scroll { overflow-y: auto; max-height: 220px; }
-.panel-content-scroll::-webkit-scrollbar { width: 4px; }
-.panel-content-scroll::-webkit-scrollbar-thumb { background: var(--scrollbar); }
+.panel-content-scroll {
+  overflow-y: auto;
+  max-height: 220px;
+}
+.panel-content-scroll::-webkit-scrollbar {
+  width: 4px;
+}
+.panel-content-scroll::-webkit-scrollbar-thumb {
+  background: var(--scrollbar);
+}
 
 /* ── Column resize handle ────────────────────────────────────────────────── */
 .col-resize-handle {
@@ -272,55 +462,92 @@
   flex-shrink: 0;
   /* Single thin hairline seam — columns separate by contrast, not by a bar */
   border: none;
-  transition: background .15s, border-color .15s;
+  transition:
+    background 0.15s,
+    border-color 0.15s;
   z-index: 10;
 }
-.col-resize-handle:hover { background: var(--accent-dim); border-left-color: var(--border-accent); }
+.col-resize-handle:hover {
+  background: var(--accent-dim);
+  border-left-color: var(--border-accent);
+}
 
 /* ── Vital numeric display ───────────────────────────────────────────────── */
 /* ── Combat panel ────────────────────────────────────────────────────────── */
 /* Combat/atmo/thoughts are all the same shape — a timestamp then a wrapping
    message — so they share one row geometry and differ only in colour. The text
    hangs indented under itself rather than reflowing back beneath the clock. */
-.combat-line, .atmo-line, .thought-line {
-  display: flex; align-items: baseline;
-  font-size: 12.5px; padding: 2px 0; line-height: 1.4;
+.combat-line,
+.atmo-line,
+.thought-line {
+  display: flex;
+  align-items: baseline;
+  font-size: 12.5px;
+  padding: 2px 0;
+  line-height: 1.4;
 }
-.combat-line { color: var(--color-warning); }
+.combat-line {
+  color: var(--color-warning);
+}
 
 /* ── Atmo panel ──────────────────────────────────────────────────────────── */
-.atmo-line { color: var(--text-dim); font-style: italic; }
+.atmo-line {
+  color: var(--text-dim);
+  font-style: italic;
+}
 
 /* ── Thoughts panel ──────────────────────────────────────────────────────── */
 /* One row per networked thought: time, channel chip, sender, message. */
-.thought-line { color: var(--text-main); }
+.thought-line {
+  color: var(--text-main);
+}
 .thought-channel {
-  font-size: 9px; font-weight: 600;
-  text-transform: uppercase; letter-spacing: .05em;
+  font-size: 9px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
   color: var(--color-thought);
   background: color-mix(in oklab, var(--color-thought) 16%, transparent);
-  border-radius: 999px; padding: 0 5px; margin-right: 6px;
+  border-radius: 999px;
+  padding: 0 5px;
+  margin-right: 6px;
   white-space: nowrap;
 }
 .thought-sender {
-  color: var(--color-thought); font-weight: 600; margin-right: 6px;
+  color: var(--color-thought);
+  font-weight: 600;
+  margin-right: 6px;
 }
-.thought-text { color: var(--text-main); }
+.thought-text {
+  color: var(--text-main);
+}
 
 /* Leading timestamp on the log-style panels (combat / atmo / thoughts / deaths /
    connections). Tabular so the clocks form a straight column down the panel. */
 .panel-line-time {
-  font-size: 10.5px; color: var(--text-dim);
-  font-style: normal; font-variant-numeric: tabular-nums;
+  font-size: 10.5px;
+  color: var(--text-dim);
+  font-style: normal;
+  font-variant-numeric: tabular-nums;
   margin-right: 7px;
-  display: inline-block; min-width: 52px; white-space: nowrap; flex-shrink: 0;
+  display: inline-block;
+  min-width: 52px;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 /* Everything after the timestamp shares one wrapping block, so a long message
    hangs indented under itself instead of reflowing back beneath the clock. */
-.panel-line-text { flex: 1; min-width: 0; }
+.panel-line-text {
+  flex: 1;
+  min-width: 0;
+}
 
 /* ── Room exits preset ───────────────────────────────────────────────────── */
-.preset-roomexits { color: var(--color-bonus); font-size: 15px; font-family: var(--font-game); }
+.preset-roomexits {
+  color: var(--color-bonus);
+  font-size: 15px;
+  font-family: var(--font-game);
+}
 
 /* ── Clickable game links ────────────────────────────────────────────────── */
 .game-link {
@@ -330,7 +557,9 @@
   cursor: pointer;
   text-decoration: underline dotted;
   text-underline-offset: 2px;
-  transition: color .12s ease, background .12s ease;
+  transition:
+    color 0.12s ease,
+    background 0.12s ease;
   padding: 0 0.05rem;
   font-weight: 600;
 }
@@ -342,8 +571,13 @@
    1.5:1 and the exits in the Room panel are effectively invisible. (It read that way
    on Parchment too; nothing was scoped to fix it.) A deep blue on the same faint
    tint gets back to 5.4:1 against the light panel while still reading as a link. */
-[data-mode="light"] .game-link { color: #1c5fb8; }
-[data-mode="light"] .game-link:hover { color: #0b3d80; background: rgba(28, 95, 184, 0.16); }
+[data-mode='light'] .game-link {
+  color: #1c5fb8;
+}
+[data-mode='light'] .game-link:hover {
+  color: #0b3d80;
+  background: rgba(28, 95, 184, 0.16);
+}
 
 .game-line.shop-line {
   padding: 0 0.15rem;
@@ -388,15 +622,21 @@
   padding: 4px 0 2px;
   text-align: right;
 }
-.exp-data-line:not(:has(+ .exp-data-line)) .exp-copy-wrap { display: block; }
+.exp-data-line:not(:has(+ .exp-data-line)) .exp-copy-wrap {
+  display: block;
+}
 /* The same button under an inventory list or a vault report (see ListCopyButton).
    These rows are ordinary block lines, so the wrap simply takes the next line. Each
    kind is matched against its own class: an inventory row followed by a vault row is
    still the end of the inventory. The left padding undoes any indent a monospaced
    row carries, which would otherwise push the button's line in with it. */
 .list-row-inv:not(:has(+ .list-row-inv)) .exp-copy-wrap,
-.list-row-vault:not(:has(+ .list-row-vault)) .exp-copy-wrap { display: block; }
-.list-row .exp-copy-wrap { white-space: normal; }
+.list-row-vault:not(:has(+ .list-row-vault)) .exp-copy-wrap {
+  display: block;
+}
+.list-row .exp-copy-wrap {
+  white-space: normal;
+}
 .exp-copy-btn {
   display: inline-flex;
   align-items: center;
@@ -411,9 +651,14 @@
   cursor: pointer;
   user-select: none;
 }
-.exp-copy-btn:hover { color: var(--text-main); background: var(--bg-input); }
+.exp-copy-btn:hover {
+  color: var(--text-main);
+  background: var(--bg-input);
+}
 .exp-copy-btn-done,
-.exp-copy-btn-done:hover { color: var(--color-bonus); }
+.exp-copy-btn-done:hover {
+  color: var(--color-bonus);
+}
 /* The MIND cell is sized to its content and the NAME cell absorbs the squeeze.
    It used to be the other way round — name at max-content, mind at minmax(0, 1fr)
    — so as the panel narrowed the mindstate was the thing that got clipped, and
@@ -445,10 +690,27 @@
   margin: 0 12px;
   align-self: stretch;
 }
-.exp-data-name { color: var(--text-dim); text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.exp-data-rank { text-align: right; color: var(--text-main); white-space: nowrap; }
-.exp-data-pct  { text-align: right; color: var(--accent);    white-space: nowrap; }
-.exp-data-mind { color: var(--text-dim); white-space: nowrap; }
+.exp-data-name {
+  color: var(--text-dim);
+  text-align: left;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.exp-data-rank {
+  text-align: right;
+  color: var(--text-main);
+  white-space: nowrap;
+}
+.exp-data-pct {
+  text-align: right;
+  color: var(--accent);
+  white-space: nowrap;
+}
+.exp-data-mind {
+  color: var(--text-dim);
+  white-space: nowrap;
+}
 
 /* ── Info attribute lines in main output ─────────────────────────────────── */
 /* Every row is its own element, so the columns can only line up from row to row if
@@ -462,7 +724,7 @@
 .info-data-line {
   display: flex;
   align-items: baseline;
-  flex-wrap: wrap;           /* only so .exp-copy-wrap can take a line of its own */
+  flex-wrap: wrap; /* only so .exp-copy-wrap can take a line of its own */
   padding: 1px 8px;
   font-family: var(--font-game);
   font-size: var(--font-size-game);
@@ -476,16 +738,39 @@
   gap: 0 10px;
   min-width: 0;
 }
-.info-data-head .info-data-half { width: 17ch; grid-template-columns: 7ch max-content; }
-.info-data-head .info-data-half:first-child { width: auto; min-width: 44ch; }
-.info-data-sep   { width: 1px; background: var(--border-soft); margin: 0 16px; align-self: stretch; }
-.info-data-label { color: var(--text-dim); white-space: nowrap; }
-.info-data-value { color: var(--text-main); white-space: nowrap; }
-.info-run:not(:has(+ .info-run)) .exp-copy-wrap { display: block; }
+.info-data-head .info-data-half {
+  width: 17ch;
+  grid-template-columns: 7ch max-content;
+}
+.info-data-head .info-data-half:first-child {
+  width: auto;
+  min-width: 44ch;
+}
+.info-data-sep {
+  width: 1px;
+  background: var(--border-soft);
+  margin: 0 16px;
+  align-self: stretch;
+}
+.info-data-label {
+  color: var(--text-dim);
+  white-space: nowrap;
+}
+.info-data-value {
+  color: var(--text-main);
+  white-space: nowrap;
+}
+.info-run:not(:has(+ .info-run)) .exp-copy-wrap {
+  display: block;
+}
 /* Breathing room around the eight attributes (Strength … Stamina), setting them off
    from the birthday prose above and Concentration/Favors/TDPs below. */
-.info-data-attr:not(.info-data-attr + *) { margin-top: 0.6rem; }
-.info-data-attr:not(:has(+ .info-data-attr)) { margin-bottom: 0.6rem; }
+.info-data-attr:not(.info-data-attr + *) {
+  margin-top: 0.6rem;
+}
+.info-data-attr:not(:has(+ .info-data-attr)) {
+  margin-bottom: 0.6rem;
+}
 
 /* Two skills (or two attributes) per row only fit while the game panel is wide.
    Measured against the OUTPUT PANEL, not the viewport (see container-type on
@@ -494,8 +779,14 @@
    nothing about that. Under it each half takes its own row and nothing is
    trimmed at all. */
 @container game-output (max-width: 620px) {
-  .exp-data-line, .info-data-line { display: block; }
-  .exp-data-sep,  .info-data-sep  { display: none; }
+  .exp-data-line,
+  .info-data-line {
+    display: block;
+  }
+  .exp-data-sep,
+  .info-data-sep {
+    display: none;
+  }
   /* One skill per row, on the same fixed columns as the wide layout so the stack
      lines up too. Nothing here is clipped: a name with nowhere left to go WRAPS
      rather than ellipsing — which is the whole point of the stack. Baseline
@@ -504,18 +795,28 @@
     gap: 0 6px;
     align-items: baseline;
   }
-  .exp-data-name  { white-space: normal; overflow: visible; overflow-wrap: anywhere; }
+  .exp-data-name {
+    white-space: normal;
+    overflow: visible;
+    overflow-wrap: anywhere;
+  }
   .info-data-half,
   .info-data-head .info-data-half,
   .info-data-head .info-data-half:first-child {
-    width: auto; min-width: 0;
+    width: auto;
+    min-width: 0;
     grid-template-columns: 13ch minmax(0, 1fr);
   }
-  .info-data-value { white-space: normal; overflow-wrap: anywhere; }
+  .info-data-value {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
 }
 /* A buffed attribute's "+13" — coloured so the boosted value reads as boosted
    rather than as a stray number that ran into the next column. */
-.info-data-bonus { color: var(--color-bonus); }
+.info-data-bonus {
+  color: var(--color-bonus);
+}
 
 .game-line.exp-line {
   padding: 0.1rem 0.25rem;
@@ -552,13 +853,26 @@
 /* One chip per exit rather than a comma-separated sentence: they're buttons (a
    click walks you), and at sidebar width a wrapped chip grid reads as a set of
    targets instead of prose you have to aim at. */
-.room-exits { display: flex; gap: 7px; align-items: baseline; margin-top: 2px; }
-.room-exit-chips { display: flex; flex-wrap: wrap; gap: 4px; min-width: 0; }
-.room-exit { text-transform: lowercase; }
+.room-exits {
+  display: flex;
+  gap: 7px;
+  align-items: baseline;
+  margin-top: 2px;
+}
+.room-exit-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  min-width: 0;
+}
+.room-exit {
+  text-transform: lowercase;
+}
 
 /* ── Reconnect overlay (in-game login flow) ──────────────────────────────── */
 .reconnect-overlay {
-  position: fixed; inset: 0;
+  position: fixed;
+  inset: 0;
   z-index: 300;
   display: flex;
   /* Frost the live game view behind the reconnect card rather than hiding it
@@ -569,18 +883,26 @@
 }
 /* Drop the login screen's own opaque gradient here so the blurred game shows
    through; the login card keeps its own background. */
-.reconnect-overlay .login-screen { flex: 1; min-height: 0; background: transparent; }
+.reconnect-overlay .login-screen {
+  flex: 1;
+  min-height: 0;
+  background: transparent;
+}
 
 /* An empty hand in the Inventory panel summary. See EmptyHand in PanelContent.
    (The HUD bar's pinned hands slot was removed as a duplicate of that summary,
    along with its .hand-display / .hand-label / .hand-item / .hand-sep rules.) */
-.hand-empty { color: var(--text-dim); font-style: italic; }
+.hand-empty {
+  color: var(--text-dim);
+  font-style: italic;
+}
 
 /* ── Timestamps ──────────────────────────────────────────────────────────── */
 
 /* ── Settings version label ──────────────────────────────────────────────── */
 .settings-version {
-  font-size: 13px; color: var(--text-muted);
+  font-size: 13px;
+  color: var(--text-muted);
   margin-right: auto;
 }
 
@@ -596,60 +918,190 @@
   border-radius: var(--r-sm);
   color: var(--text-dim);
   cursor: pointer;
-  transition: color .12s, background .12s;
+  transition:
+    color 0.12s,
+    background 0.12s;
   -webkit-app-region: no-drag;
   flex-shrink: 0;
 }
-.update-icon-btn:hover             { background: rgba(255,255,255,0.06); }
-.update-icon-btn.update-error      { color: var(--color-warning); cursor: default; }
+.update-icon-btn:hover {
+  background: rgba(255, 255, 255, 0.06);
+}
+.update-icon-btn.update-error {
+  color: var(--color-warning);
+  cursor: default;
+}
 /* Launch-time update available — a green download icon, clickable to apply. */
-.update-icon-btn.update-available  { color: var(--color-bonus); cursor: pointer; }
-.update-icon-btn.update-available:hover { background: color-mix(in srgb, var(--color-bonus) 18%, transparent); }
+.update-icon-btn.update-available {
+  color: var(--color-bonus);
+  cursor: pointer;
+}
+.update-icon-btn.update-available:hover {
+  background: color-mix(in srgb, var(--color-bonus) 18%, transparent);
+}
 
 /* ── Deaths / Connections panels ─────────────────────────────────────────── */
 /* Same row shape as combat/atmo above. The per-line rules underneath dropped
    their border-bottom: a hairline under every entry turned a busy night's logons
    into a ledger, and the timestamp column already separates the rows. */
-.conn-line, .death-line {
-  display: flex; align-items: baseline;
-  padding: 2px 0; font-size: 12.5px; line-height: 1.4;
+.conn-line,
+.death-line {
+  display: flex;
+  align-items: baseline;
+  padding: 2px 0;
+  font-size: 12.5px;
+  line-height: 1.4;
   word-break: break-word;
 }
-.conn-dot  { display: inline-block; width: 7px; height: 7px; border-radius: 50%; vertical-align: middle; margin: 0 5px 1px 0; flex: none; }
-.conn-on  .conn-dot { background: var(--color-bonus); }
-.conn-off .conn-dot { background: var(--color-warning); }
-.conn-text { flex: 1; min-width: 0; color: var(--text-main); }
+.conn-dot {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  vertical-align: middle;
+  margin: 0 5px 1px 0;
+  flex: none;
+}
+.conn-on .conn-dot {
+  background: var(--color-bonus);
+}
+.conn-off .conn-dot {
+  background: var(--color-warning);
+}
+.conn-text {
+  flex: 1;
+  min-width: 0;
+  color: var(--text-main);
+}
 
-.death-line { color: var(--color-warning); }
-.death-text { flex: 1; min-width: 0; }
+.death-line {
+  color: var(--color-warning);
+}
+.death-text {
+  flex: 1;
+  min-width: 0;
+}
 
 /* ── Calendar panel (date + sun + moons) ───────────────────────────────────── */
-.sky-panel { position: relative; padding: 2px; }
-.sky-scene { width: 100%; height: auto; display: block; }
-.sun-glow { filter: blur(3px); }
-.moon-glow { filter: blur(2.5px); }
+.sky-panel {
+  position: relative;
+  padding: 2px;
+}
+.sky-scene {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+.sun-glow {
+  filter: blur(3px);
+}
+.moon-glow {
+  filter: blur(2.5px);
+}
 /* Labels tucked into the dome's empty upper corners. */
-.sky-corner { position: absolute; top: 6px; pointer-events: none; line-height: 1.2; }
-.sky-corner-l { left: 9px; font-size: 12.5px; color: var(--text-main); letter-spacing: .02em; }
-.sky-corner-r { right: 9px; text-align: right; font-size: 11px; color: var(--text-dim); }
-.sky-anlas { color: inherit; opacity: .72; font-size: 10px; margin-top: 1px; }
-.sky-segment { color: inherit; opacity: .72; font-size: 10px; margin-top: 1px; font-family: var(--font-ui); letter-spacing: 0; }
-.sky-panel-hint { font-size: 12px; color: var(--text-dim); padding: 10px 2px; font-style: italic; text-align: center; }
+.sky-corner {
+  position: absolute;
+  top: 6px;
+  pointer-events: none;
+  line-height: 1.2;
+}
+.sky-corner-l {
+  left: 9px;
+  font-size: 12.5px;
+  color: var(--text-main);
+  letter-spacing: 0.02em;
+}
+.sky-corner-r {
+  right: 9px;
+  text-align: right;
+  font-size: 11px;
+  color: var(--text-dim);
+}
+.sky-anlas {
+  color: inherit;
+  opacity: 0.72;
+  font-size: 10px;
+  margin-top: 1px;
+}
+.sky-segment {
+  color: inherit;
+  opacity: 0.72;
+  font-size: 10px;
+  margin-top: 1px;
+  font-family: var(--font-ui);
+  letter-spacing: 0;
+}
+.sky-panel-hint {
+  font-size: 12px;
+  color: var(--text-dim);
+  padding: 10px 2px;
+  font-style: italic;
+  text-align: center;
+}
 /* The Elanthian date, under the dome. */
-.sky-date { text-align: center; padding: 6px 4px 0; line-height: 1.25; }
-.sky-date-main { display: block; font-size: 12.5px; color: var(--text-main); }
-.sky-date-sub { display: block; font-size: 10px; color: var(--text-muted); }
+.sky-date {
+  text-align: center;
+  padding: 6px 4px 0;
+  line-height: 1.25;
+}
+.sky-date-main {
+  display: block;
+  font-size: 12.5px;
+  color: var(--text-main);
+}
+.sky-date-sub {
+  display: block;
+  font-size: 10px;
+  color: var(--text-muted);
+}
 /* Current conditions, with a trend when the last transition told us one. */
-.sky-weather { text-align: center; font-size: 11px; color: var(--text-dim); padding-top: 3px; }
-.sky-trend { margin-left: 6px; font-size: 10px; padding: 1px 6px; border-radius: 999px; background: var(--panel-tile, rgba(127,127,127,.14)); }
-.sky-trend-improving { color: var(--good, #6fbf73); }
-.sky-trend-worsening { color: var(--warn, #d08a3a); }
+.sky-weather {
+  text-align: center;
+  font-size: 11px;
+  color: var(--text-dim);
+  padding-top: 3px;
+}
+.sky-trend {
+  margin-left: 6px;
+  font-size: 10px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--panel-tile, rgba(127, 127, 127, 0.14));
+}
+.sky-trend-improving {
+  color: var(--good, #6fbf73);
+}
+.sky-trend-worsening {
+  color: var(--warn, #d08a3a);
+}
 /* Moon rise/set timers under the dome — one small chip per known moon. */
-.sky-moons { display: flex; flex-wrap: wrap; gap: 4px 10px; justify-content: center; padding: 5px 4px 3px; }
-.sky-moon { cursor: help; }
-.sky-moon-chip { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; color: var(--text-main); font-variant-numeric: tabular-nums; }
-.sky-moon-dot { width: 8px; height: 8px; border-radius: 50%; flex: none; }
-.sky-moon-when { color: var(--text-muted); }
+.sky-moons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  justify-content: center;
+  padding: 5px 4px 3px;
+}
+.sky-moon {
+  cursor: help;
+}
+.sky-moon-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  color: var(--text-main);
+  font-variant-numeric: tabular-nums;
+}
+.sky-moon-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex: none;
+}
+.sky-moon-when {
+  color: var(--text-muted);
+}
 
 /* ── Docked panel: wealth ─────────────────────────────────────────────────────
    Built from the shared primitives (.panel-stat tiles, .panel-section, .panel-row,
@@ -657,12 +1109,26 @@
    Kronar balance is five figures a denomination), so in this panel the number
    side of a row may wrap onto a second line, right-aligned, instead of shoving
    the name out. */
-.wealth-panel { display: flex; flex-direction: column; gap: 4px; }
+.wealth-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
 /* Names keep a floor wide enough for "Kronars" (longer ones, like a purchase,
    still truncate); the coin string breaks only between denominations. */
-.wealth-panel .panel-row-name { min-width: 4.5em; }
-.wealth-panel .panel-row-num { flex: 0 1 auto; text-align: right; }
-.wealth-updated { margin-top: 4px; font-size: 10px; color: var(--text-dim); text-align: right; }
+.wealth-panel .panel-row-name {
+  min-width: 4.5em;
+}
+.wealth-panel .panel-row-num {
+  flex: 0 1 auto;
+  text-align: right;
+}
+.wealth-updated {
+  margin-top: 4px;
+  font-size: 10px;
+  color: var(--text-dim);
+  text-align: right;
+}
 
 /* ── Painted art (lib/artAssets) ─────────────────────────────────────────────
    Room headers, empty-panel vignettes, coin icons and guild crests. */
@@ -677,46 +1143,112 @@
   overflow: hidden;
 }
 .room-banner-art {
-  position: relative; width: 100%; height: 100%;
-  animation: art-fade-in .6s ease;
+  position: relative;
+  width: 100%;
+  height: 100%;
+  animation: art-fade-in 0.6s ease;
 }
 .room-banner img {
-  width: 100%; height: 100%; display: block;
-  object-fit: cover; object-position: 50% 55%;
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+  object-position: 50% 55%;
   -webkit-mask-image: linear-gradient(to bottom, #000 62%, transparent);
-          mask-image: linear-gradient(to bottom, #000 62%, transparent);
+  mask-image: linear-gradient(to bottom, #000 62%, transparent);
 }
 /* The night painting sits exactly over the day one. Its opacity follows the game
    clock (set inline); the transition smooths the minute-by-minute steps. */
 .room-banner img.room-banner-night {
-  position: absolute; inset: 0;
+  position: absolute;
+  inset: 0;
   transition: opacity 2s linear;
 }
-@keyframes art-fade-in { from { opacity: 0 } to { opacity: 1 } }
+@keyframes art-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
 
 /* Empty panels: Loomy acting out the message, the message under him. */
 .panel-empty-art {
-  display: flex; flex-direction: column; align-items: center; gap: 2px;
-  padding: 6px 0 8px; text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 6px 0 8px;
+  text-align: center;
 }
-.empty-art-img { width: min(170px, 72%); height: auto; display: block; }
-.panel-empty-art.is-compact .empty-art-img { width: min(110px, 48%); }
+.empty-art-img {
+  width: min(170px, 72%);
+  height: auto;
+  display: block;
+}
+.panel-empty-art.is-compact .empty-art-img {
+  width: min(110px, 48%);
+}
 
 /* Coins: the currency's gold coin heads each wealth tile; each held metal is a
    coin and its count. */
-.coin-icon { width: 16px; height: 16px; display: inline-block; vertical-align: -3px; flex: none; }
-.coin-icon-lead { width: 22px; height: 22px; display: block; margin-bottom: 1px; }
-.coin-chips { display: inline-flex; flex-wrap: wrap; justify-content: flex-end; gap: 2px 8px; }
-.coin-chip { display: inline-flex; align-items: center; gap: 3px; }
-.coin-chip-k { font-size: 10px; color: var(--text-dim); }
+.coin-icon {
+  width: 16px;
+  height: 16px;
+  display: inline-block;
+  vertical-align: -3px;
+  flex: none;
+}
+.coin-icon-lead {
+  width: 22px;
+  height: 22px;
+  display: block;
+  margin-bottom: 1px;
+}
+.coin-chips {
+  display: inline-flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 2px 8px;
+}
+.coin-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+.coin-chip-k {
+  font-size: 10px;
+  color: var(--text-dim);
+}
 
 /* Guild crest beside the guild name (character menu, conversation profile card). */
-.guild-row-v { display: inline-flex; align-items: center; gap: 5px; }
-.guild-crest { width: 22px; height: 22px; object-fit: contain; flex: none; }
+.guild-row-v {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.guild-crest {
+  width: 22px;
+  height: 22px;
+  object-fit: contain;
+  flex: none;
+}
 
 @media (prefers-reduced-motion: reduce) {
-  .room-banner-art { animation: none; }
-  .room-banner img.room-banner-night { transition: none; }
+  .room-banner-art {
+    animation: none;
+  }
+  .room-banner img.room-banner-night {
+    transition: none;
+  }
 }
-.conv-avatar-btn { flex: 0 0 34px; border-radius: 50%; cursor: pointer; }
-.col-resize-handle:focus-visible { outline: none; background: var(--accent-dim); }
+.conv-avatar-btn {
+  flex: 0 0 34px;
+  border-radius: 50%;
+  cursor: pointer;
+}
+.col-resize-handle:focus-visible {
+  outline: none;
+  background: var(--accent-dim);
+}

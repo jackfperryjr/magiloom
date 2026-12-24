@@ -15,7 +15,10 @@ import { StreamEventExtractor, toJsonl, parseJsonl, EVENT_FORMAT_VERSION } from 
 let passed = 0
 const failures: string[] = []
 function check(name: string, cond: boolean, detail = ''): void {
-  if (cond) { passed++; return }
+  if (cond) {
+    passed++
+    return
+  }
   failures.push(`${name}${detail ? ` — ${detail}` : ''}`)
 }
 function eq<T>(name: string, actual: T, expected: T): void {
@@ -32,7 +35,7 @@ const expChunk = (skill: string, abbr: string, rank: number, pct: number) =>
   eq('exp: one event', ev.length, 1)
   eq('exp: full skill name, not the abbreviation', ev[0]?.e === 'exp' ? ev[0].skill : '', 'Augmentation')
   eq('exp: rank', ev[0]?.e === 'exp' ? ev[0].rank : 0, 305)
-  eq('exp: pct',  ev[0]?.e === 'exp' ? ev[0].pct  : 0, 66)
+  eq('exp: pct', ev[0]?.e === 'exp' ? ev[0].pct : 0, 66)
   eq('exp: mind pool', ev[0]?.e === 'exp' ? ev[0].pool : '', '1/34')
   eq('exp: timestamp is the injected one', ev[0]?.t, 1000)
 }
@@ -56,7 +59,7 @@ const expChunk = (skill: string, abbr: string, rank: number, pct: number) =>
     const all = [...a, ...b]
     eq(`split@${cut}: exactly one event`, all.length, 1)
     eq(`split@${cut}: skill intact`, all[0]?.e === 'exp' ? all[0].skill : '', 'Targeted Magic')
-    eq(`split@${cut}: rank intact`,  all[0]?.e === 'exp' ? all[0].rank : 0, 120)
+    eq(`split@${cut}: rank intact`, all[0]?.e === 'exp' ? all[0].rank : 0, 120)
   }
 }
 
@@ -70,12 +73,14 @@ const expChunk = (skill: string, abbr: string, rank: number, pct: number) =>
   for (let cut = 0; cut <= whole.length; cut++) {
     const x = new StreamEventExtractor()
     const all = [...x.feed(whole.slice(0, cut), 1), ...x.feed(whole.slice(cut), 2)]
-    const ok = all.length === 1 && all[0].e === 'exp' &&
-               all[0].skill === 'Light Edged' && all[0].rank === 38 && all[0].pct === 22
+    const ok = all.length === 1 && all[0].e === 'exp' && all[0].skill === 'Light Edged' && all[0].rank === 38 && all[0].pct === 22
     if (!ok) bad.push(cut)
   }
-  check('split: survives a cut at every one of ' + whole.length + ' positions',
-        bad.length === 0, `failed at ${bad.slice(0, 8).join(', ')}${bad.length > 8 ? '…' : ''}`)
+  check(
+    'split: survives a cut at every one of ' + whole.length + ' positions',
+    bad.length === 0,
+    `failed at ${bad.slice(0, 8).join(', ')}${bad.length > 8 ? '…' : ''}`,
+  )
 }
 
 // ── 3c. Split into many small reads ────────────────────────────────────────────
@@ -103,8 +108,7 @@ const expChunk = (skill: string, abbr: string, rank: number, pct: number) =>
   const x = new StreamEventExtractor()
   const ev = x.feed("<streamWindow id='room' title='Room' subtitle=' - [Crossing, Hodierna Way]'/>", 9)
   eq('subtitle: one room event', ev.length, 1)
-  eq('subtitle: name extracted and unbracketed',
-     ev[0]?.e === 'room' ? ev[0].name : '', 'Crossing, Hodierna Way')
+  eq('subtitle: name extracted and unbracketed', ev[0]?.e === 'room' ? ev[0].name : '', 'Crossing, Hodierna Way')
 }
 
 // The same subtitle rides both the id='main' and id='room' windows on a single move;
@@ -128,8 +132,7 @@ const expChunk = (skill: string, abbr: string, rank: number, pct: number) =>
 // A subtitle that isn't a room ("Spells", "Inventory") has no " - " prefix.
 {
   const x = new StreamEventExtractor()
-  eq('subtitle: non-room windows ignored',
-     x.feed("<streamWindow id='inv' title='Inventory' subtitle='Your worn items'/>", 1).length, 0)
+  eq('subtitle: non-room windows ignored', x.feed("<streamWindow id='inv' title='Inventory' subtitle='Your worn items'/>", 1).length, 0)
 }
 
 // The component form still works, and is deduped against the subtitle form.
@@ -147,7 +150,7 @@ const expChunk = (skill: string, abbr: string, rank: number, pct: number) =>
   const x = new StreamEventExtractor()
   const ev = x.feed("<component id='exp tdp'>TDPs: 3348  Favors: 50</component>", 7)
   eq('tdp: one event', ev.length, 1)
-  eq('tdp: total',  ev[0]?.e === 'tdp' ? ev[0].tdps : 0, 3348)
+  eq('tdp: total', ev[0]?.e === 'tdp' ? ev[0].tdps : 0, 3348)
   eq('tdp: favors', ev[0]?.e === 'tdp' ? ev[0].favors : 0, 50)
 }
 
@@ -155,11 +158,9 @@ const expChunk = (skill: string, abbr: string, rank: number, pct: number) =>
 {
   const x = new StreamEventExtractor()
   eq('noise: plain text', x.feed('A kobold arrives, moving quickly.\n', 1).length, 0)
-  eq('noise: room description component',
-     x.feed("<component id='room desc'>A wide cobbled square.</component>", 1).length, 0)
+  eq('noise: room description component', x.feed("<component id='room desc'>A wide cobbled square.</component>", 1).length, 0)
   eq('noise: prompt', x.feed('<prompt time="123">&gt;</prompt>', 1).length, 0)
-  eq('noise: a line that merely mentions a skill',
-     x.feed('You practice your Augmentation: it is hard work.', 1).length, 0)
+  eq('noise: a line that merely mentions a skill', x.feed('You practice your Augmentation: it is hard work.', 1).length, 0)
 }
 
 // ── 7. A component left unclosed must not leak into the next one ───────────────

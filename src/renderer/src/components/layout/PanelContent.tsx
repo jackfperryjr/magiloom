@@ -2,16 +2,32 @@ import { useAtomValue, useSetAtom } from 'jotai'
 import { useEffect, useMemo, useRef, useState, Fragment, type CSSProperties } from 'react'
 import { createPortal } from 'react-dom'
 import {
-  roomAtom, activeSpellAtom, activeSpellsAtom, inventoryLinesAtom, handsAtom,
-  expAtom, combatLinesAtom, atmoLinesAtom, convLinesAtom, thoughtLinesAtom, deathsAtom,
-  avatarsAtom, selfNameAtom, serverAvatarsAtom, tickAtom, logonLinesAtom,
-  connectionStatusAtom, promptCountAtom, wealthAtom, beginSilentInfoAtom, roomLocaleAtom, skyAtom,
+  roomAtom,
+  activeSpellAtom,
+  activeSpellsAtom,
+  inventoryLinesAtom,
+  handsAtom,
+  expAtom,
+  combatLinesAtom,
+  atmoLinesAtom,
+  convLinesAtom,
+  thoughtLinesAtom,
+  deathsAtom,
+  avatarsAtom,
+  selfNameAtom,
+  serverAvatarsAtom,
+  tickAtom,
+  logonLinesAtom,
+  connectionStatusAtom,
+  promptCountAtom,
+  wealthAtom,
+  beginSilentInfoAtom,
+  roomLocaleAtom,
+  skyAtom,
   type OutputLine,
 } from '../../store/game'
 import { ranksGained, sleepState, hasFieldExp } from '../../lib/exp-parser'
-import {
-  invSnapshotAtom, invStatusAtom, invErrorAtom, refreshInventoryAtom, ensureInventoryAtom,
-} from '../../store/inventory'
+import { invSnapshotAtom, invStatusAtom, invErrorAtom, refreshInventoryAtom, ensureInventoryAtom } from '../../store/inventory'
 import { isClosed, summarizeCarried } from '../../lib/inventory'
 import { resolveAvatarSrc } from '../../lib/avatar'
 import { groupExpSkills } from '../../lib/expGroups'
@@ -43,7 +59,7 @@ function ScrollPanel({ children, count }: { children: React.ReactNode; count: nu
 }
 
 export function RoomPanel() {
-  const room   = useAtomValue(roomAtom)
+  const room = useAtomValue(roomAtom)
   const locale = useAtomValue(roomLocaleAtom)
   const daylight = useAtomValue(skyAtom).daylight
   // A painted header for the kind of place this is (lib/roomLocale), once there is a
@@ -51,7 +67,7 @@ export function RoomPanel() {
   // types also have a night painting of the same scene, laid over the day one and
   // faded in with the game clock; roofed types have none and keep the day painting.
   const banner = room.name ? roomArt(roomArtKey(locale)) : undefined
-  const night  = banner ? roomArt(roomNightKey(locale)) : undefined
+  const night = banner ? roomArt(roomNightKey(locale)) : undefined
   const nightOpacity = night ? roomNightOpacity(daylight) : 0
 
   return (
@@ -60,12 +76,7 @@ export function RoomPanel() {
         <div className="room-banner" aria-hidden>
           <div key={banner} className="room-banner-art">
             <img src={banner} alt="" draggable={false} />
-            {night && (
-              <img
-                src={night} alt="" draggable={false}
-                className="room-banner-night" style={{ opacity: nightOpacity }}
-              />
-            )}
+            {night && <img src={night} alt="" draggable={false} className="room-banner-night" style={{ opacity: nightOpacity }} />}
           </div>
         </div>
       )}
@@ -85,12 +96,7 @@ export function RoomPanel() {
           <span className="panel-key">Exits</span>
           <div className="room-exit-chips">
             {room.exits.map(dir => (
-              <button
-                key={dir}
-                className="panel-chip room-exit"
-                onClick={() => window.dr.game.send(dir)}
-                data-tooltip={'go ' + dir}
-              >
+              <button key={dir} className="panel-chip room-exit" onClick={() => window.dr.game.send(dir)} data-tooltip={'go ' + dir}>
                 {dir}
               </button>
             ))}
@@ -103,12 +109,12 @@ export function RoomPanel() {
 
 // ── Experience Panel ───────────────────────────────────────────────────────────
 const MIND_COLORS: Record<string, string> = {
-  'clear':      'var(--text-dim)',
-  'dabbling':   '#6bc5a0',
-  'perusing':   '#5fbcd4',
-  'learning':   '#6badd0',
-  'absorbing':  '#7b8fe8',
-  'mind lock':  '#e06060',
+  clear: 'var(--text-dim)',
+  dabbling: '#6bc5a0',
+  perusing: '#5fbcd4',
+  learning: '#6badd0',
+  absorbing: '#7b8fe8',
+  'mind lock': '#e06060',
   'mind  lock': '#e06060',
 }
 
@@ -138,7 +144,7 @@ function mindValue(mind: string): number {
 function mindStyle(word: string | undefined, mind: string): CSSProperties {
   const v = mindValue(mind)
   if (v < 0) {
-    return { color: word ? MIND_COLORS[word.toLowerCase()] ?? 'var(--text-main)' : 'var(--text-dim)' }
+    return { color: word ? (MIND_COLORS[word.toLowerCase()] ?? 'var(--text-main)') : 'var(--text-dim)' }
   }
   if (v === 0) return { color: 'var(--text-dim)' }
   const t = Math.min(1, v / MIND_POOL_MAX)
@@ -157,12 +163,15 @@ function elapsedLabel(since: number, now: number): string {
 
 /** Ranks gained, trimmed: "2.5" not "2.50", "0" not "0.00". */
 function ranksLabel(n: number): string {
-  return n.toFixed(2).replace(/\.00$/, '').replace(/(\.\d)0$/, '$1')
+  return n
+    .toFixed(2)
+    .replace(/\.00$/, '')
+    .replace(/(\.\d)0$/, '$1')
 }
 
 const SLEEP_NOTE: Record<string, string> = {
   resting: 'Resting — absorbing only, no new field experience',
-  deep:    'Deep sleep — no new field experience or absorption',
+  deep: 'Deep sleep — no new field experience or absorption',
 }
 
 /**
@@ -194,8 +203,7 @@ export function ExperiencePanel() {
   // Gated on the report as a whole, NOT on skills: a character with no field
   // experience still has every figure above the skill table, and gating on
   // skills hid the lot.
-  const reported = exp.skills.length > 0 || exp.circle > 0 || exp.tdps > 0
-    || exp.favors > 0 || Boolean(exp.overallMind)
+  const reported = exp.skills.length > 0 || exp.circle > 0 || exp.tdps > 0 || exp.favors > 0 || Boolean(exp.overallMind)
   if (!reported) {
     return <EmptyState art="waiting">Waiting for experience data — or type EXP</EmptyState>
   }
@@ -241,9 +249,7 @@ export function ExperiencePanel() {
           <span className="panel-stat-k">session</span>
         </div>
       </div>
-      {sleep !== 'awake' && (
-        <div className={`exp-sleep exp-sleep-${sleep}`}>☾ {SLEEP_NOTE[sleep]}</div>
-      )}
+      {sleep !== 'awake' && <div className={`exp-sleep exp-sleep-${sleep}`}>☾ {SLEEP_NOTE[sleep]}</div>}
       {/* Pinned to the top of the panel while the skill table scrolls under it —
           see .exp-rested. */}
       <div className="exp-rested">
@@ -267,14 +273,14 @@ export function ExperiencePanel() {
       </div>
       {/* The totals above are worth showing on their own, so the "no field exp"
           case replaces the table rather than the whole panel. */}
-      {activeSkills.length === 0 && (
-        <EmptyState art="experience">No skills have field experience</EmptyState>
-      )}
+      {activeSkills.length === 0 && <EmptyState art="experience">No skills have field experience</EmptyState>}
       <table className="exp-table">
         <tbody>
           {groupExpSkills(activeSkills).map(group => (
             <Fragment key={group.name}>
-              <tr className="exp-group-head"><td colSpan={4}>{group.name}</td></tr>
+              <tr className="exp-group-head">
+                <td colSpan={4}>{group.name}</td>
+              </tr>
               {group.skills.map(s => {
                 // A skill this close to lock is about to stop taking experience —
                 // the glow is there to be caught out of the corner of the eye.
@@ -327,13 +333,11 @@ function fmtDur(sec: number): string {
 }
 
 export function SpellsPanel() {
-  const spells   = useAtomValue(activeSpellsAtom)
+  const spells = useAtomValue(activeSpellsAtom)
   const prepared = useAtomValue(activeSpellAtom)
-  useAtomValue(tickAtom)   // re-render every second so the countdowns tick down
+  useAtomValue(tickAtom) // re-render every second so the countdowns tick down
 
-  const preparing = prepared && prepared !== 'None'
-    ? <div className="active-spell">Preparing: {prepared}</div>
-    : null
+  const preparing = prepared && prepared !== 'None' ? <div className="active-spell">Preparing: {prepared}</div> : null
   if (spells.length === 0) return preparing ?? <EmptyState art="spells">No active spells</EmptyState>
 
   const now = Date.now()
@@ -347,18 +351,31 @@ export function SpellsPanel() {
         // Fading = under a minute, time unknown: a sliver in the expiring colour.
         // Indefinite/OM: full bar, no countdown. Percent buffs show their own %.
         let label: string, pct: number, color: string
-        if (s.kind === 'fading')          { label = 'Fading'; pct = 3;         color = spellDurColor(0) }
-        else if (s.kind === 'indefinite') { label = '∞';      pct = 100;       color = 'var(--accent)' }
-        else if (s.kind === 'percent')    { label = `${s.percent}%`; pct = s.percent; color = 'var(--accent)' }
-        else {
+        if (s.kind === 'fading') {
+          label = 'Fading'
+          pct = 3
+          color = spellDurColor(0)
+        } else if (s.kind === 'indefinite') {
+          label = '∞'
+          pct = 100
+          color = 'var(--accent)'
+        } else if (s.kind === 'percent') {
+          label = `${s.percent}%`
+          pct = s.percent
+          color = 'var(--accent)'
+        } else {
           const sec = secLeft(s)
-          label = fmtDur(sec); pct = Math.min(100, (sec / max) * 100); color = spellDurColor(sec)
+          label = fmtDur(sec)
+          pct = Math.min(100, (sec / max) * 100)
+          color = spellDurColor(sec)
         }
         return (
           <div key={s.name} className="spell-row">
             <div className="spell-row-head">
               <span className="spell-name">{s.name}</span>
-              <span className="spell-dur" style={{ color }}>{label}</span>
+              <span className="spell-dur" style={{ color }}>
+                {label}
+              </span>
             </div>
             <div className="spell-bar-track">
               <div className="spell-bar-fill" style={{ width: `${pct}%`, background: spellBarFill(color) }} />
@@ -408,16 +425,20 @@ export function AtmoPanel() {
 // calmly while the colored prefix still identifies who's talking and how.
 const convColor = (preset?: string) => {
   switch (preset) {
-    case 'speech':  return 'var(--color-speech)'
-    case 'whisper': return 'var(--color-whisper)'
-    case 'thought': return 'var(--color-thought)'
-    default:        return 'var(--text-main)'
+    case 'speech':
+      return 'var(--color-speech)'
+    case 'whisper':
+      return 'var(--color-whisper)'
+    case 'thought':
+      return 'var(--color-thought)'
+    default:
+      return 'var(--text-main)'
   }
 }
 
 // Third-person verb for the message-type label; "You" uses the base form.
 const CONV_VERB: Record<string, [string, string]> = {
-  speech:  ['says', 'say'],
+  speech: ['says', 'say'],
   whisper: ['whispers', 'whisper'],
   thought: ['thinks', 'think'],
 }
@@ -467,8 +488,20 @@ function groupConversation(lines: OutputLine[]): { speaker?: string; preset?: st
 // Popup card shown when a conversation avatar is clicked — the same larger
 // avatar + PROFILE summary as the character menu's header, for other players.
 // `doc` is the window the avatar was clicked in — the panel may be popped out.
-function ProfileCard({ name, src, x, y, doc, onClose }: {
-  name: string; src: string; x: number; y: number; doc: Document; onClose: () => void
+function ProfileCard({
+  name,
+  src,
+  x,
+  y,
+  doc,
+  onClose,
+}: {
+  name: string
+  src: string
+  x: number
+  y: number
+  doc: Document
+  onClose: () => void
 }) {
   const profile = useProfile(name, true)
   useEscapeKey(onClose)
@@ -480,9 +513,18 @@ function ProfileCard({ name, src, x, y, doc, onClose }: {
         <div className="profile-card-body">
           <div className="char-menu-name">{profile?.name || name}</div>
           <GuildRow guild={profile?.guild} />
-          <div className="char-menu-field"><span className="char-menu-k">Spouse</span><span className="char-menu-v">{profile?.spouse ?? '—'}</span></div>
-          <div className="char-menu-field"><span className="char-menu-k">Roleplay</span><span className="char-menu-v">{profile?.roleplay ?? '—'}</span></div>
-          <div className="char-menu-field"><span className="char-menu-k">PvP</span><span className="char-menu-v">{profile?.pvp ?? '—'}</span></div>
+          <div className="char-menu-field">
+            <span className="char-menu-k">Spouse</span>
+            <span className="char-menu-v">{profile?.spouse ?? '—'}</span>
+          </div>
+          <div className="char-menu-field">
+            <span className="char-menu-k">Roleplay</span>
+            <span className="char-menu-v">{profile?.roleplay ?? '—'}</span>
+          </div>
+          <div className="char-menu-field">
+            <span className="char-menu-k">PvP</span>
+            <span className="char-menu-v">{profile?.pvp ?? '—'}</span>
+          </div>
         </div>
       </div>
     </>,
@@ -491,11 +533,11 @@ function ProfileCard({ name, src, x, y, doc, onClose }: {
 }
 
 export function ConversationPanel() {
-  const lines   = useAtomValue(convLinesAtom)
+  const lines = useAtomValue(convLinesAtom)
   const avatars = useAtomValue(avatarsAtom)
-  const server  = useAtomValue(serverAvatarsAtom)
-  const self    = useAtomValue(selfNameAtom)
-  const groups  = groupConversation(lines)
+  const server = useAtomValue(serverAvatarsAtom)
+  const self = useAtomValue(selfNameAtom)
+  const groups = groupConversation(lines)
   const [card, setCard] = useState<{ name: string; src: string; x: number; y: number; doc: Document } | null>(null)
   useEnsureAvatars(groups.map(g => g.speaker).filter((s): s is string => !!s))
 
@@ -507,7 +549,8 @@ export function ConversationPanel() {
     const r = e.currentTarget.getBoundingClientRect()
     const doc = e.currentTarget.ownerDocument
     const win = doc.defaultView ?? window
-    const CARD_W = 290, CARD_H = 150
+    const CARD_W = 290,
+      CARD_H = 150
     let x = r.left - CARD_W - 10
     if (x < 8) x = Math.min(r.right + 10, win.innerWidth - CARD_W - 8)
     const y = Math.max(8, Math.min(r.top - 6, win.innerHeight - CARD_H - 8))
@@ -522,31 +565,43 @@ export function ConversationPanel() {
         if (!group.speaker) {
           return (
             <div key={group.lines[0].id} className="conv-msg conv-msg-plain">
-              {group.lines.map(l => <div key={l.id} className="conv-msg-text">{l.text}</div>)}
+              {group.lines.map(l => (
+                <div key={l.id} className="conv-msg-text">
+                  {l.text}
+                </div>
+              ))}
             </div>
           )
         }
         const speaker = group.speaker
-        const src   = resolveAvatarSrc(speaker, avatars, server, self)
+        const src = resolveAvatarSrc(speaker, avatars, server, self)
         const color = convColor(group.preset)
-        const verb  = convVerb(group.preset, speaker === 'You')
+        const verb = convVerb(group.preset, speaker === 'You')
         const label = verb && group.target ? `${verb} to ${group.target}` : verb
         return (
           <div key={group.lines[0].id} className="conv-msg">
             <Tooltip text={`View ${speaker}`}>
-              <button type="button" className="img-btn conv-avatar-btn" aria-label={`View ${speaker}`}
-                onClick={e => openCard(e, speaker, src)}>
+              <button
+                type="button"
+                className="img-btn conv-avatar-btn"
+                aria-label={`View ${speaker}`}
+                onClick={e => openCard(e, speaker, src)}
+              >
                 <img className="conv-avatar" src={src} alt="" />
               </button>
             </Tooltip>
             <div className="conv-msg-main">
               <div className="conv-msg-header">
-                <span className="conv-msg-name" style={{ color }}>{speaker}</span>
+                <span className="conv-msg-name" style={{ color }}>
+                  {speaker}
+                </span>
                 {label && <span className="conv-msg-verb">{label}</span>}
                 <span className="conv-msg-time">{convTime(group.lines[0].timestamp)}</span>
               </div>
               {group.lines.map(l => (
-                <div key={l.id} className="conv-msg-text">{convBody(l.text)}</div>
+                <div key={l.id} className="conv-msg-text">
+                  {convBody(l.text)}
+                </div>
               ))}
             </div>
           </div>
@@ -570,7 +625,11 @@ export function ConversationPanel() {
 // nothing is ever hidden just because it wasn't recognised.
 const THOUGHT_RE = /^\s*\[([^\]]+)\](?:\s*-\s*([A-Za-z]+))?\s*:\s*([A-Za-z][\w'-]*)\s*:\s*(.*)$/
 
-interface ParsedThought { channel?: string; sender?: string; body: string }
+interface ParsedThought {
+  channel?: string
+  sender?: string
+  body: string
+}
 
 function parseThought(l: OutputLine): ParsedThought {
   const m = THOUGHT_RE.exec(l.text)
@@ -590,7 +649,7 @@ export function ThoughtsPanel() {
             <span className="panel-line-time">{convTime(l.timestamp)}</span>
             <span className="panel-line-text">
               {t.channel && <span className="thought-channel">{t.channel}</span>}
-              {t.sender  && <span className="thought-sender">{t.sender}</span>}
+              {t.sender && <span className="thought-sender">{t.sender}</span>}
               <span className="thought-text">{t.body}</span>
             </span>
           </div>
@@ -621,15 +680,15 @@ function EmptyHand() {
 }
 
 export function InventoryPanel({ onManage, onAccount }: { onManage?: () => void; onAccount?: () => void } = {}) {
-  const lines    = useAtomValue(inventoryLinesAtom).filter(l => !INV_HEADER_RE.test(l))
+  const lines = useAtomValue(inventoryLinesAtom).filter(l => !INV_HEADER_RE.test(l))
   const snapshot = useAtomValue(invSnapshotAtom)
-  const status   = useAtomValue(invStatusAtom)
-  const error    = useAtomValue(invErrorAtom)
-  const hands    = useAtomValue(handsAtom)
-  const refresh  = useSetAtom(refreshInventoryAtom)
-  const ensure   = useSetAtom(ensureInventoryAtom)
-  const conn     = useAtomValue(connectionStatusAtom)
-  const prompts  = useAtomValue(promptCountAtom)
+  const status = useAtomValue(invStatusAtom)
+  const error = useAtomValue(invErrorAtom)
+  const hands = useAtomValue(handsAtom)
+  const refresh = useSetAtom(refreshInventoryAtom)
+  const ensure = useSetAtom(ensureInventoryAtom)
+  const conn = useAtomValue(connectionStatusAtom)
+  const prompts = useAtomValue(promptCountAtom)
 
   // Take a walk on our own rather than waiting to be asked. Without this the panel
   // only ever had a snapshot if you'd opened the item manager, so a session where
@@ -652,27 +711,35 @@ export function InventoryPanel({ onManage, onAccount }: { onManage?: () => void;
   // session, and it pushed the parts that DO change (hands, containers) off screen.
   // Worn items collapse to a single count here and live in full in the pop-out
   // manager. What's left is what you'd actually act on mid-session.
-  const carried = useMemo(() => snapshot ? summarizeCarried(snapshot) : null, [snapshot])
+  const carried = useMemo(() => (snapshot ? summarizeCarried(snapshot) : null), [snapshot])
 
   return (
     <div className="inv-sum">
       <div className="panel-btn-row">
         {onManage && (
-          <button className="panel-btn" onClick={onManage}>Manage items…</button>
+          <button className="panel-btn" onClick={onManage}>
+            Manage items…
+          </button>
         )}
         {onAccount && (
-          <button className="panel-btn" onClick={onAccount} data-tooltip="What every character was last seen holding">All characters…</button>
+          <button className="panel-btn" onClick={onAccount} data-tooltip="What every character was last seen holding">
+            All characters…
+          </button>
         )}
-        <button
-          className="panel-btn"
-          disabled={status === 'loading'}
-          onClick={() => refresh(true)}
-        >{status === 'loading' ? 'Reading…' : 'Refresh'}</button>
+        <button className="panel-btn" disabled={status === 'loading'} onClick={() => refresh(true)}>
+          {status === 'loading' ? 'Reading…' : 'Refresh'}
+        </button>
       </div>
 
       <div className="inv-sum-hands">
-        <div><span className="panel-key">Right</span><span>{hands.right || <EmptyHand />}</span></div>
-        <div><span className="panel-key">Left</span><span>{hands.left || <EmptyHand />}</span></div>
+        <div>
+          <span className="panel-key">Right</span>
+          <span>{hands.right || <EmptyHand />}</span>
+        </div>
+        <div>
+          <span className="panel-key">Left</span>
+          <span>{hands.left || <EmptyHand />}</span>
+        </div>
       </div>
 
       {/* Failures are reported ABOVE whatever is on screen rather than instead of
@@ -706,27 +773,37 @@ export function InventoryPanel({ onManage, onAccount }: { onManage?: () => void;
               deliberately not shown as a ratio: the server's weight and capacity
               figures are on different raw scales (see weightOf/capacityOf), so any
               "7/12" here would be invented. */}
-          {carried.containers.length === 0
-            ? <EmptyState art="inventory">Your containers are empty.</EmptyState>
-            : carried.containers.map(({ item, count }) => (
-                <div key={item.id} className="panel-row panel-row-click" role="button" tabIndex={0}
-                  onClick={onManage} onKeyDown={onManage ? onActivateKey(onManage) : undefined}>
-                  <span className="panel-row-name">{item.name}</span>
-                  {isClosed(item) && <span className="panel-tag panel-tag-warn">closed</span>}
-                  <span className="panel-row-num">{count}</span>
-                </div>
-              ))}
+          {carried.containers.length === 0 ? (
+            <EmptyState art="inventory">Your containers are empty.</EmptyState>
+          ) : (
+            carried.containers.map(({ item, count }) => (
+              <div
+                key={item.id}
+                className="panel-row panel-row-click"
+                role="button"
+                tabIndex={0}
+                onClick={onManage}
+                onKeyDown={onManage ? onActivateKey(onManage) : undefined}
+              >
+                <span className="panel-row-name">{item.name}</span>
+                {isClosed(item) && <span className="panel-tag panel-tag-warn">closed</span>}
+                <span className="panel-row-num">{count}</span>
+              </div>
+            ))
+          )}
         </>
       ) : status === 'loading' ? (
         <EmptyState art="waiting">Reading your inventory…</EmptyState>
-      ) : status === 'error' ? (
-        /* Nothing under the message. A failed walk used to fall through to the raw
-           INV text, which read as the panel having quietly reverted — and that text
-           is whatever was last typed, so it's stale, unordered, and contradicts the
-           message above it. When the walk fails, the message is the whole answer. */
-        null
-      ) : lines.length > 0 ? (
-        lines.map((line, i) => <div key={i} className="inv-line">{line}</div>)
+      ) : // Nothing under the message on error. A failed walk used to fall through to the
+      // raw INV text, which read as the panel having quietly reverted — and that text
+      // is whatever was last typed, so it's stale, unordered, and contradicts the
+      // message above it. When the walk fails, the message is the whole answer.
+      status === 'error' ? null : lines.length > 0 ? (
+        lines.map((line, i) => (
+          <div key={i} className="inv-line">
+            {line}
+          </div>
+        ))
       ) : (
         <EmptyState art="inventory">Refresh to read your inventory.</EmptyState>
       )}
@@ -750,14 +827,17 @@ function agoLabel(at: number, now: number): string {
 }
 
 export function WealthPanel() {
-  const wealth  = useAtomValue(wealthAtom)
-  const conn    = useAtomValue(connectionStatusAtom)
+  const wealth = useAtomValue(wealthAtom)
+  const conn = useAtomValue(connectionStatusAtom)
   const prompts = useAtomValue(promptCountAtom)
-  const now     = useAtomValue(tickAtom)
+  const now = useAtomValue(tickAtom)
   const beginSilentInfo = useSetAtom(beginSilentInfoAtom)
-  const ready = conn === 'connected' && prompts > 0   // a command sent mid-login is lost
+  const ready = conn === 'connected' && prompts > 0 // a command sent mid-login is lost
 
-  const refresh = (): void => { beginSilentInfo(); window.dr?.game?.send('info') }
+  const refresh = (): void => {
+    beginSilentInfo()
+    window.dr?.game?.send('info')
+  }
 
   useEffect(() => {
     if (!ready) return
@@ -768,14 +848,18 @@ export function WealthPanel() {
   }, [ready])
 
   if (!wealth) {
-    return <EmptyState art={ready ? 'waiting' : 'wealth'}>{ready ? 'Reading your wealth…' : 'Waiting for wealth — or type WEALTH'}</EmptyState>
+    return (
+      <EmptyState art={ready ? 'waiting' : 'wealth'}>{ready ? 'Reading your wealth…' : 'Waiting for wealth — or type WEALTH'}</EmptyState>
+    )
   }
 
   const held = CURRENCIES.filter(c => (wealth.currencies[c]?.copper ?? 0) > 0)
   return (
     <div className="wealth-panel">
       <div className="panel-btn-row">
-        <button className="panel-btn" onClick={refresh} disabled={!ready}>Refresh</button>
+        <button className="panel-btn" onClick={refresh} disabled={!ready}>
+          Refresh
+        </button>
       </div>
 
       {/* One tile per currency, valued in platinum — the unit players think in. The
@@ -785,8 +869,11 @@ export function WealthPanel() {
         {CURRENCIES.map(c => {
           const h = wealth.currencies[c]
           return (
-            <div key={c} className="panel-stat"
-                 data-tooltip={h ? `${h.copper.toLocaleString()} copper ${c} — value in platinum.` : `No ${c} reported.`}>
+            <div
+              key={c}
+              className="panel-stat"
+              data-tooltip={h ? `${h.copper.toLocaleString()} copper ${c} — value in platinum.` : `No ${c} reported.`}
+            >
               {coinArt(c, 'gold') && <img className="coin-icon coin-icon-lead" src={coinArt(c, 'gold')} alt="" draggable={false} />}
               <span className="panel-stat-n">{platLabel(h?.copper ?? 0)}</span>
               <span className="panel-stat-k">{c.toLowerCase()}</span>
@@ -796,53 +883,66 @@ export function WealthPanel() {
       </div>
 
       <div className="panel-section">Coins</div>
-      {held.length === 0
-        ? <EmptyState art="wealth" compact>No coins on you.</EmptyState>
-        : held.map(c => (
-            <div key={c} className="panel-row">
-              <span className="panel-row-name">{c}</span>
-              <span className="panel-row-num coin-chips" data-tooltip={formatCoins(wealth.currencies[c]!.coins)}>
-                {DENOMS.filter(m => (wealth.currencies[c]!.coins[m] ?? 0) > 0).map(m => (
-                  <span key={m} className="coin-chip">
-                    {coinArt(c, m) ? <img className="coin-icon" src={coinArt(c, m)} alt={m} draggable={false} /> : <span className="coin-chip-k">{m}</span>}
-                    {(wealth.currencies[c]!.coins[m] ?? 0).toLocaleString()}
-                  </span>
-                ))}
-              </span>
-            </div>
-          ))}
+      {held.length === 0 ? (
+        <EmptyState art="wealth" compact>
+          No coins on you.
+        </EmptyState>
+      ) : (
+        held.map(c => (
+          <div key={c} className="panel-row">
+            <span className="panel-row-name">{c}</span>
+            <span className="panel-row-num coin-chips" data-tooltip={formatCoins(wealth.currencies[c]!.coins)}>
+              {DENOMS.filter(m => (wealth.currencies[c]!.coins[m] ?? 0) > 0).map(m => (
+                <span key={m} className="coin-chip">
+                  {coinArt(c, m) ? (
+                    <img className="coin-icon" src={coinArt(c, m)} alt={m} draggable={false} />
+                  ) : (
+                    <span className="coin-chip-k">{m}</span>
+                  )}
+                  {(wealth.currencies[c]!.coins[m] ?? 0).toLocaleString()}
+                </span>
+              ))}
+            </span>
+          </div>
+        ))
+      )}
 
       {wealth.debt !== null && (
         <>
           <div className="panel-section">Debt</div>
-          {wealth.debt.length === 0
-            ? <div className="panel-empty">No debt.</div>
-            : wealth.debt.map((d, i) => (
-                <div key={i} className="panel-row"
-                     data-tooltip="Pay at the provincial debt office, or BANK DEBT for an urchin runner.">
-                  <span className="panel-row-name">{d.to}</span>
-                  <span className="panel-tag panel-tag-warn">{d.currency}</span>
-                  <span className="panel-row-num">{formatCoins(d.coins)}</span>
-                </div>
-              ))}
+          {wealth.debt.length === 0 ? (
+            <div className="panel-empty">No debt.</div>
+          ) : (
+            wealth.debt.map((d, i) => (
+              <div key={i} className="panel-row" data-tooltip="Pay at the provincial debt office, or BANK DEBT for an urchin runner.">
+                <span className="panel-row-name">{d.to}</span>
+                <span className="panel-tag panel-tag-warn">{d.currency}</span>
+                <span className="panel-row-num">{formatCoins(d.coins)}</span>
+              </div>
+            ))
+          )}
         </>
       )}
 
       {wealth.purchases !== null && (
         <>
           <div className="panel-section">Active purchases</div>
-          {wealth.purchases.length === 0
-            ? <div className="panel-empty">No active purchases.</div>
-            : wealth.purchases.map((p, i) => (
-                <div key={i} className="panel-row">
-                  <span className="panel-row-name">{p.name}</span>
-                  {p.charges !== null && (
-                    <span className="panel-row-num" data-tooltip="Charges remaining.">
-                      {p.charges}{' '}{p.charges === 1 ? 'charge' : 'charges'}
-                    </span>
-                  )}
-                </div>
-              ))}
+          {wealth.purchases.length === 0 ? (
+            <div className="panel-empty">No active purchases.</div>
+          ) : (
+            wealth.purchases.map((p, i) => (
+              <div key={i} className="panel-row">
+                <span className="panel-row-name">{p.name}</span>
+                {p.charges !== null && (
+                  <span className="panel-row-num" data-tooltip="Charges remaining.">
+                    {p.charges}
+                    {' '}
+                    {p.charges === 1 ? 'charge' : 'charges'}
+                  </span>
+                )}
+              </div>
+            ))
+          )}
         </>
       )}
 

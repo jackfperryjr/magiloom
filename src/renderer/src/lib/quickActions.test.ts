@@ -19,9 +19,7 @@
  * Run: npm run test:tools
  */
 
-import {
-  parseLichList, quickActionCommand, quickActionLabel, newQuickAction,
-} from './quickActions'
+import { parseLichList, quickActionCommand, quickActionLabel, newQuickAction } from './quickActions'
 
 let passed = 0
 const failures: string[] = []
@@ -32,17 +30,16 @@ function check(name: string, cond: boolean, detail = ''): void {
 const eq = (name: string, got: unknown, want: unknown): void =>
   check(name, got === want, `got ${JSON.stringify(got)}, wanted ${JSON.stringify(want)}`)
 const deepEq = (name: string, got: unknown, want: unknown): void =>
-  check(name, JSON.stringify(got) === JSON.stringify(want),
-    `got ${JSON.stringify(got)}, wanted ${JSON.stringify(want)}`)
+  check(name, JSON.stringify(got) === JSON.stringify(want), `got ${JSON.stringify(got)}, wanted ${JSON.stringify(want)}`)
 
 // ── 1. Dispatch ──────────────────────────────────────────────────────────────
 {
   eq('a command is sent as typed', quickActionCommand({ kind: 'command', target: 'stance defensive' }), 'stance defensive')
-  eq('a .cmd script gets a dot',   quickActionCommand({ kind: 'cmd',  target: 'hunt' }), '.hunt')
-  eq('a lich script gets a semi',  quickActionCommand({ kind: 'lich', target: 'sloot' }), ';sloot')
+  eq('a .cmd script gets a dot', quickActionCommand({ kind: 'cmd', target: 'hunt' }), '.hunt')
+  eq('a lich script gets a semi', quickActionCommand({ kind: 'lich', target: 'sloot' }), ';sloot')
 
   // A user who pasted the prefix in must not get it twice.
-  eq('an existing dot is kept',  quickActionCommand({ kind: 'cmd',  target: '.hunt' }), '.hunt')
+  eq('an existing dot is kept', quickActionCommand({ kind: 'cmd', target: '.hunt' }), '.hunt')
   eq('an existing semi is kept', quickActionCommand({ kind: 'lich', target: ';sloot' }), ';sloot')
 
   eq('arguments ride along', quickActionCommand({ kind: 'cmd', target: 'hunt orc' }), '.hunt orc')
@@ -74,15 +71,14 @@ const deepEq = (name: string, got: unknown, want: unknown): void =>
     { name: 'bigshot', paused: true },
   ])
   // A real reply from Jack's session — six scripts, hyphens and trailing digits.
-  deepEq('a real six-script reply',
-    parseLichList('--- Lich: afk2, almanac, sanowret-crystal, t2, hunting-buddy2, combat-trainer2'), [
-      { name: 'afk2', paused: false },
-      { name: 'almanac', paused: false },
-      { name: 'sanowret-crystal', paused: false },
-      { name: 't2', paused: false },
-      { name: 'hunting-buddy2', paused: false },
-      { name: 'combat-trainer2', paused: false },
-    ])
+  deepEq('a real six-script reply', parseLichList('--- Lich: afk2, almanac, sanowret-crystal, t2, hunting-buddy2, combat-trainer2'), [
+    { name: 'afk2', paused: false },
+    { name: 'almanac', paused: false },
+    { name: 'sanowret-crystal', paused: false },
+    { name: 't2', paused: false },
+    { name: 'hunting-buddy2', paused: false },
+    { name: 'combat-trainer2', paused: false },
+  ])
   // Script names on disk carry dots, dashes and underscores.
   deepEq('punctuated script names', parseLichList('--- Lich: go2, my-script, an_alias.lic'), [
     { name: 'go2', paused: false },

@@ -5,14 +5,24 @@ import { fractionalRank } from '../lib/exp-parser'
 // gained" is measured from. Split out of store/game.ts; re-exported from there.
 
 // ── Experience ────────────────────────────────────────────────────────────────
-export interface ExpSkill { name: string; rank: number; pct: number; mind: string; mindWord?: string }
+export interface ExpSkill {
+  name: string
+  rank: number
+  pct: number
+  mind: string
+  mindWord?: string
+}
 /**
  * Rested experience, in seconds. `stored` is the whole bank, `usable` what is
  * left of this cycle's slice of it, `refresh` how long until the next cycle.
  * Absent for characters DR never reports it for (free accounts, empty bank).
  */
-export interface RestedExp { stored: number; usable: number; refresh: number }
-export interface ExpState  {
+export interface RestedExp {
+  stored: number
+  usable: number
+  refresh: number
+}
+export interface ExpState {
   skills: ExpSkill[]
   tdps: number
   favors: number
@@ -32,9 +42,14 @@ export interface ExpState  {
   baselines: Record<string, number>
 }
 export const emptyExp = (): ExpState => ({
-  skills: [], tdps: 0, favors: 0,
-  circle: 0, overallMind: '', sleep: '',
-  sessionStart: Date.now(), baselines: {},
+  skills: [],
+  tdps: 0,
+  favors: 0,
+  circle: 0,
+  overallMind: '',
+  sleep: '',
+  sessionStart: Date.now(),
+  baselines: {},
 })
 export const expAtom = atom<ExpState>(emptyExp())
 

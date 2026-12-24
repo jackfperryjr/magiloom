@@ -16,9 +16,7 @@
 
 import { readFileSync } from 'fs'
 import { join } from 'path'
-import {
-  SETTINGS_INDEX, TABS, searchSettings, entryTitle, entryPath, type TabId,
-} from './settingsIndex'
+import { SETTINGS_INDEX, TABS, searchSettings, entryTitle, entryPath, type TabId } from './settingsIndex'
 
 let passed = 0
 const failures: string[] = []
@@ -35,20 +33,23 @@ const eq = (name: string, got: unknown, want: unknown): void =>
   // SettingsModal around an embedded file browser, so both files count.
   const UI = 'src/renderer/src/components/ui'
   const SOURCES: Record<TabId, string[]> = {
-    general:       ['settings/GeneralTab.tsx'],
-    appearance:    ['settings/AppearanceTab.tsx'],
-    ambient:       ['settings/AmbientTab.tsx'],
+    general: ['settings/GeneralTab.tsx'],
+    appearance: ['settings/AppearanceTab.tsx'],
+    ambient: ['settings/AmbientTab.tsx'],
     notifications: ['settings/NotificationsTab.tsx'],
-    hotkeys:       ['settings/HotkeysTab.tsx'],
-    aliases:       ['settings/AliasesTab.tsx'],
-    triggers:      ['settings/TriggersTab.tsx'],
-    scripts:       ['SettingsModal.tsx', 'CmdFilesEditor.tsx'],
-    lich:          ['SettingsModal.tsx', 'LichFilesEditor.tsx', 'LichLogsViewer.tsx'],
-    logs:          ['SettingsModal.tsx', 'LogFilesViewer.tsx'],
-    rewards:       ['settings/RewardsTab.tsx'],
+    hotkeys: ['settings/HotkeysTab.tsx'],
+    aliases: ['settings/AliasesTab.tsx'],
+    triggers: ['settings/TriggersTab.tsx'],
+    scripts: ['SettingsModal.tsx', 'CmdFilesEditor.tsx'],
+    lich: ['SettingsModal.tsx', 'LichFilesEditor.tsx', 'LichLogsViewer.tsx'],
+    logs: ['SettingsModal.tsx', 'LogFilesViewer.tsx'],
+    rewards: ['settings/RewardsTab.tsx'],
   }
   const read = (tab: TabId): string =>
-    SOURCES[tab].map(f => readFileSync(join(process.cwd(), UI, f), 'utf8')).join('\n').replace(/&amp;/g, '&')
+    SOURCES[tab]
+      .map(f => readFileSync(join(process.cwd(), UI, f), 'utf8'))
+      .join('\n')
+      .replace(/&amp;/g, '&')
 
   for (const e of SETTINGS_INDEX) {
     const src = read(e.tab)
@@ -56,7 +57,10 @@ const eq = (name: string, got: unknown, want: unknown): void =>
     if (e.label) check(`"${e.label}" is still a setting in ${e.tab}`, src.includes(e.label))
   }
   for (const t of TABS) {
-    check(`the ${t.id} tab has at least one entry`, SETTINGS_INDEX.some(e => e.tab === t.id))
+    check(
+      `the ${t.id} tab has at least one entry`,
+      SETTINGS_INDEX.some(e => e.tab === t.id),
+    )
   }
 }
 
@@ -91,8 +95,7 @@ const eq = (name: string, got: unknown, want: unknown): void =>
 
 // ── 3. Build-specific settings ───────────────────────────────────────────────
 {
-  const has = (q: string, web: boolean, title: string): boolean =>
-    searchSettings(q, web).some(e => entryTitle(e) === title)
+  const has = (q: string, web: boolean, title: string): boolean => searchSettings(q, web).some(e => entryTitle(e) === title)
 
   check('the Lich path is offered on desktop', has('lich path', false, 'Lich path'))
   check('but not on web, where there is none', !has('lich path', true, 'Lich path'))
@@ -103,12 +106,9 @@ const eq = (name: string, got: unknown, want: unknown): void =>
 
 // ── 4. Labels ────────────────────────────────────────────────────────────────
 {
-  eq('a section entry is titled by its section',
-    entryTitle({ tab: 'triggers', section: 'Triggers' }), 'Triggers')
-  eq('and its path does not say it twice',
-    entryPath({ tab: 'triggers', section: 'Triggers' }), 'Triggers')
-  eq('a row names its tab and section',
-    entryPath({ tab: 'ambient', section: 'Sound', label: 'Volume' }), 'Ambient › Sound')
+  eq('a section entry is titled by its section', entryTitle({ tab: 'triggers', section: 'Triggers' }), 'Triggers')
+  eq('and its path does not say it twice', entryPath({ tab: 'triggers', section: 'Triggers' }), 'Triggers')
+  eq('a row names its tab and section', entryPath({ tab: 'ambient', section: 'Sound', label: 'Volume' }), 'Ambient › Sound')
 }
 
 // ── Report ───────────────────────────────────────────────────────────────────

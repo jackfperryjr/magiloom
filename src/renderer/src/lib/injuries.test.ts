@@ -18,9 +18,20 @@
 
 import { parseLine, resetParser, type GameEvent } from './sge-parser'
 import {
-  injuriesFromImages, injuriesFromTouch, takeWoundCommand, canTakePart,
-  injuryLayer, injuryKind, injuryMode, injuryModeCommand, normalizePart,
-  worstWound, woundCount, isHealthy, INJURY_MODE_LABEL, DEFAULT_INJURY_MODE,
+  injuriesFromImages,
+  injuriesFromTouch,
+  takeWoundCommand,
+  canTakePart,
+  injuryLayer,
+  injuryKind,
+  injuryMode,
+  injuryModeCommand,
+  normalizePart,
+  worstWound,
+  woundCount,
+  isHealthy,
+  INJURY_MODE_LABEL,
+  DEFAULT_INJURY_MODE,
 } from './injuries'
 
 let passed = 0
@@ -35,18 +46,17 @@ const eq = (name: string, got: unknown, want: unknown): void =>
 /** Parse one raw line and return the injuries events it emitted. */
 function injuryEvents(raw: string): Extract<GameEvent, { type: 'injuries' }>[] {
   resetParser()
-  return parseLine(raw)
-    .filter((e: GameEvent): e is Extract<GameEvent, { type: 'injuries' }> => e.type === 'injuries')
+  return parseLine(raw).filter((e: GameEvent): e is Extract<GameEvent, { type: 'injuries' }> => e.type === 'injuries')
 }
 
 // ── Parsing the dialog ───────────────────────────────────────────────────────
 {
   const [e] = injuryEvents(
-    "<dialogData id='injuries'>"
-    + "<image id='head' name='Injury2'/>"
-    + "<image id='chest' name='Scar1'/>"
-    + "<image id='nsys' name='Nsys3'/>"
-    + '</dialogData>',
+    "<dialogData id='injuries'>" +
+      "<image id='head' name='Injury2'/>" +
+      "<image id='chest' name='Scar1'/>" +
+      "<image id='nsys' name='Nsys3'/>" +
+      '</dialogData>',
   )
   check('injuries event emitted', Boolean(e))
   eq('own window has the plain id', e?.dialogId, 'injuries')
@@ -61,9 +71,7 @@ function injuryEvents(raw: string): Extract<GameEvent, { type: 'injuries' }>[] {
 
 // The `scar` attribute wins over whatever the name token says.
 {
-  const [e] = injuryEvents(
-    "<dialogData id='injuries'><image id='leftLeg' name='Injury3' scar='2'/></dialogData>",
-  )
+  const [e] = injuryEvents("<dialogData id='injuries'><image id='leftLeg' name='Injury3' scar='2'/></dialogData>")
   eq('scar attribute captured', e?.images[0]?.scar, '2')
   const inj = injuriesFromImages(e?.images ?? [])
   eq('scar attribute wins over the name', inj.leftLeg?.scar, 2)
@@ -73,10 +81,10 @@ function injuryEvents(raw: string): Extract<GameEvent, { type: 'injuries' }>[] {
 // A server-supplied command is carried through, even on a healthy location.
 {
   const [e] = injuryEvents(
-    "<dialogData id='injuries'>"
-    + "<image id='rightArm' name='Injury1' cmd='take Melete right arm'/>"
-    + "<image id='neck' name='Injury0' cmd='look neck'/>"
-    + '</dialogData>',
+    "<dialogData id='injuries'>" +
+      "<image id='rightArm' name='Injury1' cmd='take Melete right arm'/>" +
+      "<image id='neck' name='Injury0' cmd='look neck'/>" +
+      '</dialogData>',
   )
   const inj = injuriesFromImages(e?.images ?? [])
   eq('cmd captured', inj.rightArm?.cmd, 'take Melete right arm')
@@ -87,8 +95,7 @@ function injuryEvents(raw: string): Extract<GameEvent, { type: 'injuries' }>[] {
 // Windows about other people carry a suffixed id and a title.
 {
   const [e] = injuryEvents(
-    "<dialogData id='injuriesMelete' title=\"Melete's Injuries\">"
-    + "<image id='abdomen' name='Injury2'/></dialogData>",
+    "<dialogData id='injuriesMelete' title=\"Melete's Injuries\">" + "<image id='abdomen' name='Injury2'/></dialogData>",
   )
   eq('suffixed window still parses', e?.dialogId, 'injuriesMelete')
   eq('title captured', e?.title, "Melete's Injuries")
@@ -110,8 +117,8 @@ function injuryEvents(raw: string): Extract<GameEvent, { type: 'injuries' }>[] {
 
 // ── Commands ────────────────────────────────────────────────────────────────
 {
-  const withCmd  = { wound: 2, scar: 0, cmd: 'transfer Melete left arm' }
-  const noCmd    = { wound: 2, scar: 0 }
+  const withCmd = { wound: 2, scar: 0, cmd: 'transfer Melete left arm' }
+  const noCmd = { wound: 2, scar: 0 }
   const scarOnly = { wound: 0, scar: 1 }
   eq('server command wins', takeWoundCommand('Melete', 'leftArm', withCmd), 'transfer Melete left arm')
   eq('fallback builds a TAKE', takeWoundCommand('Melete', 'leftArm', noCmd), 'take Melete left arm')

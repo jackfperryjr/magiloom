@@ -8,12 +8,12 @@
 // Pure, so the wording and the reconnect policy can be tested without a socket.
 
 export type DropCause =
-  | 'user'     // Disconnect was chosen from the character menu
-  | 'quit'     // QUIT / EXIT was sent just before the game closed the session
-  | 'switch'   // the connect / switch-character overlay started a new login
-  | 'link'     // web: the session was gone when the link to the Magiloom server came back
-  | 'error'    // the socket failed (reset, timeout, …)
-  | 'remote'   // closed cleanly from the other end
+  | 'user' // Disconnect was chosen from the character menu
+  | 'quit' // QUIT / EXIT was sent just before the game closed the session
+  | 'switch' // the connect / switch-character overlay started a new login
+  | 'link' // web: the session was gone when the link to the Magiloom server came back
+  | 'error' // the socket failed (reset, timeout, …)
+  | 'remote' // closed cleanly from the other end
 
 export interface DropContext {
   /** Disconnect was requested from this window. */
@@ -31,7 +31,10 @@ export interface DropContext {
   viaLich: boolean
 }
 
-export interface Drop { cause: DropCause; note: string }
+export interface Drop {
+  cause: DropCause
+  note: string
+}
 
 // The game closes the socket within a second or two of QUIT; anything older is an
 // unrelated command that just happens to be the last one sent.
@@ -40,15 +43,15 @@ const QUIT_WINDOW_MS = 15_000
 const LINK_WINDOW_MS = 5_000
 
 const ERROR_TEXT: Record<string, string> = {
-  ECONNRESET:   'connection reset',
+  ECONNRESET: 'connection reset',
   ECONNABORTED: 'connection aborted',
-  ETIMEDOUT:    'connection timed out',
-  EPIPE:        'connection broken',
-  ENETUNREACH:  'network unreachable',
+  ETIMEDOUT: 'connection timed out',
+  EPIPE: 'connection broken',
+  ENETUNREACH: 'network unreachable',
   EHOSTUNREACH: 'host unreachable',
-  ENETDOWN:     'network down',
-  ENOTFOUND:    'server not found',
-  EAI_AGAIN:    'DNS lookup failed',
+  ENETDOWN: 'network down',
+  ENOTFOUND: 'server not found',
+  EAI_AGAIN: 'DNS lookup failed',
   ECONNREFUSED: 'connection refused',
 }
 
@@ -61,7 +64,7 @@ export function describeSocketError(message: string): string {
 
 export function classifyDrop(ctx: DropContext): Drop {
   if (ctx.userRequested) return { cause: 'user', note: 'You disconnected' }
-  if (ctx.loginOpen)     return { cause: 'switch', note: 'Closed for a new login' }
+  if (ctx.loginOpen) return { cause: 'switch', note: 'Closed for a new login' }
   const quit = /^\s*(quit|exit)\s*$/i.exec(ctx.lastSent)
   if (quit && ctx.lastSentAgoMs <= QUIT_WINDOW_MS) {
     return { cause: 'quit', note: `Logged out: ${quit[1].toUpperCase()} was sent` }
@@ -74,11 +77,10 @@ export function classifyDrop(ctx: DropContext): Drop {
 }
 
 /** Only a drop nobody here asked for is worth trying to undo. */
-export const shouldReconnect = (cause: DropCause): boolean =>
-  cause === 'link' || cause === 'error' || cause === 'remote'
+export const shouldReconnect = (cause: DropCause): boolean => cause === 'link' || cause === 'error' || cause === 'remote'
 
 export const RECONNECT_ATTEMPTS = 3
-export const RECONNECT_GAP_MS   = 10_000
+export const RECONNECT_GAP_MS = 10_000
 
 /**
  * How many automatic reconnects are left.
@@ -92,15 +94,21 @@ export const RECONNECT_GAP_MS   = 10_000
  */
 export class ReconnectBudget {
   private left = RECONNECT_ATTEMPTS
-  get remaining(): number { return this.left }
+  get remaining(): number {
+    return this.left
+  }
   /** The attempt about to be made, 1-based. */
-  get attempt(): number { return RECONNECT_ATTEMPTS - this.left + 1 }
+  get attempt(): number {
+    return RECONNECT_ATTEMPTS - this.left + 1
+  }
   take(): boolean {
     if (this.left <= 0) return false
     this.left--
     return true
   }
-  refill(): void { this.left = RECONNECT_ATTEMPTS }
+  refill(): void {
+    this.left = RECONNECT_ATTEMPTS
+  }
 }
 
 /** One per window — each window is one character's session. */

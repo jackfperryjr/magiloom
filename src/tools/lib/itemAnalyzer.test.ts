@@ -6,13 +6,13 @@ import { appraise, buildIndex, normalize, parseInventory, toCsv } from './itemAn
 const EVENTS: MtxEvent[] = [
   { name: 'Sleeping Dragon Corn Maze 447', family: 'Sleeping Dragon Corn Maze', currency: 'kernels', scLo: 10, scHi: 10, rateHow: 'test' },
   { name: "Drathrok's Duskruin 452", family: "Drathrok's Duskruin", currency: 'bloodscrip', scLo: 0.4, scHi: 2, rateHow: 'test' },
-  { name: 'Ruins of Ulf\'Hara', family: 'Ruins of Ulf\'Hara', currency: null, scLo: null, scHi: null, rateHow: null },
+  { name: "Ruins of Ulf'Hara", family: "Ruins of Ulf'Hara", currency: null, scLo: null, scHi: null, rateHow: null },
   { name: 'Sleeping Dragon Corn Maze 439', family: 'Sleeping Dragon Corn Maze', currency: 'kernels', scLo: 10, scHi: 10, rateHow: 'test' },
 ]
 const ROWS: MtxRow[] = [
   ['pale kirmiko pocket with reinforced seams', 'shop', 0, 'End loot', 350, 88, null],
   ['pale kirmiko pocket with reinforced seams', 'shop', 3, 'End loot', 300, 80, null],
-  ['agonite dragon\'s talon clutching a chakrel globe', 'shop', 1, 'End Loot', 500, 23, null],
+  ["agonite dragon's talon clutching a chakrel globe", 'shop', 1, 'End Loot', 500, 23, null],
   ['origami lightning bolt', 'auction', 1, 'Auction', 55550, 90, 'adds elemental flare, fire or ice'],
   ['onyx chunk', 'incidental', 2, 'Incidental loot', null, null, null],
   ['white lotusweave register cover adorned with a blood-red mortar and pestle', 'incidental', 1, 'Incidental loot', null, null, null],
@@ -46,7 +46,10 @@ Vault Inventory:
       two pale kirmiko pockets
 `
 const lines = parseInventory(PASTE)
-assert.deepEqual(lines.map(l => l.place), ['Carried', 'Carried', 'Carried', 'Home', 'Home', 'Home', 'Home', 'Vault', 'Vault', 'Vault'])
+assert.deepEqual(
+  lines.map(l => l.place),
+  ['Carried', 'Carried', 'Carried', 'Home', 'Home', 'Home', 'Home', 'Vault', 'Vault', 'Vault'],
+)
 assert.equal(lines[1].text, 'an origami lightning bolt')
 assert.equal(lines[1].container, 'a pale kirmiko pocket with reinforced seams')
 assert.equal(lines[2].text, 'a black gem pouch')
@@ -68,14 +71,20 @@ not a bullet so not an item
 - 42
 `
 const listed = parseInventory(LIST)
-assert.deepEqual(listed.map(l => l.text), [
-  'pale kirmiko pocket with reinforced seams',
-  'origami lightning bolt',
-  "agonite dragon's talon clutching a chakrel globe",
-  'onyx chunk',
-  'some sleek leathers',
-])
-assert.ok(listed.every(l => l.container === null), 'a flat list has no nesting')
+assert.deepEqual(
+  listed.map(l => l.text),
+  [
+    'pale kirmiko pocket with reinforced seams',
+    'origami lightning bolt',
+    "agonite dragon's talon clutching a chakrel globe",
+    'onyx chunk',
+    'some sleek leathers',
+  ],
+)
+assert.ok(
+  listed.every(l => l.container === null),
+  'a flat list has no nesting',
+)
 assert.equal(appraise(listed, index).length, 4, 'article-less list lines still match')
 // Game output is read exactly as before: same lines from the PASTE above
 assert.equal(parseInventory(PASTE).length, 10)
@@ -113,6 +122,9 @@ const csv = toCsv(result).split('\r\n')
 assert.equal(csv.length, result.length + 1)
 assert.match(csv[0], /^Tier,Item,Count,Where/)
 assert.ok(csv.some(r => r.includes(',Carried; Home,')))
-assert.ok(csv.some(r => r.includes('"adds elemental flare, fire or ice"')), 'cells with commas are quoted')
+assert.ok(
+  csv.some(r => r.includes('"adds elemental flare, fire or ice"')),
+  'cells with commas are quoted',
+)
 
 console.log('✓ itemAnalyzer')

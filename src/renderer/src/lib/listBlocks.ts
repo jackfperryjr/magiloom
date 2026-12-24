@@ -24,12 +24,12 @@
 export type ListKind = 'inv' | 'vault'
 
 interface ListLine {
-  text:    string
-  links?:  { text: string; cmd: string }[]
+  text: string
+  links?: { text: string; cmd: string }[]
   styles?: { preset?: string }[]
 }
 
-const INV_CMD_RE   = /^(?:remove #\d+|get #\d+((?: in #\d+)+))$/
+const INV_CMD_RE = /^(?:remove #\d+|get #\d+((?: in #\d+)+))$/
 const VAULT_ROW_RE = /^\s+\(\d+\)\s+\S/
 
 /** How many containers deep an inventory row is: 0 for a worn item. */
@@ -59,7 +59,7 @@ export function listLineKind(line: ListLine): ListKind | null {
  */
 export function listRowText(kind: ListKind, line: ListLine): string {
   if (kind === 'vault') return line.text.replace(/\s+$/, '')
-  const link  = line.links![0]
+  const link = line.links![0]
   const depth = invDepth(link.cmd)
   return depth === 0 ? `  ${link.text}` : `${' '.repeat(2 + 3 * depth)}-${link.text}`
 }
@@ -70,6 +70,6 @@ export function listRowText(kind: ListKind, line: ListLine): string {
  */
 export function listBlockText(rows: string[]): string {
   const indents = rows.filter(r => r.trim()).map(r => r.length - r.trimStart().length)
-  const shared  = indents.length ? Math.min(...indents) : 0
+  const shared = indents.length ? Math.min(...indents) : 0
   return rows.map(r => r.slice(shared)).join('\n')
 }

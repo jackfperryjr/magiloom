@@ -27,11 +27,30 @@ import type { HatKind } from './loginScenes'
 
 /** Index into the array returned by buildScenes(). */
 export const SCENE = {
-  downpour: 0, snowfall: 1, clearDay: 2, moons: 3, grove: 4, forge: 5, deep: 6,
-  blossom: 7, harvest: 8, hallows: 9, yule: 10, fireworks: 11, clearNight: 12,
+  downpour: 0,
+  snowfall: 1,
+  clearDay: 2,
+  moons: 3,
+  grove: 4,
+  forge: 5,
+  deep: 6,
+  blossom: 7,
+  harvest: 8,
+  hallows: 9,
+  yule: 10,
+  fireworks: 11,
+  clearNight: 12,
   // Loomy's tales. Appended, never interleaved: SCENES is indexed by these numbers.
-  tavern: 13, library: 14, market: 15, fishing: 16, ferry: 17, road: 18,
-  observatory: 19, dragon: 20, campfire: 21, ship: 22,
+  tavern: 13,
+  library: 14,
+  market: 15,
+  fishing: 16,
+  ferry: 17,
+  road: 18,
+  observatory: 19,
+  dragon: 20,
+  campfire: 21,
+  ship: 22,
 } as const
 
 export type SceneIndex = (typeof SCENE)[keyof typeof SCENE]
@@ -42,44 +61,44 @@ export type SceneLight = 'day' | 'night' | 'any'
 export interface SceneMeta {
   index: SceneIndex
   /** Stable id, used by the "pin a scene" setting so saved prefs survive reorders. */
-  key:   string
-  name:  string
-  tag:   SceneTag
+  key: string
+  name: string
+  tag: SceneTag
   /** When this scene can legitimately be on screen. */
   light: SceneLight
 }
 
 export const SCENES: SceneMeta[] = [
-  { index: SCENE.downpour,   key: 'downpour',   name: 'Downpour',    tag: 'anytime', light: 'any'   },
-  { index: SCENE.snowfall,   key: 'snowfall',   name: 'Snowfall',    tag: 'winter',  light: 'any'   },
-  { index: SCENE.clearDay,   key: 'clearDay',   name: 'Clear Day',   tag: 'summer',  light: 'day'   },
-  { index: SCENE.moons,      key: 'moons',      name: 'Three Moons', tag: 'anytime', light: 'night' },
-  { index: SCENE.grove,      key: 'grove',      name: 'Grove',       tag: 'autumn',  light: 'any'   },
-  { index: SCENE.forge,      key: 'forge',      name: 'Forge',       tag: 'anytime', light: 'any'   },
-  { index: SCENE.deep,       key: 'deep',       name: 'Deep Water',  tag: 'anytime', light: 'any'   },
-  { index: SCENE.blossom,    key: 'blossom',    name: 'Blossom',     tag: 'spring',  light: 'day'   },
-  { index: SCENE.harvest,    key: 'harvest',    name: 'Harvest',     tag: 'holiday', light: 'any'   },
-  { index: SCENE.hallows,    key: 'hallows',    name: 'Hallows',     tag: 'holiday', light: 'night' },
-  { index: SCENE.yule,       key: 'yule',       name: 'Yule',        tag: 'holiday', light: 'night' },
-  { index: SCENE.fireworks,  key: 'fireworks',  name: 'Fireworks',   tag: 'holiday', light: 'night' },
-  { index: SCENE.clearNight, key: 'clearNight', name: 'Clear Night', tag: 'night',   light: 'night' },
-  { index: SCENE.tavern,      key: 'tavern',      name: 'Tavern',      tag: 'tale', light: 'any'   },
-  { index: SCENE.library,     key: 'library',     name: 'Library',     tag: 'tale', light: 'any'   },
-  { index: SCENE.market,      key: 'market',      name: 'Market',      tag: 'tale', light: 'day'   },
-  { index: SCENE.fishing,     key: 'fishing',     name: 'Fishing',     tag: 'tale', light: 'day'   },
-  { index: SCENE.ferry,       key: 'ferry',       name: 'Ferry',       tag: 'tale', light: 'day'   },
-  { index: SCENE.road,        key: 'road',        name: 'The Road',    tag: 'tale', light: 'day'   },
+  { index: SCENE.downpour, key: 'downpour', name: 'Downpour', tag: 'anytime', light: 'any' },
+  { index: SCENE.snowfall, key: 'snowfall', name: 'Snowfall', tag: 'winter', light: 'any' },
+  { index: SCENE.clearDay, key: 'clearDay', name: 'Clear Day', tag: 'summer', light: 'day' },
+  { index: SCENE.moons, key: 'moons', name: 'Three Moons', tag: 'anytime', light: 'night' },
+  { index: SCENE.grove, key: 'grove', name: 'Grove', tag: 'autumn', light: 'any' },
+  { index: SCENE.forge, key: 'forge', name: 'Forge', tag: 'anytime', light: 'any' },
+  { index: SCENE.deep, key: 'deep', name: 'Deep Water', tag: 'anytime', light: 'any' },
+  { index: SCENE.blossom, key: 'blossom', name: 'Blossom', tag: 'spring', light: 'day' },
+  { index: SCENE.harvest, key: 'harvest', name: 'Harvest', tag: 'holiday', light: 'any' },
+  { index: SCENE.hallows, key: 'hallows', name: 'Hallows', tag: 'holiday', light: 'night' },
+  { index: SCENE.yule, key: 'yule', name: 'Yule', tag: 'holiday', light: 'night' },
+  { index: SCENE.fireworks, key: 'fireworks', name: 'Fireworks', tag: 'holiday', light: 'night' },
+  { index: SCENE.clearNight, key: 'clearNight', name: 'Clear Night', tag: 'night', light: 'night' },
+  { index: SCENE.tavern, key: 'tavern', name: 'Tavern', tag: 'tale', light: 'any' },
+  { index: SCENE.library, key: 'library', name: 'Library', tag: 'tale', light: 'any' },
+  { index: SCENE.market, key: 'market', name: 'Market', tag: 'tale', light: 'day' },
+  { index: SCENE.fishing, key: 'fishing', name: 'Fishing', tag: 'tale', light: 'day' },
+  { index: SCENE.ferry, key: 'ferry', name: 'Ferry', tag: 'tale', light: 'day' },
+  { index: SCENE.road, key: 'road', name: 'The Road', tag: 'tale', light: 'day' },
   { index: SCENE.observatory, key: 'observatory', name: 'Observatory', tag: 'tale', light: 'night' },
-  { index: SCENE.dragon,      key: 'dragon',      name: 'Dragon',      tag: 'tale', light: 'any'   },
-  { index: SCENE.campfire,    key: 'campfire',    name: 'Campfire',    tag: 'tale', light: 'night' },
-  { index: SCENE.ship,        key: 'ship',        name: 'At Sea',      tag: 'tale', light: 'day'   },
+  { index: SCENE.dragon, key: 'dragon', name: 'Dragon', tag: 'tale', light: 'any' },
+  { index: SCENE.campfire, key: 'campfire', name: 'Campfire', tag: 'tale', light: 'night' },
+  { index: SCENE.ship, key: 'ship', name: 'At Sea', tag: 'tale', light: 'day' },
 ]
 
 /** Loomy's hat when a holiday scene is shown outside its own occasion. */
 export const SCENE_HAT: Partial<Record<number, HatKind>> = {
-  [SCENE.harvest]:   'pilgrim',
-  [SCENE.hallows]:   'witch',
-  [SCENE.yule]:      'santa',
+  [SCENE.harvest]: 'pilgrim',
+  [SCENE.hallows]: 'witch',
+  [SCENE.yule]: 'santa',
   [SCENE.fireworks]: 'sam',
 }
 
@@ -88,7 +107,7 @@ export type PickRule = 'holiday' | 'season' | 'random' | 'clock' | 'pinned'
 export interface ScenePick {
   scene: number
   /** Why this scene: a holiday name, a season, 'wildcard', or the time of day. */
-  why:  string
+  why: string
   rule: PickRule
   hat?: HatKind
 }
@@ -100,7 +119,11 @@ export function nthWeekday(year: number, month: number, weekday: number, n: numb
   return 1 + shift + (n - 1) * 7
 }
 
-interface Holiday { scene: number; why: string; hat: HatKind }
+interface Holiday {
+  scene: number
+  why: string
+  hat: HatKind
+}
 
 /**
  * Fixed date windows, plus one nth-weekday rule for Thanksgiving.
@@ -109,7 +132,9 @@ interface Holiday { scene: number; why: string; hat: HatKind }
  * date that the spring scene already covers.
  */
 export function holidayFor(date: Date): Holiday | null {
-  const y = date.getFullYear(), m = date.getMonth(), d = date.getDate()
+  const y = date.getFullYear(),
+    m = date.getMonth(),
+    d = date.getDate()
   if (m === 11 && d >= 18 && d <= 26) return { scene: SCENE.yule, why: 'Yule', hat: 'santa' }
   if ((m === 11 && d >= 30) || (m === 0 && d <= 2)) {
     return { scene: SCENE.fireworks, why: 'New Year', hat: 'party' }
@@ -136,7 +161,8 @@ export function isNight(date: Date): boolean {
  * option is a known gap.
  */
 export function seasonOf(date: Date): 'spring' | 'summer' | 'autumn' | 'winter' {
-  const m = date.getMonth(), d = date.getDate()
+  const m = date.getMonth(),
+    d = date.getDate()
   if ((m === 2 && d >= 20) || m === 3 || m === 4 || (m === 5 && d < 21)) return 'spring'
   if ((m === 5 && d >= 21) || m === 6 || m === 7 || (m === 8 && d < 22)) return 'summer'
   if ((m === 8 && d >= 22) || m === 9 || m === 10 || (m === 11 && d < 21)) return 'autumn'
@@ -144,8 +170,10 @@ export function seasonOf(date: Date): 'spring' | 'summer' | 'autumn' | 'winter' 
 }
 
 const SEASON_SCENE = {
-  winter: SCENE.snowfall, spring: SCENE.blossom,
-  summer: SCENE.clearDay, autumn: SCENE.grove,
+  winter: SCENE.snowfall,
+  spring: SCENE.blossom,
+  summer: SCENE.clearDay,
+  autumn: SCENE.grove,
 } as const
 
 /**
@@ -158,8 +186,8 @@ const SEASON_SCENE = {
  * wildcard day still feels like a coin toss rather than a fixed alternate.
  */
 const SEASON_WILDCARDS = {
-  spring: [SCENE.deep,  SCENE.downpour],
-  summer: [SCENE.deep,  SCENE.moons],
+  spring: [SCENE.deep, SCENE.downpour],
+  summer: [SCENE.deep, SCENE.moons],
   autumn: [SCENE.forge, SCENE.downpour],
   winter: [SCENE.forge, SCENE.moons],
 } as const
@@ -179,7 +207,10 @@ export const TALE_BAND = 0.3
 
 /** The tales that can be on screen at this hour: day-only ones never at night. */
 export function talesFor(night: boolean): SceneIndex[] {
-  return TALES.filter(i => { const l = SCENES[i].light; return l === 'any' || (l === 'night') === night })
+  return TALES.filter(i => {
+    const l = SCENES[i].light
+    return l === 'any' || (l === 'night') === night
+  })
 }
 
 /**
@@ -231,7 +262,7 @@ export function pickScene(date: Date, roll: number, opts: PickOptions = {}): Sce
     if (hol) return { scene: hol.scene, why: hol.why, rule: 'holiday', hat: hol.hat }
   }
 
-  const night  = isNight(date)
+  const night = isNight(date)
   const season = seasonOf(date)
 
   if (roll < WILDCARD) {
@@ -252,7 +283,5 @@ export function pickScene(date: Date, roll: number, opts: PickOptions = {}): Sce
 
   const seasonScene = SEASON_SCENE[season]
   const out = forHour(seasonScene, night)
-  return out === seasonScene
-    ? { scene: out, why: season, rule: 'season' }
-    : { scene: out, why: night ? 'night' : 'day', rule: 'clock' }
+  return out === seasonScene ? { scene: out, why: season, rule: 'season' } : { scene: out, why: night ? 'night' : 'day', rule: 'clock' }
 }

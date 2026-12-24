@@ -16,20 +16,20 @@ import { type InvItem, type InvSnapshot, isContainer, isClosed, isFixed, pathTo 
  */
 
 export interface InvAction {
-  id:      string
-  label:   string
+  id: string
+  label: string
   command: string
   /** Why it's unavailable, when it is. */
   disabled?: string
 }
 
-export const lookAt   = (item: InvItem): string => `look at #${item.id}`
-export const lookIn   = (item: InvItem): string => `look in #${item.id}`
-export const openIt   = (item: InvItem): string => `open #${item.id}`
-export const closeIt  = (item: InvItem): string => `close #${item.id}`
-export const getIt    = (item: InvItem): string => `get #${item.id}`
-export const dropIt   = (item: InvItem): string => `drop #${item.id}`
-export const wearIt   = (item: InvItem): string => `wear #${item.id}`
+export const lookAt = (item: InvItem): string => `look at #${item.id}`
+export const lookIn = (item: InvItem): string => `look in #${item.id}`
+export const openIt = (item: InvItem): string => `open #${item.id}`
+export const closeIt = (item: InvItem): string => `close #${item.id}`
+export const getIt = (item: InvItem): string => `get #${item.id}`
+export const dropIt = (item: InvItem): string => `drop #${item.id}`
+export const wearIt = (item: InvItem): string => `wear #${item.id}`
 export const removeIt = (item: InvItem): string => `remove #${item.id}`
 
 /**
@@ -46,16 +46,18 @@ const held = (i: InvItem): boolean => i.relation === 'righthand' || i.relation =
 export function actionsFor(snapshot: InvSnapshot, item: InvItem): InvAction[] {
   const out: InvAction[] = []
   const buried = pathTo(snapshot, item).some(isClosed)
-  const stuck  = isFixed(item) ? 'The game reports this cannot be picked up.' : undefined
-  const shut   = buried ? 'A container on the way to it is closed.' : undefined
+  const stuck = isFixed(item) ? 'The game reports this cannot be picked up.' : undefined
+  const shut = buried ? 'A container on the way to it is closed.' : undefined
 
   out.push({ id: 'look', label: 'Look', command: lookAt(item), disabled: shut })
 
   if (isContainer(item)) {
     out.push({ id: 'lookin', label: 'Look in', command: lookIn(item), disabled: shut })
-    out.push(isClosed(item)
-      ? { id: 'open',  label: 'Open',  command: openIt(item),  disabled: shut }
-      : { id: 'close', label: 'Close', command: closeIt(item), disabled: shut })
+    out.push(
+      isClosed(item)
+        ? { id: 'open', label: 'Open', command: openIt(item), disabled: shut }
+        : { id: 'close', label: 'Close', command: closeIt(item), disabled: shut },
+    )
   }
 
   if (item.relation === 'worn') {
@@ -77,10 +79,10 @@ export function actionsFor(snapshot: InvSnapshot, item: InvItem): InvAction[] {
 export function destinationsFor(snapshot: InvSnapshot, item: InvItem): InvItem[] {
   const out: InvItem[] = []
   for (const candidate of snapshot.items.values()) {
-    if (candidate.id === item.id)      continue
-    if (!isContainer(candidate))       continue
-    if (isClosed(candidate))           continue
-    if (candidate.parent === item.id)  continue
+    if (candidate.id === item.id) continue
+    if (!isContainer(candidate)) continue
+    if (isClosed(candidate)) continue
+    if (candidate.parent === item.id) continue
     if (pathTo(snapshot, candidate).some(c => c.id === item.id || isClosed(c))) continue
     out.push(candidate)
   }

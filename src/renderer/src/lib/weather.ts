@@ -121,18 +121,17 @@ function bestRow(rows: WeatherRow[], season: Season | undefined, region: Weather
     if (row[1] === region) score += 4
     if (season && row[2] === season) score += 2
     else if (row[2] === 'any') score += 1
-    if (score > bestScore) { bestScore = score; best = row }
+    if (score > bestScore) {
+      bestScore = score
+      best = row
+    }
   }
   return best
 }
 
 // Grade a line against the corpus. Returns null if it isn't one of the known
 // sentences.
-export function weatherFromCorpus(
-  text: string,
-  season?: Season,
-  region: WeatherRegion = 'standard',
-): WeatherState | null {
+export function weatherFromCorpus(text: string, season?: Season, region: WeatherRegion = 'standard'): WeatherState | null {
   const rows = INDEX.get(normalize(text))
   if (!rows) return null
   const [, rowRegion, , severity, kind, , direction, , stars] = bestRow(rows, season, region)
@@ -149,39 +148,47 @@ export function weatherFromCorpus(
 const PATTERNS: { re: RegExp; kind: WeatherKind; severity: number }[] = [
   // Rain
   { re: /^rain increases in severity and is now a severe downpour/i, kind: 'rain', severity: 8 },
-  { re: /^storm increases in strength to a ferocious squall/i,       kind: 'rain', severity: 8 },
-  { re: /^steady rains turn into a driving storm/i,                  kind: 'rain', severity: 7 },
-  { re: /^rain falls harder and is now a heavy downpour/i,           kind: 'rain', severity: 7 },
-  { re: /^rain slackens off to a heavy downpour/i,                   kind: 'rain', severity: 7 },
-  { re: /^rain begins to come down even more heavily/i,              kind: 'rain', severity: 6 },
-  { re: /^heavy rains lessen to a steady shower/i,                   kind: 'rain', severity: 6 },
-  { re: /^rain slacks? off somewhat/i,                               kind: 'rain', severity: 6 },
-  { re: /^steady rains lessen to a light,? misty drizzle/i,          kind: 'rain', severity: 5 },
-  { re: /^light(?: \w+)? rain (?:begins|patters|falls)/i,            kind: 'rain', severity: 5 },
-  { re: /^gentle(?: \w+)? rain patters/i,                            kind: 'rain', severity: 5 },
+  { re: /^storm increases in strength to a ferocious squall/i, kind: 'rain', severity: 8 },
+  { re: /^steady rains turn into a driving storm/i, kind: 'rain', severity: 7 },
+  { re: /^rain falls harder and is now a heavy downpour/i, kind: 'rain', severity: 7 },
+  { re: /^rain slackens off to a heavy downpour/i, kind: 'rain', severity: 7 },
+  { re: /^rain begins to come down even more heavily/i, kind: 'rain', severity: 6 },
+  { re: /^heavy rains lessen to a steady shower/i, kind: 'rain', severity: 6 },
+  { re: /^rain slacks? off somewhat/i, kind: 'rain', severity: 6 },
+  { re: /^steady rains lessen to a light,? misty drizzle/i, kind: 'rain', severity: 5 },
+  { re: /^light(?: \w+)? rain (?:begins|patters|falls)/i, kind: 'rain', severity: 5 },
+  { re: /^gentle(?: \w+)? rain patters/i, kind: 'rain', severity: 5 },
   // Snow
-  { re: /^snow increases in severity and is now a blizzard/i,        kind: 'snow', severity: 8 },
-  { re: /^snowfall grows very heavy/i,                               kind: 'snow', severity: 7 },
-  { re: /^snow begins to fall more heavily/i,                        kind: 'snow', severity: 6 },
-  { re: /^snow slackens somewhat/i,                                  kind: 'snow', severity: 6 },
-  { re: /^snow slacks? off to a moderate flurry/i,                   kind: 'snow', severity: 6 },
-  { re: /^snow lessens to a light flurry/i,                          kind: 'snow', severity: 5 },
-  { re: /^light snow begins to fall/i,                               kind: 'snow', severity: 5 },
+  { re: /^snow increases in severity and is now a blizzard/i, kind: 'snow', severity: 8 },
+  { re: /^snowfall grows very heavy/i, kind: 'snow', severity: 7 },
+  { re: /^snow begins to fall more heavily/i, kind: 'snow', severity: 6 },
+  { re: /^snow slackens somewhat/i, kind: 'snow', severity: 6 },
+  { re: /^snow slacks? off to a moderate flurry/i, kind: 'snow', severity: 6 },
+  { re: /^snow lessens to a light flurry/i, kind: 'snow', severity: 5 },
+  { re: /^light snow begins to fall/i, kind: 'snow', severity: 5 },
   // Report wordings — snow
-  { re: /^it(?:'?s| is) a blizzard/i,                                kind: 'snow', severity: 8 },
-  { re: /^snow(?:fall)? is falling (?:very|extremely) heav/i,        kind: 'snow', severity: 7 },
+  { re: /^it(?:'?s| is) a blizzard/i, kind: 'snow', severity: 8 },
+  { re: /^snow(?:fall)? is falling (?:very|extremely) heav/i, kind: 'snow', severity: 7 },
   { re: /^(?:snow(?:fall)? is falling heav|it(?:'?s| is) snowing heav|heavy snow)/i, kind: 'snow', severity: 7 },
   { re: /^(?:snow(?:fall)? is falling steadil|it(?:'?s| is) snowing steadil|steady snow|moderate flurr)/i, kind: 'snow', severity: 6 },
   { re: /^(?:snow(?:fall)? is falling|it(?:'?s| is) snowing|light snow|light flurr|flurr)/i, kind: 'snow', severity: 5 },
   // Report wordings — rain
-  { re: /^(?:severe downpour|driving storm|ferocious squall)/i,      kind: 'rain', severity: 8 },
+  { re: /^(?:severe downpour|driving storm|ferocious squall)/i, kind: 'rain', severity: 8 },
   { re: /^it(?:'?s| is) (?:a )?(?:severe downpour|driving storm|ferocious squall)/i, kind: 'rain', severity: 8 },
-  { re: /^(?:it(?:'?s| is) raining (?:heav|hard|a downpour)|rain is (?:falling|coming down) heav|rain is pouring|it(?:'?s| is) pouring|heavy downpour)/i, kind: 'rain', severity: 7 },
+  {
+    re: /^(?:it(?:'?s| is) raining (?:heav|hard|a downpour)|rain is (?:falling|coming down) heav|rain is pouring|it(?:'?s| is) pouring|heavy downpour)/i,
+    kind: 'rain',
+    severity: 7,
+  },
   { re: /^(?:it(?:'?s| is) raining steadil|rain is falling steadil|steady (?:rain|shower))/i, kind: 'rain', severity: 6 },
-  { re: /^(?:it(?:'?s| is) raining|it(?:'?s| is) drizzling|rain is falling|rain patters|light rain|misty drizzle|light,? misty drizzle)/i, kind: 'rain', severity: 5 },
+  {
+    re: /^(?:it(?:'?s| is) raining|it(?:'?s| is) drizzling|rain is falling|rain patters|light rain|misty drizzle|light,? misty drizzle)/i,
+    kind: 'rain',
+    severity: 5,
+  },
   // Clearing
-  { re: /^rain stops, leaving only an overcast sky/i,                kind: 'clear', severity: 4 },
-  { re: /^snow stops, leaving only an overcast sky/i,                kind: 'clear', severity: 4 },
+  { re: /^rain stops, leaving only an overcast sky/i, kind: 'clear', severity: 4 },
+  { re: /^snow stops, leaving only an overcast sky/i, kind: 'clear', severity: 4 },
 ]
 
 // ── Layer 3: keywords ────────────────────────────────────────────────────────────
@@ -194,15 +201,12 @@ const RAIN_WORDS = /\b(rain|rains|raining|drizzl\w*|downpour|shower|showers|squa
 const DUST_WORDS = /\b(sand|sandstorm|dust|grit|gritty)\b/i
 // Marks a line as a sky DESCRIPTION at all (vs. some unrelated line that landed in
 // the reply window). Covers the seasonal wordings plus the Muspar'i desert set.
-const SKY_WORDS = /\b(sky|skies|cloud|clouds|cloudy|cloudless|star|stars|starry|sun|sunbeams?|sunlight|moon|moons|heavens|overcast|horizon|haze|hazy|dust|sand|grit|gritty|breeze|breezes|wind|muggy|humid|fog|mist|heat)\b/i
+const SKY_WORDS =
+  /\b(sky|skies|cloud|clouds|cloudy|cloudless|star|stars|starry|sun|sunbeams?|sunlight|moon|moons|heavens|overcast|horizon|haze|hazy|dust|sand|grit|gritty|breeze|breezes|wind|muggy|humid|fog|mist|heat)\b/i
 
 // Returns the new weather state a line implies, or null if the line isn't a weather
 // transition or report. Callers fold non-null results into weatherAtom.
-export function weatherFromLine(
-  text: string,
-  season?: Season,
-  region: WeatherRegion = 'standard',
-): WeatherState | null {
+export function weatherFromLine(text: string, season?: Season, region: WeatherRegion = 'standard'): WeatherState | null {
   const fromCorpus = weatherFromCorpus(text, season, region)
   if (fromCorpus) return fromCorpus
 
@@ -219,11 +223,7 @@ export function weatherFromLine(
 // right MODE. Snow wins when present; else rain; else blowing sand; a sky
 // description with none of those ⇒ clear. null means "this isn't the weather reply"
 // — leave the current state alone.
-export function weatherFromReportLine(
-  text: string,
-  season?: Season,
-  region: WeatherRegion = 'standard',
-): WeatherState | null {
+export function weatherFromReportLine(text: string, season?: Season, region: WeatherRegion = 'standard'): WeatherState | null {
   const graded = weatherFromLine(text, season, region)
   if (graded) return graded
 
@@ -252,8 +252,8 @@ const CLEAR_LABELS = ['Clear', 'Clear', 'A few clouds', 'Cloudy', 'Overcast']
 
 export function weatherLabel(w: WeatherState): string {
   if (w.kind === 'clear') return CLEAR_LABELS[Math.min(4, w.severity)] ?? 'Clear'
-  if (w.kind === 'rain')  return RAIN_LABELS[w.level] ?? 'Rain'
-  if (w.kind === 'dust')  return DUST_LABELS[w.level] ?? 'Blowing sand'
+  if (w.kind === 'rain') return RAIN_LABELS[w.level] ?? 'Rain'
+  if (w.kind === 'dust') return DUST_LABELS[w.level] ?? 'Blowing sand'
   return SNOW_LABELS[w.level] ?? 'Snow'
 }
 

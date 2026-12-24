@@ -18,14 +18,17 @@ export type BoundaryVariant = 'app' | 'panel' | 'modal'
 
 interface Props {
   /** What crashed, for the log and the fallback text ("Room", "Settings"). */
-  name:      string
-  variant:   BoundaryVariant
+  name: string
+  variant: BoundaryVariant
   /** Modal variant: dismisses the dialog that crashed. */
-  onClose?:  () => void
-  children:  ReactNode
+  onClose?: () => void
+  children: ReactNode
 }
 
-interface State { error: Error | null; resets: number }
+interface State {
+  error: Error | null
+  resets: number
+}
 
 export class ErrorBoundary extends Component<Props, State> {
   state: State = { error: null, resets: 0 }
@@ -51,7 +54,9 @@ export class ErrorBoundary extends Component<Props, State> {
   }
 }
 
-function ErrorScope({ children }: { children: ReactNode }) { return <>{children}</> }
+function ErrorScope({ children }: { children: ReactNode }) {
+  return <>{children}</>
+}
 
 function details(name: string, error: Error): string {
   return `${name}: ${error.name}: ${error.message}\n${error.stack ?? ''}`.trim()
@@ -60,8 +65,13 @@ function details(name: string, error: Error): string {
 function CopyDetails({ text }: { text: string }) {
   const [copied, setCopied] = useState(false)
   return (
-    <button type="button" className="login-btn-secondary"
-      onClick={() => { void navigator.clipboard?.writeText(text).then(() => setCopied(true)) }}>
+    <button
+      type="button"
+      className="login-btn-secondary"
+      onClick={() => {
+        void navigator.clipboard?.writeText(text).then(() => setCopied(true))
+      }}
+    >
       {copied ? 'Copied' : 'Copy details'}
     </button>
   )
@@ -76,7 +86,9 @@ function CrashFallback({ name, variant, onClose, error, onRetry }: Props & { err
         <div className={s.panelTitle}>{name} stopped working</div>
         <div className={s.panelMsg}>{error.message || error.name}</div>
         <div className={s.actions}>
-          <button type="button" className="login-btn-secondary" onClick={onRetry}>Try again</button>
+          <button type="button" className="login-btn-secondary" onClick={onRetry}>
+            Try again
+          </button>
           <CopyDetails text={text} />
         </div>
       </div>
@@ -88,7 +100,9 @@ function CrashFallback({ name, variant, onClose, error, onRetry }: Props & { err
       <div className="modal-overlay">
         <div className={`modal-box ${s.modal}`} role="alertdialog" aria-labelledby="crash-modal-title">
           <div className="modal-header">
-            <span id="crash-modal-title" className="modal-title">{name} hit a problem</span>
+            <span id="crash-modal-title" className="modal-title">
+              {name} hit a problem
+            </span>
           </div>
           <div className="modal-body">
             <div className="settings-hint">Nothing was lost in the game. You can close this and keep playing.</div>
@@ -96,8 +110,14 @@ function CrashFallback({ name, variant, onClose, error, onRetry }: Props & { err
           </div>
           <div className="modal-footer">
             <CopyDetails text={text} />
-            <button type="button" className="login-btn-secondary" onClick={onRetry}>Try again</button>
-            {onClose && <button type="button" className="login-btn" onClick={onClose}>Close</button>}
+            <button type="button" className="login-btn-secondary" onClick={onRetry}>
+              Try again
+            </button>
+            {onClose && (
+              <button type="button" className="login-btn" onClick={onClose}>
+                Close
+              </button>
+            )}
           </div>
         </div>
       </div>
@@ -108,12 +128,12 @@ function CrashFallback({ name, variant, onClose, error, onRetry }: Props & { err
     <div className={s.app} role="alert">
       <div className={s.appCard}>
         <div className="modal-title">Lantern hit a problem</div>
-        <div className="settings-hint">
-          Something on screen failed to draw. Reloading usually clears it.
-        </div>
+        <div className="settings-hint">Something on screen failed to draw. Reloading usually clears it.</div>
         <pre className={s.detail}>{error.message || error.name}</pre>
         <div className={s.actions}>
-          <button type="button" className="login-btn" onClick={() => window.location.reload()}>Reload</button>
+          <button type="button" className="login-btn" onClick={() => window.location.reload()}>
+            Reload
+          </button>
           <CopyDetails text={text} />
         </div>
       </div>

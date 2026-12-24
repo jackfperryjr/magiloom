@@ -11,13 +11,13 @@ const MAX = 50
 export type CaptureOutcome = 'sent' | 'dismissed' | 'not-a-prompt'
 
 export interface PromptCapture {
-  at:       number
-  text:     string
-  command:  string
-  seen:     number
-  context:  string[]        // the lines leading up to it, oldest first
+  at: number
+  text: string
+  command: string
+  seen: number
+  context: string[] // the lines leading up to it, oldest first
   outcome?: CaptureOutcome
-  reply?:   string          // what was actually sent, when it differed from the prefill
+  reply?: string // what was actually sent, when it differed from the prefill
 }
 
 export function loadCaptures(): PromptCapture[] {
@@ -25,14 +25,22 @@ export function loadCaptures(): PromptCapture[] {
     const raw = localStorage.getItem(KEY)
     const v = raw ? JSON.parse(raw) : []
     return Array.isArray(v) ? v : []
-  } catch { return [] }
+  } catch {
+    return []
+  }
 }
 
 function save(list: PromptCapture[]): void {
-  try { localStorage.setItem(KEY, JSON.stringify(list.slice(-MAX))) } catch { /* storage full / unavailable */ }
+  try {
+    localStorage.setItem(KEY, JSON.stringify(list.slice(-MAX)))
+  } catch {
+    /* storage full / unavailable */
+  }
 }
 
-export function addCapture(c: PromptCapture): void { save([...loadCaptures(), c]) }
+export function addCapture(c: PromptCapture): void {
+  save([...loadCaptures(), c])
+}
 
 /** Record what happened to the most recent capture of this line. */
 export function settleCapture(text: string, outcome: CaptureOutcome, reply?: string): void {
@@ -46,4 +54,10 @@ export function settleCapture(text: string, outcome: CaptureOutcome, reply?: str
   }
 }
 
-export function clearCaptures(): void { try { localStorage.removeItem(KEY) } catch { /* ignore */ } }
+export function clearCaptures(): void {
+  try {
+    localStorage.removeItem(KEY)
+  } catch {
+    /* ignore */
+  }
+}

@@ -5,20 +5,20 @@
 import { safeRegex } from './regexSafety'
 
 export interface Alias {
-  id:      string
-  pattern: string   // first word typed (case-insensitive), e.g. "kk"
-  command: string   // expansion, may use %1..%9 (args) and %0 (all args)
+  id: string
+  pattern: string // first word typed (case-insensitive), e.g. "kk"
+  command: string // expansion, may use %1..%9 (args) and %0 (all args)
   enabled: boolean
-  class?:  string   // optional Genie-style class; disabled classes are skipped
+  class?: string // optional Genie-style class; disabled classes are skipped
 }
 
 export interface Trigger {
-  id:      string
-  pattern: string   // substring, or a regex when isRegex
+  id: string
+  pattern: string // substring, or a regex when isRegex
   isRegex: boolean
-  command: string   // fired on match; %0 = whole match, %1..%9 = capture groups
+  command: string // fired on match; %0 = whole match, %1..%9 = capture groups
   enabled: boolean
-  class?:  string   // optional Genie-style class; disabled classes are skipped
+  class?: string // optional Genie-style class; disabled classes are skipped
 }
 
 // A rule is live when it's individually enabled AND its class (if any) isn't in
@@ -51,7 +51,8 @@ function subMatch(template: string, m: RegExpExecArray): string {
 export function substituteVars(text: string, vars: Record<string, string>): string {
   if (!vars || !text.includes('%')) return text
   return text.replace(/%([A-Za-z_][A-Za-z0-9_]*)/g, (m, name: string) =>
-    Object.prototype.hasOwnProperty.call(vars, name) ? vars[name] : m)
+    Object.prototype.hasOwnProperty.call(vars, name) ? vars[name] : m,
+  )
 }
 
 /**
@@ -59,14 +60,12 @@ export function substituteVars(text: string, vars: Record<string, string>): stri
  * an alias can expand into another alias, with a depth cap to stop cycles.
  * Returns the original line unchanged when nothing matches.
  */
-export function expandAlias(
-  line: string, aliases: Alias[], disabled: ReadonlySet<string> = NO_DISABLED, depth = 0,
-): string {
+export function expandAlias(line: string, aliases: Alias[], disabled: ReadonlySet<string> = NO_DISABLED, depth = 0): string {
   if (depth > 10) return line
   const trimmed = line.trim()
   if (!trimmed) return line
 
-  const sp   = trimmed.search(/\s/)
+  const sp = trimmed.search(/\s/)
   const word = (sp === -1 ? trimmed : trimmed.slice(0, sp)).toLowerCase()
   const rest = sp === -1 ? '' : trimmed.slice(sp + 1).trim()
   const args = rest ? rest.split(/\s+/) : []
@@ -81,9 +80,7 @@ export function expandAlias(
  * Commands to fire for a single incoming game line, from all enabled triggers.
  * A malformed regex is skipped rather than throwing.
  */
-export function matchTriggers(
-  line: string, triggers: Trigger[], disabled: ReadonlySet<string> = NO_DISABLED,
-): string[] {
+export function matchTriggers(line: string, triggers: Trigger[], disabled: ReadonlySet<string> = NO_DISABLED): string[] {
   const out: string[] = []
   for (const t of triggers) {
     if (!t.enabled || !classActive(t.class, disabled) || !t.pattern.trim() || !t.command.trim()) continue

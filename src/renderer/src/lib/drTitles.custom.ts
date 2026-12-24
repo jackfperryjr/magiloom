@@ -5,6 +5,4 @@
 // up in a re-scrape, its entry here is a harmless duplicate and can be removed.
 // Add the title exactly as the game prints it. Merged in lib/lookName.ts.
 
-export const CUSTOM_DR_TITLES: readonly string[] = [
-  'Lantern Keeper',
-]
+export const CUSTOM_DR_TITLES: readonly string[] = ['Lantern Keeper']

@@ -14,10 +14,14 @@ const sleep = (ms: number): Promise<void> => new Promise(r => window.setTimeout(
 /** Resolves true once the game connects, false on an error, a drop, or the timeout. */
 function untilConnected(): Promise<boolean> {
   return new Promise(resolve => {
-    const done = (ok: boolean): void => { window.clearTimeout(timer); offs.forEach(off => off()); resolve(ok) }
+    const done = (ok: boolean): void => {
+      window.clearTimeout(timer)
+      offs.forEach(off => off())
+      resolve(ok)
+    }
     const offs = [
-      window.dr.game.onConnected(()    => done(true)),
-      window.dr.game.onError(()        => done(false)),
+      window.dr.game.onConnected(() => done(true)),
+      window.dr.game.onError(() => done(false)),
       window.dr.game.onDisconnected(() => done(false)),
     ]
     const timer = window.setTimeout(() => done(false), CONNECT_TIMEOUT_MS)
@@ -48,8 +52,7 @@ export async function signBackIn(charName: string, accountName: string): Promise
   const inst = await window.dr.auth.selectInstance(path.instance)
   if (!inst.ok) return { error: inst.error ?? 'could not reach the server list' }
   // SGE character ids can be reissued; fall back to the name before giving up.
-  const char = inst.characters.find(c => c.id === path.charId)
-    ?? inst.characters.find(c => lc(c.name) === lc(path.charName))
+  const char = inst.characters.find(c => c.id === path.charId) ?? inst.characters.find(c => lc(c.name) === lc(path.charName))
   if (!char) return { error: `${path.charName} is no longer on ${path.account}`, fatal: true }
 
   // Listen before asking: a direct connection can be up before the call returns.
@@ -71,13 +74,13 @@ export async function signBackIn(charName: string, accountName: string): Promise
  */
 export function useAutoReconnect(charName: string, accountName: string, blocked: boolean): void {
   const drop = useAtomValue(lastDropAtom)
-  const say  = useSetAtom(appendSystemLineAtom)
+  const say = useSetAtom(appendSystemLineAtom)
   // Bumped to abandon whatever run is in flight; a run checks it after every wait.
-  const runRef     = useRef(0)
+  const runRef = useRef(0)
   // The drop already on record when this mounted is an earlier view's: the layout
   // remounts on a session switch, and acting on it would log a live character in
   // over itself.
-  const seenRef    = useRef(drop?.seq ?? 0)
+  const seenRef = useRef(drop?.seq ?? 0)
   const blockedRef = useRef(blocked)
 
   useEffect(() => {
@@ -90,7 +93,12 @@ export function useAutoReconnect(charName: string, accountName: string, blocked:
 
   // A different character is a different session: abandon the old one's run (and
   // any run at all once the game layout is gone).
-  useEffect(() => () => { runRef.current++ }, [charName])
+  useEffect(
+    () => () => {
+      runRef.current++
+    },
+    [charName],
+  )
 
   useEffect(() => {
     if (!drop || drop.seq === seenRef.current) return
@@ -109,21 +117,34 @@ export function useAutoReconnect(charName: string, accountName: string, blocked:
         return
       }
       if (reconnectBudget.remaining === 0) {
-        say(`[reconnect] Not reconnecting: the connection has dropped ${RECONNECT_ATTEMPTS} times with no command sent in between. Use Connect in the character menu.`)
+        say(
+          `[reconnect] Not reconnecting: the connection has dropped ${RECONNECT_ATTEMPTS} times with no command sent in between. Use Connect in the character menu.`,
+        )
         return
       }
       while (reconnectBudget.remaining > 0) {
         const n = reconnectBudget.attempt
-        say(`[reconnect] Reconnecting ${charName} in ${RECONNECT_GAP_MS / 1000} seconds (attempt ${n} of ${RECONNECT_ATTEMPTS}). Open Connect in the character menu to cancel.`)
+        say(
+          `[reconnect] Reconnecting ${charName} in ${RECONNECT_GAP_MS / 1000} seconds (attempt ${n} of ${RECONNECT_ATTEMPTS}). Open Connect in the character menu to cancel.`,
+        )
         await sleep(RECONNECT_GAP_MS)
         if (!live()) return
         reconnectBudget.take()
         let res: { error: string; fatal?: boolean }
-        try { res = await signBackIn(charName, accountName) }
-        catch (e) { res = { error: e instanceof Error ? e.message : String(e) } }
+        try {
+          res = await signBackIn(charName, accountName)
+        } catch (e) {
+          res = { error: e instanceof Error ? e.message : String(e) }
+        }
         if (!live()) return
-        if (!res.error) { say(`[reconnect] Reconnected on attempt ${n}.`); return }
-        if (res.fatal) { say(`[reconnect] Can't reconnect automatically: ${res.error}. Use Connect in the character menu.`); return }
+        if (!res.error) {
+          say(`[reconnect] Reconnected on attempt ${n}.`)
+          return
+        }
+        if (res.fatal) {
+          say(`[reconnect] Can't reconnect automatically: ${res.error}. Use Connect in the character menu.`)
+          return
+        }
         say(`[reconnect] Attempt ${n} failed: ${res.error}.`)
       }
       say(`[reconnect] Gave up after ${RECONNECT_ATTEMPTS} attempts. Use Connect in the character menu to sign in again.`)

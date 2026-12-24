@@ -31,7 +31,8 @@ export type RoomAmbience = 'embers' | 'underwater'
 // "sunken" only counts attached to a VESSEL. On its own it described [Sunken Pit,
 // Mass Graveyard], which the audit caught: a dry pit whose prose is about skeletons
 // "after long exposure to the elements". Things sink into ground as readily as sea.
-const UNDERWATER_TITLE = /\bunderwater\b|\bsunken (?:ship|vessel|wreck|galley|barge|boat)\b|\bbeneath the waves\b|\bsea ?floor\b|\bseabed\b/i
+const UNDERWATER_TITLE =
+  /\bunderwater\b|\bsunken (?:ship|vessel|wreck|galley|barge|boat)\b|\bbeneath the waves\b|\bsea ?floor\b|\bseabed\b/i
 
 // The one description form specific enough to survive the audit: prose that states
 // you are IN it, not that water is nearby. "submerged" alone matched riverbanks.
@@ -48,19 +49,23 @@ const EMBERS_TITLE = /\bfire ?pit\b|\bbonfire\b|\bcamp ?fire\b|\bbrazier|\bforge
 // verbs and states, not the noun on its own. "fireplace" unqualified matched
 // [The Noble's Barn, Fanciful Fireplaces], a shop that sells them cold, and "forge"
 // unqualified matched [The Crossing, Hodierna Way], a street near one.
-const EMBERS_BODY = new RegExp([
-  '\\b(?:flames?|fire|blaze|embers?|coals?)\\b[^.]{0,40}\\b(?:crackl|danc|flicker|leap|roar|burn|glow|smoulder|smolder|blaz)',
-  '\\b(?:crackling|roaring|blazing|glowing|smouldering|smoldering)\\b[^.]{0,20}\\b(?:fire|flames?|embers?|coals?|hearth|forge|brazier)',
-  '\\bmolten (?:rock|lava|stone)\\b',
-  '\\bglowing coals?\\b',
-].join('|'), 'i')
+const EMBERS_BODY = new RegExp(
+  [
+    '\\b(?:flames?|fire|blaze|embers?|coals?)\\b[^.]{0,40}\\b(?:crackl|danc|flicker|leap|roar|burn|glow|smoulder|smolder|blaz)',
+    '\\b(?:crackling|roaring|blazing|glowing|smouldering|smoldering)\\b[^.]{0,20}\\b(?:fire|flames?|embers?|coals?|hearth|forge|brazier)',
+    '\\bmolten (?:rock|lava|stone)\\b',
+    '\\bglowing coals?\\b',
+  ].join('|'),
+  'i',
+)
 
 // A room whose title marks it as a place of business is describing its STOCK, not its
 // hearth: [The Noble's Barn, Fanciful Fireplaces] sells them cold, and [Iltesh Neg
 // Degti, Forge Supply Shop] sells to smiths without being a smithy. Applied to the
 // specific-room segment for BOTH the title and description rules — gating only the
 // prose left the shop names themselves matching.
-const MERCANTILE = /\bshops?\b|\bstore\b|\bemporium\b|\bwares\b|\bgallery\b|\bshowroom\b|\bmarket\b|\bstall\b|\bboutique\b|\bsupplies\b|\bsales(?:room|\s?floor)?\b/i
+const MERCANTILE =
+  /\bshops?\b|\bstore\b|\bemporium\b|\bwares\b|\bgallery\b|\bshowroom\b|\bmarket\b|\bstall\b|\bboutique\b|\bsupplies\b|\bsales(?:room|\s?floor)?\b/i
 
 // The same trap roomType.ts documents, and it caught this classifier too: DR names
 // its roads after what stands on them, so [The Crossing, Smithy Lane] is a dozen
@@ -68,7 +73,8 @@ const MERCANTILE = /\bshops?\b|\bstore\b|\bemporium\b|\bwares\b|\bgallery\b|\bsh
 // forge embers. A road is somewhere you walk THROUGH — it never takes an ambience
 // from its name. Kept in sync with roomType.ts's THOROUGHFARE by intent, not import:
 // they answer different questions and should be free to diverge.
-const THOROUGHFARE = /\b(?:street|lane|way|walk|road|avenue|alley|path|boulevard|bridge|stair(?:s|way)?|steps|trail|pike|row|approach)\s*\]?\s*$/
+const THOROUGHFARE =
+  /\b(?:street|lane|way|walk|road|avenue|alley|path|boulevard|bridge|stair(?:s|way)?|steps|trail|pike|row|approach)\s*\]?\s*$/
 
 /**
  * The ambient effect a room should run, or null for the overwhelming majority that

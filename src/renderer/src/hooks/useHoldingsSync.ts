@@ -14,16 +14,26 @@ import { holdingsAtom, holdingsCaptureAtom } from '../store/holdings'
  */
 export function useHoldingsSync(charName: string, accountName: string): void {
   const capture = useAtomValue(holdingsCaptureAtom)
-  const setDoc  = useSetAtom(holdingsAtom)
-  const filed   = useRef(0)
+  const setDoc = useSetAtom(holdingsAtom)
+  const filed = useRef(0)
 
   // Load once, then follow changes — on the web these include reports filed by
   // other characters signed in to the same account elsewhere.
   useEffect(() => {
     let alive = true
-    window.dr.holdings.get().then(d => { if (alive) setDoc(d) }).catch(() => { /* viewer shows empty */ })
+    window.dr.holdings
+      .get()
+      .then(d => {
+        if (alive) setDoc(d)
+      })
+      .catch(() => {
+        /* viewer shows empty */
+      })
     const off = window.dr.holdings.onChanged(d => setDoc(d))
-    return () => { alive = false; off() }
+    return () => {
+      alive = false
+      off()
+    }
   }, [setDoc])
 
   useEffect(() => {
@@ -35,10 +45,11 @@ export function useHoldingsSync(charName: string, accountName: string): void {
         try {
           const name = charName.trim().toLowerCase()
           const paths = (await window.dr.settings.getAll()).loginPaths ?? []
-          account = paths
-            .filter(p => p.charName.trim().toLowerCase() === name)
-            .sort((a, b) => (b.usedAt ?? 0) - (a.usedAt ?? 0))[0]?.account ?? ''
-        } catch { /* file it without an account */ }
+          account =
+            paths.filter(p => p.charName.trim().toLowerCase() === name).sort((a, b) => (b.usedAt ?? 0) - (a.usedAt ?? 0))[0]?.account ?? ''
+        } catch {
+          /* file it without an account */
+        }
       }
       try {
         setDoc(await window.dr.holdings.put({ account, character: charName, kind: capture.kind, items: capture.items }))

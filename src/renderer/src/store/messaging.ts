@@ -12,10 +12,12 @@ import { selfNameAtom } from './game'
 // client today. On desktop (which talks to the game directly) the dr.contacts/dr.msg
 // handlers are absent, so the panel and the subscription hook gate on this. Phase C
 // (a magiserver client in the desktop main) flips it to true there too.
-export const messagingAvailable =
-  typeof window !== 'undefined' && window.dr?.app?.platform === 'web'
+export const messagingAvailable = typeof window !== 'undefined' && window.dr?.app?.platform === 'web'
 
-export interface Contact { name: string; online: boolean }
+export interface Contact {
+  name: string
+  online: boolean
+}
 
 const key = (n: string): string => n.trim().toLowerCase()
 
@@ -33,8 +35,7 @@ export const unreadAtom = atom<Record<string, number>>({})
 export const openThreadAtom = atom<string | null>(null)
 
 // Total unread across all threads — drives the rail badge.
-export const totalUnreadAtom = atom(get =>
-  Object.values(get(unreadAtom)).reduce((a, b) => a + b, 0))
+export const totalUnreadAtom = atom(get => Object.values(get(unreadAtom)).reduce((a, b) => a + b, 0))
 
 // Purge one contact locally: drop them from the roster/requests/pending, delete the
 // thread + unread, and close the thread if it's open. Used both when THIS character
@@ -43,11 +44,24 @@ export const totalUnreadAtom = atom(get =>
 // deletes the message history on removal for both sides.
 export const removeContactLocalAtom = atom(null, (get, set, name: string) => {
   const k = key(name)
-  set(contactsAtom, get(contactsAtom).filter(c => key(c.name) !== k))
-  set(contactRequestsAtom, get(contactRequestsAtom).filter(n => key(n) !== k))
-  set(pendingOutAtom, get(pendingOutAtom).filter(n => key(n) !== k))
-  const threads = { ...get(threadsAtom) }; delete threads[k]; set(threadsAtom, threads)
-  const unread  = { ...get(unreadAtom) };  delete unread[k];  set(unreadAtom, unread)
+  set(
+    contactsAtom,
+    get(contactsAtom).filter(c => key(c.name) !== k),
+  )
+  set(
+    contactRequestsAtom,
+    get(contactRequestsAtom).filter(n => key(n) !== k),
+  )
+  set(
+    pendingOutAtom,
+    get(pendingOutAtom).filter(n => key(n) !== k),
+  )
+  const threads = { ...get(threadsAtom) }
+  delete threads[k]
+  set(threadsAtom, threads)
+  const unread = { ...get(unreadAtom) }
+  delete unread[k]
+  set(unreadAtom, unread)
   if (key(get(openThreadAtom) ?? '') === k) set(openThreadAtom, null)
 })
 
@@ -85,6 +99,9 @@ export const ingestMessageAtom = atom(null, (get, set, m: MagiloomMessage) => {
   if (!contacts.some(c => key(c.name) === pk)) {
     set(contactsAtom, [...contacts, { name: peer, online: incoming }])
   } else if (incoming) {
-    set(contactsAtom, contacts.map(c => key(c.name) === pk ? { ...c, online: true } : c))
+    set(
+      contactsAtom,
+      contacts.map(c => (key(c.name) === pk ? { ...c, online: true } : c)),
+    )
   }
 })

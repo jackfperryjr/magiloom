@@ -14,18 +14,36 @@ export const connectionStatusAtom = atom<ConnectionStatus>('disconnected')
 // broadcastReceive: let my other windows' broadcasts run in this one.
 const LS_LINK = 'magiloom-link-mode'
 const LS_RECV = 'magiloom-broadcast-receive'
-const _lsBool = (k: string) => { try { return localStorage.getItem(k) === '1' } catch { return false } }
-const _lsSet  = (k: string, v: boolean) => { try { localStorage.setItem(k, v ? '1' : '0') } catch { /* ignore */ } }
+const _lsBool = (k: string) => {
+  try {
+    return localStorage.getItem(k) === '1'
+  } catch {
+    return false
+  }
+}
+const _lsSet = (k: string, v: boolean) => {
+  try {
+    localStorage.setItem(k, v ? '1' : '0')
+  } catch {
+    /* ignore */
+  }
+}
 
 const _linkMode = atom<boolean>(_lsBool(LS_LINK))
 export const linkModeAtom = atom(
   get => get(_linkMode),
-  (_get, set, v: boolean) => { set(_linkMode, v); _lsSet(LS_LINK, v) },
+  (_get, set, v: boolean) => {
+    set(_linkMode, v)
+    _lsSet(LS_LINK, v)
+  },
 )
 const _broadcastReceive = atom<boolean>(_lsBool(LS_RECV))
 export const broadcastReceiveAtom = atom(
   get => get(_broadcastReceive),
-  (_get, set, v: boolean) => { set(_broadcastReceive, v); _lsSet(LS_RECV, v) },
+  (_get, set, v: boolean) => {
+    set(_broadcastReceive, v)
+    _lsSet(LS_RECV, v)
+  },
 )
 
 // ── Automation classes (Genie-style on/off groups) ──────────────────────────────

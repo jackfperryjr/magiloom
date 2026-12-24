@@ -22,8 +22,8 @@
 // process, so a self-reload there isn't free; phones are out by request. "Phone" is
 // judged by the device (coarse pointer + small SCREEN), not the viewport.
 
-export const WATCHDOG_MB       = 1024
-export const MAX_PAGE_AGE_MS   = 24 * 3600_000
+export const WATCHDOG_MB = 1024
+export const MAX_PAGE_AGE_MS = 24 * 3600_000
 /** No watchdog reload this soon after a page load — a guard against reload loops. */
 export const WATCHDOG_GRACE_MS = 20 * 60_000
 const CHECK_EVERY_MS = 60_000
@@ -34,11 +34,9 @@ export function watchdogThreshold(limitMB: number | null): number {
   return limitMB ? Math.min(WATCHDOG_MB, limitMB * 0.5) : WATCHDOG_MB
 }
 
-export function watchdogDecision(
-  heapMB: number | null, limitMB: number | null, hidden: boolean, sinceBootMs: number,
-): WatchdogAction {
+export function watchdogDecision(heapMB: number | null, limitMB: number | null, hidden: boolean, sinceBootMs: number): WatchdogAction {
   const heapHigh = heapMB !== null && heapMB >= watchdogThreshold(limitMB)
-  const tooOld   = sinceBootMs >= MAX_PAGE_AGE_MS
+  const tooOld = sinceBootMs >= MAX_PAGE_AGE_MS
   if (!heapHigh && !tooOld) return 'ok'
   if (sinceBootMs < WATCHDOG_GRACE_MS) return 'defer'
   if (hidden) return 'reload'
@@ -49,7 +47,10 @@ export function watchdogDecision(
 
 const toMB = (bytes: number): number => Math.round(bytes / 1e5) / 10
 
-interface ChromeMemory { usedJSHeapSize: number; jsHeapSizeLimit: number }
+interface ChromeMemory {
+  usedJSHeapSize: number
+  jsHeapSizeLimit: number
+}
 
 export function memoryWatchdogSupported(): boolean {
   if (window.dr?.app?.platform !== 'web') return false
@@ -70,7 +71,7 @@ export function startMemoryWatchdog({ onWarn }: { onWarn: (heapMB: number) => vo
   const check = (): void => {
     try {
       const mem = (performance as unknown as { memory?: ChromeMemory }).memory
-      const heap  = mem ? toMB(mem.usedJSHeapSize) : null
+      const heap = mem ? toMB(mem.usedJSHeapSize) : null
       const limit = mem ? toMB(mem.jsHeapSizeLimit) : null
       const action = watchdogDecision(heap, limit, document.visibilityState === 'hidden', Date.now() - bootAt)
       if (action === 'reload') {
@@ -80,9 +81,13 @@ export function startMemoryWatchdog({ onWarn }: { onWarn: (heapMB: number) => vo
         warned = true
         onWarn(heap)
       }
-    } catch { /* best-effort; must never take the client down */ }
+    } catch {
+      /* best-effort; must never take the client down */
+    }
   }
   window.setInterval(check, CHECK_EVERY_MS)
   // Reload the moment the player looks away, not up to a minute later.
-  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') check() })
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden') check()
+  })
 }

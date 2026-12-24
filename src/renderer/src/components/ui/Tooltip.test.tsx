@@ -6,27 +6,49 @@ const Icon = () => <svg data-testid="icon" />
 
 describe('Tooltip', () => {
   it('names an icon-only button after its tip', () => {
-    render(<Tooltip text="User Settings"><button><Icon /></button></Tooltip>)
+    render(
+      <Tooltip text="User Settings">
+        <button>
+          <Icon />
+        </button>
+      </Tooltip>,
+    )
     expect(screen.getByRole('button', { name: 'User Settings' })).toBeInTheDocument()
   })
 
   it('names a glyph-only button after its tip', () => {
-    render(<Tooltip text="Refresh"><button>↻</button></Tooltip>)
+    render(
+      <Tooltip text="Refresh">
+        <button>↻</button>
+      </Tooltip>,
+    )
     expect(screen.getByRole('button', { name: 'Refresh' })).toBeInTheDocument()
   })
 
   it('leaves a button with words of its own alone', () => {
-    render(<Tooltip text="Signs you out of every device"><button>Sign out</button></Tooltip>)
+    render(
+      <Tooltip text="Signs you out of every device">
+        <button>Sign out</button>
+      </Tooltip>,
+    )
     expect(screen.getByRole('button', { name: 'Sign out' })).toBeInTheDocument()
   })
 
   it('keeps an explicit aria-label', () => {
-    render(<Tooltip text="Minimize"><button aria-label="Minimize window">–</button></Tooltip>)
+    render(
+      <Tooltip text="Minimize">
+        <button aria-label="Minimize window">–</button>
+      </Tooltip>,
+    )
     expect(screen.getByRole('button', { name: 'Minimize window' })).toBeInTheDocument()
   })
 
   it('does not label plain text it wraps', () => {
-    render(<Tooltip text="Synced from GitHub"><span>GitHub</span></Tooltip>)
+    render(
+      <Tooltip text="Synced from GitHub">
+        <span>GitHub</span>
+      </Tooltip>,
+    )
     expect(screen.getByText('GitHub')).not.toHaveAttribute('aria-label')
   })
 })

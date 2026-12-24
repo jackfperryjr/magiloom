@@ -15,22 +15,22 @@ import { deathArt } from '../../lib/artAssets'
  * drain while dead is a separate, lasting effect (AmbientOverlay's DeathWash).
  */
 // Keep in step with the .death-card fade-out delay in ambient.css.
-const CARD_MS   = 3000
-const ARM_MS    = 8000    // ignore the indicator settling right after login
+const CARD_MS = 3000
+const ARM_MS = 8000 // ignore the indicator settling right after login
 const DEPART_MS = 60_000
 
 const COPY: Record<Card, { title: string; sub: string }> = {
-  death:     { title: 'You have died.',        sub: 'Your spirit lingers. DEPART, or wait for someone to bring you back.' },
-  depart:    { title: 'Your spirit departs.',  sub: 'It wakes again, far from where it fell.' },
-  resurrect: { title: 'Life returns.',         sub: 'Someone has called you back.' },
+  death: { title: 'You have died.', sub: 'Your spirit lingers. DEPART, or wait for someone to bring you back.' },
+  depart: { title: 'Your spirit departs.', sub: 'It wakes again, far from where it fell.' },
+  resurrect: { title: 'Life returns.', sub: 'Someone has called you back.' },
 }
 
 export function DeathCard(): React.JSX.Element | null {
-  const dead     = !!useAtomValue(indicatorsAtom).dead
-  const status   = useAtomValue(connectionStatusAtom)
+  const dead = !!useAtomValue(indicatorsAtom).dead
+  const status = useAtomValue(connectionStatusAtom)
   const departAt = useAtomValue(departTypedAtAtom)
   const [card, setCard] = useState<Card | null>(null)
-  const prev    = useRef<boolean | null>(null)
+  const prev = useRef<boolean | null>(null)
   const armedAt = useRef(Infinity)
 
   // A fresh connection replays the indicators; only changes after it settles count.
@@ -51,9 +51,14 @@ export function DeathCard(): React.JSX.Element | null {
   useEffect(() => {
     if (!card) return
     const t = window.setTimeout(() => setCard(null), CARD_MS)
-    const onKey = (e: KeyboardEvent): void => { if (e.key === 'Escape') setCard(null) }
+    const onKey = (e: KeyboardEvent): void => {
+      if (e.key === 'Escape') setCard(null)
+    }
     window.addEventListener('keydown', onKey)
-    return () => { window.clearTimeout(t); window.removeEventListener('keydown', onKey) }
+    return () => {
+      window.clearTimeout(t)
+      window.removeEventListener('keydown', onKey)
+    }
   }, [card])
 
   if (!card) return null

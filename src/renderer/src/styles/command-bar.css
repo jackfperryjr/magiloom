@@ -40,13 +40,14 @@
   background: var(--bg-input);
   border-radius: 9px;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.28);
-  transition: box-shadow .1s;
+  transition: box-shadow 0.1s;
 }
 
 /* Command autocomplete popup */
 .cmd-popup {
   position: absolute;
-  left: 0; right: 0;
+  left: 0;
+  right: 0;
   bottom: calc(100% + 8px);
   z-index: 60;
   display: flex;
@@ -77,12 +78,16 @@
   font-family: var(--font-ui);
   font-size: 12px;
   text-transform: uppercase;
-  letter-spacing: .1em;
+  letter-spacing: 0.1em;
   color: var(--accent);
   margin-bottom: 6px;
 }
-.cmd-verbinfo-row { margin-bottom: 6px; }
-.cmd-verbinfo-row:last-child { margin-bottom: 0; }
+.cmd-verbinfo-row {
+  margin-bottom: 6px;
+}
+.cmd-verbinfo-row:last-child {
+  margin-bottom: 0;
+}
 .cmd-verbinfo-syntax {
   font-family: var(--font-game);
   font-size: 14px;
@@ -105,22 +110,31 @@
   font-size: 15px;
   color: var(--text-main);
 }
-.cmd-suggest-item.active { background: var(--accent-dim); color: var(--accent); }
-.cmd-suggest-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cmd-suggest-item.active {
+  background: var(--accent-dim);
+  color: var(--accent);
+}
+.cmd-suggest-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 .cmd-suggest-tag {
   margin-left: auto;
   flex-shrink: 0;
   font-family: var(--font-ui);
   font-size: 11px;
-  letter-spacing: .04em;
+  letter-spacing: 0.04em;
   text-transform: uppercase;
   color: var(--text-dim);
 }
 .command-input-wrap:focus-within {
-  box-shadow: 0 0 0 2px var(--accent-glow), 0 0 12px var(--accent-glow);
+  box-shadow:
+    0 0 0 2px var(--accent-glow),
+    0 0 12px var(--accent-glow);
 }
 .command-prompt {
-  color: var(--amber, var(--accent));   /* Lantern flame; other themes fall back to accent */
+  color: var(--amber, var(--accent)); /* Lantern flame; other themes fall back to accent */
   font-family: var(--font-game);
   font-size: var(--font-size-game);
   user-select: none;
@@ -139,68 +153,146 @@
   outline: none;
   caret-color: var(--amber, var(--accent));
 }
-.command-input::placeholder { color: var(--text-dim); opacity: 0.5; }
+.command-input::placeholder {
+  color: var(--text-dim);
+  opacity: 0.5;
+}
 /* Roundtime badge embedded in the command line (right) — appears only during RT. */
 .command-rt {
   flex-shrink: 0;
   font-family: var(--font-ui);
-  font-size: 14px; font-weight: 600; letter-spacing: 0.02em;
-  color: var(--color-warning); background: rgba(255, 88, 32, 0.14);
-  padding: 8px 4px; border-radius: 6px;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--color-warning);
+  background: rgba(255, 88, 32, 0.14);
+  padding: 8px 4px;
+  border-radius: 6px;
   animation: rt-pop 0.15s ease-out;
   /* Fixed width (fits "RT 99s") so the prep badge to its left never shifts as the
      count changes digits — and the empty slot below holds exactly this space. */
-  min-width: 7ch; text-align: center; font-variant-numeric: tabular-nums;
+  min-width: 7ch;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
 }
-.command-rt-slot { visibility: hidden; animation: none; }
-@keyframes rt-pop { from { transform: scale(0.7); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+.command-rt-slot {
+  visibility: hidden;
+  animation: none;
+}
+@keyframes rt-pop {
+  from {
+    transform: scale(0.7);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
 /* Spell-prep badge, just left of RT — blue while preparing, green once ready (held
    until cast/release). Text colours are the theme's whisper/bonus game colours
    nudged toward --text-main: --accent is a button colour in some themes (Discord,
    Bloodstone) and fails text contrast there; these clear ~4.1:1+ in every theme
    and mode. */
 .command-prep {
-  flex-shrink: 1; min-width: 0; max-width: 220px;
+  flex-shrink: 1;
+  min-width: 0;
+  max-width: 220px;
   font-family: var(--font-ui);
-  font-size: 14px; font-weight: 600; letter-spacing: 0.02em;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
   font-variant-numeric: tabular-nums;
   color: color-mix(in srgb, var(--color-whisper) 80%, var(--text-main));
   background: color-mix(in srgb, currentColor 14%, transparent);
-  padding: 8px 6px; border-radius: 6px;
+  padding: 8px 6px;
+  border-radius: 6px;
   animation: rt-pop 0.15s ease-out;
 }
-.command-prep-label { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.command-prep-label {
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
 .command-prep.prep-ready {
   color: color-mix(in srgb, var(--color-bonus) 80%, var(--text-main));
-  animation: rt-pop 0.15s ease-out, prep-ready-pulse 1.6s ease-in-out 0.15s 2;
+  animation:
+    rt-pop 0.15s ease-out,
+    prep-ready-pulse 1.6s ease-in-out 0.15s 2;
 }
-@keyframes prep-ready-pulse { 50% { box-shadow: 0 0 0 3px color-mix(in srgb, currentColor 30%, transparent); } }
+@keyframes prep-ready-pulse {
+  50% {
+    box-shadow: 0 0 0 3px color-mix(in srgb, currentColor 30%, transparent);
+  }
+}
 /* Mobile: compact "✦ 7s" — tap peeks the name. */
-.command-prep.prep-compact { flex-shrink: 0; cursor: pointer; }
+.command-prep.prep-compact {
+  flex-shrink: 0;
+  cursor: pointer;
+}
 /* Mic dictation toggle — green when on, red with a diagonal slash when off
    (mirrors the broadcast icon). */
 .command-mic {
-  position: relative; flex-shrink: 0;
-  background: none; border: none; cursor: pointer;
-  display: flex; align-items: center; padding: 6px; border-radius: 6px;
+  position: relative;
+  flex-shrink: 0;
+  background: none;
+  border: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  padding: 6px;
+  border-radius: 6px;
 }
-.command-mic:hover { filter: brightness(1.2); }
-.command-mic:hover svg { animation: mic-bounce 0.45s ease; }
-.command-mic.mic-on  { color: var(--color-bonus); background: rgba(56, 216, 56, 0.14); }
-.command-mic.mic-on svg { animation: mic-pulse 1.4s ease-in-out infinite; }
-@keyframes mic-bounce { 0%, 100% { transform: scale(1); } 45% { transform: scale(1.22); } }
-.command-mic.mic-off { color: var(--color-warning); background: rgba(255, 88, 32, 0.14); }
+.command-mic:hover {
+  filter: brightness(1.2);
+}
+.command-mic:hover svg {
+  animation: mic-bounce 0.45s ease;
+}
+.command-mic.mic-on {
+  color: var(--color-bonus);
+  background: rgba(56, 216, 56, 0.14);
+}
+.command-mic.mic-on svg {
+  animation: mic-pulse 1.4s ease-in-out infinite;
+}
+@keyframes mic-bounce {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  45% {
+    transform: scale(1.22);
+  }
+}
+.command-mic.mic-off {
+  color: var(--color-warning);
+  background: rgba(255, 88, 32, 0.14);
+}
 .command-mic.mic-off::after {
   content: '';
-  position: absolute; left: 50%; top: 50%;
+  position: absolute;
+  left: 50%;
+  top: 50%;
   box-sizing: content-box;
-  width: 20px; height: 2px; border-radius: 3px;
+  width: 20px;
+  height: 2px;
+  border-radius: 3px;
   background: currentColor;
   border: 2px solid var(--bg-input);
   transform: translate(-50%, -50%) rotate(-45deg);
   pointer-events: none;
 }
-@keyframes mic-pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.45; } }
+@keyframes mic-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.45;
+  }
+}
 
 /* ── Character bar (bottom-left, ~34%) ───────────────────────────────────── */
 .character-bar {
@@ -229,10 +321,11 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: border-color .16s ease;
+  transition: border-color 0.16s ease;
 }
 .char-avatar-img {
-  width: 100%; height: 100%;
+  width: 100%;
+  height: 100%;
   border-radius: 50%;
   object-fit: cover;
 }
@@ -244,16 +337,29 @@
 }
 .char-status-dot {
   position: absolute;
-  right: -1px; bottom: -1px;
-  width: 14px; height: 14px;
+  right: -1px;
+  bottom: -1px;
+  width: 14px;
+  height: 14px;
   border-radius: 50%;
   border: 3px solid var(--bg-panel);
 }
-.status-online     { background: var(--color-bonus); }
-.status-connecting { background: #e0d040; animation: lichPulse 1.2s ease-in-out infinite; }
-.status-offline    { background: var(--color-penalty); }
-.status-idle       { background: #e0a020; }
-.status-dnd        { background: #f04747; }
+.status-online {
+  background: var(--color-bonus);
+}
+.status-connecting {
+  background: #e0d040;
+  animation: lichPulse 1.2s ease-in-out infinite;
+}
+.status-offline {
+  background: var(--color-penalty);
+}
+.status-idle {
+  background: #e0a020;
+}
+.status-dnd {
+  background: #f04747;
+}
 /* Idle is a crescent moon rather than a plain dot, so the state reads by SHAPE
    and not by amber-vs-green alone. Cut with a mask instead of an overlaid circle
    in the panel colour: the bite then has no colour of its own, so it survives the
@@ -263,15 +369,21 @@
    circle is 1.2x the coloured disc, offset up and to the LEFT, leaving a
    crescent a bit over half the disc thick — enough to still read at 9px. */
 .status-idle {
-  --moon-r: 60%; --moon-x: 4%; --moon-y: 4%;
+  --moon-r: 60%;
+  --moon-x: 4%;
+  --moon-y: 4%;
   -webkit-mask-image: radial-gradient(ellipse var(--moon-r) var(--moon-r) at var(--moon-x) var(--moon-y), transparent 98%, #000 100%);
-          mask-image: radial-gradient(ellipse var(--moon-r) var(--moon-r) at var(--moon-x) var(--moon-y), transparent 98%, #000 100%);
+  mask-image: radial-gradient(ellipse var(--moon-r) var(--moon-r) at var(--moon-x) var(--moon-y), transparent 98%, #000 100%);
 }
 /* The defaults above are for a bare dot (the menu's 9px one). The bar's dot wears
    a 3px ring, so only its inner 8px is coloured and the same % bite would land
    almost entirely on the ring — barely nicking the moon. Re-aimed here to cut the
    same crescent out of that inner disc instead. */
-.char-status-dot.status-idle { --moon-r: 34%; --moon-x: 24%; --moon-y: 24%; }
+.char-status-dot.status-idle {
+  --moon-r: 34%;
+  --moon-x: 24%;
+  --moon-y: 24%;
+}
 /* Do Not Disturb gets the "no entry" bar every other client draws, because red
    alone doesn't separate it from the offline dot — same hue family, and no help
    at all to a colourblind eye. Sized in % so it scales with whichever dot wears
@@ -279,16 +391,20 @@
 .status-dnd::after {
   content: '';
   position: absolute;
-  top: 50%; left: 50%;
+  top: 50%;
+  left: 50%;
   transform: translate(-50%, -50%);
-  width: 58%; height: 2px;
+  width: 58%;
+  height: 2px;
   border-radius: 1px;
   background: #fff;
 }
 /* FF IV theme's --bg-panel is a gradient, which makes the whole `border`
    shorthand invalid (dropping width + style too), so the dot loses its ring.
    Re-declare the full border with a solid navy matching the panel. */
-[data-theme="ff4"] .char-status-dot { border: 3px solid #000050; }
+[data-theme='ff4'] .char-status-dot {
+  border: 3px solid #000050;
+}
 
 .char-identity {
   flex: 1;
@@ -303,7 +419,7 @@
   border-radius: 8px;
   cursor: pointer;
   text-align: left;
-  transition: background .1s;
+  transition: background 0.1s;
 }
 .char-identity-text {
   display: flex;
@@ -312,11 +428,19 @@
   gap: 2px;
   min-width: 0;
 }
-.char-identity:hover { background: rgba(255, 255, 255, 0.05); }
-.char-identity:hover .char-avatar { border-color: var(--border-accent); }
-.char-identity:hover .char-name { color: var(--text-bright); }
+.char-identity:hover {
+  background: rgba(255, 255, 255, 0.05);
+}
+.char-identity:hover .char-avatar {
+  border-color: var(--border-accent);
+}
+.char-identity:hover .char-name {
+  color: var(--text-bright);
+}
 /* The sub-line slides from presence up to the account name */
-.char-identity:hover .char-sub.has-account .char-sub-track { transform: translateY(-16px); }
+.char-identity:hover .char-sub.has-account .char-sub-track {
+  transform: translateY(-16px);
+}
 .char-name {
   max-width: 100%;
   font-family: var(--font-ui);
@@ -326,7 +450,7 @@
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  transition: color .12s;
+  transition: color 0.12s;
 }
 .char-sub {
   display: block;
@@ -337,7 +461,7 @@
 .char-sub-track {
   display: flex;
   flex-direction: column;
-  transition: transform .22s ease;
+  transition: transform 0.22s ease;
 }
 .char-sub-track > span {
   height: 16px;
@@ -349,8 +473,12 @@
   font-family: var(--font-ui);
   font-size: 12px;
 }
-.char-presence { color: var(--text-muted); }
-.char-account { color: var(--text-dim); }
+.char-presence {
+  color: var(--text-muted);
+}
+.char-account {
+  color: var(--text-dim);
+}
 
 /* Icon buttons in the character bar */
 .char-actions {
@@ -371,203 +499,405 @@
   border-radius: 6px;
   color: var(--text-dim);
   cursor: pointer;
-  transition: color .12s, background .12s;
+  transition:
+    color 0.12s,
+    background 0.12s;
 }
-.char-action-btn:hover { color: var(--text-bright); background: rgba(255, 255, 255, 0.06); }
-.char-action-btn svg { transform-box: fill-box; transform-origin: center; }
-.char-action-gear:hover svg  { animation: gear-spin 0.7s ease-in-out; }
-.char-action-brush:hover svg { animation: brush-wiggle 0.55s ease-in-out; }
+.char-action-btn:hover {
+  color: var(--text-bright);
+  background: rgba(255, 255, 255, 0.06);
+}
+.char-action-btn svg {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.char-action-gear:hover svg {
+  animation: gear-spin 0.7s ease-in-out;
+}
+.char-action-brush:hover svg {
+  animation: brush-wiggle 0.55s ease-in-out;
+}
 /* Light/dark toggle (dual themes only). The sun turns, the moon doesn't — a moon
    that spins reads as an error; one that rocks slightly reads as it being lifted. */
-.char-action-mode:hover svg { animation: mode-turn 0.6s ease-in-out; }
+.char-action-mode:hover svg {
+  animation: mode-turn 0.6s ease-in-out;
+}
 
 @keyframes gear-spin {
-  from { transform: rotate(0deg); }
-  to   { transform: rotate(360deg); }
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
 }
 @keyframes brush-wiggle {
-  0%, 100% { transform: rotate(0deg); }
-  20%      { transform: rotate(-16deg) translateY(1px); }
-  50%      { transform: rotate(10deg) translateY(-1px); }
-  80%      { transform: rotate(-6deg); }
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  20% {
+    transform: rotate(-16deg) translateY(1px);
+  }
+  50% {
+    transform: rotate(10deg) translateY(-1px);
+  }
+  80% {
+    transform: rotate(-6deg);
+  }
 }
 /* A quarter turn out and back — the same gesture for either icon, so the button
    feels like one control rather than two that happen to share a slot. */
 @keyframes mode-turn {
-  0%, 100% { transform: rotate(0deg) scale(1); }
-  45%      { transform: rotate(-22deg) scale(1.12); }
+  0%,
+  100% {
+    transform: rotate(0deg) scale(1);
+  }
+  45% {
+    transform: rotate(-22deg) scale(1.12);
+  }
 }
 
 /* Broadcast (multi-boxing) action button — signal pulse on hover, and a steady
    "on air" pulse while link mode is live. */
-.char-action-broadcast { position: relative; }
-.char-action-broadcast:hover svg { animation: signal-ping 0.7s ease-out; }
+.char-action-broadcast {
+  position: relative;
+}
+.char-action-broadcast:hover svg {
+  animation: signal-ping 0.7s ease-out;
+}
 /* Link/receive state: green when either is on, red with a slash when both off. */
-.char-action-broadcast.bc-on  { color: var(--color-bonus); background: rgba(56, 216, 56, 0.14); }
-.char-action-broadcast.bc-off { color: var(--color-warning); background: rgba(255, 88, 32, 0.14); }
+.char-action-broadcast.bc-on {
+  color: var(--color-bonus);
+  background: rgba(56, 216, 56, 0.14);
+}
+.char-action-broadcast.bc-off {
+  color: var(--color-warning);
+  background: rgba(255, 88, 32, 0.14);
+}
 .char-action-broadcast.bc-off::after {
   content: '';
-  position: absolute; left: 50%; top: 50%;
+  position: absolute;
+  left: 50%;
+  top: 50%;
   /* content-box so the border adds AROUND the red core (border-box would eat
      the 2px core down to nothing). The border matches the button surface, so
      the slash reads as a cut-out gap over the icon, like a muted-mic badge. */
   box-sizing: content-box;
-  width: 22px; height: 2px; border-radius: 3px;
+  width: 22px;
+  height: 2px;
+  border-radius: 3px;
   background: currentColor;
   border: 2px solid var(--bg-panel);
-  transform: translate(-50%, -50%) rotate(-45deg);   /* forward slash */
+  transform: translate(-50%, -50%) rotate(-45deg); /* forward slash */
   pointer-events: none;
 }
-.char-action-broadcast.live svg { animation: signal-live 1.8s ease-in-out infinite; }
+.char-action-broadcast.live svg {
+  animation: signal-live 1.8s ease-in-out infinite;
+}
 @keyframes signal-ping {
-  0%   { transform: scale(0.82); opacity: 0.6; }
-  60%  { transform: scale(1.08); opacity: 1; }
-  100% { transform: scale(1); }
+  0% {
+    transform: scale(0.82);
+    opacity: 0.6;
+  }
+  60% {
+    transform: scale(1.08);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+  }
 }
 @keyframes signal-live {
-  0%, 100% { opacity: 0.65; transform: scale(0.92); }
-  50%      { opacity: 1;    transform: scale(1.06); }
+  0%,
+  100% {
+    opacity: 0.65;
+    transform: scale(0.92);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.06);
+  }
 }
 
 /* ── Broadcast modal ─────────────────────────────────────────────────────────*/
 .broadcast-modal {
-  width: 420px; max-width: calc(100vw - 32px);
+  width: 420px;
+  max-width: calc(100vw - 32px);
   background: var(--bg-panel);
   border: 1px solid var(--border);
   border-radius: 12px;
   box-shadow: 0 18px 50px rgba(0, 0, 0, 0.5);
-  display: flex; flex-direction: column;
+  display: flex;
+  flex-direction: column;
   overflow: hidden;
 }
 .broadcast-modal-header {
-  display: flex; align-items: center; gap: 12px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
   padding: 14px 16px;
   border-bottom: 1px solid var(--border-soft);
 }
 .broadcast-modal-icon {
-  display: inline-flex; align-items: center; justify-content: center;
-  width: 38px; height: 38px; flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  flex-shrink: 0;
   border-radius: 10px;
   color: var(--text-dim);
   background: rgba(255, 255, 255, 0.04);
-  transition: color .2s, background .2s;
+  transition:
+    color 0.2s,
+    background 0.2s;
 }
 .broadcast-modal-icon.live {
   color: var(--accent);
   background: var(--accent-glow);
   box-shadow: 0 0 0 1px var(--border-accent) inset;
 }
-.broadcast-modal-icon.live svg { animation: signal-live 1.8s ease-in-out infinite; }
-.broadcast-modal-titles { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }
-.broadcast-modal-sub { font-size: 12px; color: var(--text-dim); }
-.broadcast-modal-body { padding: 14px 16px 18px; display: flex; flex-direction: column; gap: 10px; }
+.broadcast-modal-icon.live svg {
+  animation: signal-live 1.8s ease-in-out infinite;
+}
+.broadcast-modal-titles {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1;
+  min-width: 0;
+}
+.broadcast-modal-sub {
+  font-size: 12px;
+  color: var(--text-dim);
+}
+.broadcast-modal-body {
+  padding: 14px 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
 
 .broadcast-toggle {
-  display: flex; align-items: center; gap: 12px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
   padding: 12px;
   border: 1px solid var(--border-soft);
   border-radius: 10px;
   cursor: pointer;
-  transition: border-color .15s, background .15s;
+  transition:
+    border-color 0.15s,
+    background 0.15s;
 }
-.broadcast-toggle:hover { border-color: var(--border); background: rgba(255, 255, 255, 0.02); }
-.broadcast-toggle-text { display: flex; flex-direction: column; gap: 3px; flex: 1; min-width: 0; }
-.broadcast-toggle-label { font-size: 14px; color: var(--text-bright); }
-.broadcast-toggle-hint  { font-size: 12px; color: var(--text-dim); line-height: 1.35; }
+.broadcast-toggle:hover {
+  border-color: var(--border);
+  background: rgba(255, 255, 255, 0.02);
+}
+.broadcast-toggle-text {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  flex: 1;
+  min-width: 0;
+}
+.broadcast-toggle-label {
+  font-size: 14px;
+  color: var(--text-bright);
+}
+.broadcast-toggle-hint {
+  font-size: 12px;
+  color: var(--text-dim);
+  line-height: 1.35;
+}
 
 /* Pill switch — restyles the native checkbox */
 .broadcast-switch {
-  appearance: none; -webkit-appearance: none;
-  position: relative; flex-shrink: 0;
-  width: 38px; height: 22px; margin: 0;
+  appearance: none;
+  -webkit-appearance: none;
+  position: relative;
+  flex-shrink: 0;
+  width: 38px;
+  height: 22px;
+  margin: 0;
   border-radius: 999px;
   background: var(--accent-dim);
   border: 1px solid var(--border);
   cursor: pointer;
-  transition: background .18s, border-color .18s;
+  transition:
+    background 0.18s,
+    border-color 0.18s;
 }
 .broadcast-switch::after {
-  content: ''; position: absolute; top: 2px; left: 2px;
-  width: 16px; height: 16px; border-radius: 50%;
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
   background: var(--text-dim);
-  transition: transform .18s, background .18s;
+  transition:
+    transform 0.18s,
+    background 0.18s;
 }
-.broadcast-switch:checked { background: var(--accent-glow); border-color: var(--border-accent); }
-.broadcast-switch:checked::after { transform: translateX(16px); background: var(--accent); }
+.broadcast-switch:checked {
+  background: var(--accent-glow);
+  border-color: var(--border-accent);
+}
+.broadcast-switch:checked::after {
+  transform: translateX(16px);
+  background: var(--accent);
+}
 
 .broadcast-help {
-  margin-top: 4px; padding: 12px;
+  margin-top: 4px;
+  padding: 12px;
   border-radius: 10px;
   background: rgba(0, 0, 0, 0.18);
   border: 1px solid var(--border-soft);
-  display: flex; flex-direction: column; gap: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
 }
 .broadcast-help-title {
-  font-size: 11px; letter-spacing: .12em; text-transform: uppercase;
-  color: var(--text-dim); margin-bottom: 2px;
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+  margin-bottom: 2px;
 }
-.broadcast-help-row { display: flex; align-items: baseline; gap: 8px; font-size: 13px; color: var(--text-main); }
+.broadcast-help-row {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--text-main);
+}
 .broadcast-key {
-  flex-shrink: 0; min-width: 22px; text-align: center;
-  padding: 1px 6px; border-radius: 5px;
-  background: var(--accent-dim); border: 1px solid var(--border-soft);
-  color: var(--accent); font-family: var(--font-mono, monospace); font-size: 13px;
+  flex-shrink: 0;
+  min-width: 22px;
+  text-align: center;
+  padding: 1px 6px;
+  border-radius: 5px;
+  background: var(--accent-dim);
+  border: 1px solid var(--border-soft);
+  color: var(--accent);
+  font-family: var(--font-mono, monospace);
+  font-size: 13px;
 }
-.broadcast-help-note { margin-top: 4px; font-size: 12px; color: var(--text-dim); line-height: 1.4; }
+.broadcast-help-note {
+  margin-top: 4px;
+  font-size: 12px;
+  color: var(--text-dim);
+  line-height: 1.4;
+}
 
 /* ── Automation class toggle strip + per-rule class field ─────────────────────*/
 .class-strip {
-  display: flex; align-items: center; flex-wrap: wrap; gap: 6px;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
   padding: 8px 2px 10px;
 }
 .class-strip-label {
-  font-size: 10px; letter-spacing: .12em; text-transform: uppercase;
-  color: var(--text-dim); margin-right: 2px;
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+  margin-right: 2px;
 }
 .class-pill {
-  display: inline-flex; align-items: center; gap: 6px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   padding: 3px 10px 3px 8px;
   border-radius: 999px;
   border: 1px solid var(--border-soft);
   background: var(--accent-dim);
   color: var(--text-dim);
-  font-size: 11px; cursor: pointer;
-  transition: color .15s, border-color .15s, background .15s, opacity .15s;
+  font-size: 11px;
+  cursor: pointer;
+  transition:
+    color 0.15s,
+    border-color 0.15s,
+    background 0.15s,
+    opacity 0.15s;
 }
-.class-pill:hover { border-color: var(--border); }
-.class-pill.on { color: var(--text-bright); border-color: var(--border-accent); }
-.class-pill:not(.on) { opacity: 0.55; text-decoration: line-through; }
+.class-pill:hover {
+  border-color: var(--border);
+}
+.class-pill.on {
+  color: var(--text-bright);
+  border-color: var(--border-accent);
+}
+.class-pill:not(.on) {
+  opacity: 0.55;
+  text-decoration: line-through;
+}
 .class-pill-dot {
-  width: 7px; height: 7px; border-radius: 50%;
-  background: var(--text-dim); flex-shrink: 0;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--text-dim);
+  flex-shrink: 0;
 }
-.class-pill.on .class-pill-dot { background: var(--accent); box-shadow: 0 0 5px var(--accent-glow); }
+.class-pill.on .class-pill-dot {
+  background: var(--accent);
+  box-shadow: 0 0 5px var(--accent-glow);
+}
 
 /* Narrow class field appended to each alias/trigger row */
-.rule-class { flex: 0 0 74px !important; min-width: 0; }
+.rule-class {
+  flex: 0 0 74px !important;
+  min-width: 0;
+}
 /* Class row inside a highlight's options panel */
-.hl-class-row { display: flex; align-items: center; gap: 8px; }
-.hl-class-label { font-size: 12px; color: var(--text-dim); min-width: 42px; }
+.hl-class-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.hl-class-label {
+  font-size: 12px;
+  color: var(--text-dim);
+  min-width: 42px;
+}
 .hl-class-input {
-  flex: 1; min-width: 0;
-  padding: 4px 8px; border-radius: 6px;
+  flex: 1;
+  min-width: 0;
+  padding: 4px 8px;
+  border-radius: 6px;
   background: var(--accent-dim);
   border: 1px solid var(--border-soft);
-  color: var(--text-main); font-size: 12px;
+  color: var(--text-main);
+  font-size: 12px;
   font-family: var(--font-mono, monospace);
 }
-.hl-class-input:focus { outline: none; border-color: var(--border-accent); }
+.hl-class-input:focus {
+  outline: none;
+  border-color: var(--border-accent);
+}
 
 /* Gag/Sub action badge on a highlight row */
 .hl-action-badge {
   flex-shrink: 0;
-  font-size: 9px; letter-spacing: .08em; text-transform: uppercase;
-  padding: 2px 6px; border-radius: 4px;
+  font-size: 9px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 2px 6px;
+  border-radius: 4px;
   font-family: var(--font-ui);
 }
 
 /* Character user menu (pops above the bar) */
-.char-menu-backdrop { position: fixed; inset: 0; z-index: 199; }
+.char-menu-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 199;
+}
 .char-menu {
   position: absolute;
   bottom: calc(100% + 8px);
@@ -601,22 +931,47 @@
   color: var(--accent);
   cursor: pointer;
   overflow: hidden;
-  transition: border-color .12s, box-shadow .12s;
+  transition:
+    border-color 0.12s,
+    box-shadow 0.12s;
 }
-.char-menu-avatar-img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.char-menu-avatar-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
 .char-menu-avatar-initial {
-  display: flex; align-items: center; justify-content: center;
-  width: 100%; height: 100%;
-  font-family: var(--font-ui); font-size: 34px; font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  font-family: var(--font-ui);
+  font-size: 34px;
+  font-weight: 600;
 }
 .char-menu-avatar-edit {
-  position: absolute; inset: 0;
-  display: flex; align-items: center; justify-content: center;
-  background: rgba(0, 0, 0, 0.55); color: #fff;
-  opacity: 0; transition: opacity .12s;
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.55);
+  color: #fff;
+  opacity: 0;
+  transition: opacity 0.12s;
 }
-.char-menu-avatar:hover .char-menu-avatar-edit { opacity: 1; }
-.char-menu-profile { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.char-menu-avatar:hover .char-menu-avatar-edit {
+  opacity: 1;
+}
+.char-menu-profile {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
 .char-menu-name {
   font-family: var(--font-ui);
   font-size: 16px;
@@ -628,9 +983,24 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.char-menu-field { display: flex; gap: 6px; font-family: var(--font-ui); font-size: 12px; line-height: 1.35; }
-.char-menu-k { color: var(--text-dim); flex-shrink: 0; }
-.char-menu-v { color: var(--text-main); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.char-menu-field {
+  display: flex;
+  gap: 6px;
+  font-family: var(--font-ui);
+  font-size: 12px;
+  line-height: 1.35;
+}
+.char-menu-k {
+  color: var(--text-dim);
+  flex-shrink: 0;
+}
+.char-menu-v {
+  color: var(--text-main);
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 .char-menu-item {
   display: flex;
   align-items: center;
@@ -645,26 +1015,78 @@
   font-size: 15px;
   cursor: pointer;
   text-align: left;
-  transition: color .1s, background .1s;
+  transition:
+    color 0.1s,
+    background 0.1s;
 }
-.char-menu-item:hover { background: var(--bg-input); color: var(--text-bright); }
-.char-menu-item-danger { color: var(--color-warning); }
-.char-menu-item-danger:hover { background: rgba(200, 40, 20, 0.18); color: #fff; }
-.char-menu-item-connect { color: var(--color-bonus); }
-.char-menu-item-connect:hover { background: rgba(38, 216, 38, 0.15); color: #fff; }
+.char-menu-item:hover {
+  background: var(--bg-input);
+  color: var(--text-bright);
+}
+.char-menu-item-danger {
+  color: var(--color-warning);
+}
+.char-menu-item-danger:hover {
+  background: rgba(200, 40, 20, 0.18);
+  color: #fff;
+}
+.char-menu-item-connect {
+  color: var(--color-bonus);
+}
+.char-menu-item-connect:hover {
+  background: rgba(38, 216, 38, 0.15);
+  color: #fff;
+}
 /* position: relative so the DND bar (.status-dnd::after) has something to centre
    against here; the bar's own dot is already absolutely positioned. */
-.char-menu-dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; position: relative; }
-.char-menu-check { margin-left: auto; color: var(--accent); }
-.char-menu-sep { height: 1px; margin: 4px 6px; background: var(--border-soft); }
-.char-menu-cloud { font-size: 15px; line-height: 1; width: 15px; text-align: center; flex-shrink: 0; }
+.char-menu-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  position: relative;
+}
+.char-menu-check {
+  margin-left: auto;
+  color: var(--accent);
+}
+.char-menu-sep {
+  height: 1px;
+  margin: 4px 6px;
+  background: var(--border-soft);
+}
+.char-menu-cloud {
+  font-size: 15px;
+  line-height: 1;
+  width: 15px;
+  text-align: center;
+  flex-shrink: 0;
+}
 
 /* Running sessions: pick which of the account's live characters is on screen. */
-.char-menu-section { padding: 4px 10px 2px; }
-.char-menu-sessions { max-height: 180px; overflow-y: auto; }
-.char-menu-item:disabled { cursor: default; background: transparent; color: var(--text-bright); }
-.char-menu-session-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.char-menu-session-own { flex-shrink: 0; font-size: 11px; color: var(--text-dim); }
+.char-menu-section {
+  padding: 4px 10px 2px;
+}
+.char-menu-sessions {
+  max-height: 180px;
+  overflow-y: auto;
+}
+.char-menu-item:disabled {
+  cursor: default;
+  background: transparent;
+  color: var(--text-bright);
+}
+.char-menu-session-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.char-menu-session-own {
+  flex-shrink: 0;
+  font-size: 11px;
+  color: var(--text-dim);
+}
 
 /* Magiloom account row (signed in): email on the left, a Sign out link on the right. */
 .char-menu-account {
@@ -673,12 +1095,17 @@
   gap: 8px;
   padding: 6px 10px;
 }
-.char-menu-account-info { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+.char-menu-account-info {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1;
+}
 .char-menu-account-label {
   font-family: var(--font-ui);
   font-size: 10px;
   text-transform: uppercase;
-  letter-spacing: .05em;
+  letter-spacing: 0.05em;
   color: var(--text-dim);
 }
 .char-menu-account-email {
@@ -699,6 +1126,11 @@
   cursor: pointer;
   padding: 4px 7px;
   border-radius: 6px;
-  transition: background .1s, color .1s;
+  transition:
+    background 0.1s,
+    color 0.1s;
 }
-.char-menu-account-signout:hover { background: rgba(200, 40, 20, 0.18); color: #fff; }
+.char-menu-account-signout:hover {
+  background: rgba(200, 40, 20, 0.18);
+  color: #fff;
+}

@@ -53,7 +53,7 @@ const showsAll = (r: SilentReport): boolean => REPORT.every(l => !r.line(l, true
   r.begin()
   check('the whole report is hidden', hidesAll(r))
   check('the closing prompt ends the window', r.prompt() === true)
-  check('the next report is the player\'s, and shows', showsAll(r))
+  check("the next report is the player's, and shows", showsAll(r))
 }
 
 // ── 2. A prompt lands before the reply (the leak) ────────────────────────────
@@ -82,13 +82,16 @@ const showsAll = (r: SilentReport): boolean => REPORT.every(l => !r.line(l, true
 {
   const r = new SilentReport(START, 3)
   r.begin()
-  r.prompt(); r.prompt(); r.prompt()
+  r.prompt()
+  r.prompt()
+  r.prompt()
   check('after the budget, a later report is shown', showsAll(r))
 }
 {
   const r = new SilentReport(START, 3)
   r.begin()
-  r.prompt(); r.prompt()
+  r.prompt()
+  r.prompt()
   check('inside the budget it is still hidden', hidesAll(r))
 }
 

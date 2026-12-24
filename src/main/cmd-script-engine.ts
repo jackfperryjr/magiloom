@@ -26,8 +26,8 @@ import { parseCmd, ParsedCmd, CmdInstruction } from './cmd-parser'
 export type ScriptState = 'running' | 'waiting' | 'paused' | 'stopped'
 
 export interface ScriptStatus {
-  id:    number
-  name:  string
+  id: number
+  name: string
   state: ScriptState
 }
 
@@ -36,36 +36,36 @@ interface Match {
   /** Lowercased substring to search for … */
   text?: string
   /** … or a compiled regex (matchre). */
-  re?:   RegExp
+  re?: RegExp
 }
 
 interface GosubFrame {
   retPc: number
-  args:  string[]
+  args: string[]
 }
 
 interface RunState {
-  id:     number
-  name:   string
+  id: number
+  name: string
   parsed: ParsedCmd
-  args:   string[]              // positional args: args[0] → %1, args[1] → %2 …
-  vars:   Map<string, string>   // user variables (%name), lowercased keys
-  gosub:  GosubFrame[]
-  pc:     number                // index of the NEXT instruction to execute
-  state:  ScriptState
+  args: string[] // positional args: args[0] → %1, args[1] → %2 …
+  vars: Map<string, string> // user variables (%name), lowercased keys
+  gosub: GosubFrame[]
+  pc: number // index of the NEXT instruction to execute
+  state: ScriptState
 
   // Pending `match`/`matchre` lines accumulate until a `matchwait` arms them.
   pendingMatches: Match[]
-  matchTable:  Match[] | null
-  matchTimer:  ReturnType<typeof setTimeout> | null
+  matchTable: Match[] | null
+  matchTimer: ReturnType<typeof setTimeout> | null
 
   // Active blocking wait (only one at a time):
-  waitForText: string | null    // waitfor: lowercased substring
-  waitForRe:   RegExp | null     // waitforre
-  waitPrompt:  boolean           // wait (next game prompt)
-  waitRoom:    boolean           // nextroom / move (next room change)
-  pauseTimer:  ReturnType<typeof setTimeout> | null
-  moveTimer:   ReturnType<typeof setTimeout> | null
+  waitForText: string | null // waitfor: lowercased substring
+  waitForRe: RegExp | null // waitforre
+  waitPrompt: boolean // wait (next game prompt)
+  waitRoom: boolean // nextroom / move (next room change)
+  pauseTimer: ReturnType<typeof setTimeout> | null
+  moveTimer: ReturnType<typeof setTimeout> | null
 }
 
 // Guards against a runaway script (e.g. a `goto` loop with no pause/wait) hard-
@@ -79,12 +79,14 @@ const MOVE_TIMEOUT_MS = 5_000
 
 export class CmdScriptEngine extends EventEmitter {
   private scripts = new Map<number, RunState>()
-  private nextId  = 1
+  private nextId = 1
   /** Built-in `$variables` (e.g. charname), shared across scripts. */
   private context: Record<string, string> = {}
 
   /** `resolveDir` returns the current scripts folder (may change via settings). */
-  constructor(private resolveDir: () => string) { super() }
+  constructor(private resolveDir: () => string) {
+    super()
+  }
 
   /** Merge built-in variable values ($name) provided by the host (e.g. charname). */
   setContext(patch: Record<string, string>): void {
@@ -162,12 +164,23 @@ export class CmdScriptEngine extends EventEmitter {
 
     const id = this.nextId++
     const state: RunState = {
-      id, name: name.trim().replace(/\.cmd$/i, ''), parsed, args,
-      vars: new Map(), gosub: [],
-      pc: 0, state: 'running',
-      pendingMatches: [], matchTable: null, matchTimer: null,
-      waitForText: null, waitForRe: null, waitPrompt: false, waitRoom: false,
-      pauseTimer: null, moveTimer: null,
+      id,
+      name: name.trim().replace(/\.cmd$/i, ''),
+      parsed,
+      args,
+      vars: new Map(),
+      gosub: [],
+      pc: 0,
+      state: 'running',
+      pendingMatches: [],
+      matchTable: null,
+      matchTimer: null,
+      waitForText: null,
+      waitForRe: null,
+      waitPrompt: false,
+      waitRoom: false,
+      pauseTimer: null,
+      moveTimer: null,
     }
     this.scripts.set(id, state)
     this.emit('echo', `[${state.name}] started`, id)
@@ -199,7 +212,7 @@ export class CmdScriptEngine extends EventEmitter {
     if (this.scripts.size === 0) return
 
     const hasPrompt = /<prompt/i.test(chunk)
-    const hasRoom   = /room desc|roomName/i.test(chunk)
+    const hasRoom = /room desc|roomName/i.test(chunk)
 
     const lines = stripXml(chunk).split('\n')
     for (const raw of lines) {
@@ -227,19 +240,28 @@ export class CmdScriptEngine extends EventEmitter {
     const lower = line.toLowerCase()
 
     if (s.waitForText !== null) {
-      if (lower.includes(s.waitForText)) { this.clearWaits(s); this.resume(s) }
+      if (lower.includes(s.waitForText)) {
+        this.clearWaits(s)
+        this.resume(s)
+      }
       return
     }
     if (s.waitForRe !== null) {
-      if (s.waitForRe.test(line)) { this.clearWaits(s); this.resume(s) }
+      if (s.waitForRe.test(line)) {
+        this.clearWaits(s)
+        this.resume(s)
+      }
       return
     }
     if (s.matchTable) {
-      const hit = s.matchTable.find(m => m.re ? m.re.test(line) : (m.text !== undefined && lower.includes(m.text)))
+      const hit = s.matchTable.find(m => (m.re ? m.re.test(line) : m.text !== undefined && lower.includes(m.text)))
       if (hit) {
         const target = s.parsed.labels.get(hit.label)
         this.clearWaits(s)
-        if (target === undefined) { this.halt(s, `matched but label not found: ${hit.label}`); return }
+        if (target === undefined) {
+          this.halt(s, `matched but label not found: ${hit.label}`)
+          return
+        }
         s.pc = target
         this.resume(s)
       }
@@ -266,7 +288,10 @@ export class CmdScriptEngine extends EventEmitter {
         return
       }
       const inst = s.parsed.instructions[s.pc]
-      if (!inst) { this.halt(s, null); return }   // fell off the end → normal exit
+      if (!inst) {
+        this.halt(s, null)
+        return
+      } // fell off the end → normal exit
       s.pc++
       this.exec(s, inst)
     }
@@ -290,7 +315,10 @@ export class CmdScriptEngine extends EventEmitter {
       case 'goto': {
         const label = this.subst(s, inst.argv[0] ?? '').toLowerCase()
         const target = s.parsed.labels.get(label)
-        if (target === undefined) { this.halt(s, `goto: label not found: ${label}`); return }
+        if (target === undefined) {
+          this.halt(s, `goto: label not found: ${label}`)
+          return
+        }
         s.pc = target
         return
       }
@@ -298,7 +326,10 @@ export class CmdScriptEngine extends EventEmitter {
       case 'gosub': {
         const label = this.subst(s, inst.argv[0] ?? '').toLowerCase()
         const target = s.parsed.labels.get(label)
-        if (target === undefined) { this.halt(s, `gosub: label not found: ${label}`); return }
+        if (target === undefined) {
+          this.halt(s, `gosub: label not found: ${label}`)
+          return
+        }
         // Remaining tokens become the subroutine's %1..%n (already substituted).
         const subArgs = inst.argv.slice(1).map(a => this.subst(s, a))
         s.gosub.push({ retPc: s.pc, args: s.args })
@@ -309,7 +340,10 @@ export class CmdScriptEngine extends EventEmitter {
 
       case 'return': {
         const frame = s.gosub.pop()
-        if (!frame) { this.halt(s, null); return }   // return with empty stack → exit
+        if (!frame) {
+          this.halt(s, null)
+          return
+        } // return with empty stack → exit
         s.args = frame.args
         s.pc = frame.retPc
         return
@@ -317,30 +351,42 @@ export class CmdScriptEngine extends EventEmitter {
 
       case 'match': {
         const label = (inst.argv[0] ?? '').toLowerCase()
-        const text  = inst.args.slice(inst.argv[0]?.length ?? 0).trim()
-        if (!label || !text) { this.halt(s, `match: expected <label> <text> (line ${inst.lineNo})`); return }
+        const text = inst.args.slice(inst.argv[0]?.length ?? 0).trim()
+        if (!label || !text) {
+          this.halt(s, `match: expected <label> <text> (line ${inst.lineNo})`)
+          return
+        }
         s.pendingMatches.push({ label, text: this.subst(s, text).toLowerCase() })
         return
       }
 
       case 'matchre': {
         const label = (inst.argv[0] ?? '').toLowerCase()
-        const pat   = inst.args.slice(inst.argv[0]?.length ?? 0).trim()
+        const pat = inst.args.slice(inst.argv[0]?.length ?? 0).trim()
         const re = this.compileRe(this.subst(s, pat))
-        if (!label || !re) { this.halt(s, `matchre: expected <label> <regex> (line ${inst.lineNo})`); return }
+        if (!label || !re) {
+          this.halt(s, `matchre: expected <label> <regex> (line ${inst.lineNo})`)
+          return
+        }
         s.pendingMatches.push({ label, re })
         return
       }
 
       case 'matchwait': {
-        if (s.pendingMatches.length === 0) { this.halt(s, `matchwait with no preceding match (line ${inst.lineNo})`); return }
+        if (s.pendingMatches.length === 0) {
+          this.halt(s, `matchwait with no preceding match (line ${inst.lineNo})`)
+          return
+        }
         s.matchTable = s.pendingMatches
         s.pendingMatches = []
         s.state = 'waiting'
         const secs = parseFloat(inst.argv[0] ?? '')
         if (!Number.isNaN(secs) && secs > 0) {
           // On timeout, fall through to the instruction after matchwait.
-          s.matchTimer = setTimeout(() => { this.clearWaits(s); this.resume(s) }, secs * 1000)
+          s.matchTimer = setTimeout(() => {
+            this.clearWaits(s)
+            this.resume(s)
+          }, secs * 1000)
         }
         this.emitStatus(s)
         return
@@ -348,7 +394,10 @@ export class CmdScriptEngine extends EventEmitter {
 
       case 'waitfor': {
         const text = this.subst(s, inst.args).trim().toLowerCase()
-        if (!text) { this.halt(s, `waitfor: missing text (line ${inst.lineNo})`); return }
+        if (!text) {
+          this.halt(s, `waitfor: missing text (line ${inst.lineNo})`)
+          return
+        }
         s.waitForText = text
         s.state = 'waiting'
         this.emitStatus(s)
@@ -357,7 +406,10 @@ export class CmdScriptEngine extends EventEmitter {
 
       case 'waitforre': {
         const re = this.compileRe(this.subst(s, inst.args).trim())
-        if (!re) { this.halt(s, `waitforre: invalid regex (line ${inst.lineNo})`); return }
+        if (!re) {
+          this.halt(s, `waitforre: invalid regex (line ${inst.lineNo})`)
+          return
+        }
         s.waitForRe = re
         s.state = 'waiting'
         this.emitStatus(s)
@@ -383,7 +435,10 @@ export class CmdScriptEngine extends EventEmitter {
         this.emit('send', dir, s.id)
         s.waitRoom = true
         s.state = 'waiting'
-        s.moveTimer = setTimeout(() => { this.clearWaits(s); this.resume(s) }, MOVE_TIMEOUT_MS)
+        s.moveTimer = setTimeout(() => {
+          this.clearWaits(s)
+          this.resume(s)
+        }, MOVE_TIMEOUT_MS)
         this.emitStatus(s)
         return
       }
@@ -393,7 +448,10 @@ export class CmdScriptEngine extends EventEmitter {
         const ms = (Number.isNaN(secs) ? 1 : secs) * 1000
         s.state = 'paused'
         this.emitStatus(s)
-        s.pauseTimer = setTimeout(() => { s.pauseTimer = null; this.resume(s) }, ms)
+        s.pauseTimer = setTimeout(() => {
+          s.pauseTimer = null
+          this.resume(s)
+        }, ms)
         return
       }
 
@@ -402,7 +460,10 @@ export class CmdScriptEngine extends EventEmitter {
       case 'var': {
         const name = (inst.argv[0] ?? '').toLowerCase()
         const value = this.subst(s, inst.args.slice(inst.argv[0]?.length ?? 0).trim())
-        if (!name) { this.halt(s, `setvariable: missing name (line ${inst.lineNo})`); return }
+        if (!name) {
+          this.halt(s, `setvariable: missing name (line ${inst.lineNo})`)
+          return
+        }
         s.vars.set(name, value)
         return
       }
@@ -417,16 +478,19 @@ export class CmdScriptEngine extends EventEmitter {
       case 'math': {
         // math <var> <op> <value>
         const name = (inst.argv[0] ?? '').toLowerCase()
-        const op   = (inst.argv[1] ?? '').toLowerCase()
-        const val  = Number(this.subst(s, inst.argv[2] ?? '0'))
-        if (!name) { this.halt(s, `math: missing var (line ${inst.lineNo})`); return }
+        const op = (inst.argv[1] ?? '').toLowerCase()
+        const val = Number(this.subst(s, inst.argv[2] ?? '0'))
+        if (!name) {
+          this.halt(s, `math: missing var (line ${inst.lineNo})`)
+          return
+        }
         s.vars.set(name, String(this.applyMath(Number(s.vars.get(name) ?? '0'), op, val)))
         return
       }
 
       case 'counter': {
         // counter <op> <value>  → operates on %c
-        const op  = (inst.argv[0] ?? '').toLowerCase()
+        const op = (inst.argv[0] ?? '').toLowerCase()
         const val = Number(this.subst(s, inst.argv[1] ?? '0'))
         s.vars.set('c', String(this.applyMath(Number(s.vars.get('c') ?? '0'), op, val)))
         return
@@ -448,7 +512,10 @@ export class CmdScriptEngine extends EventEmitter {
       case 'if': {
         // if <expr> then <command>
         const m = /\bthen\b/i.exec(inst.args)
-        if (!m) { this.halt(s, `if: missing 'then' (line ${inst.lineNo})`); return }
+        if (!m) {
+          this.halt(s, `if: missing 'then' (line ${inst.lineNo})`)
+          return
+        }
         const expr = inst.args.slice(0, m.index).trim()
         const rest = inst.args.slice(m.index + m[0].length).trim()
         if (this.evalCond(s, expr) && rest) this.exec(s, makeInst(rest, inst.lineNo))
@@ -492,12 +559,26 @@ export class CmdScriptEngine extends EventEmitter {
 
   private applyMath(cur: number, op: string, val: number): number {
     switch (op) {
-      case 'set':  case '=':  return val
-      case 'add':  case '+':  return cur + val
-      case 'subtract': case 'sub': case '-': return cur - val
-      case 'multiply': case 'mul': case '*': return cur * val
-      case 'divide':   case 'div': case '/': return val === 0 ? cur : cur / val
-      default: return cur
+      case 'set':
+      case '=':
+        return val
+      case 'add':
+      case '+':
+        return cur + val
+      case 'subtract':
+      case 'sub':
+      case '-':
+        return cur - val
+      case 'multiply':
+      case 'mul':
+      case '*':
+        return cur * val
+      case 'divide':
+      case 'div':
+      case '/':
+        return val === 0 ? cur : cur / val
+      default:
+        return cur
     }
   }
 
@@ -506,18 +587,33 @@ export class CmdScriptEngine extends EventEmitter {
     const e = this.subst(s, expr).trim()
     const m = /^(.*?)\s*(==|=|!=|<>|>=|<=|>|<|\beq\b|\bne\b|\bcontains\b)\s*(.*)$/i.exec(e)
     if (!m) return !!e && e !== '0' && e.toLowerCase() !== 'false'
-    const a = m[1].trim(), op = m[2].toLowerCase(), b = m[3].trim()
-    const na = Number(a), nb = Number(b)
+    const a = m[1].trim(),
+      op = m[2].toLowerCase(),
+      b = m[3].trim()
+    const na = Number(a),
+      nb = Number(b)
     const numeric = a !== '' && b !== '' && !Number.isNaN(na) && !Number.isNaN(nb)
     switch (op) {
-      case '=': case '==': case 'eq': return numeric ? na === nb : a.toLowerCase() === b.toLowerCase()
-      case '!=': case '<>': case 'ne': return numeric ? na !== nb : a.toLowerCase() !== b.toLowerCase()
-      case '>':  return numeric ? na >  nb : a > b
-      case '<':  return numeric ? na <  nb : a < b
-      case '>=': return numeric ? na >= nb : a >= b
-      case '<=': return numeric ? na <= nb : a <= b
-      case 'contains': return a.toLowerCase().includes(b.toLowerCase())
-      default: return false
+      case '=':
+      case '==':
+      case 'eq':
+        return numeric ? na === nb : a.toLowerCase() === b.toLowerCase()
+      case '!=':
+      case '<>':
+      case 'ne':
+        return numeric ? na !== nb : a.toLowerCase() !== b.toLowerCase()
+      case '>':
+        return numeric ? na > nb : a > b
+      case '<':
+        return numeric ? na < nb : a < b
+      case '>=':
+        return numeric ? na >= nb : a >= b
+      case '<=':
+        return numeric ? na <= nb : a <= b
+      case 'contains':
+        return a.toLowerCase().includes(b.toLowerCase())
+      default:
+        return false
     }
   }
 
@@ -527,12 +623,20 @@ export class CmdScriptEngine extends EventEmitter {
     try {
       const m = /^\/(.*)\/([a-z]*)$/is.exec(src)
       return m ? new RegExp(m[1], m[2] || 'i') : new RegExp(src, 'i')
-    } catch { return null }
+    } catch {
+      return null
+    }
   }
 
   private clearWaits(s: RunState): void {
-    if (s.matchTimer) { clearTimeout(s.matchTimer); s.matchTimer = null }
-    if (s.moveTimer)  { clearTimeout(s.moveTimer);  s.moveTimer = null }
+    if (s.matchTimer) {
+      clearTimeout(s.matchTimer)
+      s.matchTimer = null
+    }
+    if (s.moveTimer) {
+      clearTimeout(s.moveTimer)
+      s.moveTimer = null
+    }
     s.matchTable = null
     s.waitForText = null
     s.waitForRe = null

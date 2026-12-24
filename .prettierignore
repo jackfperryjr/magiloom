@@ -1,0 +1,10 @@
+# Written by scrapers (scripts/scrape-*.js); formatting them would only churn the next scrape.
+**/*.generated.ts
+**/*.json
+# Build output and vendored assets.
+dist/
+out/
+build/
+docs/
+node_modules/
+src/renderer/public/
