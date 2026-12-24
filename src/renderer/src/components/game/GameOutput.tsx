@@ -412,12 +412,12 @@ const GameLine = memo(function GameLine({ line, highlights }: { line: OutputLine
       const dirs = line.links.map(l => expandCmd(l.cmd))
       return (
         <div className={classList.join(' ')} style={style} data-copy-text={line.text}>
-          <span style={{ color: 'var(--text-dim)' }}>Obvious paths: </span>
+          <span className="game-dim">Obvious paths: </span>
           {dirs.map((dir, i) => (
             <span key={dir}>
               <span className="game-link" role="button" tabIndex={-1} onClick={() => _sendFn?.(dir)}
                 onKeyDown={onActivateKey(() => _sendFn?.(dir))} data-cmd={dir}>{dir}</span>
-              {i < dirs.length - 1 && <span style={{ color: 'var(--text-dim)' }}>, </span>}
+              {i < dirs.length - 1 && <span className="game-dim">, </span>}
             </span>
           ))}
         </div>

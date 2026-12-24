@@ -646,6 +646,7 @@
 .sky-trend-worsening { color: var(--warn, #d08a3a); }
 /* Moon rise/set timers under the dome — one small chip per known moon. */
 .sky-moons { display: flex; flex-wrap: wrap; gap: 4px 10px; justify-content: center; padding: 5px 4px 3px; }
+.sky-moon { cursor: help; }
 .sky-moon-chip { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; color: var(--text-main); font-variant-numeric: tabular-nums; }
 .sky-moon-dot { width: 8px; height: 8px; border-radius: 50%; flex: none; }
 .sky-moon-when { color: var(--text-muted); }

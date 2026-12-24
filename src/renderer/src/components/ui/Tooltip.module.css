@@ -1,0 +1,2 @@
+/* The hover target wraps its child without adding a box of its own. */
+.anchor { display: contents; }

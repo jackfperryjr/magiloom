@@ -499,16 +499,14 @@ export function SettingsModal({ charName = '', onClose }: SettingsModalProps) {
                     onChange={e => setScriptDir(e.target.value)}
                   />
                   <button
-                    className="login-btn-secondary"
-                    style={{ minWidth: 84 }}
+                    className="login-btn-secondary settings-pick-btn"
                     onClick={async () => { const d = await window.dr.app.chooseFolder(); if (d) setScriptDir(d) }}
                   >
                     Browse…
                   </button>
                   {scriptDir && (
                     <button
-                      className="login-btn-secondary"
-                      style={{ minWidth: 72 }}
+                      className="login-btn-secondary settings-clear-btn"
                       onClick={() => setScriptDir('')}
                       data-tooltip="Fall back to the default folder"
                     >
@@ -544,8 +542,7 @@ export function SettingsModal({ charName = '', onClose }: SettingsModalProps) {
                       onChange={e => setLichPath(e.target.value)}
                     />
                     <button
-                      className="login-btn-secondary"
-                      style={{ minWidth: 84 }}
+                      className="login-btn-secondary settings-pick-btn"
                       onClick={async () => {
                         const f = await window.dr.app.chooseFile([
                           { name: 'Lich', extensions: ['rbw', 'rb'] },
@@ -637,7 +634,7 @@ export function SettingsModal({ charName = '', onClose }: SettingsModalProps) {
         <div className="modal-footer">
           <span className="settings-version">{versionLabel}</span>
           <button className="login-btn-secondary" onClick={handleCancel}>Cancel</button>
-          <button className="login-btn" style={{ minWidth: 80 }} onClick={handleSave}>
+          <button className="login-btn login-btn-save" onClick={handleSave}>
             Save
           </button>
         </div>

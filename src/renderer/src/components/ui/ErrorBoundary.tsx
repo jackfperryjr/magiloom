@@ -1,4 +1,5 @@
 import { Component, useState, type ErrorInfo, type ReactNode } from 'react'
+import s from './ErrorBoundary.module.css'
 
 // A render error anywhere under a React root unmounts the whole tree: one panel
 // throwing on a malformed game line would leave the player staring at a blank
@@ -71,10 +72,10 @@ function CrashFallback({ name, variant, onClose, error, onRetry }: Props & { err
 
   if (variant === 'panel') {
     return (
-      <div className="crash-panel" role="alert">
-        <div className="crash-panel-title">{name} stopped working</div>
-        <div className="crash-panel-msg">{error.message || error.name}</div>
-        <div className="crash-actions">
+      <div className={s.panel} role="alert">
+        <div className={s.panelTitle}>{name} stopped working</div>
+        <div className={s.panelMsg}>{error.message || error.name}</div>
+        <div className={s.actions}>
           <button type="button" className="login-btn-secondary" onClick={onRetry}>Try again</button>
           <CopyDetails text={text} />
         </div>
@@ -85,13 +86,13 @@ function CrashFallback({ name, variant, onClose, error, onRetry }: Props & { err
   if (variant === 'modal') {
     return (
       <div className="modal-overlay">
-        <div className="modal-box crash-modal" role="alertdialog" aria-labelledby="crash-modal-title">
+        <div className={`modal-box ${s.modal}`} role="alertdialog" aria-labelledby="crash-modal-title">
           <div className="modal-header">
             <span id="crash-modal-title" className="modal-title">{name} hit a problem</span>
           </div>
           <div className="modal-body">
             <div className="settings-hint">Nothing was lost in the game. You can close this and keep playing.</div>
-            <pre className="crash-detail">{error.message || error.name}</pre>
+            <pre className={s.detail}>{error.message || error.name}</pre>
           </div>
           <div className="modal-footer">
             <CopyDetails text={text} />
@@ -104,14 +105,14 @@ function CrashFallback({ name, variant, onClose, error, onRetry }: Props & { err
   }
 
   return (
-    <div className="crash-app" role="alert">
-      <div className="crash-app-card">
+    <div className={s.app} role="alert">
+      <div className={s.appCard}>
         <div className="modal-title">Lantern hit a problem</div>
         <div className="settings-hint">
           Something on screen failed to draw. Reloading usually clears it.
         </div>
-        <pre className="crash-detail">{error.message || error.name}</pre>
-        <div className="crash-actions">
+        <pre className={s.detail}>{error.message || error.name}</pre>
+        <div className={s.actions}>
           <button type="button" className="login-btn" onClick={() => window.location.reload()}>Reload</button>
           <CopyDetails text={text} />
         </div>

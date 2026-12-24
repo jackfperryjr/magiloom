@@ -485,7 +485,7 @@ export function CharacterBar({
     <div className="character-bar">
       <input
         ref={fileRef} type="file" accept="image/*"
-        style={{ display: 'none' }} onChange={onPickFile}
+        hidden onChange={onPickFile}
       />
       <button className="char-identity" onClick={() => setMenuOpen(o => !o)}>
         <span className="char-avatar">

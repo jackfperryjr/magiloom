@@ -6,7 +6,7 @@ import { login, register, type Account } from '../api'
  * calculator are deliberately open — so this is a small inline card rather than a
  * gate wrapped around the whole site.
  */
-export function SignIn({ onSignedIn }: { onSignedIn: (a: Account) => void }): JSX.Element {
+export function SignIn({ onSignedIn }: { onSignedIn: (a: Account) => void }): React.JSX.Element {
   const [mode, setMode]         = useState<'login' | 'register'>('login')
   const [email, setEmail]       = useState('')
   const [password, setPassword] = useState('')

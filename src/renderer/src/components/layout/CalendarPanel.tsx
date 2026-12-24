@@ -236,7 +236,7 @@ export function CalendarPanel() {
           return (
             <g key={m.name} opacity={0.6 + 0.4 * starOpacity}
                data-tooltip={`${m.name} — ${m.phase.label}, ${arcWord(m.arc)}; sets in ${inWhen(m.msToEvent)}`}
-               style={{ cursor: 'help', filter: `saturate(${moonSat})` }}>
+               className="sky-moon" style={{ filter: `saturate(${moonSat})` }}>
               <circle cx={mx} cy={my} r={MOON_R * 1.9} fill={meta.glow} opacity={0.15 + 0.35 * m.phase.illum} className="moon-glow" />
               {/* unlit body, then the lit crescent/gibbous over it */}
               <circle cx={mx} cy={my} r={MOON_R} fill={meta.color} opacity=".28" />

@@ -21,7 +21,7 @@ import { parseLichLog, parseLichXml } from '../lib/lichLog'
  *     never sent anywhere.
  * Both feed the same analysis, and a selection can mix them freely.
  */
-export function Analyzer(): JSX.Element {
+export function Analyzer(): React.JSX.Element {
   // undefined = still checking, null = signed out.
   const [account, setAccount] = useState<Account | null | undefined>(undefined)
   const [files, setFiles]     = useState<LogFileEntry[]>([])

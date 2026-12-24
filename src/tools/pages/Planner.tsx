@@ -16,7 +16,7 @@ import {
  * Magiloom to play. Every number comes from the formulas in lib/tdp.ts, each of
  * which is sourced and tested.
  */
-export function Planner(): JSX.Element {
+export function Planner(): React.JSX.Element {
   const [race, setRace]       = useState<string>('Human')
   const [current, setCurrent] = useState<StatBlock>(emptyStats)
   const [target, setTarget]   = useState<StatBlock>(emptyStats)
@@ -217,7 +217,7 @@ export function Planner(): JSX.Element {
  * pool is one TDP — so high ranks pay far better than low ones, which is the part
  * people tend to misjudge.
  */
-function SkillIncome(): JSX.Element {
+function SkillIncome(): React.JSX.Element {
   const [text, setText] = useState('')
 
   // Prefer the real EXP parser — an EXP line carries a rank, a percentage AND a mind

@@ -124,11 +124,11 @@ export function AmbientTab({
 
         <SettingRow label="Volume" disabled={!sound.on}>
           <input
+            className="settings-range"
             type="range" min={0} max={100} value={Math.round(sound.volume * 100)}
             aria-label="Ambient volume"
             disabled={!sound.on}
             onChange={e => setSound(s => ({ ...s, volume: Number(e.target.value) / 100 }))}
-            style={{ width: 120 }}
           />
           <span className="setting-readout">{Math.round(sound.volume * 100)}%</span>
         </SettingRow>

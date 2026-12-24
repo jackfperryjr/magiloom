@@ -185,7 +185,7 @@ export function LichFilesEditor({ charName }: { charName?: string }) {
   return (
     <div className="lf-embed">
       <div className="lf-embed-head">
-        <span className="settings-label" style={{ margin: 0 }}>Profiles &amp; custom scripts</span>
+        <span className="settings-label">Profiles &amp; custom scripts</span>
         {status && <span className="lf-status">{status}</span>}
       </div>
       <div className="lf-body lf-body-embed lf-body-code">
@@ -204,7 +204,7 @@ export function LichFilesEditor({ charName }: { charName?: string }) {
               ) : (
                 <span className="lf-editor-actions">
                   {!isMobile && <PopoutButton className="lf-mini" label="Edit in its own window" onClick={popOut} />}
-                  <button className="login-btn" style={{ width: 'auto', padding: '5px 14px' }} disabled={!dirty} onClick={() => void save()}>Save</button>
+                  <button className="login-btn login-btn-compact" disabled={!dirty} onClick={() => void save()}>Save</button>
                 </span>
               )}
             </div>
@@ -215,7 +215,7 @@ export function LichFilesEditor({ charName }: { charName?: string }) {
         </div>
       </div>
       {error && <div className="lf-error">{error}</div>}
-      <input ref={fileInputRef} type="file" accept=".yaml,.yml,.lic" style={{ display: 'none' }} onChange={onUpload} />
+      <input ref={fileInputRef} type="file" accept=".yaml,.yml,.lic" hidden onChange={onUpload} />
     </div>
   )
 }

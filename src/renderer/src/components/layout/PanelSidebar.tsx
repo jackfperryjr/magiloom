@@ -281,7 +281,7 @@ function Panel({
             </button>
           </Tooltip>
           <Tooltip text="Hide panel">
-            <button className="panel-collapse-btn" onClick={onToggle} style={{ opacity: 0.5 }}>×</button>
+            <button className="panel-collapse-btn panel-hide-btn" onClick={onToggle}>×</button>
           </Tooltip>
         </div>
       </div>
@@ -392,11 +392,11 @@ function RailIcon({ id, label }: { id: PanelId; label: string }) {
 
 function PanelRail({ panels, scrollRef, onSelect, openPanel, onManage, manageBtnRef }: {
   panels:    PanelConfig[]                       // visible panels, in order
-  scrollRef: React.RefObject<HTMLDivElement>     // the .panel-sidebar-scroll container
+  scrollRef: React.RefObject<HTMLDivElement | null>     // the .panel-sidebar-scroll container
   onSelect:  (id: PanelId) => void               // desktop: scroll to it; mobile: open overlay
   openPanel: PanelId | null                      // mobile: which panel overlay is open
   onManage:  () => void                          // open the add/remove-panels manager
-  manageBtnRef: React.RefObject<HTMLButtonElement>  // anchors the manager popup
+  manageBtnRef: React.RefObject<HTMLButtonElement | null>  // anchors the manager popup
 }) {
   const isMobile = useIsMobile()
   const convCount = useAtomValue(convLinesAtom).length
@@ -496,7 +496,7 @@ function PanelManager({
   panels, onToggle, onClose, anchorRef
 }: {
   panels: PanelConfig[]; onToggle: (id: PanelId) => void
-  onClose: () => void; anchorRef: React.RefObject<HTMLButtonElement>
+  onClose: () => void; anchorRef: React.RefObject<HTMLButtonElement | null>
 }) {
   const popupRef = useRef<HTMLDivElement>(null)
   const [pos, setPos] = useState<{ top: number; right: number } | null>(null)
@@ -526,8 +526,7 @@ function PanelManager({
         ref={popupRef}
         className="panel-manager-popup"
         style={{
-          position: 'fixed', right: pos?.right ?? 0, top: pos?.top ?? 0,
-          maxHeight: 'calc(100dvh - 16px)', overflowY: 'auto',
+          right: pos?.right ?? 0, top: pos?.top ?? 0,
           visibility: pos ? 'visible' : 'hidden',   // hide until measured/placed
         }}
       >

@@ -38,7 +38,7 @@ function currentPage(): PageId {
   return PAGES.some(p => p.id === id) ? id as PageId : 'log'
 }
 
-export function App(): JSX.Element {
+export function App(): React.JSX.Element {
   const [page, setPage] = useState<PageId>(currentPage)
 
   useEffect(() => {

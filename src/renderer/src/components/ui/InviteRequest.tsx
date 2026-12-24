@@ -26,7 +26,7 @@ export function InviteRequest({ email }: { email: string }) {
 
   if (sentTo) {
     return (
-      <p className="login-hint invite-request-done" style={{ marginTop: 0 }}>
+      <p className="login-hint login-hint-lead invite-request-done">
         Request sent. If it’s approved you’ll be able to create an account with <b>{sentTo}</b> — check back in a day or two.
       </p>
     )
@@ -34,7 +34,7 @@ export function InviteRequest({ email }: { email: string }) {
 
   return (
     <div className="invite-request">
-      <p className="login-hint" style={{ marginTop: 0 }}>
+      <p className="login-hint login-hint-lead">
         Lantern is invite-only right now — only invited emails can create an account.
       </p>
       {!open ? (

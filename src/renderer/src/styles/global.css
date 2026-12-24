@@ -1,6 +1,16 @@
 /* Global stylesheet index. The app CSS was split out of one 3200-line file into
    the parts below for navigability. They are @imported in cascade order — DO NOT
-   reorder without checking overrides. Imported once from App.tsx. */
+   reorder without checking overrides. Imported once from App.tsx.
+
+   Global vs CSS Modules:
+   - Classes here are global because the themes restyle them by name
+     (:root[data-theme="…"] .login-btn …). Keep any class a theme might target here.
+   - Styles that belong to one component and that no theme touches go in a
+     `Component.module.css` beside it (ErrorBoundary, Tooltip, AppearanceTab,
+     NotificationsTab so far). Themes still reach them through the colour variables.
+   - Module CSS is bundled BEFORE these sheets. A module class that shares an element
+     with a global class (e.g. a modal-box) loses ties to it; give it the extra class
+     (`.modal:global(.modal-box)`) rather than relying on order. */
 
 @import './base.css';
 @import './shell.css';

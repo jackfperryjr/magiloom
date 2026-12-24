@@ -19,7 +19,7 @@ import { CIRCLE_REQS, GUILDS, checkCircle, guildFromSkills, highestCircleMet, is
 // "any of 6" alone leaves you guessing which six. A tie at rank 0 can take in a whole
 // skillset, so past a handful the rest fold into the tooltip.
 const TIE_SHOWN = 4
-function TiedSkills({ skills, rank }: { skills: string[]; rank: number }): JSX.Element {
+function TiedSkills({ skills, rank }: { skills: string[]; rank: number }): React.JSX.Element {
   const shown = skills.length > TIE_SHOWN ? skills.slice(0, TIE_SHOWN - 1) : skills
   const more  = skills.length - shown.length
   const list  = shown.length === 1 ? shown[0]
@@ -33,7 +33,7 @@ function TiedSkills({ skills, rank }: { skills: string[]; rank: number }): JSX.E
   )
 }
 
-export function Circles(): JSX.Element {
+export function Circles(): React.JSX.Element {
   const [expText, setExpText]  = useState('')
   const [target, setTarget]    = useState<number | null>(null)
   // What's literally in the target box while it's being edited; null when it isn't, and

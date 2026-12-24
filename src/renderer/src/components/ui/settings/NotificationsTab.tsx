@@ -4,6 +4,7 @@ import { alertMatches } from '../../../lib/rules'
 import { RuleTester, RegexWarning, NoMatch } from '../RuleTester'
 import { SettingRow, Toggle } from './Field'
 import { useFlash } from '../../../hooks/useFlash'
+import styles from './NotificationsTab.module.css'
 import { loadCaptures, clearCaptures } from '../../../lib/promptCaptures'
 
 // Settings → Notifications: alerts, TTS, push, and user-defined custom alert rules.
@@ -116,7 +117,7 @@ export function NotificationsTab({
       {/* Wide: each rule is a pattern field plus five switches on one line. */}
       <div className="settings-section settings-section-wide">
         <div className="settings-section-label">Custom alerts</div>
-        <div className="settings-hint" style={{ marginTop: 0 }}>
+        <div className="settings-hint settings-hint-lead">
           Watch for any incoming text — a character name, a phrase, or a <code>.*</code> regex — and fire the channels you switch on for each row.
         </div>
         <div className="alert-quickadd">
@@ -307,8 +308,8 @@ function ActionPromptSection({ actionPrompts, setActionPrompts }: {
         </SettingRow>
       )}
       <SettingRow label="Lines marked Not a prompt" hint="These never open the window again, however often they repeat. Clear to start over.">
-        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
-          <span className="settings-hint" style={{ margin: 0 }}>{ignored}</span>
+        <span className={styles.countRow}>
+          <span className="settings-hint">{ignored}</span>
           <button className="login-btn-secondary rule-import-btn" disabled={ignored === 0}
             onClick={() => { window.dr.settings.patch({ actionPromptIgnores: [] }).then(() => setIgnored(0)) }}>
             Clear
@@ -316,8 +317,8 @@ function ActionPromptSection({ actionPrompts, setActionPrompts }: {
         </span>
       </SettingRow>
       <SettingRow label="Saved prompts" hint="The last 50 prompts this browser surfaced, with the lines before each and what you did. Stays on this device.">
-        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
-          <span className="settings-hint" style={{ margin: 0 }}>{captures}</span>
+        <span className={styles.countRow}>
+          <span className="settings-hint">{captures}</span>
           <button className="login-btn-secondary rule-import-btn" disabled={captures === 0} onClick={copy}>
             {copied ? 'Copied' : 'Copy'}
           </button>

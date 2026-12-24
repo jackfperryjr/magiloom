@@ -145,7 +145,7 @@ export function MagiloomAccountScreen({ onDone, onBack }: {
 
   return <>
     <div className="login-screen-title">{mode === 'signup' ? 'Create account' : 'Sign in to Magiloom'}</div>
-    <p className="login-hint" style={{ marginTop: 0 }}>
+    <p className="login-hint login-hint-lead">
       {onBack
         ? 'Sync your settings and Lich setups across your devices.'
         : 'Sign in or create a free account to continue.'}
@@ -190,7 +190,7 @@ export function WatchSelectScreen({ onWatch, onBack }: {
   }, [])
   return <>
     <div className="login-screen-title">Watch a session</div>
-    <p className="login-hint" style={{ marginTop: 0 }}>Attach to a character already running on your account.</p>
+    <p className="login-hint login-hint-lead">Attach to a character already running on your account.</p>
     {sessions === null && !error && <p className="login-hint">Loading…</p>}
     {sessions && sessions.length === 0 && <p className="login-hint">No running sessions to watch.</p>}
     <div className="login-accounts-list">

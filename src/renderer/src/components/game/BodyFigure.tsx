@@ -224,10 +224,9 @@ function BodyChip({ part, pi, onClick, tip }: {
   const clickable = Boolean(onClick) && rank > 0
   return (
     <button
-      className="body-chip"
+      className={'body-chip' + (clickable ? ' body-chip-clickable' : '')}
       data-tooltip={(tip ?? describePart)(part, pi)}
       onClick={clickable ? () => onClick!(part) : undefined}
-      style={{ cursor: clickable ? 'pointer' : 'default' }}
     >
       <span className="body-chip-dot" style={{ background: color, boxShadow: pi && pi.scar > 0 ? `0 0 0 2px ${SCAR_COLOR}` : 'none' }} />
       <span className="body-chip-label">{part === 'nsys' ? 'Nerves' : PART_LABEL[part]}</span>

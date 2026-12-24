@@ -1,0 +1,3 @@
+/* A count with its action button, on one line inside a setting row. */
+.countRow { display: inline-flex; align-items: center; gap: 8px; }
+.countRow :global(.settings-hint) { margin: 0; }

@@ -1,0 +1,29 @@
+/* Crash fallbacks. A CSS Module: these classes belong to this component alone and
+   no theme restyles them (themes reach them through the colour variables). */
+.panel {
+  display: flex; flex-direction: column; gap: 6px;
+  padding: 10px 12px; margin: 4px 0;
+  border: 1px solid var(--color-warning); border-radius: 6px;
+  font-family: var(--font-ui);
+}
+.panelTitle { font-size: 13px; color: var(--color-warning); }
+.panelMsg { font-size: 12px; color: var(--text-dim); word-break: break-word; }
+.actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.actions :global(.login-btn), .actions :global(.login-btn-secondary) { width: auto; }
+.detail {
+  margin: 0; padding: 8px 10px; max-height: 160px; overflow: auto;
+  background: rgba(0, 0, 0, 0.25); border-radius: 4px;
+  font-size: 12px; color: var(--text-dim); white-space: pre-wrap; word-break: break-word;
+}
+/* Sits on a global .modal-box, and module CSS loads before the global sheets, so it
+   needs the extra class to win on width. */
+.modal:global(.modal-box) { width: min(480px, 92vw); }
+.app {
+  position: fixed; inset: 0; z-index: 2000;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--bg-panel);
+}
+.appCard {
+  display: flex; flex-direction: column; gap: 14px;
+  width: min(520px, 92vw); padding: 24px;
+}

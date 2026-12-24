@@ -37,7 +37,7 @@ function download(name: string, text: string): void {
   setTimeout(() => URL.revokeObjectURL(url), 1000)
 }
 
-function Estimate({ a }: { a: Appraisal }): JSX.Element {
+function Estimate({ a }: { a: Appraisal }): React.JSX.Element {
   const b = a.best
   const money = usdRange(b, a.count)
   if (!money) return <span className="muted">{b.event.currency ? 'no price' : 'event has no SC rate'}</span>
@@ -49,7 +49,7 @@ function Estimate({ a }: { a: Appraisal }): JSX.Element {
   )
 }
 
-export function ItemAnalyzer(): JSX.Element {
+export function ItemAnalyzer(): React.JSX.Element {
   const [text, setText]       = useState('')
   const [shown, setShown]     = useState<Set<Tier>>(() => new Set(['prize', 'shop', 'possible']))
   const [generic, setGeneric] = useState(false)
