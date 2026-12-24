@@ -1,6 +1,15 @@
 import { memo, useMemo, useState, useEffect, useRef } from 'react'
 import { useAtomValue } from 'jotai'
-import { skyAtom, weatherAtom, roomLocaleAtom, roomAmbienceAtom, combatHeatAtom, strikeFlashAtom, indicatorsAtom, connectionStatusAtom } from '../../store/game'
+import {
+  skyAtom,
+  weatherAtom,
+  roomLocaleAtom,
+  roomAmbienceAtom,
+  combatHeatAtom,
+  strikeFlashAtom,
+  indicatorsAtom,
+  connectionStatusAtom,
+} from '../../store/game'
 import type { SkyState } from '../../lib/elanthianTime'
 import { weatherLabel, type WeatherState } from '../../lib/weather'
 import { LOCALE_TINT } from '../../lib/roomLocale'
@@ -18,17 +27,23 @@ import { useFadeMount, useDwell } from '../../hooks/useAmbient'
 // Density, fall speed and slant scale with intensity. Kept modest for perf; the
 // list is memoized on kind+level so it's only rebuilt when the weather changes.
 const COUNT = { rain: [0, 55, 85, 120, 160], snow: [0, 18, 34, 55, 90], dust: [0, 40, 70, 110, 150] }
-const DUR   = { rain: [0, 1.1, 0.9, 0.72, 0.55], snow: [0, 10, 8, 6.5, 5], dust: [0, 1.4, 1.1, 0.85, 0.6] }
-const ANGLE = { rain: [0, 5, 9, 15, 22], dust: [0, 38, 48, 58, 68] }             // whole-field slant (deg)
-const DRIFT = { snow: [0, 10, 13, 16, 19] }                                     // snow: max per-flake sideways drift (vh)
-const LEN   = { rain: [0, 14, 18, 23, 29], dust: [0, 9, 12, 16, 20] }           // streak length px (at mid depth)
-const SNOW_GLYPHS = ['❄', '❅', '❆']                                             // varied flake shapes
-const FADE_MS = 1100                                                            // matches the CSS opacity transition
+const DUR = { rain: [0, 1.1, 0.9, 0.72, 0.55], snow: [0, 10, 8, 6.5, 5], dust: [0, 1.4, 1.1, 0.85, 0.6] }
+const ANGLE = { rain: [0, 5, 9, 15, 22], dust: [0, 38, 48, 58, 68] } // whole-field slant (deg)
+const DRIFT = { snow: [0, 10, 13, 16, 19] } // snow: max per-flake sideways drift (vh)
+const LEN = { rain: [0, 14, 18, 23, 29], dust: [0, 9, 12, 16, 20] } // streak length px (at mid depth)
+const SNOW_GLYPHS = ['❄', '❅', '❆'] // varied flake shapes
+const FADE_MS = 1100 // matches the CSS opacity transition
 
 interface Particle {
-  left: number; delay: number; dur: number; size: number
-  glyph?: string; spin?: number; drift?: number
-  width?: number; alpha?: number                         // rain only — see `depth` below
+  left: number
+  delay: number
+  dur: number
+  size: number
+  glyph?: string
+  spin?: number
+  drift?: number
+  width?: number
+  alpha?: number // rain only — see `depth` below
 }
 
 function buildParticles(kind: 'rain' | 'snow' | 'dust', level: number): Particle[] {
@@ -49,19 +64,17 @@ function buildParticles(kind: 'rain' | 'snow' | 'dust', level: number): Particle
     const depth = snow ? 0 : Math.random()
     out.push({
       left: Math.random() * 100,
-      delay: -Math.random() * base,                       // negative → mid-flight at mount
-      dur: snow ? base * (0.75 + Math.random() * 0.5)
-                : base * (1.2 - depth * 0.45),            // nearer → faster
+      delay: -Math.random() * base, // negative → mid-flight at mount
+      dur: snow ? base * (0.75 + Math.random() * 0.5) : base * (1.2 - depth * 0.45), // nearer → faster
       // Snowflakes are glyphs sized by font-size (bigger, and bigger with intensity);
       // raindrops are streaks whose length grows with intensity and nearness.
-      size: snow ? 7 + level * 1.5 + Math.random() * 7
-                 : streakLen * (0.7 + depth * 0.7),
+      size: snow ? 7 + level * 1.5 + Math.random() * 7 : streakLen * (0.7 + depth * 0.7),
       glyph: snow ? SNOW_GLYPHS[(Math.random() * SNOW_GLYPHS.length) | 0] : undefined,
-      spin: snow ? 6 + Math.random() * 10 : undefined,    // seconds per slow wobble
+      spin: snow ? 6 + Math.random() * 10 : undefined, // seconds per slow wobble
       // Per-flake straight-line drift → each flake falls at its own slight angle,
       // mostly vertical. Symmetric so some lean left, some right, some fall straight.
       drift: snow ? (Math.random() - 0.5) * maxDrift : undefined,
-      width: snow ? undefined : 1.1 + depth * 1.7,        // px
+      width: snow ? undefined : 1.1 + depth * 1.7, // px
       alpha: snow ? undefined : 0.45 + depth * 0.55,
     })
   }
@@ -81,7 +94,8 @@ const WeatherParticles = memo(function WeatherParticles() {
 
   // Keyed on kind and level, not the weather object: a fresh report of the same
   // weather mustn't reseed (and visibly jump) every particle.
-  const fieldKind = render?.kind, fieldLevel = render?.level
+  const fieldKind = render?.kind,
+    fieldLevel = render?.level
   const particles = useMemo(
     () => (fieldKind && fieldLevel !== undefined ? buildParticles(fieldKind as 'rain' | 'snow' | 'dust', fieldLevel) : []),
     [fieldKind, fieldLevel],
@@ -131,28 +145,36 @@ const WeatherParticles = memo(function WeatherParticles() {
 // off-panel. Rendering the first pass at 26 embers put about five on screen, which
 // read as stray specks rather than as a fire.
 const MOTES = {
-  embers:  { count: 44, dur: 4.2, size: [1.6, 3.6], sway: 6 },
+  embers: { count: 44, dur: 4.2, size: [1.6, 3.6], sway: 6 },
   bubbles: { count: 26, dur: 6.5, size: [2.5, 6.5], sway: 9 },
 } as const
 
-interface Mote { left: number; delay: number; dur: number; size: number; sway: number; alpha: number; hold: number }
+interface Mote {
+  left: number
+  delay: number
+  dur: number
+  size: number
+  sway: number
+  alpha: number
+  hold: number
+}
 
 function buildMotes(kind: 'embers' | 'bubbles'): Mote[] {
   const m = MOTES[kind]
   const out: Mote[] = []
   for (let i = 0; i < m.count; i++) {
     out.push({
-      left:  Math.random() * 100,
-      delay: -Math.random() * m.dur,                        // negative → mid-flight at mount
-      dur:   m.dur * (0.7 + Math.random() * 0.6),
-      size:  m.size[0] + Math.random() * (m.size[1] - m.size[0]),
+      left: Math.random() * 100,
+      delay: -Math.random() * m.dur, // negative → mid-flight at mount
+      dur: m.dur * (0.7 + Math.random() * 0.6),
+      size: m.size[0] + Math.random() * (m.size[1] - m.size[0]),
       // Symmetric sideways drift over the climb, so the column wanders instead of
       // rising in parallel lines.
-      sway:  (Math.random() - 0.5) * 2 * m.sway,
+      sway: (Math.random() - 0.5) * 2 * m.sway,
       alpha: 0.4 + Math.random() * 0.6,
       // Where this mote sits when reduced-motion holds the field still. Without a
       // per-mote value they would all stop at the same height and read as a line.
-      hold:  Math.random() * 95,
+      hold: Math.random() * 95,
     })
   }
   return out
@@ -166,10 +188,10 @@ function buildMotes(kind: 'embers' | 'bubbles'): Mote[] {
 // the data, the dwell only has to outlast a single step, and 5s made walking TO a
 // forge feel like the effect was broken.
 const AMBIENCE_DWELL_MS = 3000
-const AMBIENCE_FADE_MS  = 1400
+const AMBIENCE_FADE_MS = 1400
 
 const ROOM_EFFECT: Record<RoomAmbience, 'embers' | 'bubbles'> = {
-  embers:     'embers',
+  embers: 'embers',
   underwater: 'bubbles',
 }
 
@@ -220,7 +242,7 @@ const FOG_FADE_MS = 2200
 
 function FogLayer() {
   const w = useAtomValue(weatherAtom)
-  const level = w.kind === 'clear' && w.severity >= 3 ? w.severity - 2 : null   // 1 | 2
+  const level = w.kind === 'clear' && w.severity >= 3 ? w.severity - 2 : null // 1 | 2
   const { shown, hidden } = useFadeMount(level, FOG_FADE_MS)
   if (shown === null) return null
   return (
@@ -263,20 +285,36 @@ function skyColor(sky: SkyState, w: WeatherState): string {
   // see .ambient-sky), so they read as a sky band up top while the reading area stays
   // clean. Pitched high enough to be visible even on low-contrast themes (near-black
   // bloodstone, pale ashfall-light, blue ff4), where a flat low-alpha wash disappeared.
-  if (twilight) { r = 255; g = 150; b = 78;  a = 0.20 }
-  else if (d <= 0) { r = 26; g = 28; b = 74; a = 0.30 }                 // night
-  else { r = 255; g = 244; b = 214; a = 0.03 + (1 - d) * 0.08 }         // day → dusk edge
+  if (twilight) {
+    r = 255
+    g = 150
+    b = 78
+    a = 0.2
+  } else if (d <= 0) {
+    r = 26
+    g = 28
+    b = 74
+    a = 0.3
+  } // night
+  else {
+    r = 255
+    g = 244
+    b = 214
+    a = 0.03 + (1 - d) * 0.08
+  } // day → dusk edge
   if (w.kind !== 'clear') {
     const k = Math.min(1, 0.35 + w.level * 0.15)
-    r = Math.round(r + (150 - r) * k); g = Math.round(g + (155 - g) * k); b = Math.round(b + (165 - b) * k)
-    a = Math.max(a, 0.10 + w.level * 0.045)
+    r = Math.round(r + (150 - r) * k)
+    g = Math.round(g + (155 - g) * k)
+    b = Math.round(b + (165 - b) * k)
+    a = Math.max(a, 0.1 + w.level * 0.045)
   }
   return `rgba(${r},${g},${b},${a})`
 }
 
 function SkyTint() {
   const sky = useAtomValue(skyAtom)
-  const w   = useAtomValue(weatherAtom)
+  const w = useAtomValue(weatherAtom)
   const bg = skyColor(sky, w)
   // The colour feeds a gradient (in .ambient-sky) via this custom property, which also
   // lets it ease smoothly between dayparts (see the @property registration there).
@@ -289,10 +327,14 @@ const SEASON_LABEL: Record<SkyState['season'], string> = { winter: 'Winter', spr
 
 function AmbientLabel() {
   const sky = useAtomValue(skyAtom)
-  const w   = useAtomValue(weatherAtom)
+  const w = useAtomValue(weatherAtom)
   const parts: string[] = [SEASON_LABEL[sky.season], PHASE_LABEL[sky.phase]]
   if (w.kind !== 'clear') parts.push(weatherLabel(w))
-  return <div className="ambient-label" aria-hidden>{parts.join(' · ')}</div>
+  return (
+    <div className="ambient-label" aria-hidden>
+      {parts.join(' · ')}
+    </div>
+  )
 }
 
 // ── Room-locale tint ─────────────────────────────────────────────────────────────
@@ -306,13 +348,7 @@ function RoomTint() {
   const tint = locale === 'default' ? undefined : LOCALE_TINT[locale]
   // Keep the element mounted with a transparent colour when there's no tint, so the
   // ease-out still plays on stepping into an untinted room (rather than a hard cut).
-  return (
-    <div
-      className="ambient-room"
-      style={{ ['--ambient-room-color' as string]: tint ?? 'transparent' }}
-      aria-hidden
-    />
-  )
+  return <div className="ambient-room" style={{ ['--ambient-room-color' as string]: tint ?? 'transparent' }} aria-hidden />
 }
 
 // ── Combat heat ──────────────────────────────────────────────────────────────────
@@ -331,9 +367,9 @@ function RoomTint() {
 //     mounted, fade it to 0, and only then unmount.
 // Opacity is inline (it's a continuous value), so the fade states have to be inline
 // too — an .is-hidden class couldn't override it.
-const HEAT_IN_MS   = 160    // hit flash: ramps in fast
-const HEAT_OUT_MS  = 700    // decay + fade-out: slow enough that the 1 s heat tick
-                            // eases continuously instead of stepping
+const HEAT_IN_MS = 160 // hit flash: ramps in fast
+const HEAT_OUT_MS = 700 // decay + fade-out: slow enough that the 1 s heat tick
+// eases continuously instead of stepping
 function CombatHeat() {
   const heat = useAtomValue(combatHeatAtom)
   // `level` is what's painted — kept at the last non-zero heat through the fade-out.
@@ -376,14 +412,7 @@ function CombatHeat() {
 function StrikeFlash() {
   const { level, seq } = useAtomValue(strikeFlashAtom)
   if (seq === 0) return null
-  return (
-    <div
-      key={seq}
-      className="ambient-strike"
-      style={{ ['--strike-peak' as string]: level }}
-      aria-hidden
-    />
-  )
+  return <div key={seq} className="ambient-strike" style={{ ['--strike-peak' as string]: level }} aria-hidden />
 }
 
 // Read the ambient visual toggles from global settings (default ON), re-reading on
@@ -391,13 +420,16 @@ function StrikeFlash() {
 function useAmbientToggles() {
   const [t, setT] = useState({ room: true, heat: true, strike: true, effects: true, death: true })
   useEffect(() => {
-    const load = () => window.dr.settings.getAll().then(s => setT({
-      room:    s.ambientRoomTint !== false,
-      heat:    s.ambientHeat !== false,
-      strike:  s.ambientStrike !== false,
-      effects: s.ambientRoomEffects !== false,
-      death:   s.ambientDeath !== false,
-    }))
+    const load = () =>
+      window.dr.settings.getAll().then(s =>
+        setT({
+          room: s.ambientRoomTint !== false,
+          heat: s.ambientHeat !== false,
+          strike: s.ambientStrike !== false,
+          effects: s.ambientRoomEffects !== false,
+          death: s.ambientDeath !== false,
+        }),
+      )
     load()
     window.addEventListener('settings:saved', load)
     return () => window.removeEventListener('settings:saved', load)

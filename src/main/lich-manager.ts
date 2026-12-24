@@ -7,8 +7,8 @@ import { createConnection, Socket } from 'net'
 export type LichStatus = 'stopped' | 'starting' | 'ready' | 'error'
 
 export class LichManager extends EventEmitter {
-  private process:   ChildProcess | null = null
-  private status:    LichStatus = 'stopped'
+  private process: ChildProcess | null = null
+  private status: LichStatus = 'stopped'
   private pollTimer: ReturnType<typeof setInterval> | null = null
 
   getLichPath(override?: string): string {
@@ -26,12 +26,7 @@ export class LichManager extends EventEmitter {
   }
 
   getRubyPath(): string {
-    const candidates = [
-      'C:\\Ruby4Lich5\\4.0.0\\bin\\ruby.exe',
-      'C:\\Ruby4Lich5\\bin\\ruby.exe',
-      'C:\\Ruby31\\bin\\ruby.exe',
-      'ruby',
-    ]
+    const candidates = ['C:\\Ruby4Lich5\\4.0.0\\bin\\ruby.exe', 'C:\\Ruby4Lich5\\bin\\ruby.exe', 'C:\\Ruby31\\bin\\ruby.exe', 'ruby']
     return candidates.find(p => p === 'ruby' || existsSync(p)) ?? 'ruby'
   }
 
@@ -45,11 +40,7 @@ export class LichManager extends EventEmitter {
    * No --login, no entry.yaml — Lich connects to the game server directly
    * using the host:port we provide from our SGE auth.
    */
-  spawnOnly(
-    gameHost: string,
-    gamePort: number,
-    lichPathOverride?: string
-  ): { ok: boolean; error?: string } {
+  spawnOnly(gameHost: string, gamePort: number, lichPathOverride?: string): { ok: boolean; error?: string } {
     if (this.process) this.stop()
 
     const lichPath = this.getLichPath(lichPathOverride)
@@ -60,12 +51,7 @@ export class LichManager extends EventEmitter {
 
     const rubyPath = this.getRubyPath()
 
-    const args = [
-      lichPath,
-      '--dragonrealms',
-      '--frostbite',
-      `-g`, `${gameHost}:${gamePort}`,
-    ]
+    const args = [lichPath, '--dragonrealms', '--frostbite', `-g`, `${gameHost}:${gamePort}`]
 
     this.emit('log', `[lich] Launching Lich: ${rubyPath} ${args.join(' ')}`)
     this.setStatus('starting')
@@ -93,11 +79,7 @@ export class LichManager extends EventEmitter {
    * Lich streams StormFront XML to it. Credentials live in entry.yaml, not on the
    * command line, so the launch line is safe to log verbatim.
    */
-  spawnHeadless(
-    characterName: string,
-    listenPort: number,
-    lichPathOverride?: string
-  ): { ok: boolean; error?: string } {
+  spawnHeadless(characterName: string, listenPort: number, lichPathOverride?: string): { ok: boolean; error?: string } {
     if (this.process) this.stop()
 
     const lichPath = this.getLichPath(lichPathOverride)
@@ -107,12 +89,7 @@ export class LichManager extends EventEmitter {
     }
     const rubyPath = this.getRubyPath()
 
-    const args = [
-      lichPath,
-      '--dragonrealms',
-      '--login', characterName,
-      `--headless=${listenPort}`,
-    ]
+    const args = [lichPath, '--dragonrealms', '--login', characterName, `--headless=${listenPort}`]
 
     this.emit('log', `[lich] Launching Lich (headless, port ${listenPort}): ${rubyPath} ${args.join(' ')}`)
     this.setStatus('starting')
@@ -135,11 +112,7 @@ export class LichManager extends EventEmitter {
    * Launch Lich in detachable-client mode for script execution only.
    * Uses port polling since this mode doesn't broker the game connection.
    */
-  launchForScripts(
-    characterName: string,
-    lichPathOverride?: string,
-    port = 4901
-  ): { ok: boolean; error?: string } {
+  launchForScripts(characterName: string, lichPathOverride?: string, port = 4901): { ok: boolean; error?: string } {
     if (this.status === 'starting' || this.status === 'ready') return { ok: true }
     if (this.process) this.stop()
 
@@ -151,12 +124,7 @@ export class LichManager extends EventEmitter {
 
     const rubyPath = this.getRubyPath()
 
-    const args = [
-      lichPath,
-      `--detachable-client=${port}`,
-      '--without-frontend',
-      '--dragonrealms',
-    ]
+    const args = [lichPath, `--detachable-client=${port}`, '--without-frontend', '--dragonrealms']
 
     this.emit('log', `[lich] Launching Lich (script mode): ${rubyPath} ${args.join(' ')}`)
     this.setStatus('starting')
@@ -186,11 +154,19 @@ export class LichManager extends EventEmitter {
     this.process = null
     this.setStatus('stopped')
     if (!proc || proc.exitCode !== null || proc.signalCode !== null) return Promise.resolve()
-    return new Promise<void>((resolve) => {
+    return new Promise<void>(resolve => {
       let done = false
-      const finish = () => { if (done) return; done = true; resolve() }
+      const finish = () => {
+        if (done) return
+        done = true
+        resolve()
+      }
       proc.once('close', finish)
-      try { proc.kill('SIGTERM') } catch { finish() }
+      try {
+        proc.kill('SIGTERM')
+      } catch {
+        finish()
+      }
       setTimeout(finish, timeoutMs)
     })
   }
@@ -202,22 +178,31 @@ export class LichManager extends EventEmitter {
    */
   waitForPortFree(port: number, timeoutMs = 3000): Promise<void> {
     const started = Date.now()
-    return new Promise<void>((resolve) => {
+    return new Promise<void>(resolve => {
       const probe = () => {
         const s = createConnection({ port, host: '127.0.0.1' })
-        const cleanup = () => { s.removeAllListeners(); s.destroy() }
-        s.on('connect', () => {                    // still held — wait and retry
+        const cleanup = () => {
+          s.removeAllListeners()
+          s.destroy()
+        }
+        s.on('connect', () => {
+          // still held — wait and retry
           cleanup()
           if (Date.now() - started >= timeoutMs) resolve()
           else setTimeout(probe, 150)
         })
-        s.on('error', () => { cleanup(); resolve() })  // refused → free
+        s.on('error', () => {
+          cleanup()
+          resolve()
+        }) // refused → free
       }
       probe()
     })
   }
 
-  getStatus(): LichStatus { return this.status }
+  getStatus(): LichStatus {
+    return this.status
+  }
 
   private _spawn(rubyPath: string, args: string[]): void {
     const proc = spawn(rubyPath, args, { stdio: ['pipe', 'pipe', 'pipe'] })
@@ -229,7 +214,10 @@ export class LichManager extends EventEmitter {
     // exit can flush its final stderr AFTER the 'exit' event, which would otherwise
     // be lost.
     const tail: string[] = []
-    const record = (l: string) => { tail.push(l); if (tail.length > 80) tail.shift() }
+    const record = (l: string) => {
+      tail.push(l)
+      if (tail.length > 80) tail.shift()
+    }
     // True only while `proc` is the manager's current process. Once it's replaced by a
     // new spawn or intentionally stopped (this.process !== proc), its late stdio/close
     // events must NOT touch status or emit errors — otherwise stopping the old Lich
@@ -241,32 +229,46 @@ export class LichManager extends EventEmitter {
     // notices meant for the player — the game panel drops the tagged lines and only
     // the login/diagnostic log keeps them.
     proc.stdout?.on('data', (d: Buffer) => {
-      d.toString().split('\n').filter(Boolean).forEach(l => { record(`[lich] ${l}`); this.emit('log', `[lich] ${l}`) })
+      d.toString()
+        .split('\n')
+        .filter(Boolean)
+        .forEach(l => {
+          record(`[lich] ${l}`)
+          this.emit('log', `[lich] ${l}`)
+        })
     })
     proc.stderr?.on('data', (d: Buffer) => {
-      d.toString().split('\n').filter(Boolean).forEach(l => {
-        record(`[lich] [stderr] ${l}`)
-        this.emit('log', `[lich] [stderr] ${l}`)
-        if (/error|failed|invalid|no such|cannot/i.test(l) && this.status !== 'ready' && current()) {
-          this.setStatus('error')
-          this.emit('error', l.trim())
-        }
-      })
+      d.toString()
+        .split('\n')
+        .filter(Boolean)
+        .forEach(l => {
+          record(`[lich] [stderr] ${l}`)
+          this.emit('log', `[lich] [stderr] ${l}`)
+          if (/error|failed|invalid|no such|cannot/i.test(l) && this.status !== 'ready' && current()) {
+            this.setStatus('error')
+            this.emit('error', l.trim())
+          }
+        })
     })
 
     // Record the exit code, but do the diagnostic on 'close' — it fires only after
     // stdout/stderr have fully drained, so we never miss Lich's final words.
     let exited: { code: number | null; signal: NodeJS.Signals | null } | null = null
-    proc.on('exit', (code, signal) => { exited = { code, signal }; if (current()) this.clearPoll() })
+    proc.on('exit', (code, signal) => {
+      exited = { code, signal }
+      if (current()) this.clearPoll()
+    })
     proc.on('close', () => {
       // A stale process we've already replaced/stopped: stay silent.
       if (!current()) return
-      if (this.status === 'ready') { this.setStatus('stopped'); this.process = null; return }
+      if (this.status === 'ready') {
+        this.setStatus('stopped')
+        this.process = null
+        return
+      }
       const code = exited?.code ?? null
       const signal = exited?.signal ?? null
-      const reason = signal
-        ? `terminated by signal ${signal}`
-        : code !== null ? `exited with code ${code}` : 'terminated unexpectedly'
+      const reason = signal ? `terminated by signal ${signal}` : code !== null ? `exited with code ${code}` : 'terminated unexpectedly'
       if (tail.length) {
         this.emit('log', '[lich] ── Lich output before exit ──')
         for (const l of tail) this.emit('log', l)
@@ -312,7 +314,10 @@ export class LichManager extends EventEmitter {
   }
 
   private clearPoll(): void {
-    if (this.pollTimer) { clearInterval(this.pollTimer); this.pollTimer = null }
+    if (this.pollTimer) {
+      clearInterval(this.pollTimer)
+      this.pollTimer = null
+    }
   }
 }
 
@@ -321,12 +326,22 @@ export class LichConnection extends EventEmitter {
   private socket: Socket | null = null
 
   connect(port = 4901): void {
-    if (this.socket) { this.socket.destroy(); this.socket = null }
+    if (this.socket) {
+      this.socket.destroy()
+      this.socket = null
+    }
     const s = new Socket()
     s.setEncoding('latin1')
-    s.on('connect', () => { this.socket = s; this.emit('connected') })
-    s.on('close',   () => { this.socket = null })
-    s.on('error',   () => { this.socket = null })
+    s.on('connect', () => {
+      this.socket = s
+      this.emit('connected')
+    })
+    s.on('close', () => {
+      this.socket = null
+    })
+    s.on('error', () => {
+      this.socket = null
+    })
     s.connect(port, '127.0.0.1')
   }
 

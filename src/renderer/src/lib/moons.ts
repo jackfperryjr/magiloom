@@ -29,21 +29,20 @@ export type MoonName = 'Katamba' | 'Xibar' | 'Yavash'
 
 export interface MoonMeta {
   name: MoonName
-  orbitalPeriod: number   // roisaen for one full orbit
-  color: string           // lit-surface tint
-  glow: string            // halo colour
-  blurb: string           // one-line flavour
+  orbitalPeriod: number // roisaen for one full orbit
+  color: string // lit-surface tint
+  glow: string // halo colour
+  blurb: string // one-line flavour
 }
 
 // Katamba: largest, "black as soot"; Xibar: smallest/closest, silvery-blue ice;
 // Yavash: most distant, ruby/crimson.
 export const MOONS: MoonMeta[] = [
   { name: 'Katamba', orbitalPeriod: 14847, color: '#6f6a7a', glow: 'rgba(150,140,170,.5)', blurb: 'The great dark moon, black as soot.' },
-  { name: 'Xibar',   orbitalPeriod: 9983,  color: '#8fb6e8', glow: 'rgba(140,185,235,.6)', blurb: 'The near moon of silver-blue ice.' },
-  { name: 'Yavash',  orbitalPeriod: 16171, color: '#d06a6a', glow: 'rgba(210,90,95,.55)',  blurb: 'The far moon, ruby and crimson.' },
+  { name: 'Xibar', orbitalPeriod: 9983, color: '#8fb6e8', glow: 'rgba(140,185,235,.6)', blurb: 'The near moon of silver-blue ice.' },
+  { name: 'Yavash', orbitalPeriod: 16171, color: '#d06a6a', glow: 'rgba(210,90,95,.55)', blurb: 'The far moon, ruby and crimson.' },
 ]
-export const MOON_BY_NAME: Record<MoonName, MoonMeta> =
-  Object.fromEntries(MOONS.map(m => [m.name, m])) as Record<MoonName, MoonMeta>
+export const MOON_BY_NAME: Record<MoonName, MoonMeta> = Object.fromEntries(MOONS.map(m => [m.name, m])) as Record<MoonName, MoonMeta>
 
 // Phase names are derived from the illuminated fraction rather than from the raw
 // angle sector. Slicing the orbit into eight equal wedges puts the sector edges out
@@ -59,7 +58,11 @@ function phaseName(illum: number, waxing: boolean): string {
 
 // A moon's illuminated phase: `illum` 0 (new) → 1 (full); `waxing` picks which limb
 // is lit. `label` is a human name for the phase.
-export interface MoonPhase { illum: number; waxing: boolean; label: string }
+export interface MoonPhase {
+  illum: number
+  waxing: boolean
+  label: string
+}
 
 // A moon's live position: whether it's above the horizon, how far along its east→west
 // arc it is (only meaningful while visible), the roisaen until its next rise or set,
@@ -67,7 +70,7 @@ export interface MoonPhase { illum: number; waxing: boolean; label: string }
 export interface MoonPosition {
   name: MoonName
   visible: boolean
-  arc: number             // 0 = rising in the east → 1 = setting in the west
+  arc: number // 0 = rising in the east → 1 = setting in the west
   msToEvent: number
   phase: MoonPhase
 }
@@ -83,36 +86,39 @@ const mod = (a: number, b: number): number => ((a % b) + b) % b
 // uses the epoch-shifted one. That asymmetry is deliberate: the orbit and the
 // calendar are anchored independently, and collapsing them onto one epoch shifts
 // every moon out of position.
-function anglesAt(meta: MoonMeta, unixMin: number, correctionMin: number): {
-  skyAngle: number; orbitalAngle: number; phaseAngle: number; up: boolean
+function anglesAt(
+  meta: MoonMeta,
+  unixMin: number,
+  correctionMin: number,
+): {
+  skyAngle: number
+  orbitalAngle: number
+  phaseAngle: number
+  up: boolean
 } {
   const t = unixMin + correctionMin
-  const orbitalAngle = Math.floor(360 * mod(t, meta.orbitalPeriod) / meta.orbitalPeriod)
+  const orbitalAngle = Math.floor((360 * mod(t, meta.orbitalPeriod)) / meta.orbitalPeriod)
 
-  const shifted = t + EPOCH_OFFSET_MIN                 // epoch-aligned minutes
+  const shifted = t + EPOCH_OFFSET_MIN // epoch-aligned minutes
   const minutesIntoDay = mod(shifted, MINUTES_PER_DAY)
   const skyAngle = mod(orbitalAngle + minutesIntoDay, 360)
 
   // Phase is the moon's orbit measured against the sun's position through the year,
   // so it walks through all eight phases over a season rather than a day.
   const dayOfYear = mod(Math.floor(shifted / MINUTES_PER_DAY), 400)
-  const phaseAngle = mod(orbitalAngle + Math.floor(360 * dayOfYear / 400), 360)
+  const phaseAngle = mod(orbitalAngle + Math.floor((360 * dayOfYear) / 400), 360)
 
   return { skyAngle, orbitalAngle, phaseAngle, up: skyAngle <= 180 }
 }
 
 function phaseFrom(phaseAngle: number): MoonPhase {
   // Continuous illumination: 0 at angle 0 (new), 1 at 180 (full).
-  const illum = (1 - Math.cos(phaseAngle * Math.PI / 180)) / 2
+  const illum = (1 - Math.cos((phaseAngle * Math.PI) / 180)) / 2
   const waxing = phaseAngle < 180
   return { illum, waxing, label: phaseName(illum, waxing) }
 }
 
-export function computeMoonPosition(
-  name: MoonName,
-  now = Date.now(),
-  corrections: MoonCorrections = {},
-): MoonPosition {
+export function computeMoonPosition(name: MoonName, now = Date.now(), corrections: MoonCorrections = {}): MoonPosition {
   const meta = MOON_BY_NAME[name]
   const correction = corrections[name] ?? 0
   const unixMin = Math.floor(now / 60_000)
@@ -122,7 +128,10 @@ export function computeMoonPosition(
   // under 180 roisaen, so 200 always finds one.
   let minutesToNext = 200
   for (let i = 1; i <= 200; i++) {
-    if (anglesAt(meta, unixMin + i, correction).up !== a.up) { minutesToNext = i; break }
+    if (anglesAt(meta, unixMin + i, correction).up !== a.up) {
+      minutesToNext = i
+      break
+    }
   }
 
   return {
@@ -142,7 +151,7 @@ export function computeMoonPositions(now = Date.now(), corrections: MoonCorrecti
 // The passive broadcasts anyone standing outdoors sees. Line matchers ported from
 // the dr-scripts `moonwatch` lich script.
 const MOON_RISE_RE = /^(Katamba|Xibar|Yavash) slowly rises/
-const MOON_SET_RE  = /^(Katamba|Xibar|Yavash) sets\b/
+const MOON_SET_RE = /^(Katamba|Xibar|Yavash) sets\b/
 
 // Given a witnessed rise or set, return the correction (in roisaen) that would make
 // the model agree with what the player just saw, or null if the line isn't one — or
@@ -178,7 +187,7 @@ export function correctionFromMoonLine(
       // The model puts this event `delta` roisaen from now; the player saw it now.
       // The crossing sits at a fixed point in the moon's own timeline, so sliding it
       // onto "now" means moving the offset WITH delta, not against it.
-      if (delta === 0) return null            // already agrees
+      if (delta === 0) return null // already agrees
       return { name, correction: correction + delta }
     }
   }

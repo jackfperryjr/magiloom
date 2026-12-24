@@ -15,10 +15,7 @@
  * so it stays runnable in a plain-node test harness.
  */
 
-import {
-  type Zone, type MapNode, type MapArc,
-  emptyZone, roomSignature, deriveZone,
-} from './mapModel'
+import { type Zone, type MapNode, type MapArc, emptyZone, roomSignature, deriveZone } from './mapModel'
 
 // Genie coords are pixels (~30px between adjacent rooms); our layout is in grid
 // units (~1 per room), so scale imported coordinates down to match.
@@ -27,7 +24,7 @@ const GENIE_SCALE = 30
 export interface ImportSummary {
   zones: number
   nodes: number
-  arcs:  number
+  arcs: number
 }
 
 function attr(tag: string, ...names: string[]): string | undefined {
@@ -40,20 +37,31 @@ function attr(tag: string, ...names: string[]): string | undefined {
 
 function decodeXml(s: string): string {
   return s
-    .replace(/&lt;/g, '<').replace(/&gt;/g, '>')
-    .replace(/&quot;/g, '"').replace(/&apos;/g, "'")
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&quot;/g, '"')
+    .replace(/&apos;/g, "'")
     .replace(/&#(\d+);/g, (_, n) => String.fromCharCode(parseInt(n, 10)))
     .replace(/&amp;/g, '&')
 }
 
 function encodeXml(s: string): string {
-  return s
-    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
+  return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
 }
 
 const CANON_DIRS = new Set([
-  'north','south','east','west','northeast','northwest','southeast','southwest','up','down','out','in',
+  'north',
+  'south',
+  'east',
+  'west',
+  'northeast',
+  'northwest',
+  'southeast',
+  'southwest',
+  'up',
+  'down',
+  'out',
+  'in',
 ])
 
 /**
@@ -64,11 +72,11 @@ const CANON_DIRS = new Set([
  */
 export function parseGenieMap(xml: string): { zones: Zone[]; summary: ImportSummary } {
   const zones: Zone[] = []
-  let nodeTotal = 0, arcTotal = 0
+  let nodeTotal = 0,
+    arcTotal = 0
 
   // Split into <zone>…</zone> blocks; a file with a single unnamed root still works.
-  const zoneBlocks = xml.match(/<zone\b[\s\S]*?<\/zone>/gi)
-    ?? (/<node\b/i.test(xml) ? [xml] : [])
+  const zoneBlocks = xml.match(/<zone\b[\s\S]*?<\/zone>/gi) ?? (/<node\b/i.test(xml) ? [xml] : [])
 
   // Genie addresses an arc's destination by a number that only means anything inside
   // its own zone, so a link that LEAVES the zone can't be written down at all. Our own
@@ -80,7 +88,7 @@ export function parseGenieMap(xml: string): { zones: Zone[]; summary: ImportSumm
   const pending: { zone: Zone; from: string; ref: string; dir: string; move: string; hidden: boolean }[] = []
 
   for (const zb of zoneBlocks) {
-    const zoneTag  = zb.match(/<zone\b[^>]*>/i)?.[0] ?? ''
+    const zoneTag = zb.match(/<zone\b[^>]*>/i)?.[0] ?? ''
     const zoneName = attr(zoneTag, 'name') || 'Imported'
     // Prefer a zone id derived from a room name so imported + walked maps share a
     // zone key; fall back to the file's own zone name.
@@ -97,28 +105,35 @@ export function parseGenieMap(xml: string): { zones: Zone[]; summary: ImportSumm
       ? { id: ownId, name: zoneName }
       : derived.id !== 'wilds'
         ? derived
-        : { id: zoneName.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'imported', name: zoneName }
+        : {
+            id:
+              zoneName
+                .toLowerCase()
+                .replace(/[^a-z0-9]+/g, '-')
+                .replace(/^-+|-+$/g, '') || 'imported',
+            name: zoneName,
+          }
     const zone = emptyZone(zInfo.id, zInfo.name)
     const nsId = (gid: string) => `g-${zone.id}-${gid}`
     if (fileZoneId) zoneIdByFileId.set(fileZoneId, zone.id)
 
     const nodeBlocks = zb.match(/<node\b[\s\S]*?<\/node>/gi) ?? []
     // Also support self-closing / no-body nodes (rare).
-    const selfNodes  = zb.match(/<node\b[^>]*\/>/gi) ?? []
+    const selfNodes = zb.match(/<node\b[^>]*\/>/gi) ?? []
 
     for (const nb of [...nodeBlocks, ...selfNodes]) {
       const nodeTag = nb.match(/<node\b[^>]*>/i)?.[0] ?? nb
-      const gid   = attr(nodeTag, 'id', 'num') ?? String(Object.keys(zone.nodes).length + 1)
+      const gid = attr(nodeTag, 'id', 'num') ?? String(Object.keys(zone.nodes).length + 1)
       const title = attr(nodeTag, 'name', 'title') ?? ''
       // DragonRealms' own room number. It's the definitive identity — observeRoom
       // matches on it before any heuristic — so an import that drops it can never be
       // reconciled with rooms you subsequently walk, and you'd collect duplicates of
       // everything. Genie files won't carry one; ours always do when the game gave it.
-      const uid   = attr(nodeTag, 'uid', 'roomid', 'rnum')
+      const uid = attr(nodeTag, 'uid', 'roomid', 'rnum')
       const color = attr(nodeTag, 'color')
-      const note  = attr(nodeTag, 'note', 'notes')
-      const tag   = attr(nodeTag, 'tag', 'label')
-      const desc  = decodeXml((nb.match(/<description\b[^>]*>([\s\S]*?)<\/description>/i)?.[1] ?? '').trim())
+      const note = attr(nodeTag, 'note', 'notes')
+      const tag = attr(nodeTag, 'tag', 'label')
+      const desc = decodeXml((nb.match(/<description\b[^>]*>([\s\S]*?)<\/description>/i)?.[1] ?? '').trim())
 
       const posTag = nb.match(/<position\b[^>]*\/?>/i)?.[0] ?? nodeTag
       const px = parseFloat(attr(posTag, 'x') ?? attr(nodeTag, 'x') ?? '0') || 0
@@ -132,7 +147,7 @@ export function parseGenieMap(xml: string): { zones: Zone[]; summary: ImportSumm
         const exit = (attr(at, 'exit', 'dir') ?? '').toLowerCase().trim()
         const move = attr(at, 'move', 'cmd', 'command') ?? exit
         const dest = attr(at, 'destination', 'dest', 'to', 'destid')
-        const ref  = attr(at, 'ref')
+        const ref = attr(at, 'ref')
         const hidden = /^(true|1|yes)$/i.test(attr(at, 'hidden') ?? '')
         // An empty move is meaningful, not missing: it's a link we watched someone
         // take without ever seeing the command. Dropping those (the old `!move`
@@ -148,11 +163,19 @@ export function parseGenieMap(xml: string): { zones: Zone[]; summary: ImportSumm
 
       const id = nsId(gid)
       const node: MapNode = {
-        id, uid: uid || undefined, zoneId: zone.id, title,
+        id,
+        uid: uid || undefined,
+        zoneId: zone.id,
+        title,
         descHash: roomSignature(title, desc, exits).split('|')[1] ?? '',
         descriptions: desc ? [desc] : [],
-        exits, x: px / GENIE_SCALE, y: py / GENIE_SCALE, z: pz,
-        note: note || undefined, tag: tag || undefined, color: color || undefined,
+        exits,
+        x: px / GENIE_SCALE,
+        y: py / GENIE_SCALE,
+        z: pz,
+        note: note || undefined,
+        tag: tag || undefined,
+        color: color || undefined,
       }
       zone.nodes[id] = node
       for (const a of arcs) zone.arcs.push({ from: id, to: a.dest, dir: a.dir, move: a.move, hidden: a.hidden })
@@ -169,7 +192,7 @@ export function parseGenieMap(xml: string): { zones: Zone[]; summary: ImportSumm
     const slash = p.ref.lastIndexOf('/')
     if (slash < 0) continue
     const zid = zoneIdByFileId.get(p.ref.slice(0, slash)) ?? p.ref.slice(0, slash)
-    const to  = `g-${zid}-${p.ref.slice(slash + 1)}`
+    const to = `g-${zid}-${p.ref.slice(slash + 1)}`
     if (!byId.has(to)) continue
     p.zone.arcs.push({ from: p.from, to, dir: p.dir, move: p.move, hidden: p.hidden })
   }
@@ -190,12 +213,19 @@ export function mergeZones(base: Record<string, Zone>, incoming: Zone[]): Record
   const out: Record<string, Zone> = { ...base }
   for (const zin of incoming) {
     const cur = out[zin.id]
-    if (!cur) { out[zin.id] = zin; continue }
+    if (!cur) {
+      out[zin.id] = zin
+      continue
+    }
     const nodes = { ...cur.nodes, ...zin.nodes }
     const arcKey = (a: MapArc) => `${a.from}|${a.to}|${a.move}`
     const have = new Set(cur.arcs.map(arcKey))
     const arcs = [...cur.arcs]
-    for (const a of zin.arcs) if (!have.has(arcKey(a))) { arcs.push(a); have.add(arcKey(a)) }
+    for (const a of zin.arcs)
+      if (!have.has(arcKey(a))) {
+        arcs.push(a)
+        have.add(arcKey(a))
+      }
     out[zin.id] = { id: cur.id, name: cur.name || zin.name, nodes, arcs }
   }
   return out
@@ -209,20 +239,23 @@ export function exportGenieMap(zones: Zone[]): string {
   // number can't name a room in another zone. Those used to be dropped on the way out,
   // which quietly cost an export most of its connectivity, so each arc also carries a
   // `ref="<zone>/<node>"` that our importer resolves across the whole file.
-  const gidOf  = new Map<string, number>()
+  const gidOf = new Map<string, number>()
   const zoneOf = new Map<string, string>()
   for (const z of zones) {
-    Object.keys(z.nodes).forEach((id, i) => { gidOf.set(id, i + 1); zoneOf.set(id, z.id) })
+    Object.keys(z.nodes).forEach((id, i) => {
+      gidOf.set(id, i + 1)
+      zoneOf.set(id, z.id)
+    })
   }
   for (const z of zones) {
     lines.push(`  <zone name="${encodeXml(z.name)}" id="${encodeXml(z.id)}">`)
     for (const n of Object.values(z.nodes)) {
       const gid = gidOf.get(n.id)!
       const attrs = [`id="${gid}"`, `name="${encodeXml(n.title)}"`]
-      if (n.uid) attrs.push(`uid="${encodeXml(n.uid)}"`)   // DR's own room number
+      if (n.uid) attrs.push(`uid="${encodeXml(n.uid)}"`) // DR's own room number
       if (n.color) attrs.push(`color="${encodeXml(n.color)}"`)
-      if (n.note)  attrs.push(`note="${encodeXml(n.note)}"`)
-      if (n.tag)   attrs.push(`tag="${encodeXml(n.tag)}"`)
+      if (n.note) attrs.push(`note="${encodeXml(n.note)}"`)
+      if (n.tag) attrs.push(`tag="${encodeXml(n.tag)}"`)
       lines.push(`    <node ${attrs.join(' ')}>`)
       if (n.descriptions[0]) lines.push(`      <description>${encodeXml(n.descriptions[0])}</description>`)
       lines.push(`      <position x="${Math.round(n.x * GENIE_SCALE)}" y="${Math.round(n.y * GENIE_SCALE)}" z="${n.z}" />`)
@@ -231,14 +264,15 @@ export function exportGenieMap(zones: Zone[]): string {
         if (dest === undefined) continue
         // `exit` must never be blank: a link recorded with no command still has to
         // come back as a link, so it exports as "special" rather than as nothing.
-        const exit = a.dir === 'special' ? (a.move || 'special') : a.dir
+        const exit = a.dir === 'special' ? a.move || 'special' : a.dir
         // `exit` carries the command, the way Genie writes it — but a non-compass move
         // can read like a direction ("out"), which would come back as a compass link.
         // `kind` says plainly that it has no bearing; other readers just ignore it.
         const kind = a.dir === 'special' ? ' kind="special"' : ''
         lines.push(
           `      <arc exit="${encodeXml(exit)}" move="${encodeXml(a.move)}"${kind} destination="${dest}"` +
-          ` ref="${encodeXml(zoneOf.get(a.to)!)}/${dest}" hidden="${a.hidden ? 'True' : 'False'}" />`)
+            ` ref="${encodeXml(zoneOf.get(a.to)!)}/${dest}" hidden="${a.hidden ? 'True' : 'False'}" />`,
+        )
       }
       lines.push('    </node>')
     }

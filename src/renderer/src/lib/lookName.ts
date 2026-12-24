@@ -25,7 +25,7 @@ export function stripLeadingTitle(s: string): string {
 const PRONOUN_RE = /^(?:He|She|They|It|His|Her|Their|Its)$/
 
 function leadingName(s: string | undefined): string {
-  const w = s ? stripLeadingTitle(s).match(/^([A-Z][\w'-]+)/)?.[1] ?? '' : ''
+  const w = s ? (stripLeadingTitle(s).match(/^([A-Z][\w'-]+)/)?.[1] ?? '') : ''
   return PRONOUN_RE.test(w) ? '' : w
 }
 
@@ -35,10 +35,7 @@ function leadingName(s: string | undefined): string {
 // Without one, use the "You see" line with any title stripped; then what was typed.
 export function lookCharacterName(lines: string[], typedTarget = ''): string {
   const seen = (lines[0] ?? '').match(/^You see\s+(.*)$/)?.[1]
-  return leadingName(lines[1])
-      || leadingName(seen)
-      || typedTarget
-      || ''
+  return leadingName(lines[1]) || leadingName(seen) || typedTarget || ''
 }
 
 // Name from our own LOOK. A worn title leads here too ("You are Visionary Refia

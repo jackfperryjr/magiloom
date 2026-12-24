@@ -22,11 +22,11 @@
 
 export type StreamEvent =
   /** A skill's experience changed. `pool` is the mind-state fraction, e.g. "1/34". */
-  | { t: number; e: 'exp';  skill: string; rank: number; pct: number; pool?: string; mind?: string }
+  | { t: number; e: 'exp'; skill: string; rank: number; pct: number; pool?: string; mind?: string }
   /** The character moved. */
   | { t: number; e: 'room'; name: string }
   /** The TDP/favor line from the experience window. */
-  | { t: number; e: 'tdp';  tdps?: number; favors?: number }
+  | { t: number; e: 'tdp'; tdps?: number; favors?: number }
   /** Written once when a log file is opened, so a reader knows what it's holding. */
   | { t: number; e: 'session'; char: string; version: number }
 
@@ -35,14 +35,14 @@ export const EVENT_FORMAT_VERSION = 1
 
 // Same shapes sge-parser matches — "     Aug:  305 66%  [ 1/34]" and the trailing
 // "TDPs: 3348  Favors: 50" line that shares the exp component.
-const EXP_RE   = /:?\s*(\d+)\s+(\d+)%\s+(?:([a-zA-Z][a-zA-Z ]*?)\s+)?[[(]\s*(\d+\/\d+)\s*[\])]/
-const TDP_RE   = /TDPs?:\s*(\d+)/i
+const EXP_RE = /:?\s*(\d+)\s+(\d+)%\s+(?:([a-zA-Z][a-zA-Z ]*?)\s+)?[[(]\s*(\d+\/\d+)\s*[\])]/
+const TDP_RE = /TDPs?:\s*(\d+)/i
 const FAVOR_RE = /Favors?:\s*(\d+)/i
 // Attribute values are matched to their OWN closing quote via a backreference, not to
 // "any quote". DR is full of apostrophes — Vela'Tohr Woods, Ain Ghazal, Mo'ur — and a
 // naive [^'"]* stops dead at the first one, so subtitle=" - [Vela'Tohr Woods, Blighted
 // Tangle]" silently became " - [Vela". Room names were being truncated mid-word.
-const ID_RE       = /\bid=(['"])(.*?)\1/i
+const ID_RE = /\bid=(['"])(.*?)\1/i
 const SUBTITLE_RE = /\bsubtitle=(['"])(.*?)\1/i
 
 /**
@@ -66,16 +66,20 @@ const MAX_PENDING = 4096
  * through Magiloom would count as two different places.
  */
 function cleanRoomName(raw: string): string {
-  return raw.trim()
+  return raw
+    .trim()
     .replace(/^\[/, '')
     .replace(/\]\s*(?:\(\s*(?:\d+|\*+)\s*\))?\s*$/, '')
     .trim()
 }
 
 function decodeEntities(s: string): string {
-  return s.replace(/&gt;/g, '>').replace(/&lt;/g, '<')
-          .replace(/&quot;/g, '"').replace(/&apos;/g, "'")
-          .replace(/&amp;/g, '&')
+  return s
+    .replace(/&gt;/g, '>')
+    .replace(/&lt;/g, '<')
+    .replace(/&quot;/g, '"')
+    .replace(/&apos;/g, "'")
+    .replace(/&amp;/g, '&')
 }
 
 /**
@@ -84,12 +88,12 @@ function decodeEntities(s: string): string {
  * split across two socket reads.
  */
 export class StreamEventExtractor {
-  private expSkill = ''      // non-empty while inside <component id='exp X'>
-  private expIsSkill = true  // false for the summary rows (tdp, favor, rexp, sleep)
-  private inRoom   = false   // inside <component id='room name'>
-  private buf      = ''      // text collected inside whichever of those is open
-  private pending  = ''      // a trailing fragment of a tag split across reads
-  private lastRoom = ''      // dedup — see the streamWindow note in handleTag
+  private expSkill = '' // non-empty while inside <component id='exp X'>
+  private expIsSkill = true // false for the summary rows (tdp, favor, rexp, sleep)
+  private inRoom = false // inside <component id='room name'>
+  private buf = '' // text collected inside whichever of those is open
+  private pending = '' // a trailing fragment of a tag split across reads
+  private lastRoom = '' // dedup — see the streamWindow note in handleTag
 
   /** Drop all partial state — call when the connection resets. */
   reset(): void {
@@ -167,7 +171,9 @@ export class StreamEventExtractor {
     if (name !== 'component') return
 
     if (closing) {
-      const text = decodeEntities(this.buf).replace(/[\r\n]+/g, ' ').trim()
+      const text = decodeEntities(this.buf)
+        .replace(/[\r\n]+/g, ' ')
+        .trim()
 
       if (this.expSkill) {
         const skill = this.expSkill
@@ -176,19 +182,24 @@ export class StreamEventExtractor {
         const em = this.expIsSkill ? EXP_RE.exec(text) : null
         if (em) {
           out.push({
-            t: now, e: 'exp', skill,
-            rank: +em[1], pct: +em[2],
+            t: now,
+            e: 'exp',
+            skill,
+            rank: +em[1],
+            pct: +em[2],
             mind: em[3]?.trim() || undefined,
             pool: em[4],
           })
           return
         }
         // The same component carries the TDP/favor summary line.
-        const tm = TDP_RE.exec(text), fm = FAVOR_RE.exec(text)
+        const tm = TDP_RE.exec(text),
+          fm = FAVOR_RE.exec(text)
         if (tm || fm) {
           out.push({
-            t: now, e: 'tdp',
-            tdps:   tm ? +tm[1] : undefined,
+            t: now,
+            e: 'tdp',
+            tdps: tm ? +tm[1] : undefined,
             favors: fm ? +fm[1] : undefined,
           })
         }
@@ -223,8 +234,7 @@ export class StreamEventExtractor {
       // they must never be reported as a skill named "tdp".
       this.expSkill = name
       this.expIsSkill = !NON_SKILL_EXP_IDS.has(name.toLowerCase())
-    }
-    else if (id.toLowerCase() === 'room name') this.inRoom = true
+    } else if (id.toLowerCase() === 'room name') this.inRoom = true
   }
 }
 
@@ -245,7 +255,9 @@ export function parseJsonl(content: string): StreamEvent[] {
     try {
       const v = JSON.parse(s) as StreamEvent
       if (v && typeof v === 'object' && typeof (v as { t?: unknown }).t === 'number') out.push(v)
-    } catch { /* skip a partial or corrupt line */ }
+    } catch {
+      /* skip a partial or corrupt line */
+    }
   }
   return out
 }
@@ -262,7 +274,10 @@ export function parseJsonl(content: string): StreamEvent[] {
 export function stripToLines(rawChunk: string): string[] {
   return rawChunk
     .replace(/<[^>]+>/g, '\n')
-    .replace(/&gt;/g, '>').replace(/&lt;/g, '<').replace(/&amp;/g, '&')
-    .replace(/&quot;/g, '"').replace(/&apos;/g, "'")
+    .replace(/&gt;/g, '>')
+    .replace(/&lt;/g, '<')
+    .replace(/&amp;/g, '&')
+    .replace(/&quot;/g, '"')
+    .replace(/&apos;/g, "'")
     .split('\n')
 }

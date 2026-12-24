@@ -11,8 +11,8 @@ import { pbkdf2Sync, randomBytes, createCipheriv } from 'crypto'
 // from the (semi-public) account name plus a salt hardcoded in Lich's open source.
 function standardEncrypt(password: string, account: string): string {
   const key = pbkdf2Sync(account.toUpperCase(), 'lich5-password-encryption-standard', 10_000, 32, 'sha256')
-  const iv  = randomBytes(16)
-  const c   = createCipheriv('aes-256-cbc', key, iv)   // PKCS7 padding matches Ruby's OpenSSL default
+  const iv = randomBytes(16)
+  const c = createCipheriv('aes-256-cbc', key, iv) // PKCS7 padding matches Ruby's OpenSSL default
   return Buffer.concat([iv, c.update(password, 'utf8'), c.final()]).toString('base64')
 }
 
@@ -31,8 +31,7 @@ function yamlQuote(s: string): string {
 export function writeLichEntry(dataDir: string, account: string, password: string, charName: string): void {
   const acct = account.trim().toUpperCase()
   const char = charName.trim().replace(/^(.)(.*)$/, (_m, a: string, b: string) => a.toUpperCase() + b.toLowerCase())
-  const yaml =
-`# Lich 5 Login Entries - YAML Format
+  const yaml = `# Lich 5 Login Entries - YAML Format
 encryption_mode: standard
 master_password_validation_test:
 accounts:

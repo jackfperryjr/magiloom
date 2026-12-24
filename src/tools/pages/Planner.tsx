@@ -1,10 +1,21 @@
 import { useMemo, useState } from 'react'
 import { parseExpSkills } from '../../renderer/src/lib/exp-parser'
 import {
-  STATS, RACES, emptyStats, modifierFor, costForRange,
-  STARTING_TDPS, tdpsFromCircling, tdpsFromSkills, MAX_CIRCLE, MAX_CIRCLE_AWARD,
-  parseStats, parseCircle, parseTdps,
-  type StatBlock, type StatName,
+  STATS,
+  RACES,
+  emptyStats,
+  modifierFor,
+  costForRange,
+  STARTING_TDPS,
+  tdpsFromCircling,
+  tdpsFromSkills,
+  MAX_CIRCLE,
+  MAX_CIRCLE_AWARD,
+  parseStats,
+  parseCircle,
+  parseTdps,
+  type StatBlock,
+  type StatName,
 } from '../lib/tdp'
 
 /**
@@ -17,20 +28,24 @@ import {
  * which is sourced and tested.
  */
 export function Planner(): React.JSX.Element {
-  const [race, setRace]       = useState<string>('Human')
+  const [race, setRace] = useState<string>('Human')
   const [current, setCurrent] = useState<StatBlock>(emptyStats)
-  const [target, setTarget]   = useState<StatBlock>(emptyStats)
-  const [paste, setPaste]     = useState('')
-  const [banked, setBanked]   = useState(0)
-  const [circle, setCircle]   = useState(1)
+  const [target, setTarget] = useState<StatBlock>(emptyStats)
+  const [paste, setPaste] = useState('')
+  const [banked, setBanked] = useState(0)
+  const [circle, setCircle] = useState(1)
   const [goalCircle, setGoal] = useState(1)
 
-  const rows = useMemo(() => STATS.map(stat => {
-    const from = current[stat] || 0
-    const to   = target[stat]  || 0
-    const racial = modifierFor(race, stat)
-    return { stat, from, to, racial, cost: to > from ? costForRange(from, to, racial) : 0 }
-  }), [current, target, race])
+  const rows = useMemo(
+    () =>
+      STATS.map(stat => {
+        const from = current[stat] || 0
+        const to = target[stat] || 0
+        const racial = modifierFor(race, stat)
+        return { stat, from, to, racial, cost: to > from ? costForRange(from, to, racial) : 0 }
+      }),
+    [current, target, race],
+  )
 
   const totalCost = rows.reduce((n, r) => n + r.cost, 0)
   const fromCircling = tdpsFromCircling(circle, goalCircle)
@@ -52,7 +67,10 @@ export function Planner(): React.JSX.Element {
       })
     }
     const c = parseCircle(paste)
-    if (c !== null) { setCircle(c); setGoal(g => Math.max(g, c)) }
+    if (c !== null) {
+      setCircle(c)
+      setGoal(g => Math.max(g, c))
+    }
     const t = parseTdps(paste)
     if (t !== null) setBanked(t)
   }
@@ -66,48 +84,75 @@ export function Planner(): React.JSX.Element {
     <>
       <h1>TDP Analyzer</h1>
       <p className="lede">
-        Work out what your attribute goals will cost, and whether circling will pay for
-        them. Nothing is stored and no account is needed — paste your <span className="mono">INFO</span>{' '}
-        output and it fills itself in.
+        Work out what your attribute goals will cost, and whether circling will pay for them. Nothing is stored and no account is needed —
+        paste your <span className="mono">INFO</span> output and it fills itself in.
       </p>
 
       <div className="card">
         <h2>Start from your character</h2>
         <div className="field">
-          <label htmlFor="paste">Paste your <span className="mono">INFO</span> output (optional)</label>
+          <label htmlFor="paste">
+            Paste your <span className="mono">INFO</span> output (optional)
+          </label>
           <textarea
-            id="paste" rows={4} value={paste} onChange={e => setPaste(e.target.value)}
+            id="paste"
+            rows={4}
+            value={paste}
+            onChange={e => setPaste(e.target.value)}
             placeholder="Circle: 27   TDPs: 3,348&#10;Strength: 42   Reflex: 38   …"
             style={{
-              width: '100%', fontFamily: "'JetBrains Mono', monospace", fontSize: '.85rem',
-              background: 'var(--bg-panel)', color: 'var(--text-bright)',
-              border: '1px solid var(--border-hi)', borderRadius: 8, padding: 10, resize: 'vertical',
+              width: '100%',
+              fontFamily: "'JetBrains Mono', monospace",
+              fontSize: '.85rem',
+              background: 'var(--bg-panel)',
+              color: 'var(--text-bright)',
+              border: '1px solid var(--border-hi)',
+              borderRadius: 8,
+              padding: 10,
+              resize: 'vertical',
             }}
           />
         </div>
-        <button className="ghost" onClick={applyPaste} disabled={!paste.trim()}>Fill from paste</button>
+        <button className="ghost" onClick={applyPaste} disabled={!paste.trim()}>
+          Fill from paste
+        </button>
 
         <div className="row" style={{ marginTop: 18 }}>
           <div>
             <label htmlFor="race">Race</label>
             <select id="race" value={race} onChange={e => setRace(e.target.value)}>
-              {RACES.map(r => <option key={r} value={r}>{r}</option>)}
+              {RACES.map(r => (
+                <option key={r} value={r}>
+                  {r}
+                </option>
+              ))}
             </select>
           </div>
           <div>
             <label htmlFor="banked">TDPs banked</label>
-            <input id="banked" type="number" min={0} value={banked}
-                   onChange={e => setBanked(Math.max(0, +e.target.value || 0))} />
+            <input id="banked" type="number" min={0} value={banked} onChange={e => setBanked(Math.max(0, +e.target.value || 0))} />
           </div>
           <div>
             <label htmlFor="circle">Current circle</label>
-            <input id="circle" type="number" min={1} max={MAX_CIRCLE} value={circle}
-                   onChange={e => setCircle(Math.max(1, +e.target.value || 1))} />
+            <input
+              id="circle"
+              type="number"
+              min={1}
+              max={MAX_CIRCLE}
+              value={circle}
+              onChange={e => setCircle(Math.max(1, +e.target.value || 1))}
+            />
           </div>
           <div>
             <label htmlFor="goal">Circle you expect to reach</label>
-            <input id="goal" type="number" min={1} max={MAX_CIRCLE} value={goalCircle}
-                   onChange={e => setGoal(Math.max(1, +e.target.value || 1))} />
+            <input
+              id="goal"
+              type="number"
+              min={1}
+              max={MAX_CIRCLE}
+              value={goalCircle}
+              onChange={e => setGoal(Math.max(1, +e.target.value || 1))}
+            />
           </div>
         </div>
       </div>
@@ -130,19 +175,27 @@ export function Planner(): React.JSX.Element {
                 <tr key={r.stat}>
                   <td>{r.stat}</td>
                   <td className="num">
-                    <span className={r.racial < 0 ? '' : 'muted'}>
-                      {r.racial > 0 ? `+${r.racial}` : r.racial || '—'}
-                    </span>
+                    <span className={r.racial < 0 ? '' : 'muted'}>{r.racial > 0 ? `+${r.racial}` : r.racial || '—'}</span>
                   </td>
                   <td className="num">
-                    <input type="number" min={0} max={999} value={r.from || ''}
-                           style={{ width: 76, padding: '2px 6px', textAlign: 'right' }}
-                           onChange={e => setStat('current', r.stat, +e.target.value || 0)} />
+                    <input
+                      type="number"
+                      min={0}
+                      max={999}
+                      value={r.from || ''}
+                      style={{ width: 76, padding: '2px 6px', textAlign: 'right' }}
+                      onChange={e => setStat('current', r.stat, +e.target.value || 0)}
+                    />
                   </td>
                   <td className="num">
-                    <input type="number" min={0} max={999} value={r.to || ''}
-                           style={{ width: 76, padding: '2px 6px', textAlign: 'right' }}
-                           onChange={e => setStat('target', r.stat, +e.target.value || 0)} />
+                    <input
+                      type="number"
+                      min={0}
+                      max={999}
+                      value={r.to || ''}
+                      style={{ width: 76, padding: '2px 6px', textAlign: 'right' }}
+                      onChange={e => setStat('target', r.stat, +e.target.value || 0)}
+                    />
                   </td>
                   <td className="num">{r.cost ? r.cost.toLocaleString() : '—'}</td>
                 </tr>
@@ -163,7 +216,9 @@ export function Planner(): React.JSX.Element {
         </div>
         <div className="tile">
           <div className="val">{fromCircling.toLocaleString()}</div>
-          <div className="lbl">From circling {circle}→{goalCircle}</div>
+          <div className="lbl">
+            From circling {circle}→{goalCircle}
+          </div>
         </div>
         <div className="tile">
           {/* Before any goals are entered there is nothing to cover, and claiming
@@ -179,14 +234,13 @@ export function Planner(): React.JSX.Element {
         <p className="note">
           {shortfall > 0 ? (
             <>
-              Circling to {goalCircle} leaves you <strong>{shortfall.toLocaleString()}</strong> TDPs
-              short. The rest comes from skill ranks — see below for how that adds up.
+              Circling to {goalCircle} leaves you <strong>{shortfall.toLocaleString()}</strong> TDPs short. The rest comes from skill ranks
+              — see below for how that adds up.
             </>
           ) : (
             <>
-              Banked TDPs plus circling to {goalCircle} covers this plan with{' '}
-              <strong>{Math.abs(shortfall).toLocaleString()}</strong> to spare, before counting
-              anything earned from skill ranks.
+              Banked TDPs plus circling to {goalCircle} covers this plan with <strong>{Math.abs(shortfall).toLocaleString()}</strong> to
+              spare, before counting anything earned from skill ranks.
             </>
           )}
         </p>
@@ -196,15 +250,17 @@ export function Planner(): React.JSX.Element {
 
       <div className="card tight">
         <p className="note" style={{ margin: 0 }}>
-          Costs use <span className="mono">3 × attribute + racial × ⌊attribute ÷ 2⌋</span> per point
-          (15 × instead of 3 × at 100 and above), summed point by point the way the game
-          does. Circling grants 50 plus the circle number below circle 10, then 100 plus the
-          circle number, and nothing past circle {MAX_CIRCLE_AWARD} — circle 1 pays nothing,
-          since you start there. Sourced from{' '}
-          <a href="https://elanthipedia.play.net/Attributes" target="_blank" rel="noopener">Elanthipedia: Attributes</a>
-          {' '}and{' '}
-          <a href="https://elanthipedia.play.net/Time_Development_Points" target="_blank" rel="noopener">Time Development Points</a>.
-          Check against <span className="mono">TDP PROJECT</span> in game before committing to a long plan.
+          Costs use <span className="mono">3 × attribute + racial × ⌊attribute ÷ 2⌋</span> per point (15 × instead of 3 × at 100 and above),
+          summed point by point the way the game does. Circling grants 50 plus the circle number below circle 10, then 100 plus the circle
+          number, and nothing past circle {MAX_CIRCLE_AWARD} — circle 1 pays nothing, since you start there. Sourced from{' '}
+          <a href="https://elanthipedia.play.net/Attributes" target="_blank" rel="noopener">
+            Elanthipedia: Attributes
+          </a>{' '}
+          and{' '}
+          <a href="https://elanthipedia.play.net/Time_Development_Points" target="_blank" rel="noopener">
+            Time Development Points
+          </a>
+          . Check against <span className="mono">TDP PROJECT</span> in game before committing to a long plan.
         </p>
       </div>
     </>
@@ -239,18 +295,25 @@ function SkillIncome(): React.JSX.Element {
     <div className="card">
       <h2>TDPs from skill ranks</h2>
       <p className="lede">
-        Paste your <span className="mono">EXP ALL</span> output (or just type rank numbers) to see
-        what your ranks have been worth. Ranks pay their own number into a shared pool, and
-        every 200 points is one TDP — so a rank at 400 is worth four hundred times what your
+        Paste your <span className="mono">EXP ALL</span> output (or just type rank numbers) to see what your ranks have been worth. Ranks
+        pay their own number into a shared pool, and every 200 points is one TDP — so a rank at 400 is worth four hundred times what your
         first rank was.
       </p>
       <textarea
-        rows={10} value={text} onChange={e => setText(e.target.value)}
+        rows={10}
+        value={text}
+        onChange={e => setText(e.target.value)}
         placeholder="Climbing:  34  50%  [340/900]   Forging:  5  0%  [0/10]  …"
         style={{
-          width: '100%', fontFamily: "'JetBrains Mono', monospace", fontSize: '.85rem',
-          background: 'var(--bg-panel)', color: 'var(--text-bright)',
-          border: '1px solid var(--border-hi)', borderRadius: 8, padding: 10, resize: 'vertical',
+          width: '100%',
+          fontFamily: "'JetBrains Mono', monospace",
+          fontSize: '.85rem',
+          background: 'var(--bg-panel)',
+          color: 'var(--text-bright)',
+          border: '1px solid var(--border-hi)',
+          borderRadius: 8,
+          padding: 10,
+          resize: 'vertical',
         }}
       />
       {ranks.length > 0 && (
@@ -275,8 +338,8 @@ function SkillIncome(): React.JSX.Element {
       )}
       {ranks.length > 0 && source === 'bare' && (
         <p className="note warn">
-          That paste didn't look like an <span className="mono">EXP ALL</span> report, so every number
-          in it was read as a rank. Paste the full report for an exact figure.
+          That paste didn't look like an <span className="mono">EXP ALL</span> report, so every number in it was read as a rank. Paste the
+          full report for an exact figure.
         </p>
       )}
     </div>

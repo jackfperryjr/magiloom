@@ -16,7 +16,7 @@
 // a well-synced clock is better served by the raw comparison than by an estimate
 // that starts up to a second low.
 
-const WINDOW   = 30
+const WINDOW = 30
 const DEADBAND = 1500
 
 export class ServerClock {
@@ -41,5 +41,7 @@ export class ServerClock {
     return serverMs > 0 ? serverMs - this.offset() : 0
   }
 
-  reset(): void { this.samples = [] }
+  reset(): void {
+    this.samples = []
+  }
 }

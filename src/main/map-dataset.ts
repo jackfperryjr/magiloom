@@ -22,7 +22,7 @@ const INSTANCE = 'dr-prime'
 
 export interface RawDataset {
   /** rooms.json as text; null when the app was packaged without a dataset. */
-  rooms:   string | null
+  rooms: string | null
   /** layouts.json as text; null when layouts were never baked. */
   layouts: string | null
 }

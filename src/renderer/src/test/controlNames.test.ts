@@ -44,11 +44,17 @@ const words = (s: string): boolean => /[\p{L}\p{N}]/u.test(s)
 function content(kids: ts.NodeArray<ts.JsxChild>): 'text' | 'icon' | 'unknown' {
   let kind: 'icon' | 'unknown' = 'icon'
   for (const k of kids) {
-    if (ts.isJsxText(k)) { if (words(k.text)) return 'text'; continue }
+    if (ts.isJsxText(k)) {
+      if (words(k.text)) return 'text'
+      continue
+    }
     if (ts.isJsxExpression(k)) {
       const e = k.expression
       if (!e) continue
-      if (ts.isStringLiteral(e) || ts.isNoSubstitutionTemplateLiteral(e)) { if (words(e.text)) return 'text'; continue }
+      if (ts.isStringLiteral(e) || ts.isNoSubstitutionTemplateLiteral(e)) {
+        if (words(e.text)) return 'text'
+        continue
+      }
       kind = 'unknown'
       continue
     }
@@ -56,7 +62,11 @@ function content(kids: ts.NodeArray<ts.JsxChild>): 'text' | 'icon' | 'unknown' {
     if (!open) continue
     const tag = open.tagName.getText()
     const a = attrsOf(open)
-    if (tag === 'img') { const alt = a.get('alt'); if (alt && (literal(alt) === null || words(literal(alt)!))) return 'text'; continue }
+    if (tag === 'img') {
+      const alt = a.get('alt')
+      if (alt && (literal(alt) === null || words(literal(alt)!))) return 'text'
+      continue
+    }
     if (a.has('aria-label')) return 'text'
     if (!/^[a-z]/.test(tag) || tag === 'svg' || !ts.isJsxElement(k)) continue
     const inner = content(k.children)
@@ -67,7 +77,8 @@ function content(kids: ts.NodeArray<ts.JsxChild>): 'text' | 'icon' | 'unknown' {
 }
 
 function scan(): { unnamed: string[]; titles: string[] } {
-  const unnamed: string[] = [], titles: string[] = []
+  const unnamed: string[] = [],
+    titles: string[] = []
   for (const file of sources(ROOT)) {
     const sf = ts.createSourceFile(file, fs.readFileSync(file, 'utf8'), ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX)
     const where = (n: ts.Node): string =>

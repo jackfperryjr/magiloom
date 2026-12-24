@@ -22,26 +22,28 @@ import { existsSync, readdirSync, statSync, openSync, readSync, closeSync, unlin
 // from the caller's account, never from anything they send.
 
 /** The only path shape Lich writes, and therefore the only one we will read. */
-const LICH_PATH_RE =
-  /^(?:DR|GS)-[A-Za-z][A-Za-z'-]{0,30}\/\d{4}\/\d{2}\/\d{4}-\d{2}-\d{2}_\d{2}-\d{2}-\d{2}\.(?:xml|log)$/
+const LICH_PATH_RE = /^(?:DR|GS)-[A-Za-z][A-Za-z'-]{0,30}\/\d{4}\/\d{2}\/\d{4}-\d{2}-\d{2}_\d{2}-\d{2}-\d{2}\.(?:xml|log)$/
 
 /** Pull the character out of the leading directory. */
 const CHAR_RE = /^(?:DR|GS)-([A-Za-z][A-Za-z'-]*)\//
 
 export interface LichLogEntry {
   /** Relative path within the Lich logs dir — the handle for reading it back. */
-  path:  string
-  char:  string   // lowercased character name
-  day:   string   // YYYY-MM-DD
-  time:  string   // HH:MM:SS, since Lich rotates several times a day
-  size:  number
+  path: string
+  char: string // lowercased character name
+  day: string // YYYY-MM-DD
+  time: string // HH:MM:SS, since Lich rotates several times a day
+  size: number
   mtime: number
   /** True for the raw-stream .xml, which is the one worth analyzing. */
-  xml:   boolean
+  xml: boolean
 }
 
 export interface LichLogRead {
-  path: string; content: string; size: number; truncated: boolean
+  path: string
+  content: string
+  size: number
+  truncated: boolean
 }
 
 /** Where Lich keeps its logs inside a user's home. */
@@ -94,13 +96,15 @@ export function listLichLogs(lichHome: string, opts: ListLichOptions = {}): Lich
             out.push({
               path: rel,
               char: (CHAR_RE.exec(rel)?.[1] ?? 'unknown').toLowerCase(),
-              day:  m?.[1] ?? '',
+              day: m?.[1] ?? '',
               time: m ? `${m[2]}:${m[3]}:${m[4]}` : '',
               size: st.size,
               mtime: st.mtimeMs,
               xml: file.toLowerCase().endsWith('.xml'),
             })
-          } catch { /* skip unreadable */ }
+          } catch {
+            /* skip unreadable */
+          }
         }
       }
     }
@@ -111,7 +115,11 @@ export function listLichLogs(lichHome: string, opts: ListLichOptions = {}): Lich
 }
 
 function safeList(dir: string): string[] {
-  try { return readdirSync(dir) } catch { return [] }
+  try {
+    return readdirSync(dir)
+  } catch {
+    return []
+  }
 }
 
 /**
@@ -136,7 +144,11 @@ export function readLichLog(lichHome: string, relPath: string, maxBytes = 8 * 10
   const len = size - start
   const buf = Buffer.alloc(len)
   const fd = openSync(abs, 'r')
-  try { readSync(fd, buf, 0, len, start) } finally { closeSync(fd) }
+  try {
+    readSync(fd, buf, 0, len, start)
+  } finally {
+    closeSync(fd)
+  }
   let content = buf.toString('utf8')
   if (start > 0) content = content.slice(content.indexOf('\n') + 1)
   return { path: rel, content, size, truncated: start > 0 }
@@ -163,8 +175,13 @@ export function deleteLichLog(lichHome: string, relPath: string): { removed: str
   for (const ext of ['.xml', '.log']) {
     const p = abs.replace(/\.(?:xml|log)$/i, ext)
     try {
-      if (existsSync(p) && statSync(p).isFile()) { unlinkSync(p); removed.push(ext) }
-    } catch { /* leave what we can't remove */ }
+      if (existsSync(p) && statSync(p).isFile()) {
+        unlinkSync(p)
+        removed.push(ext)
+      }
+    } catch {
+      /* leave what we can't remove */
+    }
   }
   if (!removed.length) throw new Error('Not found: ' + rel)
   return { removed }

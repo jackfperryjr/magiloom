@@ -10,7 +10,7 @@
      different numbers on desktop, and only this one is the width the text has. */
   container: game-output / inline-size;
   overflow-y: scroll;
-  overflow-x: hidden;   /* main panel never scrolls sideways; wide mono blocks scroll within themselves (.preset-mono) */
+  overflow-x: hidden; /* main panel never scrolls sideways; wide mono blocks scroll within themselves (.preset-mono) */
   padding: 10px 14px 6px;
   font-family: var(--font-game);
   font-size: var(--font-size-game);
@@ -18,21 +18,31 @@
   color: var(--text-main);
   scroll-behavior: auto;
 }
-.game-output::-webkit-scrollbar { width: 6px; }
-.game-output::-webkit-scrollbar-track { background: transparent; }
-.game-output::-webkit-scrollbar-thumb { background: var(--scrollbar); }
-.game-output::-webkit-scrollbar-thumb:hover { background: var(--scrollbar-hover); }
+.game-output::-webkit-scrollbar {
+  width: 6px;
+}
+.game-output::-webkit-scrollbar-track {
+  background: transparent;
+}
+.game-output::-webkit-scrollbar-thumb {
+  background: var(--scrollbar);
+}
+.game-output::-webkit-scrollbar-thumb:hover {
+  background: var(--scrollbar-hover);
+}
 
 .game-line {
   position: relative;
   white-space: pre-wrap;
-  overflow-wrap: anywhere;   /* break long unbreakable tokens instead of overflowing the panel */
+  overflow-wrap: anywhere; /* break long unbreakable tokens instead of overflowing the panel */
   min-height: 1em;
   padding: 1px;
 }
 
 /* Row hover highlight */
-.game-line:hover { background: rgba(255, 255, 255, 0.035); }
+.game-line:hover {
+  background: rgba(255, 255, 255, 0.035);
+}
 
 /* @mention — this character's name appears on the line */
 .game-line.mention {
@@ -40,7 +50,9 @@
   background: var(--accent-glow);
   box-shadow: inset 3px 0 0 var(--accent);
 }
-.game-line.mention:hover { background: var(--accent-glow); }
+.game-line.mention:hover {
+  background: var(--accent-glow);
+}
 
 /* Blank line between command-response chunks */
 .game-separator {
@@ -62,11 +74,14 @@
   box-shadow:
     inset 1px 0 0 var(--card-edge),
     inset -1px 0 0 var(--card-edge),
-    var(--card-t), var(--card-b);
+    var(--card-t),
+    var(--card-b);
   padding-inline: 12px;
   margin-inline: 2px;
 }
-.game-line.out-card:hover { --card-fill: color-mix(in srgb, var(--text-main) 6%, transparent); }
+.game-line.out-card:hover {
+  --card-fill: color-mix(in srgb, var(--text-main) 6%, transparent);
+}
 /* Rows inside a card must TOUCH. Each row paints its own slice of the frame, so a
    vertical margin between two rows is a hole in the card that the backdrop (rain,
    weather) shows through. The EXP/INFO line styles in panels.css space their rows
@@ -82,12 +97,24 @@
   margin-block: 0;
   padding-inline: 12px;
 }
-.game-line.out-card.exp-line    { padding-block: 0.25rem 0.15rem; }
-.game-line.out-card.exp-header  { padding-block: 0.4rem 0.3rem; }
-.game-line.out-card.exp-meta    { padding-block: 0.25rem; }
-.game-line.out-card.info-line   { padding-block: 0.2rem 0.1rem; }
-.game-line.out-card.info-data-attr:not(.info-data-attr + *)     { padding-top: 0.6rem; }
-.game-line.out-card.info-data-attr:not(:has(+ .info-data-attr)) { padding-bottom: 0.6rem; }
+.game-line.out-card.exp-line {
+  padding-block: 0.25rem 0.15rem;
+}
+.game-line.out-card.exp-header {
+  padding-block: 0.4rem 0.3rem;
+}
+.game-line.out-card.exp-meta {
+  padding-block: 0.25rem;
+}
+.game-line.out-card.info-line {
+  padding-block: 0.2rem 0.1rem;
+}
+.game-line.out-card.info-data-attr:not(.info-data-attr + *) {
+  padding-top: 0.6rem;
+}
+.game-line.out-card.info-data-attr:not(:has(+ .info-data-attr)) {
+  padding-bottom: 0.6rem;
+}
 .game-line.out-card.out-card-start {
   --card-t: inset 0 1px 0 var(--card-edge);
   border-top-left-radius: 8px;
@@ -103,7 +130,9 @@
   margin-bottom: 4px;
 }
 /* PROFILE is a single element (the portrait card), so it is both ends at once. */
-.game-line.look-card.out-card-profile { padding-block: 10px; }
+.game-line.look-card.out-card-profile {
+  padding-block: 10px;
+}
 
 /* LOOK-at-player portrait card — avatar on the left of the description text */
 .look-card {
@@ -127,17 +156,28 @@
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
-.look-card-line { min-height: 1em; }
+.look-card-line {
+  min-height: 1em;
+}
 /* Narrow panes can't spare 168px beside the text — keep the original size */
 @media (max-width: 768px) {
-  .look-avatar { width: 84px; height: 108px; }
+  .look-avatar {
+    width: 84px;
+    height: 108px;
+  }
 }
-.look-avatar-zoomable { cursor: zoom-in; }
-.look-avatar-zoomable:hover { border-color: var(--accent); }
+.look-avatar-zoomable {
+  cursor: zoom-in;
+}
+.look-avatar-zoomable:hover {
+  border-color: var(--accent);
+}
 
 /* Official artwork thumbnail (<resource picture>). Shown at the thumbnail's own
    size (~81x106) so it never upscales into blur; the full image is a click away. */
-.artwork-card { padding: 3px 2px 5px; }
+.artwork-card {
+  padding: 3px 2px 5px;
+}
 .artwork-thumb {
   display: block;
   width: 84px;
@@ -148,22 +188,34 @@
   background: var(--bg-input);
   cursor: zoom-in;
 }
-.artwork-thumb:hover { border-color: var(--accent); }
+.artwork-thumb:hover {
+  border-color: var(--accent);
+}
 
 /* Click-to-enlarge portrait lightbox (portaled onto .modal-overlay) */
-.look-lightbox { cursor: zoom-out; }
+.look-lightbox {
+  cursor: zoom-out;
+}
 .look-lightbox-img {
   max-width: min(90vw, 640px);
   max-height: 90vh;
   object-fit: contain;
   border-radius: 10px;
-  box-shadow: 0 0 0 1px var(--border-soft), 0 24px 70px rgba(0, 0, 0, 0.9);
+  box-shadow:
+    0 0 0 1px var(--border-soft),
+    0 24px 70px rgba(0, 0, 0, 0.9);
 }
 
 /* Density — compact tightens line spacing */
-[data-density="compact"] .game-output { line-height: 1.15; }
-[data-density="compact"] .game-line { min-height: 0; }
-[data-density="compact"] .game-separator { height: 0.4em; }
+[data-density='compact'] .game-output {
+  line-height: 1.15;
+}
+[data-density='compact'] .game-line {
+  min-height: 0;
+}
+[data-density='compact'] .game-separator {
+  height: 0.4em;
+}
 
 /* Labeled divider ("new messages" style) — a line with a label at the
    right end. The "Disconnected" variant is themed red. */
@@ -183,7 +235,7 @@
 .game-divider-time {
   flex-shrink: 0;
   font-size: 11px;
-  letter-spacing: .05em;
+  letter-spacing: 0.05em;
   text-transform: uppercase;
   color: var(--text-dim);
 }
@@ -203,12 +255,14 @@
   color: #fff;
   font-size: 11px;
   font-weight: 700;
-  letter-spacing: .1em;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
   padding: 3px 12px 3px 18px;
   clip-path: polygon(10px 0, 100% 0, 100% 100%, 10px 100%, 0 50%);
 }
-.game-divider-error { color: var(--color-penalty); }
+.game-divider-error {
+  color: var(--color-penalty);
+}
 
 /* Jump-to-present pill */
 .jump-present {
@@ -225,30 +279,35 @@
   font-family: var(--font-ui);
   font-size: 14px;
   font-weight: 600;
-  letter-spacing: .02em;
+  letter-spacing: 0.02em;
   cursor: pointer;
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.5);
   opacity: 1;
-  transition: opacity .12s, transform .12s;
+  transition:
+    opacity 0.12s,
+    transform 0.12s;
 }
-.jump-present:hover { opacity: 1; transform: translateX(-50%) translateY(-1px); }
+.jump-present:hover {
+  opacity: 1;
+  transform: translateX(-50%) translateY(-1px);
+}
 
 /* Default: match the login "Sign in" button (periwinkle) with white text. */
-[data-theme="magiloom"] .jump-present {
+[data-theme='magiloom'] .jump-present {
   background: linear-gradient(180deg, #524fb6 0%, #423ea0 100%);
   color: #ffffff;
 }
 
 /* Final Fantasy IV's accent is near-white, so an accent fill reads as a white
    blob — fill with the theme's blue and keep white text, borderless. */
-[data-theme="ff4"] .jump-present {
-  background: #0000A8; /* the lighter blue from the theme's panel gradient */
+[data-theme='ff4'] .jump-present {
+  background: #0000a8; /* the lighter blue from the theme's panel gradient */
   color: var(--text-bright);
 }
 
 /* Bright accents: white text on them is unreadable, so the label goes dark (the
    same correction these themes get on .login-btn in modals.css). */
-:is([data-theme="rosequartz"], [data-theme="prism"]) .jump-present {
+:is([data-theme='rosequartz'], [data-theme='prism']) .jump-present {
   color: var(--bg-input);
 }
 
@@ -257,35 +316,80 @@
   color: var(--color-roomname);
   display: block;
   margin-top: 4px;
-  letter-spacing: .01em;
+  letter-spacing: 0.01em;
 }
-.preset-roomdesc  { color: var(--color-roomdesc); }
-.preset-whisper   { color: var(--color-whisper); font-style: italic; }
-.preset-speech    { color: var(--color-speech); }
-.preset-thought   { color: var(--color-thought); font-style: italic; }
-.preset-warning   { color: var(--color-warning); }
-.preset-bonus     { color: var(--color-bonus); }
-.preset-penalty   { color: var(--color-penalty); }
-.preset-echo      { color: var(--text-dim); font-style: italic; opacity: 0.7; }
-.preset-echo-script { color: var(--accent); font-style: italic; opacity: 0.85; }
+.preset-roomdesc {
+  color: var(--color-roomdesc);
+}
+.preset-whisper {
+  color: var(--color-whisper);
+  font-style: italic;
+}
+.preset-speech {
+  color: var(--color-speech);
+}
+.preset-thought {
+  color: var(--color-thought);
+  font-style: italic;
+}
+.preset-warning {
+  color: var(--color-warning);
+}
+.preset-bonus {
+  color: var(--color-bonus);
+}
+.preset-penalty {
+  color: var(--color-penalty);
+}
+.preset-echo {
+  color: var(--text-dim);
+  font-style: italic;
+  opacity: 0.7;
+}
+.preset-echo-script {
+  color: var(--accent);
+  font-style: italic;
+  opacity: 0.85;
+}
 /* Client/Lich diagnostic notices routed into the main output (SGE auth, Lich
    status, connection, script errors) — dim + italic so they read as system chatter,
    not game text. */
-.preset-system    { color: var(--text-dim); font-style: italic; opacity: 0.6; }
+.preset-system {
+  color: var(--text-dim);
+  font-style: italic;
+  opacity: 0.6;
+}
 /* Monospace ASCII blocks (guild/hall registers, maps, tables): preserve their
    alignment at normal widths, but wrap rather than scroll sideways when the panel
    is too narrow to fit them (no horizontal scrollbar). */
-.preset-mono      { white-space: pre-wrap; overflow-wrap: anywhere; font-family: var(--font-game); }
-.text-bold        { color: var(--color-bold); }
+.preset-mono {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-family: var(--font-game);
+}
+.text-bold {
+  color: var(--color-bold);
+}
 
 /* A clickable picture (LOOK portrait, artwork thumbnail): a real button around the
    image, with no box of its own, so it is focusable and Enter opens it. */
 .img-btn {
-  flex: none; display: block;
-  margin: 0; padding: 0; border: 0; background: none;
-  border-radius: 8px; line-height: 0; cursor: zoom-in;
+  flex: none;
+  display: block;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  border-radius: 8px;
+  line-height: 0;
+  cursor: zoom-in;
 }
-.img-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.img-btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
 
 /* Punctuation and labels around inline game links ("Obvious paths: …, …"). */
-.game-dim { color: var(--text-dim); }
+.game-dim {
+  color: var(--text-dim);
+}

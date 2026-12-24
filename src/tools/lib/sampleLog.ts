@@ -43,7 +43,7 @@ export function sampleLog(): { name: string; content: string } {
     out.push(...exp(t + 3, 'Ev', 45, (i * 23) % 100))
     if (i % 3 === 0) out.push(line(t + 4, `You pick up ${120 + i * 40} coins.`))
     if (i % 2 === 1) out.push(line(t + 5, '[Northeast Wilds, Clearing]'))
-    else             out.push(line(t + 5, '[Northeast Wilds, Trail]'))
+    else out.push(line(t + 5, '[Northeast Wilds, Trail]'))
   })
 
   out.push(...exp(60, 'Aug', 305, 62))

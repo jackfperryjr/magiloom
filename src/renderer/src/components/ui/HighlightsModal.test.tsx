@@ -25,7 +25,9 @@ describe('HighlightsModal', () => {
   })
 
   it('Cancel and Escape close without saving', async () => {
-    const { onClose } = setup({ highlights: [{ id: 'a', pattern: 'orc', isRegex: false, color: '#f00', bgcolor: '', bold: false, enabled: true }] })
+    const { onClose } = setup({
+      highlights: [{ id: 'a', pattern: 'orc', isRegex: false, color: '#f00', bgcolor: '', bold: false, enabled: true }],
+    })
     expect(await screen.findByDisplayValue('orc')).toBeInTheDocument()
     fireEvent.keyDown(document, { key: 'Escape' })
     await userEvent.click(screen.getByRole('button', { name: 'Cancel' }))
@@ -41,7 +43,7 @@ describe('HighlightsModal', () => {
     const groups = screen.getAllByRole('radiogroup')
     const first = groups[0]
     const radios = Array.from(first.querySelectorAll<HTMLElement>('[role="radio"]'))
-    expect(radios[0]).toHaveAttribute('aria-checked', 'true')   // "None" is the current value
+    expect(radios[0]).toHaveAttribute('aria-checked', 'true') // "None" is the current value
     radios[1].focus()
     await userEvent.keyboard('{Enter}')
     expect(radios[1]).toHaveAttribute('aria-checked', 'true')

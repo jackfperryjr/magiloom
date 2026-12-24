@@ -1,7 +1,13 @@
 // Parses the human-readable "EXP" command report text, e.g.
 //   "Climbing:    34  50%  Mind lock [340/900]    Forging:     5   0%  clear [0/10]"
 // Shared by the main-output renderer and the side-panel store so both agree on one format.
-export interface ParsedExpSkill { name: string; rank: string; pct: string; mind: string; frac: string }
+export interface ParsedExpSkill {
+  name: string
+  rank: string
+  pct: string
+  mind: string
+  frac: string
+}
 
 // Ranks are matched with commas allowed — DR groups four-digit ranks ("1,305"), and
 // a bare \d+ both truncated the number and left the "%"-anchored tail unmatched, so
@@ -31,7 +37,11 @@ export function parseExpSkills(text: string): ParsedExpSkill[] {
 // in case a future DR fills it; the text line is what feeds the panel today.
 const REXP_RE = /Rested EXP Stored:\s*(.*?)\s*Usable This Cycle:\s*(.*?)\s*Cycle Refreshes:\s*(.*)$/i
 
-export interface ParsedRestedExp { stored: number; usable: number; refresh: number }
+export interface ParsedRestedExp {
+  stored: number
+  usable: number
+  refresh: number
+}
 
 /**
  * One rested-exp duration as seconds. Every figure is prose rather than a number

@@ -27,37 +27,45 @@
  */
 
 import {
-  emptyDb, emptyZone, roomSignature, makeNodeId, deriveZone, hashDesc,
+  emptyDb,
+  emptyZone,
+  roomSignature,
+  makeNodeId,
+  deriveZone,
+  hashDesc,
   DIR_OPPOSITE,
-  type MapDB, type MapNode, type MapArc, type Zone,
+  type MapDB,
+  type MapNode,
+  type MapArc,
+  type Zone,
 } from './mapModel'
 
 /** One room as stored in rooms.json. Keys are short — this file ships to users. */
 export interface DatasetRoom {
-  id:   number      // crawler-assigned room id; the key `x` targets reference
-  uid?: number[]    // native DR room id(s); absent for most rooms, plural when instanced
-  t:    string      // title, e.g. "[The Crossing, Town Square]"
+  id: number // crawler-assigned room id; the key `x` targets reference
+  uid?: number[] // native DR room id(s); absent for most rooms, plural when instanced
+  t: string // title, e.g. "[The Crossing, Town Square]"
   desc: string
-  h:    string      // precomputed description hash (hashDesc(desc))
-  e?:   string[]    // obvious paths, as the stream reports them
-  loc?: string      // coarse region ("Muspar'i Gate")
-  x:    [number, string, string][]   // [destination id, literal move, canonical dir]
-  w?:   Record<string, number>       // destination id → traversal seconds
-  f?:   string[]                     // forageable items ("jadice flower", "oak limb")
+  h: string // precomputed description hash (hashDesc(desc))
+  e?: string[] // obvious paths, as the stream reports them
+  loc?: string // coarse region ("Muspar'i Gate")
+  x: [number, string, string][] // [destination id, literal move, canonical dir]
+  w?: Record<string, number> // destination id → traversal seconds
+  f?: string[] // forageable items ("jadice flower", "oak limb")
   // Baked ambient-overlay hints, one character each and absent when there is none.
   // See lib/roomLocale (LOCALE_CODE) and lib/roomAmbient (AMBIENCE_CODE) — the bake
   // exists because the live classifiers see one room at a time and flickered across
   // connected rooms that share a title.
-  lc?:  string                       // room locale code (LOCALE_CODE: g w f n u s t v m e b h)
-  am?:  string                       // room ambience effect ('e' embers | 'w' underwater)
+  lc?: string // room locale code (LOCALE_CODE: g w f n u s t v m e b h)
+  am?: string // room ambience effect ('e' embers | 'w' underwater)
 }
 
 export interface Dataset {
-  instance:     string
-  source:       string
-  generated:    number
+  instance: string
+  source: string
+  generated: number
   roomsVersion: string
-  rooms:        DatasetRoom[]
+  rooms: DatasetRoom[]
 }
 
 /** Edges we can draw but must never route through — see build-rooms.js. */
@@ -107,7 +115,9 @@ export function datasetToDb(doc: Dataset): MapDB {
       descHash: r.h || hashDesc(r.desc),
       descriptions: r.desc ? [r.desc] : [],
       exits: r.e ?? [],
-      x: 0, y: 0, z: 0,
+      x: 0,
+      y: 0,
+      z: 0,
       // Marks this room as shipped rather than walked. Everything downstream treats
       // the two identically; only persistence cares (see mapSeed.recordedZone).
       seed: true,

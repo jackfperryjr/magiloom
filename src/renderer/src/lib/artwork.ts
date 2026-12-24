@@ -16,4 +16,4 @@ const ART_BASE = 'https://www.play.net/bfe/DR-art/'
 export const isArtworkId = (id: string): boolean => /^[1-9]\d{0,9}$/.test(id)
 
 export const artworkThumbUrl = (id: string): string => `${ART_BASE}${id}_t.jpg`
-export const artworkFullUrl  = (id: string): string => `${ART_BASE}${id}.jpg`
+export const artworkFullUrl = (id: string): string => `${ART_BASE}${id}.jpg`

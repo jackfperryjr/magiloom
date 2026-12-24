@@ -33,7 +33,7 @@ function toRegex(tpl: string): RegExp {
 const all = [...ATMO_MESSAGES, ...MANUAL]
 // Placeholder-free messages match exactly (fast Set lookup); the rest need a
 // per-message regex, tested only when the exact lookup misses.
-const EXACT    = new Set(all.filter(m => !hasPlaceholder(m)).map(norm))
+const EXACT = new Set(all.filter(m => !hasPlaceholder(m)).map(norm))
 const PATTERNS = all.filter(hasPlaceholder).map(toRegex)
 
 export function isAtmospheric(text: string): boolean {

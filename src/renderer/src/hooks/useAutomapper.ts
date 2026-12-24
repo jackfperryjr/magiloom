@@ -1,6 +1,14 @@
 import { useCallback, useEffect, useRef } from 'react'
 import { useAtom, useAtomValue, useSetAtom } from 'jotai'
-import { roomAtom, promptCountAtom, connectionStatusAtom, roundtimeAtom, appendScriptOutputAtom, currentGameMove, clearGameMove } from '../store/game'
+import {
+  roomAtom,
+  promptCountAtom,
+  connectionStatusAtom,
+  roundtimeAtom,
+  appendScriptOutputAtom,
+  currentGameMove,
+  clearGameMove,
+} from '../store/game'
 import { mapDbAtom, currentNodeIdAtom, autoRecordAtom, walkStateAtom, mapSeededAtom } from '../store/map'
 import { classifyMove, roomSignature, parseRoomUid, stripRoomTag, emptyDb, type MapDB, type Zone } from '../lib/mapModel'
 import { observeRoom, locateRoom, recordArc, nodeZoneId, findRoute, findNode, matchRoom, firstUnwalkableLink } from '../lib/mapper'
@@ -14,17 +22,24 @@ const MOVE_WINDOW_MS = 6000
 // Walk executor pacing. After a step's roundtime clears we wait a short buffer
 // before sending the next move; a step that produces no room change within the
 // timeout is treated as stuck and the walk aborts.
-const STEP_BUFFER_MS  = 250
+const STEP_BUFFER_MS = 250
 const STEP_TIMEOUT_MS = 9000
 
 // Commands we send that plainly can't move us. Everything else is kept as a
 // last-resort LABEL for a link we're about to traverse (see rawMoveRef) — an
 // unrecognised travel verb ("board the ferry", a custom alias, a script's own
 // wording) is exactly the case that used to leave a link recorded but unwalkable.
-const NON_MOVE = /^(?:l|look|exp|experience|inv|inventory|health|info|skills|stats|spells|prep|cast|attack|kill|say|whisper|tell|think|shout|yell|who|time|date|weather|ready|stow|get|put|drop|wear|remove|open|close|search|hide|stand|sit|kneel|lie|lay)\b/i
+const NON_MOVE =
+  /^(?:l|look|exp|experience|inv|inventory|health|info|skills|stats|spells|prep|cast|attack|kill|say|whisper|tell|think|shout|yell|who|time|date|weather|ready|stow|get|put|drop|wear|remove|open|close|search|hide|stand|sit|kneel|lie|lay)\b/i
 
 // Temporary: log each mapping decision to the console to diagnose duplicate nodes.
-const MAP_DEBUG = (() => { try { return localStorage.getItem('magiloom-automap-debug') !== '0' } catch { return true } })()
+const MAP_DEBUG = (() => {
+  try {
+    return localStorage.getItem('magiloom-automap-debug') !== '0'
+  } catch {
+    return true
+  }
+})()
 
 /**
  * The automapper: folds each room the character enters (and the movement that got
@@ -37,40 +52,52 @@ const MAP_DEBUG = (() => { try { return localStorage.getItem('magiloom-automap-d
  * `provideSend` (hand it the game send fn, used by the Phase 3 walker).
  */
 export function useAutomapper() {
-  const [db, setDb]     = useAtom(mapDbAtom)
-  const setCurrentNode  = useSetAtom(currentNodeIdAtom)
-  const setSeeded       = useSetAtom(mapSeededAtom)
-  const autoRecord      = useAtomValue(autoRecordAtom)
-  const room            = useAtomValue(roomAtom)
-  const promptCount     = useAtomValue(promptCountAtom)
-  const status          = useAtomValue(connectionStatusAtom)
-  const roundtime       = useAtomValue(roundtimeAtom)
-  const setWalkState    = useSetAtom(walkStateAtom)
-  const echo            = useSetAtom(appendScriptOutputAtom)
+  const [db, setDb] = useAtom(mapDbAtom)
+  const setCurrentNode = useSetAtom(currentNodeIdAtom)
+  const setSeeded = useSetAtom(mapSeededAtom)
+  const autoRecord = useAtomValue(autoRecordAtom)
+  const room = useAtomValue(roomAtom)
+  const promptCount = useAtomValue(promptCountAtom)
+  const status = useAtomValue(connectionStatusAtom)
+  const roundtime = useAtomValue(roundtimeAtom)
+  const setWalkState = useSetAtom(walkStateAtom)
+  const echo = useSetAtom(appendScriptOutputAtom)
 
   // Latest values mirrored into refs so the prompt-driven effect (which fires only
   // on promptCount) always reads current state without re-subscribing.
-  const dbRef        = useRef(db);            useEffect(() => { dbRef.current = db }, [db])
-  const roomRef      = useRef(room);          useEffect(() => { roomRef.current = room }, [room])
-  const autoRef      = useRef(autoRecord);    useEffect(() => { autoRef.current = autoRecord }, [autoRecord])
-  const rtRef        = useRef(roundtime);     useEffect(() => { rtRef.current = roundtime }, [roundtime])
+  const dbRef = useRef(db)
+  useEffect(() => {
+    dbRef.current = db
+  }, [db])
+  const roomRef = useRef(room)
+  useEffect(() => {
+    roomRef.current = room
+  }, [room])
+  const autoRef = useRef(autoRecord)
+  useEffect(() => {
+    autoRef.current = autoRecord
+  }, [autoRecord])
+  const rtRef = useRef(roundtime)
+  useEffect(() => {
+    rtRef.current = roundtime
+  }, [roundtime])
 
-  const currentIdRef  = useRef<string | null>(null)
-  const lastSigRef    = useRef<string>('')
+  const currentIdRef = useRef<string | null>(null)
+  const lastSigRef = useRef<string>('')
   // Last reason we bailed out of folding a room, so the log reports a state CHANGE
   // rather than repeating itself on every prompt.
-  const lastSkipRef   = useRef<string>('')
+  const lastSkipRef = useRef<string>('')
   const pendingMoveRef = useRef<{ dir: string; move: string; ts: number } | null>(null)
   // Last command that wasn't recognised as movement but might still have been one.
   // Used only to give an otherwise-unwalkable link a command to replay.
-  const rawMoveRef     = useRef<{ move: string; ts: number } | null>(null)
-  const sendRef       = useRef<(cmd: string) => void>(() => {})
+  const rawMoveRef = useRef<{ move: string; ts: number } | null>(null)
+  const sendRef = useRef<(cmd: string) => void>(() => {})
 
   // Walk-executor state (imperative; the atom mirrors it for the UI).
-  const routeRef   = useRef<{ nodes: string[]; moves: string[] } | null>(null)
-  const stepRef    = useRef(0)
-  const walkTimer  = useRef<number | null>(null)  // pacing timer (RT wait)
-  const stuckTimer = useRef<number | null>(null)  // per-step arrival timeout
+  const routeRef = useRef<{ nodes: string[]; moves: string[] } | null>(null)
+  const stepRef = useRef(0)
+  const walkTimer = useRef<number | null>(null) // pacing timer (RT wait)
+  const stuckTimer = useRef<number | null>(null) // per-step arrival timeout
 
   // ── Load the shared map once, and merge zones other windows rewrite ──────────
   // The player's recorded map lands first so the map is usable immediately, then
@@ -107,8 +134,10 @@ export function useAutomapper() {
         if (seeded.added) setDb(seeded.db)
         setSeeded(hasSeed())
         if (MAP_DEBUG) {
-          console.log(`[automap] seeded ${seeded.added} rooms (${seeded.skipped} already known), ` +
-            `layouts ${seeded.baked ? 'baked' : `live${seeded.staleReason ? ` — ${seeded.staleReason}` : ''}`}`)
+          console.log(
+            `[automap] seeded ${seeded.added} rooms (${seeded.skipped} already known), ` +
+              `layouts ${seeded.baked ? 'baked' : `live${seeded.staleReason ? ` — ${seeded.staleReason}` : ''}`}`,
+          )
         }
       } catch (err) {
         // Never silent: a blank map with nothing in the console is the single
@@ -125,7 +154,10 @@ export function useAutomapper() {
       const merged = reseedZone(zone)
       setDb(prev => ({ ...prev, zones: { ...prev.zones, [merged.id]: merged } }))
     })
-    return () => { cancelled = true; off() }
+    return () => {
+      cancelled = true
+      off()
+    }
   }, [setDb, setSeeded])
 
   // ── Reset position tracking on (re)connect ──────────────────────────────────
@@ -140,7 +172,11 @@ export function useAutomapper() {
 
   const recordSentCommand = useCallback((cmd: string) => {
     const mv = classifyMove(cmd)
-    if (mv) { pendingMoveRef.current = { ...mv, ts: Date.now() }; rawMoveRef.current = null; return }
+    if (mv) {
+      pendingMoveRef.current = { ...mv, ts: Date.now() }
+      rawMoveRef.current = null
+      return
+    }
     const raw = cmd.trim().replace(/\s+/g, ' ')
     // Kept ONLY to label an arc after a room change actually happens. It is
     // deliberately never fed into the room-identity decision: treating an arbitrary
@@ -152,32 +188,53 @@ export function useAutomapper() {
 
   // Let the walker send moves through the same path the mapper observes (so a
   // click-walk also confirms/records arcs just like manual movement).
-  const provideSend = useCallback((send: (cmd: string) => void) => { sendRef.current = send }, [])
+  const provideSend = useCallback((send: (cmd: string) => void) => {
+    sendRef.current = send
+  }, [])
 
   // ── Walk executor ────────────────────────────────────────────────────────────
   const clearWalkTimers = useCallback(() => {
-    if (walkTimer.current  !== null) { clearTimeout(walkTimer.current);  walkTimer.current  = null }
-    if (stuckTimer.current !== null) { clearTimeout(stuckTimer.current); stuckTimer.current = null }
+    if (walkTimer.current !== null) {
+      clearTimeout(walkTimer.current)
+      walkTimer.current = null
+    }
+    if (stuckTimer.current !== null) {
+      clearTimeout(stuckTimer.current)
+      stuckTimer.current = null
+    }
   }, [])
   // A disconnect already stops a walk (below); so must the game screen going away,
   // or a pending step sends its move to whichever character is signed in next.
-  useEffect(() => () => { routeRef.current = null; clearWalkTimers() }, [clearWalkTimers])
+  useEffect(
+    () => () => {
+      routeRef.current = null
+      clearWalkTimers()
+    },
+    [clearWalkTimers],
+  )
 
-  const stopWalk = useCallback((reason?: string) => {
-    if (!routeRef.current) return
-    clearWalkTimers()
-    routeRef.current = null
-    stepRef.current  = 0
-    setWalkState({ active: false, path: [], index: 0, targetId: null })
-    if (reason) echo(`[map] ${reason}`)
-  }, [clearWalkTimers, setWalkState, echo])
+  const stopWalk = useCallback(
+    (reason?: string) => {
+      if (!routeRef.current) return
+      clearWalkTimers()
+      routeRef.current = null
+      stepRef.current = 0
+      setWalkState({ active: false, path: [], index: 0, targetId: null })
+      if (reason) echo(`[map] ${reason}`)
+    },
+    [clearWalkTimers, setWalkState, echo],
+  )
 
   // Send the next queued move, after any active roundtime clears, then arm the
   // stuck-timeout that aborts the walk if the expected room never arrives.
   const sendNextStep = useCallback(() => {
     const route = routeRef.current
     if (!route) return
-    if (stepRef.current >= route.moves.length) { stopWalk(); echo('[map] arrived.'); return }
+    if (stepRef.current >= route.moves.length) {
+      stopWalk()
+      echo('[map] arrived.')
+      return
+    }
     const move = route.moves[stepRef.current]
     const wait = Math.max(0, rtRef.current - Date.now()) + STEP_BUFFER_MS
     if (walkTimer.current !== null) clearTimeout(walkTimer.current)
@@ -191,53 +248,71 @@ export function useAutomapper() {
   }, [stopWalk, echo])
 
   // Called from the transition effect after each room change while a walk is live.
-  const onWalkArrival = useCallback((arrivedId: string) => {
-    const route = routeRef.current
-    if (!route) return
-    const expected = route.nodes[stepRef.current + 1]
-    if (arrivedId === expected) {
-      clearWalkTimers()   // this step landed — cancel its stuck-timeout before the next
-      stepRef.current += 1
-      setWalkState(s => ({ ...s, index: stepRef.current }))
-      if (stepRef.current >= route.moves.length) { stopWalk(); echo('[map] arrived.') }
-      else sendNextStep()
-    } else {
-      stopWalk('walk interrupted (off route).')
-    }
-  }, [setWalkState, stopWalk, sendNextStep, echo, clearWalkTimers])
+  const onWalkArrival = useCallback(
+    (arrivedId: string) => {
+      const route = routeRef.current
+      if (!route) return
+      const expected = route.nodes[stepRef.current + 1]
+      if (arrivedId === expected) {
+        clearWalkTimers() // this step landed — cancel its stuck-timeout before the next
+        stepRef.current += 1
+        setWalkState(s => ({ ...s, index: stepRef.current }))
+        if (stepRef.current >= route.moves.length) {
+          stopWalk()
+          echo('[map] arrived.')
+        } else sendNextStep()
+      } else {
+        stopWalk('walk interrupted (off route).')
+      }
+    },
+    [setWalkState, stopWalk, sendNextStep, echo, clearWalkTimers],
+  )
 
   // Start walking to a target node: pathfind from the current room, then step.
-  const walkTo = useCallback((targetId: string) => {
-    const from = currentIdRef.current
-    if (!from) { echo('[map] position unknown — move once to orient.'); return }
-    if (from === targetId) return
-    const route = findRoute(dbRef.current, from, targetId)
-    if (!route || route.moves.length === 0) {
-      const dest = findNode(dbRef.current, targetId)
-      // The map can DRAW a link it can't WALK: rooms recorded while something else
-      // moved us (Lich's own travel, a shove) are joined without a command to
-      // replay. Say which link is missing, because walking it once by hand records
-      // the command and repairs every route through it for good.
-      const gap = firstUnwalkableLink(dbRef.current, from, targetId)
-      echo(gap
-        ? `[map] no route to ${dest?.title ?? 'there'} — the link ${gap} was recorded without a command. Walk it once and it'll be learned.`
-        : `[map] no known route to ${dest?.title ?? 'there'} — nothing recorded connects them yet.`)
-      return
-    }
-    clearWalkTimers()
-    routeRef.current = route
-    stepRef.current  = 0
-    setWalkState({ active: true, path: route.moves, index: 0, targetId })
-    sendNextStep()
-  }, [echo, clearWalkTimers, setWalkState, sendNextStep])
+  const walkTo = useCallback(
+    (targetId: string) => {
+      const from = currentIdRef.current
+      if (!from) {
+        echo('[map] position unknown — move once to orient.')
+        return
+      }
+      if (from === targetId) return
+      const route = findRoute(dbRef.current, from, targetId)
+      if (!route || route.moves.length === 0) {
+        const dest = findNode(dbRef.current, targetId)
+        // The map can DRAW a link it can't WALK: rooms recorded while something else
+        // moved us (Lich's own travel, a shove) are joined without a command to
+        // replay. Say which link is missing, because walking it once by hand records
+        // the command and repairs every route through it for good.
+        const gap = firstUnwalkableLink(dbRef.current, from, targetId)
+        echo(
+          gap
+            ? `[map] no route to ${dest?.title ?? 'there'} — the link ${gap} was recorded without a command. Walk it once and it'll be learned.`
+            : `[map] no known route to ${dest?.title ?? 'there'} — nothing recorded connects them yet.`,
+        )
+        return
+      }
+      clearWalkTimers()
+      routeRef.current = route
+      stepRef.current = 0
+      setWalkState({ active: true, path: route.moves, index: 0, targetId })
+      sendNextStep()
+    },
+    [echo, clearWalkTimers, setWalkState, sendNextStep],
+  )
 
   // ── Reset position tracking + cancel any walk on (re)connect ─────────────────
   useEffect(() => {
-    if (status !== 'connected') { stopWalk(); return }
+    if (status !== 'connected') {
+      stopWalk()
+      return
+    }
     currentIdRef.current = null
-    lastSigRef.current   = ''
-    lastSkipRef.current  = ''
-    pendingMoveRef.current = null; rawMoveRef.current = null; clearGameMove()
+    lastSigRef.current = ''
+    lastSkipRef.current = ''
+    pendingMoveRef.current = null
+    rawMoveRef.current = null
+    clearGameMove()
     setCurrentNode(null)
     stopWalk()
   }, [status, setCurrentNode, stopWalk])
@@ -281,39 +356,42 @@ export function useAutomapper() {
     }
     lastSigRef.current = sig
 
-    const prevId   = currentIdRef.current
+    const prevId = currentIdRef.current
     const prevNode = prevId ? findNode(dbRef.current, prevId) : null
     // Prefer the native <nav rm> id; fall back to the title tag for pre-5.20.0
     // Lich and direct connections, which don't send one.
-    const uid      = r.uid || parseRoomUid(r.name) || undefined
-    const title    = stripRoomTag(r.name)
-    const obs      = { title, description: r.description, exits: r.exits, uid }
+    const uid = r.uid || parseRoomUid(r.name) || undefined
+    const title = stripRoomTag(r.name)
+    const obs = { title, description: r.description, exits: r.exits, uid }
 
     // Which way did we move? Prefer the GAME's own confirmation ("You go east.")
     // — it's authoritative and covers Lich `;go2` (server-side moves our outbound
     // capture never sees). Fall back to a command we sent (covers non-cardinal
     // "go gate"/"go bank", which the game doesn't confirm with a direction). A
     // null move + a room id still maps & connects (unknown-direction placement).
-    const now  = Date.now()
-    const gm   = currentGameMove()
+    const now = Date.now()
+    const gm = currentGameMove()
     const pend = pendingMoveRef.current
     const move =
-      (gm   && now - gm.ts   < MOVE_WINDOW_MS) ? { dir: gm.dir,   move: gm.move   } :
-      (pend && now - pend.ts < MOVE_WINDOW_MS) ? { dir: pend.dir, move: pend.move } :
-      null
+      gm && now - gm.ts < MOVE_WINDOW_MS
+        ? { dir: gm.dir, move: gm.move }
+        : pend && now - pend.ts < MOVE_WINDOW_MS
+          ? { dir: pend.dir, move: pend.move }
+          : null
 
     // ── Still in the same room? (room-id match, or same title with no move) ─────
     // Its content just refreshed (exits/desc, or a re-look) — update in place.
-    const sameRoom = prevNode && (
-      (uid && prevNode.uid === uid) ||
-      (!uid && !move && normEq(prevNode.title, title))
-    )
+    const sameRoom = prevNode && ((uid && prevNode.uid === uid) || (!uid && !move && normEq(prevNode.title, title)))
     if (sameRoom) {
       if (autoRef.current) {
         const out = refreshNodeContent(dbRef.current, prevId!, obs)
-        dbRef.current = out; setDb(out); persistZoneOf(out, prevId!)
+        dbRef.current = out
+        setDb(out)
+        persistZoneOf(out, prevId!)
       }
-      pendingMoveRef.current = null; rawMoveRef.current = null; clearGameMove()
+      pendingMoveRef.current = null
+      rawMoveRef.current = null
+      clearGameMove()
       lastSkipRef.current = ''
       if (MAP_DEBUG) console.log(`[automap] refresh "${title}"${uid ? ' #' + uid : ''} (same room)`)
       return
@@ -333,12 +411,16 @@ export function useAutomapper() {
         // we came from stays disconnected (the west-gate → Flatlands bug).
         if (prevId && prevId !== anchor && autoRef.current) {
           const out = recordArc(dbRef.current, prevId, anchor, 'special', '')
-          dbRef.current = out; setDb(out)
-          persistZoneOf(out, anchor); persistZoneOf(out, prevId)
+          dbRef.current = out
+          setDb(out)
+          persistZoneOf(out, anchor)
+          persistZoneOf(out, prevId)
         }
         currentIdRef.current = anchor
         setCurrentNode(anchor)
-        pendingMoveRef.current = null; rawMoveRef.current = null; clearGameMove()
+        pendingMoveRef.current = null
+        rawMoveRef.current = null
+        clearGameMove()
         if (routeRef.current) onWalkArrival(anchor)
         lastSkipRef.current = ''
         if (MAP_DEBUG) console.log(`[automap] no-move/no-id "${title}" -> anchored`)
@@ -347,7 +429,9 @@ export function useAutomapper() {
       if (!prevId) {
         currentIdRef.current = null
         setCurrentNode(null)
-        pendingMoveRef.current = null; rawMoveRef.current = null; clearGameMove()
+        pendingMoveRef.current = null
+        rawMoveRef.current = null
+        clearGameMove()
         if (routeRef.current) stopWalk('walk interrupted (lost track).')
         // Losing track must not be permanent. The signature was latched above, before
         // any of this ran, so leaving it set means this room can never be folded
@@ -364,15 +448,14 @@ export function useAutomapper() {
 
     // dir/move for placement + the arc: the captured command, else unknown
     // ('special' offset placement).
-    const dir     = move?.dir ?? 'special'
+    const dir = move?.dir ?? 'special'
     // The command to replay when walking this link later. Falling back to the last
     // unclassified command we sent is what keeps the map SELF-SUFFICIENT: a link
     // recorded without one is drawn but can never be walked, and enough of those
     // shatter the route graph into islands. This only applies once a room change has
     // actually been observed, and never influences which room we think we're in.
-    const rawRef  = rawMoveRef.current
-    const mvCmd   = move?.move
-      ?? (rawRef && now - rawRef.ts < MOVE_WINDOW_MS ? rawRef.move : '')
+    const rawRef = rawMoveRef.current
+    const mvCmd = move?.move ?? (rawRef && now - rawRef.ts < MOVE_WINDOW_MS ? rawRef.move : '')
     const placeFrom = prevId ? { id: prevId, dir, move: mvCmd } : null
 
     // Auto-record off: still follow the character across the map that already
@@ -386,28 +469,32 @@ export function useAutomapper() {
       const id = locateRoom(dbRef.current, obs, placeFrom)
       currentIdRef.current = id
       setCurrentNode(id)
-      pendingMoveRef.current = null; rawMoveRef.current = null; clearGameMove()
+      pendingMoveRef.current = null
+      rawMoveRef.current = null
+      clearGameMove()
       if (routeRef.current) {
         if (id) onWalkArrival(id)
         else stopWalk('walk interrupted (unknown room).')
       }
       if (id) lastSkipRef.current = ''
       if (MAP_DEBUG) {
-        console.log(id
-          ? `[automap] locate "${title}"${uid ? ' #' + uid : ''} (auto-record off)`
-          : `[automap] "${title}"${uid ? ' #' + uid : ''} is not on the map and auto-record is off — position unknown`)
+        console.log(
+          id
+            ? `[automap] locate "${title}"${uid ? ' #' + uid : ''} (auto-record off)`
+            : `[automap] "${title}"${uid ? ' #' + uid : ''} is not on the map and auto-record is off — position unknown`,
+        )
       }
       return
     }
 
     const next = observeRoom(dbRef.current, obs, placeFrom)
-    let out    = next.db
+    let out = next.db
     if (MAP_DEBUG) {
       const matched = !!findNode(dbRef.current, next.id)
-      const total   = Object.values(dbRef.current.zones).reduce((s, z) => s + Object.keys(z.nodes).length, 0)
+      const total = Object.values(dbRef.current.zones).reduce((s, z) => s + Object.keys(z.nodes).length, 0)
       console.log(
         `[automap] ${matched ? 'match ' : 'NEW   '} "${title}"${uid ? ' #' + uid : ''}  ` +
-        `via ${dir}/${mvCmd || '·'} from "${prevNode?.title ?? '(start)'}"  total=${matched ? total : total + 1}`,
+          `via ${dir}/${mvCmd || '·'} from "${prevNode?.title ?? '(start)'}"  total=${matched ? total : total + 1}`,
       )
     }
     // Connect previous → current (draws the line + enables walk-to when the move
@@ -423,10 +510,12 @@ export function useAutomapper() {
     currentIdRef.current = next.id
     setCurrentNode(next.id)
     lastSkipRef.current = ''
-    pendingMoveRef.current = null; rawMoveRef.current = null; clearGameMove()
+    pendingMoveRef.current = null
+    rawMoveRef.current = null
+    clearGameMove()
     if (routeRef.current) onWalkArrival(next.id)
-  // Only re-run when a prompt arrives; all inputs are read from refs.
-  }, [promptCount])  // eslint-disable-line react-hooks/exhaustive-deps -- one step per prompt; every input is read from a ref
+    // Only re-run when a prompt arrives; all inputs are read from refs.
+  }, [promptCount]) // eslint-disable-line react-hooks/exhaustive-deps -- one step per prompt; every input is read from a ref
 
   return { provideSend, walkTo, stopWalk }
 }
@@ -443,17 +532,14 @@ const normEq = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toL
 
 // Update a node's exits/description in place (a room's content changed while we
 // stood in it), returning a new DB. Does not move or re-link the node.
-function refreshNodeContent(
-  db: MapDB, nodeId: string, obs: { exits: string[]; description: string },
-): MapDB {
+function refreshNodeContent(db: MapDB, nodeId: string, obs: { exits: string[]; description: string }): MapDB {
   const zid = nodeZoneId(db, nodeId)
   if (!zid) return db
   const zone = db.zones[zid]
   const n = zone.nodes[nodeId]
   if (!n) return db
-  const descriptions = obs.description && !n.descriptions.includes(obs.description)
-    ? [...n.descriptions, obs.description].slice(0, 6)
-    : n.descriptions
+  const descriptions =
+    obs.description && !n.descriptions.includes(obs.description) ? [...n.descriptions, obs.description].slice(0, 6) : n.descriptions
   // `seed` is dropped for the same reason observeRoom drops it: we are standing in
   // this room, so it is one the player has mapped, not merely one we shipped them.
   const { seed: _wasShipped, ...rest } = n

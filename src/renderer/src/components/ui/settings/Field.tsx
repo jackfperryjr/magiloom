@@ -17,14 +17,18 @@ import type { ReactNode } from 'react'
 /** A pill switch. Rendered as a real button so it can be styled and still be a
  *  keyboard/AT switch — `<input type=checkbox>` can't be, cross-browser. */
 export function Toggle({
-  checked, onChange, disabled = false, label, size = 'md',
+  checked,
+  onChange,
+  disabled = false,
+  label,
+  size = 'md',
 }: {
-  checked:   boolean
-  onChange:  (v: boolean) => void
+  checked: boolean
+  onChange: (v: boolean) => void
   disabled?: boolean
   /** Accessible name. Required when the row's visible text isn't adjacent. */
-  label?:    string
-  size?:     'md' | 'sm'
+  label?: string
+  size?: 'md' | 'sm'
 }) {
   return (
     <button
@@ -48,15 +52,19 @@ export function Toggle({
  * a dependent row reads as unavailable without this having to know why.
  */
 export function SettingRow({
-  label, hint, disabled = false, stacked = false, children,
+  label,
+  hint,
+  disabled = false,
+  stacked = false,
+  children,
 }: {
-  label:     ReactNode
-  hint?:     ReactNode
+  label: ReactNode
+  hint?: ReactNode
   disabled?: boolean
   /** Put the control under the text instead of beside it — for wide controls
    *  (a path + Browse button) that would squeeze the description to nothing. */
-  stacked?:  boolean
-  children:  ReactNode
+  stacked?: boolean
+  children: ReactNode
 }) {
   return (
     <div className={'setting-row' + (stacked ? ' setting-row-stacked' : '') + (disabled ? ' setting-row-off' : '')}>

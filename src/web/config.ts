@@ -12,10 +12,7 @@ function env(key: string): string {
 
 /** WebSocket origin, e.g. wss://magiserver.up.railway.app (no trailing /). */
 function serverBase(): string {
-  const base =
-    localStorage.getItem('magiloom-server') ||
-    env('VITE_MAGILOOM_SERVER') ||
-    'wss://magiserver.up.railway.app'
+  const base = localStorage.getItem('magiloom-server') || env('VITE_MAGILOOM_SERVER') || 'wss://magiserver.up.railway.app'
   return base.replace(/\/+$/, '')
 }
 
@@ -60,10 +57,11 @@ function persistentSession(): boolean {
       window.matchMedia?.('(display-mode: standalone)')?.matches === true ||
       (navigator as unknown as { standalone?: boolean }).standalone === true
     const phoneSized =
-      window.matchMedia?.('(pointer: coarse)')?.matches === true &&
-      window.matchMedia?.('(max-width: 900px)')?.matches === true
+      window.matchMedia?.('(pointer: coarse)')?.matches === true && window.matchMedia?.('(max-width: 900px)')?.matches === true
     result = standalone || phoneSized
-  } catch { /* non-browser / no matchMedia → default to per-tab */ }
+  } catch {
+    /* non-browser / no matchMedia → default to per-tab */
+  }
   _persistent = result
   return result
 }
@@ -100,11 +98,17 @@ export function setConnId(conn: string | null): void {
 // Magiloom-account auth token + id, if the user has signed in. Kept separate from
 // the shared bearer `token()`. When present, the server keys this client's DATA
 // bucket (and, for paid, its live session) to the account instead of the device.
-export function authToken(): string { return localStorage.getItem('magiloom-auth-token') || '' }
-export function accountId(): string { return localStorage.getItem('magiloom-account-id') || '' }
+export function authToken(): string {
+  return localStorage.getItem('magiloom-auth-token') || ''
+}
+export function accountId(): string {
+  return localStorage.getItem('magiloom-account-id') || ''
+}
 export function setAuth(token: string | null, id: string | null): void {
-  if (token) localStorage.setItem('magiloom-auth-token', token); else localStorage.removeItem('magiloom-auth-token')
-  if (id)    localStorage.setItem('magiloom-account-id', id);    else localStorage.removeItem('magiloom-account-id')
+  if (token) localStorage.setItem('magiloom-auth-token', token)
+  else localStorage.removeItem('magiloom-auth-token')
+  if (id) localStorage.setItem('magiloom-account-id', id)
+  else localStorage.removeItem('magiloom-account-id')
 }
 
 // The push subscription must land in the SAME bucket the server routes the session
@@ -119,14 +123,20 @@ export function pushBucket(): string {
 // attach to (paid watch mode). In-memory: watching is an explicit, per-session action,
 // not something to persist across reloads.
 let _watchConn: string | null = null
-export function watchConn(): string { return _watchConn ?? '' }
-export function setWatch(conn: string | null): void { _watchConn = conn }
+export function watchConn(): string {
+  return _watchConn ?? ''
+}
+export function setWatch(conn: string | null): void {
+  _watchConn = conn
+}
 
 // One-shot: the next connection wants the session's recent output. Set when switching
 // back to our OWN session (the screen was cleared to show another one); an ordinary
 // reconnect keeps its screen, so the transport clears this once the socket opens.
 let _replay = false
-export function setReplay(on: boolean): void { _replay = on }
+export function setReplay(on: boolean): void {
+  _replay = on
+}
 
 /** Full gateway URL: wss://host/ws?user=<device>&conn=<page>&token=<token>[&auth=…][&watch=…][&replay=1]. */
 export function wsUrl(): string {
@@ -134,9 +144,9 @@ export function wsUrl(): string {
   const t = token()
   if (t) params.set('token', t)
   const a = authToken()
-  if (a) params.set('auth', a)   // account identity → server keys the session to it
+  if (a) params.set('auth', a) // account identity → server keys the session to it
   const w = watchConn()
-  if (w) params.set('watch', w)  // attach to another of this account's sessions
+  if (w) params.set('watch', w) // attach to another of this account's sessions
   if (_replay) params.set('replay', '1')
   return `${serverBase()}/ws?${params.toString()}`
 }

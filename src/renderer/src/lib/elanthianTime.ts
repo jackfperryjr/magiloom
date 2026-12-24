@@ -19,15 +19,15 @@
 // See [[project-dr-stream-routing]] for how TIME's report lines reach us.
 
 // ── Units ────────────────────────────────────────────────────────────────────────
-const MS_PER_ROISAN     = 60_000
+const MS_PER_ROISAN = 60_000
 const ROISAEN_PER_ANLAS = 30
-export const MINUTES_PER_DAY = 360   // 12 anlaen × 30 — and so also DEGREES of
-                                     // planetary rotation per day, which is what
-                                     // lets lib/moons.ts add the two directly.
-const DAYS_PER_MONTH  = 40
-const DAYS_PER_WEEK   = 4
-const DAYS_PER_YEAR   = 400
-const YEAR_ONE        = 250          // year number at Elanthian day zero
+export const MINUTES_PER_DAY = 360 // 12 anlaen × 30 — and so also DEGREES of
+// planetary rotation per day, which is what
+// lets lib/moons.ts add the two directly.
+const DAYS_PER_MONTH = 40
+const DAYS_PER_WEEK = 4
+const DAYS_PER_YEAR = 400
+const YEAR_ONE = 250 // year number at Elanthian day zero
 
 // Roisaen to add to the Unix clock to land at Elanthian day zero, anlas zero. This
 // is the epoch anchor described above — the single unverifiable constant, kept
@@ -37,18 +37,18 @@ export const EPOCH_OFFSET_MIN = 80_895
 // The 12 anlaen in order (index 0 = start of the Elanthian day). Names as they
 // appear in `TIME` ("...after the Anlas of Hodierna's Blessing.").
 export const ANLAEN = [
-  "Anduwen",            // 0  night
-  "Starwatch",          // 1  night
-  "Asketi's Hunt",      // 2  day (summer sunrise)
+  'Anduwen', // 0  night
+  'Starwatch', // 1  night
+  "Asketi's Hunt", // 2  day (summer sunrise)
   "Berengaria's Touch", // 3  day
-  "Hodierna's Blessing",// 4  day (winter sunrise)
-  "Peri'el's Watch",    // 5  day
-  "Dergati's Bane",     // 6  day
-  "Firulf's Flame",     // 7  day
-  "Tamsine's Toil",     // 8  day (winter sunset)
-  "Meraud's Cloak",     // 9  night
-  "Phelim's Vigil",     // 10 night (summer sunset)
-  "Revelfae",           // 11 night
+  "Hodierna's Blessing", // 4  day (winter sunrise)
+  "Peri'el's Watch", // 5  day
+  "Dergati's Bane", // 6  day
+  "Firulf's Flame", // 7  day
+  "Tamsine's Toil", // 8  day (winter sunset)
+  "Meraud's Cloak", // 9  night
+  "Phelim's Vigil", // 10 night (summer sunset)
+  'Revelfae', // 11 night
 ] as const
 
 // The 10 months, in order. Each is 40 days.
@@ -67,22 +67,47 @@ export const MONTHS = [
 
 // The 10 weeks within a month, each 4 days long.
 export const WEEKS = [
-  'Kertandu', 'Hodandu', 'Evandu', 'Truffandu', 'Havrandu',
-  'Elandu', 'Chandu', 'Glythandu', 'Faeandu', 'Tamsandu',
+  'Kertandu',
+  'Hodandu',
+  'Evandu',
+  'Truffandu',
+  'Havrandu',
+  'Elandu',
+  'Chandu',
+  'Glythandu',
+  'Faeandu',
+  'Tamsandu',
 ] as const
 
 // Years are named on a repeating 7-name cycle.
 export const YEAR_NAMES = [
-  'Silver Unicorn', 'Bronze Wyvern', 'Golden Panther', 'Amber Phoenix',
-  'Iron Toad', 'Emerald Dolphin', 'Crystal Snow Hare',
+  'Silver Unicorn',
+  'Bronze Wyvern',
+  'Golden Panther',
+  'Amber Phoenix',
+  'Iron Toad',
+  'Emerald Dolphin',
+  'Crystal Snow Hare',
 ] as const
 
 // Finer-grained than `phase`: the wording the game itself uses for where you are in
 // the day. Index 0 is deep night; the rest march from pre-dawn to late evening.
 export const SEGMENTS = [
-  'night', 'approaching sunrise', 'dawn', 'early morning', 'mid-morning',
-  'late morning', 'midday', 'early afternoon', 'mid-afternoon', 'late afternoon',
-  'dusk', 'sunset', 'early evening', 'evening', 'late evening',
+  'night',
+  'approaching sunrise',
+  'dawn',
+  'early morning',
+  'mid-morning',
+  'late morning',
+  'midday',
+  'early afternoon',
+  'mid-afternoon',
+  'late afternoon',
+  'dusk',
+  'sunset',
+  'early evening',
+  'evening',
+  'late evening',
 ] as const
 
 export type Season = 'winter' | 'spring' | 'summer' | 'autumn'
@@ -96,23 +121,23 @@ export interface SkyState {
   season: Season
   anlasName: string
   anlasIndex: number
-  roisan: number          // 0–29, roisaen into the current anlas
-  minutesIntoDay: number  // 0–359
+  roisan: number // 0–29, roisaen into the current anlas
+  minutesIntoDay: number // 0–359
   phase: SkyPhase
-  segment: string         // e.g. "mid-morning" (see SEGMENTS)
+  segment: string // e.g. "mid-morning" (see SEGMENTS)
   isDay: boolean
-  daylight: number        // 0 = deep night, 1 = full day (smooth across twilight)
-  dayProgress: number     // 0 at sunrise → 1 at sunset (positions the sun on its arc);
-                          // <0 before sunrise / >1 after sunset (sun below the horizon)
-  sunrise: number         // minutes into the day
+  daylight: number // 0 = deep night, 1 = full day (smooth across twilight)
+  dayProgress: number // 0 at sunrise → 1 at sunset (positions the sun on its arc);
+  // <0 before sunrise / >1 after sunset (sun below the horizon)
+  sunrise: number // minutes into the day
   sunset: number
-  dayLength: number       // 120 (midwinter) … 240 (midsummer)
+  dayLength: number // 120 (midwinter) … 240 (midsummer)
   // ── calendar ──
-  dayOfYear: number       // 0–399
-  monthIndex: number      // 0–9
+  dayOfYear: number // 0–399
+  monthIndex: number // 0–9
   monthName: string
-  dayOfMonth: number      // 1–40
-  weekIndex: number       // 0–9
+  dayOfMonth: number // 1–40
+  weekIndex: number // 0–9
   weekName: string
   year: number
   yearName: string
@@ -123,7 +148,7 @@ const mod = (a: number, b: number): number => ((a % b) + b) % b
 // Seasons are 100 days each, offset so that day 0 sits at midwinter — which is also
 // where the sun model puts its shortest day, so the two agree by construction.
 function seasonOf(dayOfYear: number): Season {
-  if (dayOfYear < 50)  return 'winter'
+  if (dayOfYear < 50) return 'winter'
   if (dayOfYear < 150) return 'spring'
   if (dayOfYear < 250) return 'summer'
   if (dayOfYear < 350) return 'autumn'
@@ -135,7 +160,7 @@ function seasonOf(dayOfYear: number): Season {
 // sunset step apart from midday together as the year turns.
 function sunAt(dayOfYear: number): { sunrise: number; sunset: number; dayLength: number } {
   const angle = ((dayOfYear / DAYS_PER_YEAR) * 360 - 90) * (Math.PI / 180)
-  const offset = Math.round(60 * Math.sin(angle))   // ±60 minutes about a 180 baseline
+  const offset = Math.round(60 * Math.sin(angle)) // ±60 minutes about a 180 baseline
   const half = Math.round(offset / 2)
   const sunrise = 90 - half
   const sunset = 270 + half
@@ -147,7 +172,7 @@ function sunAt(dayOfYear: number): { sunrise: number; sunset: number; dayLength:
 function daylightAt(min: number, sunrise: number, sunset: number): number {
   if (min < sunrise || min >= sunset) return 0
   if (min < sunrise + TWILIGHT) return (min - sunrise) / TWILIGHT
-  if (min > sunset - TWILIGHT)   return (sunset - min) / TWILIGHT
+  if (min > sunset - TWILIGHT) return (sunset - min) / TWILIGHT
   return 1
 }
 
@@ -157,18 +182,18 @@ function daylightAt(min: number, sunrise: number, sunset: number): number {
 function segmentAt(min: number, sunrise: number, sunset: number, dayLength: number): number {
   const night = MINUTES_PER_DAY - dayLength
   let s = 0
-  if (min >= sunrise - night / 8)      s = 1
-  if (min >= sunrise)                  s = 2
-  if (min >= sunrise + dayLength / 8)  s = 3
-  if (min >= 180 - dayLength / 4)      s = 4
-  if (min >= 180 - dayLength / 8)      s = 5
-  if (min >= 180)                      s = 6
-  if (min >= 180 + dayLength / 8)      s = 7
-  if (min >= 180 + dayLength / 4)      s = 8
-  if (min >= sunset - dayLength / 8)   s = 9
-  if (min >= sunset - dayLength / 9)   s = 10
-  if (min >= sunset)                   s = 11
-  if (min >= sunset + night / 9)       s = 12
+  if (min >= sunrise - night / 8) s = 1
+  if (min >= sunrise) s = 2
+  if (min >= sunrise + dayLength / 8) s = 3
+  if (min >= 180 - dayLength / 4) s = 4
+  if (min >= 180 - dayLength / 8) s = 5
+  if (min >= 180) s = 6
+  if (min >= 180 + dayLength / 8) s = 7
+  if (min >= 180 + dayLength / 4) s = 8
+  if (min >= sunset - dayLength / 8) s = 9
+  if (min >= sunset - dayLength / 9) s = 10
+  if (min >= sunset) s = 11
+  if (min >= sunset + night / 9) s = 12
   if (min >= MINUTES_PER_DAY - night / 4) s = 13
   if (min >= MINUTES_PER_DAY - night / 8) s = 14
   return s
@@ -199,7 +224,7 @@ export function computeSky(now: number, correctionMin = 0): SkyState {
   let phase: SkyPhase
   if (daylight <= 0) phase = 'night'
   else if (minutesIntoDay < sunrise + TWILIGHT) phase = 'dawn'
-  else if (minutesIntoDay > sunset - TWILIGHT)  phase = 'dusk'
+  else if (minutesIntoDay > sunset - TWILIGHT) phase = 'dusk'
   else phase = 'day'
 
   return {
@@ -252,14 +277,14 @@ function normSeason(s: string): Season {
 // prefix ("You're positive", "You think", …) and both "N roisaen after/before"
 // and the bare "the Anlas of X" (exactly on the anlas). Handles singular "roisan"
 // and plural "roisaen" (roisae?n), apostrophes in names, and the fancy ’.
-const ANLAS_RE  = /(?:(\d+)\s+roisae?n\s+(after|before)\s+)?the Anlas of ([A-Za-z'’ ]+?)\.?\s*$/i
+const ANLAS_RE = /(?:(\d+)\s+roisae?n\s+(after|before)\s+)?the Anlas of ([A-Za-z'’ ]+?)\.?\s*$/i
 const SEASON_RE = /It is currently (\w+) and it is ([\w '-]+?)\.?\s*$/i
 // The date line's exact phrasing varies, so rather than pin one sentence shape we
 // pull the pieces independently: an ordinal day, any known month name, and the year
 // that precedes "years since". A line that yields day + month is enough to place the
 // date; the year is taken when present.
-const DAY_RE   = /\b(\d{1,2})(?:st|nd|rd|th)?\s+day\b/i
-const YEAR_RE  = /\b(\d{1,5})\s+years?\s+since\b/i
+const DAY_RE = /\b(\d{1,2})(?:st|nd|rd|th)?\s+day\b/i
+const YEAR_RE = /\b(\d{1,5})\s+years?\s+since\b/i
 
 // True for any of the four lines a TIME report prints — used to suppress the
 // silent connect-time seed from the main output.
@@ -286,7 +311,10 @@ let _pendingDate: { dayOfYear: number; year?: number } | null = null
 
 export function correctionFromTimeLine(text: string, now = Date.now(), correctionMin = 0): number | null {
   const sm = text.match(SEASON_RE)
-  if (sm) { _pendingSeason = normSeason(sm[1]); return null }
+  if (sm) {
+    _pendingSeason = normSeason(sm[1])
+    return null
+  }
 
   // Date line: needs a day number and a recognizable month name.
   const dm = text.match(DAY_RE)

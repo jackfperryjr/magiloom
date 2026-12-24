@@ -7,10 +7,15 @@ import { IconPopOut, IconPopIn } from './Icons'
  * the caller's — it sits in toolbars that each have their own button look — plus
  * `popout-btn`, which only centres the icon.
  */
-export function PopoutButton({ onClick, label, popped = false, className = '' }: {
-  onClick:    () => void
-  label:      string
-  popped?:    boolean
+export function PopoutButton({
+  onClick,
+  label,
+  popped = false,
+  className = '',
+}: {
+  onClick: () => void
+  label: string
+  popped?: boolean
   className?: string
 }) {
   return (

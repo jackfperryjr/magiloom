@@ -5,14 +5,11 @@ import { roomAtom } from '../../store/game'
 import { mapSeededAtom } from '../../store/map'
 import { roomDisplayName, parseLichRoomId } from '../../lib/mapModel'
 import { lichRoomIdForUid } from '../../lib/mapSeed'
-import {
-  IconWinMinimize, IconWinMaximize, IconWinRestore, IconWinClose,
-} from '../ui/Icons'
+import { IconWinMinimize, IconWinMaximize, IconWinRestore, IconWinClose } from '../ui/Icons'
 
 // True only where there's an OS window we draw chrome for. macOS uses its native
 // traffic lights, and a browser tab has no window chrome at all.
-const HAS_WINDOW_CHROME =
-  window.dr.app.platform !== 'darwin' && window.dr.app.platform !== 'web'
+const HAS_WINDOW_CHROME = window.dr.app.platform !== 'darwin' && window.dr.app.platform !== 'web'
 
 // ── Window controls (custom min/max/close) ────────────────────────────────────
 export function WindowControls() {
@@ -60,22 +57,37 @@ export function WindowControls() {
  * character with no beacon (watch mode, a hand-rolled connect) simply shows no
  * chip rather than guessing.
  */
-interface SessionInstance { game: string; name: string; code: string; lich: boolean }
+interface SessionInstance {
+  game: string
+  name: string
+  code: string
+  lich: boolean
+}
 
 function useSessionInstance(charName: string) {
   const [inst, setInst] = useState<SessionInstance | null>(null)
   useEffect(() => {
     const name = charName.trim().toLowerCase()
-    if (!name) { setInst(null); return }
+    if (!name) {
+      setInst(null)
+      return
+    }
     let cancelled = false
-    window.dr.settings.getAll().then(s => {
-      if (cancelled) return
-      const match = (s.loginPaths ?? [])
-        .filter(b => b.charName.trim().toLowerCase() === name)
-        .sort((a, b) => (b.usedAt ?? 0) - (a.usedAt ?? 0))[0]
-      setInst(match ? { game: match.game, name: match.instanceName, code: match.instance, lich: !!match.lich } : null)
-    }).catch(() => { /* no settings, no chip */ })
-    return () => { cancelled = true }
+    window.dr.settings
+      .getAll()
+      .then(s => {
+        if (cancelled) return
+        const match = (s.loginPaths ?? [])
+          .filter(b => b.charName.trim().toLowerCase() === name)
+          .sort((a, b) => (b.usedAt ?? 0) - (a.usedAt ?? 0))[0]
+        setInst(match ? { game: match.game, name: match.instanceName, code: match.instance, lich: !!match.lich } : null)
+      })
+      .catch(() => {
+        /* no settings, no chip */
+      })
+    return () => {
+      cancelled = true
+    }
   }, [charName])
   return inst
 }
@@ -136,7 +148,9 @@ function IdChip({ k, id, what, emptyHint }: { k: string; id: string; what: strin
     try {
       await navigator.clipboard.writeText(id)
       setCopied(true)
-    } catch { /* clipboard blocked — leave the chip as-is rather than lying */ }
+    } catch {
+      /* clipboard blocked — leave the chip as-is rather than lying */
+    }
   }
 
   return (
@@ -207,8 +221,9 @@ export function StatusBar({ updateSlot, charName = '' }: { updateSlot?: React.Re
           <svg className="titlebar-help-icon" viewBox="0 0 20 20" aria-hidden="true">
             <mask id="titlebar-help-cutout">
               <circle cx="10" cy="10" r="10" fill="#fff" />
-              <text x="10" y="15" textAnchor="middle" fontFamily="system-ui, sans-serif"
-                fontSize="14" fontWeight="700" fill="#000">?</text>
+              <text x="10" y="15" textAnchor="middle" fontFamily="system-ui, sans-serif" fontSize="14" fontWeight="700" fill="#000">
+                ?
+              </text>
             </mask>
             <rect width="20" height="20" fill="currentColor" mask="url(#titlebar-help-cutout)" />
           </svg>

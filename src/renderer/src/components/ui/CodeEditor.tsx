@@ -21,7 +21,7 @@ const MonacoEditor = lazy(() => import('./MonacoEditor'))
 // gutter and textarea MUST share font/line-height/top-padding for the numbers to
 // line up (see .code-editor in modals.css).
 function PlainCodeEditor({ value, onChange, onSave, placeholder, spellCheck = false, readOnly = false }: CodeEditorProps) {
-  const taRef     = useRef<HTMLTextAreaElement>(null)
+  const taRef = useRef<HTMLTextAreaElement>(null)
   const gutterRef = useRef<HTMLDivElement>(null)
 
   // An empty file still shows line 1; a trailing newline adds a final empty line,
@@ -37,7 +37,9 @@ function PlainCodeEditor({ value, onChange, onSave, placeholder, spellCheck = fa
     <div className="code-editor">
       <div className="code-gutter" ref={gutterRef} aria-hidden="true">
         {Array.from({ length: lineCount }, (_, i) => (
-          <div key={i} className="code-gutter-num">{i + 1}</div>
+          <div key={i} className="code-gutter-num">
+            {i + 1}
+          </div>
         ))}
       </div>
       <textarea
@@ -51,7 +53,10 @@ function PlainCodeEditor({ value, onChange, onSave, placeholder, spellCheck = fa
         onChange={e => onChange(e.target.value)}
         onScroll={syncScroll}
         onKeyDown={e => {
-          if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's' && onSave) { e.preventDefault(); onSave() }
+          if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's' && onSave) {
+            e.preventDefault()
+            onSave()
+          }
         }}
       />
     </div>
@@ -61,9 +66,15 @@ function PlainCodeEditor({ value, onChange, onSave, placeholder, spellCheck = fa
 /** Swaps in the plain editor if Monaco can't be loaded or throws while mounting. */
 class EditorBoundary extends Component<{ fallback: ReactNode; children: ReactNode }, { failed: boolean }> {
   state = { failed: false }
-  static getDerivedStateFromError() { return { failed: true } }
-  componentDidCatch(err: unknown) { console.warn('[editor] falling back to the plain editor:', err) }
-  render() { return this.state.failed ? this.props.fallback : this.props.children }
+  static getDerivedStateFromError() {
+    return { failed: true }
+  }
+  componentDidCatch(err: unknown) {
+    console.warn('[editor] falling back to the plain editor:', err)
+  }
+  render() {
+    return this.state.failed ? this.props.fallback : this.props.children
+  }
 }
 
 export function CodeEditor(props: CodeEditorProps) {

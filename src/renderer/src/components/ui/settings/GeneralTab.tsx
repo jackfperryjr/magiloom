@@ -7,27 +7,34 @@ import { SettingRow, Toggle } from './Field'
 
 /** Animated art behind the sign-in card. See components/ui/LoginArt.tsx. */
 export interface LoginArtPrefs {
-  on:       boolean
+  on: boolean
   /** A scene key from lib/loginScene.ts, or 'calendar' to follow the date. */
-  scene:    string
+  scene: string
   holidays: boolean
 }
 
 export const DEFAULT_LOGIN_ART: LoginArtPrefs = { on: true, scene: 'calendar', holidays: true }
 
 export function GeneralTab({
-  isWeb, autoReconnect, setAutoReconnect, outputBufferSize, setOutputBufferSize,
-  keepScreenOn, setKeepScreenOn, loginArt, setLoginArt,
+  isWeb,
+  autoReconnect,
+  setAutoReconnect,
+  outputBufferSize,
+  setOutputBufferSize,
+  keepScreenOn,
+  setKeepScreenOn,
+  loginArt,
+  setLoginArt,
 }: {
-  isWeb:               boolean
-  autoReconnect:       boolean
-  setAutoReconnect:    Dispatch<SetStateAction<boolean>>
-  outputBufferSize:    number
+  isWeb: boolean
+  autoReconnect: boolean
+  setAutoReconnect: Dispatch<SetStateAction<boolean>>
+  outputBufferSize: number
   setOutputBufferSize: Dispatch<SetStateAction<number>>
-  keepScreenOn:        boolean
-  setKeepScreenOn:     Dispatch<SetStateAction<boolean>>
-  loginArt:            LoginArtPrefs
-  setLoginArt:         Dispatch<SetStateAction<LoginArtPrefs>>
+  keepScreenOn: boolean
+  setKeepScreenOn: Dispatch<SetStateAction<boolean>>
+  loginArt: LoginArtPrefs
+  setLoginArt: Dispatch<SetStateAction<LoginArtPrefs>>
 }): React.JSX.Element {
   return (
     <>
@@ -45,15 +52,8 @@ export function GeneralTab({
 
       <div className="settings-section">
         <div className="settings-section-label">Game window</div>
-        <SettingRow
-          label="Output buffer"
-          hint="How many lines of scrollback to keep. Larger uses more memory."
-        >
-          <select
-            className="settings-input"
-            value={outputBufferSize}
-            onChange={e => setOutputBufferSize(Number(e.target.value))}
-          >
+        <SettingRow label="Output buffer" hint="How many lines of scrollback to keep. Larger uses more memory.">
+          <select className="settings-input" value={outputBufferSize} onChange={e => setOutputBufferSize(Number(e.target.value))}>
             <option value={1000}>1,000 lines</option>
             <option value={2500}>2,500 lines</option>
             <option value={5000}>5,000 lines</option>
@@ -91,11 +91,7 @@ export function GeneralTab({
           <Toggle checked={loginArt.on} onChange={v => setLoginArt(s => ({ ...s, on: v }))} label="Login art" />
         </SettingRow>
 
-        <SettingRow
-          label="Scene"
-          hint="Pin one you like, or let the season, the holiday and the hour decide."
-          disabled={!loginArt.on}
-        >
+        <SettingRow label="Scene" hint="Pin one you like, or let the season, the holiday and the hour decide." disabled={!loginArt.on}>
           <select
             className="settings-input"
             value={loginArt.scene}
@@ -104,7 +100,11 @@ export function GeneralTab({
             onChange={e => setLoginArt(s => ({ ...s, scene: e.target.value }))}
           >
             <option value="calendar">Follow the calendar</option>
-            {SCENES.map(s => <option key={s.key} value={s.key}>{s.name}</option>)}
+            {SCENES.map(s => (
+              <option key={s.key} value={s.key}>
+                {s.name}
+              </option>
+            ))}
           </select>
         </SettingRow>
 

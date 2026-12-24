@@ -5,20 +5,20 @@ import { applyTheme, type ThemeMode } from './themes'
 // windows/instances. Legacy installs kept these in localStorage; those are
 // migrated up on first load (see loadCharAppearance).
 export interface CharAppearance {
-  theme:      string
+  theme: string
   /** Which face of a dual theme is showing. Ignored by single-face themes. */
-  themeMode:  ThemeMode
-  fontSize:   number
+  themeMode: ThemeMode
+  fontSize: number
   fontFamily: string
-  density:    'cozy' | 'compact'
+  density: 'cozy' | 'compact'
 }
 
 export const DEFAULT_APPEARANCE: CharAppearance = {
-  theme:      'magiloom',
-  themeMode:  'dark',
-  fontSize:   13,
+  theme: 'magiloom',
+  themeMode: 'dark',
+  fontSize: 13,
   fontFamily: 'Cascadia Code',
-  density:    'cozy',
+  density: 'cozy',
 }
 
 /**
@@ -33,7 +33,7 @@ export const DEFAULT_APPEARANCE: CharAppearance = {
  */
 function migrate(a: CharAppearance): CharAppearance {
   if (a.theme === 'parchment') return { ...a, theme: 'ashfall', themeMode: 'light' }
-  if (a.theme === 'phosphor')  return { ...a, theme: 'dialup' }
+  if (a.theme === 'phosphor') return { ...a, theme: 'dialup' }
   return a
 }
 
@@ -43,7 +43,9 @@ function readLegacyAppearance(name: string): CharAppearance | null {
   try {
     const raw = localStorage.getItem(LEGACY_KEY(name))
     if (raw) return { ...DEFAULT_APPEARANCE, ...JSON.parse(raw) }
-  } catch { /* ignore malformed */ }
+  } catch {
+    /* ignore malformed */
+  }
   return null
 }
 
@@ -55,10 +57,16 @@ export async function loadCharAppearance(name: string): Promise<CharAppearance> 
     const legacy = readLegacyAppearance(name)
     if (legacy) {
       window.dr.settings.patchChar(name, { appearance: legacy })
-      try { localStorage.removeItem(LEGACY_KEY(name)) } catch { /* ignore */ }
+      try {
+        localStorage.removeItem(LEGACY_KEY(name))
+      } catch {
+        /* ignore */
+      }
       return migrate(legacy)
     }
-  } catch { /* fall through to defaults */ }
+  } catch {
+    /* fall through to defaults */
+  }
   return { ...DEFAULT_APPEARANCE }
 }
 

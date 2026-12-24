@@ -13,51 +13,51 @@
 
 // ── Types ───────────────────────────────────────────────────────────────────
 export interface MapNode {
-  id:           string     // internal id we assign (server provides none)
-  uid?:         string     // native DR room id (definitive identity when present)
-  zoneId:       string
-  title:        string     // room name (tag stripped)
-  descHash:     string     // FNV-1a of the normalized description — identity core
-  descriptions: string[]   // known description variants (weather/time can alter one room)
-  exits:        string[]   // last-seen obvious paths
-  x:            number      // layout coords, in grid units
-  y:            number
-  z:            number      // level (up/down change this)
-  region?:      string      // coarse area name from the dataset ("Velaka Desert")
-  forage?:      string[]    // forageable items known to be found here
+  id: string // internal id we assign (server provides none)
+  uid?: string // native DR room id (definitive identity when present)
+  zoneId: string
+  title: string // room name (tag stripped)
+  descHash: string // FNV-1a of the normalized description — identity core
+  descriptions: string[] // known description variants (weather/time can alter one room)
+  exits: string[] // last-seen obvious paths
+  x: number // layout coords, in grid units
+  y: number
+  z: number // level (up/down change this)
+  region?: string // coarse area name from the dataset ("Velaka Desert")
+  forage?: string[] // forageable items known to be found here
   // Baked ambient hints, as the single-character codes rooms.json ships (see
   // lib/roomLocale + lib/roomAmbient). Reference data like `region` and `forage`:
   // only ever arrives with a dataset room, never derived from live play.
-  locale?:      string      // room locale for the ambient tint
-  ambience?:    string      // room ambient effect (embers / underwater)
+  locale?: string // room locale for the ambient tint
+  ambience?: string // room ambient effect (embers / underwater)
   // Came from the shipped dataset rather than this player's own play. Rebuilt from
   // the packaged file on every load, so it is never written to their store (see
   // recordedZone) — and cleared the moment they actually walk into the room.
-  seed?:        true
-  note?:        string      // freeform user note
-  tag?:         string      // short waypoint label drawn on the node
-  color?:       string      // node accent (room type / user highlight)
-  pin?:         { x: number; y: number }  // manual layout override (drag-to-place); Tidy clears it
+  seed?: true
+  note?: string // freeform user note
+  tag?: string // short waypoint label drawn on the node
+  color?: string // node accent (room type / user highlight)
+  pin?: { x: number; y: number } // manual layout override (drag-to-place); Tidy clears it
 }
 
 export interface MapArc {
-  from:    string
-  to:      string
-  dir:     string           // canonical direction (north…/up/down) or 'special'
-  move:    string           // literal command to send ("north", "go gate", "climb wall")
-  hidden?: boolean          // exit not shown in obvious paths (e.g. a searched passage)
+  from: string
+  to: string
+  dir: string // canonical direction (north…/up/down) or 'special'
+  move: string // literal command to send ("north", "go gate", "climb wall")
+  hidden?: boolean // exit not shown in obvious paths (e.g. a searched passage)
 }
 
 export interface Zone {
-  id:    string
-  name:  string
+  id: string
+  name: string
   nodes: Record<string, MapNode>
-  arcs:  MapArc[]
+  arcs: MapArc[]
 }
 
 export interface MapDB {
   version: number
-  zones:   Record<string, Zone>
+  zones: Record<string, Zone>
 }
 
 export const MAP_DB_VERSION = 1
@@ -74,41 +74,68 @@ export function emptyZone(id: string, name: string): Zone {
 // Canonical direction → unit grid offset (screen coords: +y is DOWN). Diagonals
 // combine cardinals. up/down are a pure level change (dz only, no x/y) so a room
 // stacks directly above/below the one below it — same as Genie's mapper.
-export interface DirVec { dx: number; dy: number; dz: number }
+export interface DirVec {
+  dx: number
+  dy: number
+  dz: number
+}
 
 export const DIR_VECTORS: Record<string, DirVec> = {
-  north:     { dx:  0, dy: -1, dz: 0 },
-  south:     { dx:  0, dy:  1, dz: 0 },
-  east:      { dx:  1, dy:  0, dz: 0 },
-  west:      { dx: -1, dy:  0, dz: 0 },
-  northeast: { dx:  1, dy: -1, dz: 0 },
+  north: { dx: 0, dy: -1, dz: 0 },
+  south: { dx: 0, dy: 1, dz: 0 },
+  east: { dx: 1, dy: 0, dz: 0 },
+  west: { dx: -1, dy: 0, dz: 0 },
+  northeast: { dx: 1, dy: -1, dz: 0 },
   northwest: { dx: -1, dy: -1, dz: 0 },
-  southeast: { dx:  1, dy:  1, dz: 0 },
-  southwest: { dx: -1, dy:  1, dz: 0 },
-  up:        { dx:  0, dy:  0, dz:  1 },
-  down:      { dx:  0, dy:  0, dz: -1 },
-  out:       { dx:  0, dy:  1, dz: 0 },
-  in:        { dx:  0, dy: -1, dz: 0 },
+  southeast: { dx: 1, dy: 1, dz: 0 },
+  southwest: { dx: -1, dy: 1, dz: 0 },
+  up: { dx: 0, dy: 0, dz: 1 },
+  down: { dx: 0, dy: 0, dz: -1 },
+  out: { dx: 0, dy: 1, dz: 0 },
+  in: { dx: 0, dy: -1, dz: 0 },
 }
 
 // Opposite of each canonical direction (for recording the return arc when we
 // only observed one way). 'special'/unknown have no reliable opposite.
 export const DIR_OPPOSITE: Record<string, string> = {
-  north: 'south', south: 'north', east: 'west', west: 'east',
-  northeast: 'southwest', southwest: 'northeast',
-  northwest: 'southeast', southeast: 'northwest',
-  up: 'down', down: 'up', out: 'in', in: 'out',
+  north: 'south',
+  south: 'north',
+  east: 'west',
+  west: 'east',
+  northeast: 'southwest',
+  southwest: 'northeast',
+  northwest: 'southeast',
+  southeast: 'northwest',
+  up: 'down',
+  down: 'up',
+  out: 'in',
+  in: 'out',
 }
 
 // Abbreviations → canonical direction.
 const DIR_ALIAS: Record<string, string> = {
-  n: 'north', s: 'south', e: 'east', w: 'west',
-  ne: 'northeast', nw: 'northwest', se: 'southeast', sw: 'southwest',
-  u: 'up', d: 'down',
-  north: 'north', south: 'south', east: 'east', west: 'west',
-  northeast: 'northeast', northwest: 'northwest',
-  southeast: 'southeast', southwest: 'southwest',
-  up: 'up', down: 'down', out: 'out', in: 'in',
+  n: 'north',
+  s: 'south',
+  e: 'east',
+  w: 'west',
+  ne: 'northeast',
+  nw: 'northwest',
+  se: 'southeast',
+  sw: 'southwest',
+  u: 'up',
+  d: 'down',
+  north: 'north',
+  south: 'south',
+  east: 'east',
+  west: 'west',
+  northeast: 'northeast',
+  northwest: 'northwest',
+  southeast: 'southeast',
+  southwest: 'southwest',
+  up: 'up',
+  down: 'down',
+  out: 'out',
+  in: 'in',
 }
 
 /**
@@ -133,7 +160,11 @@ export function classifyMove(cmd: string): { dir: string; move: string } | null 
   // dir = 'special' and the full command is preserved as the literal move. Kept
   // deliberately broad (it's the ONLY movement signal — there is no raw fallback,
   // so a real travel verb missing here means that move won't be mapped).
-  if (/^(?:go|climb|clamber|crawl|enter|exit|leave|out|in|swim|wade|jump|leap|slip|squeeze|duck|scramble|scale|descend|ascend|board|disembark|mount|dismount|ride|sail|row|tunnel|hop|vault|slink|sneak|dive|wriggle|shimmy)\b/.test(low))
+  if (
+    /^(?:go|climb|clamber|crawl|enter|exit|leave|out|in|swim|wade|jump|leap|slip|squeeze|duck|scramble|scale|descend|ascend|board|disembark|mount|dismount|ride|sail|row|tunnel|hop|vault|slink|sneak|dive|wriggle|shimmy)\b/.test(
+      low,
+    )
+  )
     return { dir: 'special', move }
 
   return null
@@ -227,7 +258,12 @@ export function deriveZone(title: string): { id: string; name: string } {
 }
 
 function zoneId(name: string): string {
-  return name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'zone'
+  return (
+    name
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-+|-+$/g, '') || 'zone'
+  )
 }
 
 // ── Node id generation ────────────────────────────────────────────────────────

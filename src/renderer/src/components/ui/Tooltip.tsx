@@ -31,15 +31,24 @@ function named(child: React.ReactElement, text: string): React.ReactElement {
   return cloneElement(child, { 'aria-label': text } as Record<string, unknown>)
 }
 
-export function Tooltip({ children, text, placement = 'auto' }: {
+export function Tooltip({
+  children,
+  text,
+  placement = 'auto',
+}: {
   children: React.ReactElement
   text: string
-  placement?: 'auto' | 'left'   // 'left': anchor to the element's left, arrow points right
+  placement?: 'auto' | 'left' // 'left': anchor to the element's left, arrow points right
 }) {
   const [pos, setPos] = useState<{ x: number; y: number } | null>(null)
-  const [box, setBox] = useState<DOMRect | null>(null)   // anchor rect for 'left' mode
+  const [box, setBox] = useState<DOMRect | null>(null) // anchor rect for 'left' mode
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
-  useEffect(() => () => { if (timer.current) clearTimeout(timer.current) }, [])
+  useEffect(
+    () => () => {
+      if (timer.current) clearTimeout(timer.current)
+    },
+    [],
+  )
   // The document the anchor lives in. Usually ours, but a panel popped out into its
   // own window (useDetachedWindow) renders into another one, and a tip portalled
   // into the main window's body would appear over there instead.
@@ -48,13 +57,14 @@ export function Tooltip({ children, text, placement = 'auto' }: {
 
   // Cursor-following placement (default, used everywhere else).
   const show = useCallback((e: React.MouseEvent) => {
-    const x = e.clientX; const y = e.clientY
+    const x = e.clientX
+    const y = e.clientY
     setDoc((e.currentTarget as HTMLElement).ownerDocument)
     timer.current = setTimeout(() => setPos({ x, y }), HOVER_DELAY)
   }, [])
 
   const move = useCallback((e: React.MouseEvent) => {
-    setPos(p => p ? { x: e.clientX, y: e.clientY } : null)
+    setPos(p => (p ? { x: e.clientX, y: e.clientY } : null))
   }, [])
 
   const hide = useCallback(() => {
@@ -78,47 +88,54 @@ export function Tooltip({ children, text, placement = 'auto' }: {
   }, [])
 
   if (placement === 'left') {
-    const style = box ? {
-      right: win.innerWidth - box.left + 10,
-      top:   box.top + box.height / 2,
-    } : {}
+    const style = box
+      ? {
+          right: win.innerWidth - box.left + 10,
+          top: box.top + box.height / 2,
+        }
+      : {}
     return (
       <>
         <span className={s.anchor} onMouseEnter={showLeft} onMouseLeave={hideLeft}>
           {named(children, text)}
         </span>
-        {box && createPortal(
-          <div className="tooltip-custom" data-pos="left" style={style}>{text}</div>,
-          doc.body
-        )}
+        {box &&
+          createPortal(
+            <div className="tooltip-custom" data-pos="left" style={style}>
+              {text}
+            </div>,
+            doc.body,
+          )}
       </>
     )
   }
 
-  const nearRight  = pos ? pos.x > win.innerWidth  * 0.65 : false
-  const nearBottom = pos ? pos.y > win.innerHeight * 0.80 : false
+  const nearRight = pos ? pos.x > win.innerWidth * 0.65 : false
+  const nearBottom = pos ? pos.y > win.innerHeight * 0.8 : false
 
-  const posType: PosType = nearRight && nearBottom ? 'al'
-    : nearRight  ? 'bl'
-    : nearBottom ? 'ar'
-    : 'br'
+  const posType: PosType = nearRight && nearBottom ? 'al' : nearRight ? 'bl' : nearBottom ? 'ar' : 'br'
 
-  const style = pos ? {
-    left:   nearRight  ? undefined : pos.x + 14,
-    right:  nearRight  ? win.innerWidth  - pos.x + 14 : undefined,
-    top:    nearBottom ? undefined : pos.y + 20,
-    bottom: nearBottom ? win.innerHeight - pos.y + 10 : undefined,
-  } : {}
+  const style = pos
+    ? {
+        left: nearRight ? undefined : pos.x + 14,
+        right: nearRight ? win.innerWidth - pos.x + 14 : undefined,
+        top: nearBottom ? undefined : pos.y + 20,
+        bottom: nearBottom ? win.innerHeight - pos.y + 10 : undefined,
+      }
+    : {}
 
   return (
     <>
       <span className={s.anchor} onMouseEnter={show} onMouseMove={move} onMouseLeave={hide}>
         {named(children, text)}
       </span>
-      {pos && createPortal(
-        <div className="tooltip-custom" data-pos={posType} style={style}>{text}</div>,
-        doc.body
-      )}
+      {pos &&
+        createPortal(
+          <div className="tooltip-custom" data-pos={posType} style={style}>
+            {text}
+          </div>,
+          doc.body,
+        )}
     </>
   )
 }

@@ -2,48 +2,64 @@
    global.css. Split out of the former monolith for navigability; order matters. */
 
 /* ── Reset ────────────────────────────────────────────────────────────────── */
-*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
 
 /* Custom scrollbars — thin, rounded pill thumbs. Styled via the webkit
    pseudo-elements only; the standard scrollbar-width/scrollbar-color props are
    avoided app-wide because in modern Chromium they suppress ::-webkit-scrollbar
    and can't be given a border-radius. */
-::-webkit-scrollbar { width: 8px; height: 8px; }
-::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb { background: var(--scrollbar); border-radius: 999px; }
-::-webkit-scrollbar-thumb:hover { background: var(--scrollbar-hover); }
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--scrollbar);
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--scrollbar-hover);
+}
 
 /* ── Design tokens ────────────────────────────────────────────────────────── */
 :root {
   /* Backgrounds — deep indigo (matches the Default theme) */
-  --bg-shell:      #1a1540;
-  --bg-panel:      #221c50;
-  --bg-input:      #15103a;
-  --bg-sidebar:    #1d1848;
-  --bg-overlay:    rgba(10, 8, 24, 0.92);
+  --bg-shell: #1a1540;
+  --bg-panel: #221c50;
+  --bg-input: #15103a;
+  --bg-sidebar: #1d1848;
+  --bg-overlay: rgba(10, 8, 24, 0.92);
 
   /* Borders */
-  --border:        #544e96;
-  --border-soft:   #2c2658;
-  --border-accent: #6467dc;   /* Lantern periwinkle (from the logo) */
+  --border: #544e96;
+  --border-soft: #2c2658;
+  --border-accent: #6467dc; /* Lantern periwinkle (from the logo) */
 
   /* Text */
-  --text-main:     #c8c4e8;
-  --text-dim:      #645d8e;
-  --text-bright:   #f0eeff;
-  --text-muted:    #8b86cc;
+  --text-main: #c8c4e8;
+  --text-dim: #645d8e;
+  --text-bright: #f0eeff;
+  --text-muted: #8b86cc;
 
   /* Game presets */
-  --color-roomname:  #ffffff;
-  --color-roomdesc:  #a29ecc;
-  --color-speech:    #58e058;
-  --color-whisper:   #6f9dff;
-  --color-thought:   #e058d8;
-  --color-warning:   #ff5820;
-  --color-bonus:     #38d838;
-  --color-penalty:   #e83838;
-  --color-black:     #000000;
-  --color-bold:      #f0d84a;   /* monsterbold / emphasized text (yellow on dark themes) */
+  --color-roomname: #ffffff;
+  --color-roomdesc: #a29ecc;
+  --color-speech: #58e058;
+  --color-whisper: #6f9dff;
+  --color-thought: #e058d8;
+  --color-warning: #ff5820;
+  --color-bonus: #38d838;
+  --color-penalty: #e83838;
+  --color-black: #000000;
+  --color-bold: #f0d84a; /* monsterbold / emphasized text (yellow on dark themes) */
 
   /* Body figure (plush ragdoll: fill, eyes, bold outline). Each theme supplies its
      own set (see lib/themes.ts); these are the Lantern values and the fallback for
@@ -64,20 +80,20 @@
      theme whose palette seems to argue for an exception is worth measuring twice:
      Final Fantasy talked its way into a pale fill and a white keyline at 3.9–5.4:1
      on exactly that reasoning, and was the one theme that came back looking wrong. */
-  --body-base:       #4d4596;
-  --body-eye:        #1c1650;
-  --body-outline:    #15102f;
+  --body-base: #4d4596;
+  --body-eye: #1c1650;
+  --body-outline: #15102f;
 
   /* Vitals */
-  --health-color:    #dd1818;
-  --mana-color:      #1850d0;
-  --stamina-color:   #40b8e0;
-  --spirit-color:    #8828b8;
+  --health-color: #dd1818;
+  --mana-color: #1850d0;
+  --stamina-color: #40b8e0;
+  --spirit-color: #8828b8;
 
   /* Accent */
-  --accent:          #9a95ff;
-  --accent-glow:     rgba(100, 103, 220, 0.28);   /* Lantern periwinkle glow */
-  --accent-dim:      #241d54;
+  --accent: #9a95ff;
+  --accent-glow: rgba(100, 103, 220, 0.28); /* Lantern periwinkle glow */
+  --accent-dim: #241d54;
   /* --amber (Lantern flame) is defined per-theme, not globally, so only the Lantern
      theme tints its command prompt amber; other themes fall back to their accent. */
 
@@ -86,29 +102,29 @@
      its own set (see lib/themes.ts); these are the Lantern defaults and the fallback
      for any theme that doesn't. --map-haze is the soft cloud mottling, --map-vignette
      the aged edge, --map-chip the backing for the labels floating over the map. */
-  --map-bg:        #191634;
-  --map-haze:      rgba(154, 149, 255, 0.055);
-  --map-vignette:  rgba(5, 3, 18, 0.55);
-  --map-chip:      rgba(21, 16, 58, 0.72);
+  --map-bg: #191634;
+  --map-haze: rgba(154, 149, 255, 0.055);
+  --map-vignette: rgba(5, 3, 18, 0.55);
+  --map-chip: rgba(21, 16, 58, 0.72);
   /* Room squares get their own solid fill rather than borrowing --bg-panel: the
      sheet is no longer the panel colour, so they need to be pitched against it —
      and --bg-panel is a gradient in the FF4 theme, which an SVG fill can't use. */
-  --map-room:       #2a2456;
+  --map-room: #2a2456;
   --map-room-hover: #39337a;
   /* Connectors are pitched against the sheet, not against a panel: several themes
      set --border almost black (darker than the map sheet it sits on), which
      left the streets all but invisible once the map got its own surface. */
-  --map-line:       #5f58a8;
+  --map-line: #5f58a8;
 
   /* Scrollbar */
-  --scrollbar:       #2c2658;
+  --scrollbar: #2c2658;
   --scrollbar-hover: #3a3470;
 
   /* Typography */
-  --font-game:       'VT323', 'Consolas', monospace;
-  --font-ui:         'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
-  --font-pixel:      'Press Start 2P', monospace;
-  --font-size-game:  17px;
+  --font-game: 'VT323', 'Consolas', monospace;
+  --font-ui: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  --font-pixel: 'Press Start 2P', monospace;
+  --font-size-game: 17px;
   --line-height-game: 1.35;
 
   /* Radii — FF4 has no rounded corners */
@@ -122,7 +138,12 @@
    `overflow:hidden` + `height:100%` chain can resolve shorter than the real screen,
    which floats a bottom-pinned row up (leaving a gap). 100vh is measured against the
    viewport directly — the approach a working sibling PWA uses. */
-html, body, #root { height: 100vh; overflow: hidden; }
+html,
+body,
+#root {
+  height: 100vh;
+  overflow: hidden;
+}
 body {
   background: var(--bg-shell);
   color: var(--text-main);

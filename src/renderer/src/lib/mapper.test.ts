@@ -33,16 +33,20 @@ const eq = (name: string, got: unknown, want: unknown): void =>
 const OPP: Record<string, string> = { north: 'south', south: 'north', east: 'west', west: 'east' }
 
 /** Build a one-zone DB from a room table and a link list. */
-function build(
-  rooms: Record<string, string>,
-  links: [string, string, string][],
-  zoneName = 'The Crossing',
-): MapDB {
+function build(rooms: Record<string, string>, links: [string, string, string][], zoneName = 'The Crossing'): MapDB {
   const nodes: Record<string, MapNode> = {}
   for (const [id, title] of Object.entries(rooms)) {
     nodes[id] = {
-      id, uid: id, zoneId: 'z', title: `[${zoneName}, ${title}]`,
-      descHash: id, descriptions: [''], exits: [], x: 0, y: 0, z: 0,
+      id,
+      uid: id,
+      zoneId: 'z',
+      title: `[${zoneName}, ${title}]`,
+      descHash: id,
+      descriptions: [''],
+      exits: [],
+      x: 0,
+      y: 0,
+      z: 0,
     }
   }
   const arcs: MapArc[] = []
@@ -74,23 +78,41 @@ function cells(zone: Zone, origin: string): Record<string, [number, number]> {
 //  y3  Asemath                       ViaIltesh
 {
   const truth: Record<string, [string, number, number]> = {
-    clan0: ['Clanthew Boulevard', 0, 0], clan1: ['Clanthew Boulevard', 1, 0],
-    clan2: ['Clanthew Boulevard', 2, 0], clan3: ['Clanthew Boulevard', 3, 0],
-    asem1: ['Asemath Walk', 0, 1], asem2: ['Asemath Walk', 0, 2], asem3: ['Asemath Walk', 0, 3],
-    via1:  ['Via Iltesh', 3, 1],   via2:  ['Via Iltesh', 3, 2],   via3:  ['Via Iltesh', 3, 3],
-    crof1: ['Crofton Walk', 1, 1], crof2: ['Crofton Walk', 2, 1],
-    smit1: ['Smithy Lane', 1, 2],  smit2: ['Smithy Lane', 2, 2],
+    clan0: ['Clanthew Boulevard', 0, 0],
+    clan1: ['Clanthew Boulevard', 1, 0],
+    clan2: ['Clanthew Boulevard', 2, 0],
+    clan3: ['Clanthew Boulevard', 3, 0],
+    asem1: ['Asemath Walk', 0, 1],
+    asem2: ['Asemath Walk', 0, 2],
+    asem3: ['Asemath Walk', 0, 3],
+    via1: ['Via Iltesh', 3, 1],
+    via2: ['Via Iltesh', 3, 2],
+    via3: ['Via Iltesh', 3, 3],
+    crof1: ['Crofton Walk', 1, 1],
+    crof2: ['Crofton Walk', 2, 1],
+    smit1: ['Smithy Lane', 1, 2],
+    smit2: ['Smithy Lane', 2, 2],
   }
   const rooms: Record<string, string> = {}
   for (const id in truth) rooms[id] = truth[id][0]
 
   const db = build(rooms, [
-    ['clan0', 'clan1', 'east'], ['clan1', 'clan2', 'east'], ['clan2', 'clan3', 'east'],
-    ['clan0', 'asem1', 'south'], ['asem1', 'asem2', 'south'], ['asem2', 'asem3', 'south'],
-    ['clan3', 'via1', 'south'],  ['via1', 'via2', 'south'],   ['via2', 'via3', 'south'],
-    ['clan1', 'crof1', 'south'], ['crof1', 'crof2', 'east'],  ['crof2', 'via1', 'east'],
+    ['clan0', 'clan1', 'east'],
+    ['clan1', 'clan2', 'east'],
+    ['clan2', 'clan3', 'east'],
+    ['clan0', 'asem1', 'south'],
+    ['asem1', 'asem2', 'south'],
+    ['asem2', 'asem3', 'south'],
+    ['clan3', 'via1', 'south'],
+    ['via1', 'via2', 'south'],
+    ['via2', 'via3', 'south'],
+    ['clan1', 'crof1', 'south'],
+    ['crof1', 'crof2', 'east'],
+    ['crof2', 'via1', 'east'],
     ['asem1', 'crof1', 'east'],
-    ['crof1', 'smit1', 'south'], ['smit1', 'smit2', 'east'],  ['smit2', 'via2', 'east'],
+    ['crof1', 'smit1', 'south'],
+    ['smit1', 'smit2', 'east'],
+    ['smit2', 'via2', 'east'],
     ['asem2', 'smit1', 'east'],
   ])
 
@@ -107,24 +129,29 @@ function cells(zone: Zone, origin: string): Record<string, [number, number]> {
   // Streets stay on one line…
   for (const [name, ids] of [
     ['Clanthew Boulevard', ['clan0', 'clan1', 'clan2', 'clan3']],
-    ['Asemath Walk',       ['asem1', 'asem2', 'asem3']],
-    ['Via Iltesh',         ['via1', 'via2', 'via3']],
-    ['Crofton Walk',       ['crof1', 'crof2']],
-    ['Smithy Lane',        ['smit1', 'smit2']],
+    ['Asemath Walk', ['asem1', 'asem2', 'asem3']],
+    ['Via Iltesh', ['via1', 'via2', 'via3']],
+    ['Crofton Walk', ['crof1', 'crof2']],
+    ['Smithy Lane', ['smit1', 'smit2']],
   ] as [string, string[]][]) {
-    const xs = new Set(ids.map(i => got[i][0])), ys = new Set(ids.map(i => got[i][1]))
-    check(`block: ${name} lays out straight`, xs.size === 1 || ys.size === 1,
-      ids.map(i => `(${got[i]})`).join(' '))
+    const xs = new Set(ids.map(i => got[i][0])),
+      ys = new Set(ids.map(i => got[i][1]))
+    check(`block: ${name} lays out straight`, xs.size === 1 || ys.size === 1, ids.map(i => `(${got[i]})`).join(' '))
   }
 
   // …and the interior blocks sit inside them.
   const bound = ['clan0', 'clan1', 'clan2', 'clan3', 'asem1', 'asem2', 'asem3', 'via1', 'via2', 'via3']
-  const minX = Math.min(...bound.map(i => got[i][0])), maxX = Math.max(...bound.map(i => got[i][0]))
-  const minY = Math.min(...bound.map(i => got[i][1])), maxY = Math.max(...bound.map(i => got[i][1]))
+  const minX = Math.min(...bound.map(i => got[i][0])),
+    maxX = Math.max(...bound.map(i => got[i][0]))
+  const minY = Math.min(...bound.map(i => got[i][1])),
+    maxY = Math.max(...bound.map(i => got[i][1]))
   for (const i of ['crof1', 'crof2', 'smit1', 'smit2']) {
     const [x, y] = got[i]
-    check(`block: ${stripArea(zone.nodes[i].title)} sits inside its bounding streets`,
-      x > minX && x < maxX && y > minY && y <= maxY, `at (${x},${y})`)
+    check(
+      `block: ${stripArea(zone.nodes[i].title)} sits inside its bounding streets`,
+      x > minX && x < maxX && y > minY && y <= maxY,
+      `at (${x},${y})`,
+    )
   }
 }
 
@@ -138,35 +165,54 @@ function cells(zone: Zone, origin: string): Record<string, [number, number]> {
 //   y2  A    s----s    V      Smithy hangs south off Crofton
 //   y3  A----L----L----V      Lorethew has to give way to y3
 {
-  const db = build({
-    c0: 'Clanthew Boulevard', c1: 'Clanthew Boulevard', c2: 'Clanthew Boulevard', c3: 'Clanthew Boulevard',
-    aw1: 'Asemath Walk', aw2: 'Asemath Walk',
-    vi1: 'Via Iltesh', vi2: 'Via Iltesh',
-    lo1: 'Lorethew Street', lo2: 'Lorethew Street',
-    cr1: 'Crofton Walk', cr2: 'Crofton Walk',
-    sm1: 'Smithy Lane', sm2: 'Smithy Lane',
-  }, [
-    ['c0', 'c1', 'east'], ['c1', 'c2', 'east'], ['c2', 'c3', 'east'],
-    ['c0', 'aw1', 'south'], ['aw1', 'aw2', 'south'],
-    ['c3', 'vi1', 'south'], ['vi1', 'vi2', 'south'],
-    ['aw2', 'lo1', 'south'], ['lo1', 'lo2', 'east'],
-    ['c1', 'cr1', 'south'], ['cr1', 'cr2', 'east'],
-    ['cr1', 'sm1', 'south'], ['sm1', 'sm2', 'east'],
-  ])
+  const db = build(
+    {
+      c0: 'Clanthew Boulevard',
+      c1: 'Clanthew Boulevard',
+      c2: 'Clanthew Boulevard',
+      c3: 'Clanthew Boulevard',
+      aw1: 'Asemath Walk',
+      aw2: 'Asemath Walk',
+      vi1: 'Via Iltesh',
+      vi2: 'Via Iltesh',
+      lo1: 'Lorethew Street',
+      lo2: 'Lorethew Street',
+      cr1: 'Crofton Walk',
+      cr2: 'Crofton Walk',
+      sm1: 'Smithy Lane',
+      sm2: 'Smithy Lane',
+    },
+    [
+      ['c0', 'c1', 'east'],
+      ['c1', 'c2', 'east'],
+      ['c2', 'c3', 'east'],
+      ['c0', 'aw1', 'south'],
+      ['aw1', 'aw2', 'south'],
+      ['c3', 'vi1', 'south'],
+      ['vi1', 'vi2', 'south'],
+      ['aw2', 'lo1', 'south'],
+      ['lo1', 'lo2', 'east'],
+      ['c1', 'cr1', 'south'],
+      ['cr1', 'cr2', 'east'],
+      ['cr1', 'sm1', 'south'],
+      ['sm1', 'sm2', 'east'],
+    ],
+  )
   const { zone } = areaLayout(db, 'c0')
   const got = cells(zone, 'c0')
 
   const north = Math.max(...['c0', 'c1', 'c2', 'c3'].map(i => got[i][1]))
   const south = Math.min(...['lo1', 'lo2'].map(i => got[i][1]))
-  check('expand: the block opened up for the streets inside it', south - north - 1 >= 2,
-    `only ${south - north - 1} interior rows`)
+  check('expand: the block opened up for the streets inside it', south - north - 1 >= 2, `only ${south - north - 1} interior rows`)
   for (const i of ['cr1', 'cr2', 'sm1', 'sm2']) {
     const [, y] = got[i]
-    check(`expand: ${stripArea(zone.nodes[i].title)} stays inside the block`,
-      y > north && y < south, `at row ${y}, block is ${north}..${south}`)
+    check(
+      `expand: ${stripArea(zone.nodes[i].title)} stays inside the block`,
+      y > north && y < south,
+      `at row ${y}, block is ${north}..${south}`,
+    )
   }
-  eq('expand: no rooms overlap',
-    new Set(Object.values(zone.nodes).map(n => `${n.x},${n.y}`)).size, Object.keys(zone.nodes).length)
+  eq('expand: no rooms overlap', new Set(Object.values(zone.nodes).map(n => `${n.x},${n.y}`)).size, Object.keys(zone.nodes).length)
 }
 
 // ── A street stays straight even when a side street reaches it first ──────────
@@ -174,14 +220,22 @@ function cells(zone: Zone, origin: string): Record<string, [number, number]> {
 // it is ALSO reachable off a side street, and whichever link placed it won. Laying
 // the boulevard out must not depend on that race.
 {
-  const db = build({
-    a: 'Clanthew Boulevard', b: 'Clanthew Boulevard', c: 'Clanthew Boulevard',
-    side1: 'Via Iltesh', side2: 'Via Iltesh',
-  }, [
-    ['a', 'b', 'east'], ['b', 'c', 'east'],       // the boulevard
-    ['a', 'side1', 'south'], ['side1', 'side2', 'east'],
-    ['side2', 'c', 'north'],                       // the side street also reaches c
-  ])
+  const db = build(
+    {
+      a: 'Clanthew Boulevard',
+      b: 'Clanthew Boulevard',
+      c: 'Clanthew Boulevard',
+      side1: 'Via Iltesh',
+      side2: 'Via Iltesh',
+    },
+    [
+      ['a', 'b', 'east'],
+      ['b', 'c', 'east'], // the boulevard
+      ['a', 'side1', 'south'],
+      ['side1', 'side2', 'east'],
+      ['side2', 'c', 'north'], // the side street also reaches c
+    ],
+  )
   const { zone } = areaLayout(db, 'a')
   const got = cells(zone, 'a')
   eq('street: boulevard stays on one row', new Set(['a', 'b', 'c'].map(i => got[i][1])).size, 1)
@@ -196,7 +250,7 @@ function cells(zone: Zone, origin: string): Record<string, [number, number]> {
 {
   // stored forwards: b --(no command)--> c, and b's only unexplained exit is north
   const db = build({ a: 'High Street', b: 'High Street', c: 'Back Alley' }, [['a', 'b', 'east']])
-  db.zones.z.nodes.b.exits = ['west', 'north']       // west is the link back to a
+  db.zones.z.nodes.b.exits = ['west', 'north'] // west is the link back to a
   db.zones.z.arcs.push({ from: 'b', to: 'c', dir: 'special', move: '' })
   const got = cells(areaLayout(db, 'a').zone, 'b')
   eq('unknown link: placed north, where the spare exit points', got.c.join(','), '0,-1')
@@ -222,11 +276,22 @@ function cells(zone: Zone, origin: string): Record<string, [number, number]> {
   // it must not be crammed onto the street grid.
   const db: MapDB = build({ s1: 'Main Street', s2: 'Main Street' }, [['s1', 's2', 'east']])
   db.zones.shop = {
-    id: 'shop', name: "Barnom's Shop",
-    nodes: { shop1: {
-      id: 'shop1', uid: 'shop1', zoneId: 'shop', title: "[Barnom's Shop, Sales Floor]",
-      descHash: 'shop1', descriptions: [''], exits: [], x: 0, y: 0, z: 0,
-    } },
+    id: 'shop',
+    name: "Barnom's Shop",
+    nodes: {
+      shop1: {
+        id: 'shop1',
+        uid: 'shop1',
+        zoneId: 'shop',
+        title: "[Barnom's Shop, Sales Floor]",
+        descHash: 'shop1',
+        descriptions: [''],
+        exits: [],
+        x: 0,
+        y: 0,
+        z: 0,
+      },
+    },
     arcs: [{ from: 's2', to: 'shop1', dir: 'special', move: 'go door' }],
   }
   const area = areaLayout(db, 's1')
@@ -236,30 +301,44 @@ function cells(zone: Zone, origin: string): Record<string, [number, number]> {
   eq('area: the exit names its destination area', area.exits[0].area, "Barnom's Shop")
   eq('area: the street is named after its own zone', area.name, 'The Crossing')
 
-  const areas = listAreas(db).map(a => a.name).sort()
+  const areas = listAreas(db)
+    .map(a => a.name)
+    .sort()
   eq('listAreas: street and shop are separate maps', areas.join('|'), "Barnom's Shop|The Crossing")
 
   // A multi-room street gets lettered; the label may never sit on a room.
   const roomCells = new Set(Object.values(area.zone.nodes).map(n => `${n.x},${n.y}`))
-  check('labels: a street is lettered', area.labels.some(l => l.text === 'Main Street'))
-  check('labels: no label sits on a room',
-    area.labels.every(l => !roomCells.has(`${Math.round(l.x)},${Math.round(l.y)}`)))
+  check(
+    'labels: a street is lettered',
+    area.labels.some(l => l.text === 'Main Street'),
+  )
+  check(
+    'labels: no label sits on a room',
+    area.labels.every(l => !roomCells.has(`${Math.round(l.x)},${Math.round(l.y)}`)),
+  )
 }
 
 // ── Layout is deterministic and independent of which room roots it ────────────
 {
   const db = build({ a: 'Road', b: 'Road', c: 'Road', d: 'Lane' }, [
-    ['a', 'b', 'east'], ['b', 'c', 'east'], ['b', 'd', 'north'],
+    ['a', 'b', 'east'],
+    ['b', 'c', 'east'],
+    ['b', 'd', 'north'],
   ])
-  const key = (z: Zone) => Object.keys(z.nodes).sort()
-    .map(i => `${i}:${z.nodes[i].x},${z.nodes[i].y}`).join('|')
+  const key = (z: Zone) =>
+    Object.keys(z.nodes)
+      .sort()
+      .map(i => `${i}:${z.nodes[i].x},${z.nodes[i].y}`)
+      .join('|')
   eq('layout: repeat calls agree', key(areaLayout(db, 'a').zone), key(areaLayout(db, 'a').zone))
-  eq('layout: rooting elsewhere in the area agrees',
-    key(areaLayout(db, 'a').zone), key(areaLayout(db, 'd').zone))
+  eq('layout: rooting elsewhere in the area agrees', key(areaLayout(db, 'a').zone), key(areaLayout(db, 'd').zone))
   // No two rooms may ever share a cell.
   const z = areaLayout(db, 'a').zone
-  eq('layout: no two rooms share a cell',
-    new Set(Object.values(z.nodes).map(n => `${n.x},${n.y},${n.z}`)).size, Object.keys(z.nodes).length)
+  eq(
+    'layout: no two rooms share a cell',
+    new Set(Object.values(z.nodes).map(n => `${n.x},${n.y},${n.z}`)).size,
+    Object.keys(z.nodes).length,
+  )
 }
 
 // ── Routing: a link recorded without a command breaks the walk, and says so ───
@@ -277,7 +356,7 @@ function cells(zone: Zone, origin: string): Record<string, [number, number]> {
 
   // The same link becomes walkable once the command can be pinned down: 'b' has one
   // obvious exit nothing else explains, so it must be the way to 'c'.
-  db.zones.z.nodes.b.exits = ['west', 'north']   // west is the arc back to 'a'
+  db.zones.z.nodes.b.exits = ['west', 'north'] // west is the arc back to 'a'
   const r = findRoute(db, 'a', 'c')
   check('route: an unexplained obvious exit is inferred', !!r)
   eq('route: and it is the right one', r ? r.moves.join(',') : '', 'east,north')
@@ -326,11 +405,21 @@ function cells(zone: Zone, origin: string): Record<string, [number, number]> {
   const db = build({ a: 'High Street', b: 'High Street' }, [['a', 'b', 'east']])
   // a shop in its own zone, entered by a door and left with no recorded command
   db.zones.shop = {
-    id: 'shop', name: 'Barnom Slim',
-    nodes: { s1: {
-      id: 's1', zoneId: 'shop', title: '[Barnom Slim, Sales Floor]',
-      descHash: 's1', descriptions: ['Shelves.'], exits: [], x: 0, y: 0, z: 0,
-    } },
+    id: 'shop',
+    name: 'Barnom Slim',
+    nodes: {
+      s1: {
+        id: 's1',
+        zoneId: 'shop',
+        title: '[Barnom Slim, Sales Floor]',
+        descHash: 's1',
+        descriptions: ['Shelves.'],
+        exits: [],
+        x: 0,
+        y: 0,
+        z: 0,
+      },
+    },
     arcs: [],
   }
   db.zones.z.arcs.push({ from: 'b', to: 's1', dir: 'special', move: 'go door' })
@@ -338,11 +427,21 @@ function cells(zone: Zone, origin: string): Record<string, [number, number]> {
   // a second zone whose rooms are titled for somewhere else entirely — this is what
   // used to collide with another zone's derived key
   db.zones.outskirts = {
-    id: 'outskirts', name: 'Outskirts',
-    nodes: { o1: {
-      id: 'o1', zoneId: 'outskirts', title: '[High Street, Far End]',
-      descHash: 'o1', descriptions: [''], exits: [], x: 0, y: 0, z: 0,
-    } },
+    id: 'outskirts',
+    name: 'Outskirts',
+    nodes: {
+      o1: {
+        id: 'o1',
+        zoneId: 'outskirts',
+        title: '[High Street, Far End]',
+        descHash: 'o1',
+        descriptions: [''],
+        exits: [],
+        x: 0,
+        y: 0,
+        z: 0,
+      },
+    },
     arcs: [],
   }
 
@@ -359,15 +458,25 @@ function cells(zone: Zone, origin: string): Record<string, [number, number]> {
   eq('export: every zone survives', after.length, before.length)
   eq('export: every room survives', afterRooms, beforeRooms)
   eq('export: every link survives', afterArcs, beforeArcs)
-  check('export: the cross-zone door survives',
-    after.some(z => z.arcs.some(a => a.move === 'go door' && all.has(a.to))))
-  check('export: a link with no command survives as one',
-    after.some(z => z.arcs.some(a => a.move === '' && a.dir === 'special')))
-  check('export: rooms titled for another area keep their own zone',
-    after.some(z => z.id === 'outskirts' && Object.keys(z.nodes).length === 1))
+  check(
+    'export: the cross-zone door survives',
+    after.some(z => z.arcs.some(a => a.move === 'go door' && all.has(a.to))),
+  )
+  check(
+    'export: a link with no command survives as one',
+    after.some(z => z.arcs.some(a => a.move === '' && a.dir === 'special')),
+  )
+  check(
+    'export: rooms titled for another area keep their own zone',
+    after.some(z => z.id === 'outskirts' && Object.keys(z.nodes).length === 1),
+  )
   // DR's room number is the definitive identity; without it an imported map can never
   // be reconciled with rooms walked afterwards, so the import just duplicates them.
-  const uids = after.flatMap(z => Object.values(z.nodes)).map(n => n.uid).filter(Boolean).sort()
+  const uids = after
+    .flatMap(z => Object.values(z.nodes))
+    .map(n => n.uid)
+    .filter(Boolean)
+    .sort()
   eq('export: DR room numbers survive', uids.join(','), 'a,b')
   // and a non-compass move that reads like a direction stays non-compass
   {
@@ -384,17 +493,16 @@ function cells(zone: Zone, origin: string): Record<string, [number, number]> {
 // The title bar shows the name beside the room id, so the chip drops both DR's
 // bracket punctuation and the trailing id tag.
 {
-  eq('display: brackets and id tag both go',
-    roomDisplayName('[The Crossing, Clanthew Boulevard] (10041)'), 'The Crossing, Clanthew Boulevard')
-  eq('display: an untagged title still loses its brackets',
-    roomDisplayName('[Wilds, Pine Needle Path]'), 'Wilds, Pine Needle Path')
-  eq('display: the "(**)" no-id tag goes too',
-    roomDisplayName('[Wilds, Pine Needle Path] (**)'), 'Wilds, Pine Needle Path')
-  eq('display: a bracketless title is left alone',
-    roomDisplayName('Ranik Museum'), 'Ranik Museum')
+  eq(
+    'display: brackets and id tag both go',
+    roomDisplayName('[The Crossing, Clanthew Boulevard] (10041)'),
+    'The Crossing, Clanthew Boulevard',
+  )
+  eq('display: an untagged title still loses its brackets', roomDisplayName('[Wilds, Pine Needle Path]'), 'Wilds, Pine Needle Path')
+  eq('display: the "(**)" no-id tag goes too', roomDisplayName('[Wilds, Pine Needle Path] (**)'), 'Wilds, Pine Needle Path')
+  eq('display: a bracketless title is left alone', roomDisplayName('Ranik Museum'), 'Ranik Museum')
   // A paren inside the name is part of the name — only a trailing numeric tag goes.
-  eq('display: an interior paren survives',
-    roomDisplayName('[Crossing, Bank (Teller)]'), 'Crossing, Bank (Teller)')
+  eq('display: an interior paren survives', roomDisplayName('[Crossing, Bank (Teller)]'), 'Crossing, Bank (Teller)')
   eq('display: nothing in, nothing out', roomDisplayName(''), '')
 }
 
@@ -402,18 +510,22 @@ function cells(zone: Zone, origin: string): Record<string, [number, number]> {
 // player has `;display lichid` on. It is read for the Lich chip and dropped from
 // the name chip, in each of the shapes Lich can produce.
 {
-  eq('lich id: beside the game tag',
-    parseLichRoomId('[The Crossing, Town Square - 1234] (230008)'), '1234')
-  eq('lich id: with the uid Lich renders itself',
-    parseLichRoomId('[The Crossing, Town Square - 1234 - (u230008)]'), '1234')
+  eq('lich id: beside the game tag', parseLichRoomId('[The Crossing, Town Square - 1234] (230008)'), '1234')
+  eq('lich id: with the uid Lich renders itself', parseLichRoomId('[The Crossing, Town Square - 1234 - (u230008)]'), '1234')
   eq('lich id: with a no-uid room', parseLichRoomId('[Wilds, Pine Needle Path - 88 - (**)]'), '88')
   eq('lich id: uid alone carries none', parseLichRoomId('[The Crossing, Town Square - (u230008)]'), null)
   eq('lich id: a plain title carries none', parseLichRoomId('[The Crossing, Town Square] (230008)'), null)
   eq('lich id: an interior paren is not one', parseLichRoomId('[Crossing, Bank (Teller)]'), null)
-  eq('display: the lich id is dropped from the name',
-    roomDisplayName('[The Crossing, Town Square - 1234] (230008)'), 'The Crossing, Town Square')
-  eq('display: so is the uid Lich renders itself',
-    roomDisplayName('[The Crossing, Town Square - 1234 - (u230008)]'), 'The Crossing, Town Square')
+  eq(
+    'display: the lich id is dropped from the name',
+    roomDisplayName('[The Crossing, Town Square - 1234] (230008)'),
+    'The Crossing, Town Square',
+  )
+  eq(
+    'display: so is the uid Lich renders itself',
+    roomDisplayName('[The Crossing, Town Square - 1234 - (u230008)]'),
+    'The Crossing, Town Square',
+  )
 }
 
 // ── Report ─────────────────────────────────────────────────────────────────────

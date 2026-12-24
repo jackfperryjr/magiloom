@@ -25,52 +25,55 @@ import { join } from 'path'
 export type HoldingKind = 'inv' | 'vault' | 'family'
 
 /** One item. `depth` is how many containers deep it sits: 0 is worn / top level. */
-export interface HoldingItem { name: string; depth: number }
+export interface HoldingItem {
+  name: string
+  depth: number
+}
 
 export interface HoldingSnapshot {
   /** When the report was captured (ms). Stamped here, not by the client. */
-  at:    number
+  at: number
   items: HoldingItem[]
   /** Family vault only: the character who ran the report. */
-  by?:   string
+  by?: string
 }
 
 export interface HoldingsCharacter {
   /** As the game spells it; the record is keyed by its lower-case form. */
-  name:   string
-  inv?:   HoldingSnapshot
+  name: string
+  inv?: HoldingSnapshot
   vault?: HoldingSnapshot
 }
 
 export interface HoldingsAccount {
-  name:       string
+  name: string
   /** The family vault is shared by the account, so it is stored once, not per character. */
-  family?:    HoldingSnapshot
+  family?: HoldingSnapshot
   characters: Record<string, HoldingsCharacter>
 }
 
 export interface HoldingsDoc {
-  version:  1
+  version: 1
   accounts: Record<string, HoldingsAccount>
 }
 
 export interface HoldingsPut {
   /** DragonRealms account. May be empty when the client doesn't know it. */
-  account:   string
+  account: string
   character: string
-  kind:      HoldingKind
-  items:     HoldingItem[]
+  kind: HoldingKind
+  items: HoldingItem[]
 }
 
 // Bounds on what a client can store. Generous next to anything a real character
 // carries (a full vault is a few hundred items), and small enough that one account
 // can't grow its file without limit by posting junk.
-const MAX_ITEMS     = 4000
-const MAX_NAME      = 240
-const MAX_DEPTH     = 16
-const MAX_LABEL     = 64
-const MAX_ACCOUNTS  = 24
-const MAX_CHARS     = 64
+const MAX_ITEMS = 4000
+const MAX_NAME = 240
+const MAX_DEPTH = 16
+const MAX_LABEL = 64
+const MAX_ACCOUNTS = 24
+const MAX_CHARS = 64
 
 const empty = (): HoldingsDoc => ({ version: 1, accounts: {} })
 const label = (v: unknown): string => (typeof v === 'string' ? v.trim().slice(0, MAX_LABEL) : '')
@@ -91,15 +94,21 @@ function cleanItems(raw: unknown): HoldingItem[] {
 }
 
 export class HoldingsStore extends EventEmitter {
-  constructor(private readonly dir: string) { super() }
+  constructor(private readonly dir: string) {
+    super()
+  }
 
-  private file(): string { return join(this.dir, 'holdings.json') }
+  private file(): string {
+    return join(this.dir, 'holdings.json')
+  }
 
   private read(): HoldingsDoc {
     try {
       const doc = JSON.parse(readFileSync(this.file(), 'utf8')) as HoldingsDoc
       if (doc && doc.version === 1 && doc.accounts && typeof doc.accounts === 'object') return doc
-    } catch { /* missing or unreadable — start empty rather than fail the caller */ }
+    } catch {
+      /* missing or unreadable — start empty rather than fail the caller */
+    }
     return empty()
   }
 
@@ -113,7 +122,9 @@ export class HoldingsStore extends EventEmitter {
     this.emit('changed', doc)
   }
 
-  get(): HoldingsDoc { return this.read() }
+  get(): HoldingsDoc {
+    return this.read()
+  }
 
   /** Replace one report. Returns the whole document, as it now stands. */
   put(input: HoldingsPut): HoldingsDoc {

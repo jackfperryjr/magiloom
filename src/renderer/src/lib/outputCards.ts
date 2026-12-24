@@ -25,11 +25,11 @@
 export type CardKind = 'exp' | 'info' | 'spells' | 'khri'
 
 const OPENERS: [CardKind, RegExp][] = [
-  ['exp',    /^\s*Circle:\s*\d+\s*$/],
-  ['exp',    /^\s*SKILL:\s*Rank\/Percent towards next rank/],
-  ['info',   /^\s*Name:.*\bRace:.*\bGuild:/],
+  ['exp', /^\s*Circle:\s*\d+\s*$/],
+  ['exp', /^\s*SKILL:\s*Rank\/Percent towards next rank/],
+  ['info', /^\s*Name:.*\bRace:.*\bGuild:/],
   ['spells', /^\s*You recall the spells you have learned/],
-  ['khri',   /^\s*From the \w+ tree, you know the following khri:/],
+  ['khri', /^\s*From the \w+ tree, you know the following khri:/],
 ]
 
 export function cardOpener(text: string): CardKind | null {
@@ -37,7 +37,10 @@ export function cardOpener(text: string): CardKind | null {
   return null
 }
 
-export interface CardTag { card: CardKind; cardStart?: true }
+export interface CardTag {
+  card: CardKind
+  cardStart?: true
+}
 
 /**
  * One output stream's card state. `line()` for every appended text line, `end()` at
@@ -60,5 +63,7 @@ export class CardTracker {
     return this.open ? { card: this.open } : null
   }
 
-  end(): void { this.open = null }
+  end(): void {
+    this.open = null
+  }
 }

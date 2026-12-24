@@ -12,10 +12,7 @@ assert.equal(stripLeadingTitle('Abra has a soft face.'), 'Abra has a soft face.'
 assert.equal(stripLeadingTitle('Mitsuri, a Human.'), 'Mitsuri, a Human.')
 
 // Description line wins: skips the title and the surname.
-assert.equal(lookCharacterName([
-  'You see Paintress Catheroine Rotschreck, a Human.',
-  'Catheroine has a soft-featured face.',
-]), 'Catheroine')
+assert.equal(lookCharacterName(['You see Paintress Catheroine Rotschreck, a Human.', 'Catheroine has a soft-featured face.']), 'Catheroine')
 
 // No description line: the "You see" line minus its title.
 assert.equal(lookCharacterName(['You see Paintress Catheroine Rotschreck, a Human.']), 'Catheroine')

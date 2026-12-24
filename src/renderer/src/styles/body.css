@@ -1,93 +1,208 @@
 /* ── Body / Health panel ──────────────────────────────────────────────────── */
-.body-panel { padding: 6px 8px 8px; }
+.body-panel {
+  padding: 6px 8px 8px;
+}
 
 .body-panel-head {
-  display: flex; align-items: center; gap: 8px; margin-bottom: 6px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
 }
 
 /* Character | Patient segmented toggle */
-.body-toggle { display: inline-flex; border: 1px solid var(--border-soft); border-radius: 6px; overflow: hidden; }
-.body-toggle-btn {
-  background: var(--bg-input); color: var(--text-dim); border: none;
-  font-family: var(--font-ui); font-size: 12px; padding: 3px 10px; cursor: pointer;
+.body-toggle {
+  display: inline-flex;
+  border: 1px solid var(--border-soft);
+  border-radius: 6px;
+  overflow: hidden;
 }
-.body-toggle-btn + .body-toggle-btn { border-left: 1px solid var(--border-soft); }
-.body-toggle-btn:hover { color: var(--text-main); }
-.body-toggle-active { background: var(--accent-dim); color: var(--text-bright); }
+.body-toggle-btn {
+  background: var(--bg-input);
+  color: var(--text-dim);
+  border: none;
+  font-family: var(--font-ui);
+  font-size: 12px;
+  padding: 3px 10px;
+  cursor: pointer;
+}
+.body-toggle-btn + .body-toggle-btn {
+  border-left: 1px solid var(--border-soft);
+}
+.body-toggle-btn:hover {
+  color: var(--text-main);
+}
+.body-toggle-active {
+  background: var(--accent-dim);
+  color: var(--text-bright);
+}
 
 .body-expand-btn {
-  margin-left: auto; background: none; border: 1px solid var(--border-soft);
-  color: var(--text-dim); border-radius: 5px; cursor: pointer;
-  font-size: 13px; line-height: 1; padding: 3px 6px;
+  margin-left: auto;
+  background: none;
+  border: 1px solid var(--border-soft);
+  color: var(--text-dim);
+  border-radius: 5px;
+  cursor: pointer;
+  font-size: 13px;
+  line-height: 1;
+  padding: 3px 6px;
 }
-.body-expand-btn:hover { color: var(--accent); border-color: var(--border); }
+.body-expand-btn:hover {
+  color: var(--accent);
+  border-color: var(--border);
+}
 
 .body-subject-name {
-  font-size: 12px; color: var(--text-muted); text-align: center; margin-bottom: 2px;
+  font-size: 12px;
+  color: var(--text-muted);
+  text-align: center;
+  margin-bottom: 2px;
 }
-.body-subject-name-lg { font-size: 15px; margin-bottom: 8px; }
+.body-subject-name-lg {
+  font-size: 15px;
+  margin-bottom: 8px;
+}
 
 /* ── Injury view switch (Ext/Int × Wounds/Scars/Both) ──────────────────────── */
 .body-mode {
-  display: flex; align-items: center; justify-content: center; gap: 6px;
-  margin-bottom: 6px; padding-bottom: 5px; border-bottom: 1px solid var(--border-soft);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin-bottom: 6px;
+  padding-bottom: 5px;
+  border-bottom: 1px solid var(--border-soft);
 }
-.body-mode-row { display: inline-flex; gap: 2px; }
+.body-mode-row {
+  display: inline-flex;
+  gap: 2px;
+}
 .body-mode-btn {
-  background: none; border: none; border-radius: 4px; cursor: pointer;
-  color: var(--text-dim); font-family: var(--font-ui); font-size: 10.5px;
-  line-height: 1; padding: 3px 6px;
+  background: none;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  color: var(--text-dim);
+  font-family: var(--font-ui);
+  font-size: 10.5px;
+  line-height: 1;
+  padding: 3px 6px;
 }
-.body-mode-btn:hover { color: var(--text-main); background: var(--bg-input); }
-.body-mode-active { background: var(--accent-dim); color: var(--text-bright); }
-.body-mode-sep { width: 1px; height: 11px; background: var(--border-soft); }
+.body-mode-btn:hover {
+  color: var(--text-main);
+  background: var(--bg-input);
+}
+.body-mode-active {
+  background: var(--accent-dim);
+  color: var(--text-bright);
+}
+.body-mode-sep {
+  width: 1px;
+  height: 11px;
+  background: var(--border-soft);
+}
 
 /* ── The figure ────────────────────────────────────────────────────────────── */
-.body-figure { display: flex; flex-direction: column; align-items: center; gap: 6px; }
-.body-svg { width: 100%; max-width: 150px; height: auto; display: block; }
+.body-figure {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+.body-svg {
+  width: 100%;
+  max-width: 150px;
+  height: auto;
+  display: block;
+}
 
 .body-region path,
 .body-region ellipse,
 .body-region circle,
 .body-region rect {
-  stroke: var(--body-outline); stroke-width: 2; stroke-linejoin: round;
-  transition: fill 0.25s ease, filter 0.15s ease;
+  stroke: var(--body-outline);
+  stroke-width: 2;
+  stroke-linejoin: round;
+  transition:
+    fill 0.25s ease,
+    filter 0.15s ease;
 }
 .body-region:hover path,
 .body-region:hover ellipse,
 .body-region:hover circle,
 .body-region:hover rect {
-  stroke: var(--accent); stroke-width: 2.5;
+  stroke: var(--accent);
+  stroke-width: 2.5;
 }
-.body-region-active { cursor: pointer; }
-.body-region-active:hover { filter: brightness(1.15); }
+.body-region-active {
+  cursor: pointer;
+}
+.body-region-active:hover {
+  filter: brightness(1.15);
+}
 
 /* Severe wounds pulse for attention */
-.body-region-severe { animation: body-pulse 1.6s ease-in-out infinite; }
-@keyframes body-pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.6; } }
+.body-region-severe {
+  animation: body-pulse 1.6s ease-in-out infinite;
+}
+@keyframes body-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.6;
+  }
+}
 
 /* A one-shot glow when a location changes: red for worse, warm gold for healed.
    The group is remounted per change, so the animation restarts each time. */
-.body-region-worse  { animation: body-hit  900ms ease-out 1; }
-.body-region-healed { animation: body-mend 900ms ease-out 1; }
+.body-region-worse {
+  animation: body-hit 900ms ease-out 1;
+}
+.body-region-healed {
+  animation: body-mend 900ms ease-out 1;
+}
 @keyframes body-hit {
-  0%   { filter: drop-shadow(0 0 0 rgba(221,34,34,0)); }
-  25%  { filter: drop-shadow(0 0 7px rgba(221,34,34,0.95)); }
-  100% { filter: drop-shadow(0 0 0 rgba(221,34,34,0)); }
+  0% {
+    filter: drop-shadow(0 0 0 rgba(221, 34, 34, 0));
+  }
+  25% {
+    filter: drop-shadow(0 0 7px rgba(221, 34, 34, 0.95));
+  }
+  100% {
+    filter: drop-shadow(0 0 0 rgba(221, 34, 34, 0));
+  }
 }
 @keyframes body-mend {
-  0%   { filter: drop-shadow(0 0 0 rgba(255,230,165,0)); }
-  25%  { filter: drop-shadow(0 0 7px rgba(255,230,165,0.9)); }
-  100% { filter: drop-shadow(0 0 0 rgba(255,230,165,0)); }
+  0% {
+    filter: drop-shadow(0 0 0 rgba(255, 230, 165, 0));
+  }
+  25% {
+    filter: drop-shadow(0 0 7px rgba(255, 230, 165, 0.9));
+  }
+  100% {
+    filter: drop-shadow(0 0 0 rgba(255, 230, 165, 0));
+  }
 }
 @media (prefers-reduced-motion: reduce) {
-  .body-region-severe, .body-region-worse, .body-region-healed { animation: none; }
+  .body-region-severe,
+  .body-region-worse,
+  .body-region-healed {
+    animation: none;
+  }
 }
 
 /* Severity numeral sitting on the wounded location. */
 .body-rank {
-  font-family: var(--font-ui); font-size: 11px; font-weight: 700;
-  fill: #fff; stroke: rgba(0,0,0,0.75); stroke-width: 2.4; paint-order: stroke;
+  font-family: var(--font-ui);
+  font-size: 11px;
+  font-weight: 700;
+  fill: #fff;
+  stroke: rgba(0, 0, 0, 0.75);
+  stroke-width: 2.4;
+  paint-order: stroke;
 }
 
 /* Plush detailing: a dashed center stitch seam + a soft head highlight. The seam and
@@ -100,112 +215,297 @@
    spells out, and blue means scar; re-tinting those per theme would make the one part
    of this figure that carries information mean something different in each theme. The
    figure changes colour so the wounds can stay the same colour. */
-.body-seam { stroke: var(--body-outline); stroke-width: 1.3; stroke-dasharray: 3 3; stroke-linecap: round; opacity: 0.55; }
-.body-gloss { fill: #ffffff; opacity: 0.14; }
+.body-seam {
+  stroke: var(--body-outline);
+  stroke-width: 1.3;
+  stroke-dasharray: 3 3;
+  stroke-linecap: round;
+  opacity: 0.55;
+}
+.body-gloss {
+  fill: #ffffff;
+  opacity: 0.14;
+}
 
 /* Hairline separating the blue scar diamond from the fill underneath it. It's white
    because every other face of this theme set is dark; on a light one it would be a
    white line on a pale doll, so the light face gets the same hairline inverted. */
-.body-scar { stroke: rgba(255,255,255,0.35); stroke-width: 0.5; }
-:root[data-mode="light"] .body-scar { stroke: rgba(0,0,0,0.30); }
+.body-scar {
+  stroke: rgba(255, 255, 255, 0.35);
+  stroke-width: 0.5;
+}
+:root[data-mode='light'] .body-scar {
+  stroke: rgba(0, 0, 0, 0.3);
+}
 
 /* Back + nervous-system chips (no place on a front silhouette) */
-.body-chips { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
-.body-chip {
-  display: inline-flex; align-items: center; gap: 5px;
-  background: var(--bg-input); border: 1px solid var(--border-soft);
-  border-radius: 12px; padding: 2px 9px 2px 5px; color: var(--text-muted);
-  font-family: var(--font-ui); font-size: 11px;
+.body-chips {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+  flex-wrap: wrap;
 }
-.body-chip { cursor: default; }
-.body-chip-clickable { cursor: pointer; }
-.body-panel-empty { margin: 4px 0 10px; }
-.body-chip-dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; border: 1px solid var(--border); }
-.body-chip-label { line-height: 1; }
-.body-chip-rank { line-height: 1; font-weight: 700; color: var(--text-bright); }
+.body-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: var(--bg-input);
+  border: 1px solid var(--border-soft);
+  border-radius: 12px;
+  padding: 2px 9px 2px 5px;
+  color: var(--text-muted);
+  font-family: var(--font-ui);
+  font-size: 11px;
+}
+.body-chip {
+  cursor: default;
+}
+.body-chip-clickable {
+  cursor: pointer;
+}
+.body-panel-empty {
+  margin: 4px 0 10px;
+}
+.body-chip-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  display: inline-block;
+  border: 1px solid var(--border);
+}
+.body-chip-label {
+  line-height: 1;
+}
+.body-chip-rank {
+  line-height: 1;
+  font-weight: 700;
+  color: var(--text-bright);
+}
 
 /* Whole-body conditions (poisoned/diseased/bleeding) ride the same chip row. */
-.body-chip-cond { border-color: rgba(221,34,34,0.45); color: var(--text-main); }
-.body-chip-dot-cond { background: #dd2222; animation: body-pulse 1.6s ease-in-out infinite; }
-@media (prefers-reduced-motion: reduce) { .body-chip-dot-cond { animation: none; } }
+.body-chip-cond {
+  border-color: rgba(221, 34, 34, 0.45);
+  color: var(--text-main);
+}
+.body-chip-dot-cond {
+  background: #dd2222;
+  animation: body-pulse 1.6s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .body-chip-dot-cond {
+    animation: none;
+  }
+}
 
 /* ── Text view ─────────────────────────────────────────────────────────────── */
-.body-text { display: flex; flex-direction: column; gap: 8px; padding: 2px 2px 0; }
-.body-text-none { font-size: 12px; color: var(--text-dim); font-style: italic; text-align: center; margin: 6px 0; }
-.body-text-head { font-size: 10.5px; color: var(--text-dim); margin-bottom: 3px; }
-.body-text-list { display: flex; flex-wrap: wrap; gap: 2px 4px; }
-.body-text-item {
-  background: none; border: none; padding: 1px 2px; border-radius: 3px;
-  color: var(--text-main); font-family: var(--font-ui); font-size: 12px;
-  line-height: 1.35; cursor: default; text-align: left;
+.body-text {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 2px 2px 0;
 }
-.body-text-item-active { cursor: pointer; }
-.body-text-item-active:hover { background: var(--bg-input); text-decoration: underline; }
-.body-text-conds { font-size: 11px; color: #dd6666; text-align: center; margin-top: 6px; }
+.body-text-none {
+  font-size: 12px;
+  color: var(--text-dim);
+  font-style: italic;
+  text-align: center;
+  margin: 6px 0;
+}
+.body-text-head {
+  font-size: 10.5px;
+  color: var(--text-dim);
+  margin-bottom: 3px;
+}
+.body-text-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 4px;
+}
+.body-text-item {
+  background: none;
+  border: none;
+  padding: 1px 2px;
+  border-radius: 3px;
+  color: var(--text-main);
+  font-family: var(--font-ui);
+  font-size: 12px;
+  line-height: 1.35;
+  cursor: default;
+  text-align: left;
+}
+.body-text-item-active {
+  cursor: pointer;
+}
+.body-text-item-active:hover {
+  background: var(--bg-input);
+  text-decoration: underline;
+}
+.body-text-conds {
+  font-size: 11px;
+  color: #dd6666;
+  text-align: center;
+  margin-top: 6px;
+}
 
 /* ── Legend ────────────────────────────────────────────────────────────────── */
 .body-legend {
-  display: flex; flex-wrap: wrap; gap: 4px 10px; justify-content: center;
-  margin-top: 8px; padding-top: 6px; border-top: 1px solid var(--border-soft);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  justify-content: center;
+  margin-top: 8px;
+  padding-top: 6px;
+  border-top: 1px solid var(--border-soft);
 }
-.body-legend-item { display: inline-flex; align-items: center; gap: 4px; font-size: 10px; color: var(--text-dim); }
-.body-legend-dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
-.body-legend-scar { transform: rotate(45deg); border-radius: 1px; }
+.body-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 10px;
+  color: var(--text-dim);
+}
+.body-legend-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  display: inline-block;
+}
+.body-legend-scar {
+  transform: rotate(45deg);
+  border-radius: 1px;
+}
 
 /* ── Patient empty / load ──────────────────────────────────────────────────── */
-.body-patient-empty { text-align: center; padding: 4px; }
-.body-patient-load { display: flex; gap: 6px; justify-content: center; }
+.body-patient-empty {
+  text-align: center;
+  padding: 4px;
+}
+.body-patient-load {
+  display: flex;
+  gap: 6px;
+  justify-content: center;
+}
 .body-patient-input {
-  background: var(--bg-input); border: 1px solid var(--border-soft); color: var(--text-main);
-  border-radius: 5px; padding: 4px 8px; font-family: var(--font-ui); font-size: 12px; min-width: 120px;
+  background: var(--bg-input);
+  border: 1px solid var(--border-soft);
+  color: var(--text-main);
+  border-radius: 5px;
+  padding: 4px 8px;
+  font-family: var(--font-ui);
+  font-size: 12px;
+  min-width: 120px;
 }
 .body-patient-btn {
-  background: var(--accent-dim); border: 1px solid var(--border-soft); color: var(--text-bright);
-  border-radius: 5px; padding: 4px 10px; font-family: var(--font-ui); font-size: 12px; cursor: pointer;
+  background: var(--accent-dim);
+  border: 1px solid var(--border-soft);
+  color: var(--text-bright);
+  border-radius: 5px;
+  padding: 4px 10px;
+  font-family: var(--font-ui);
+  font-size: 12px;
+  cursor: pointer;
 }
-.body-patient-btn:hover:not(:disabled) { border-color: var(--accent); }
-.body-patient-btn:disabled { opacity: 0.4; cursor: default; }
+.body-patient-btn:hover:not(:disabled) {
+  border-color: var(--accent);
+}
+.body-patient-btn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
 
 /* Subtle text button for the "or load a sample" preview link. */
 .body-sample-link {
-  display: block; margin: 8px auto 0; background: none; border: none;
-  color: var(--text-dim); font-family: var(--font-ui); font-size: 11px;
-  text-decoration: underline; cursor: pointer;
+  display: block;
+  margin: 8px auto 0;
+  background: none;
+  border: none;
+  color: var(--text-dim);
+  font-family: var(--font-ui);
+  font-size: 11px;
+  text-decoration: underline;
+  cursor: pointer;
 }
-.body-sample-link:hover { color: var(--accent); }
+.body-sample-link:hover {
+  color: var(--accent);
+}
 
 /* ── Enlarged figure (the Body panel's pop-out window — fills it) ──────────────── */
 .body-overlay {
-  position: relative; flex: 1; min-height: 0;
+  position: relative;
+  flex: 1;
+  min-height: 0;
   background: var(--bg-panel);
-  display: flex; flex-direction: column; overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
 }
 .body-overlay-head {
-  display: flex; align-items: center; gap: 10px; padding: 8px 12px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
   border-bottom: 1px solid var(--border-soft);
 }
-.body-overlay-title { font-size: 14px; font-weight: 600; color: var(--text-main); }
+.body-overlay-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-main);
+}
 .body-overlay-body {
-  flex: 1; min-height: 0; overflow-y: auto;
-  display: flex; flex-direction: column; align-items: center;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
   padding: 16px 20px;
 }
-.body-overlay-figure { width: 100%; display: flex; justify-content: center; }
-.body-overlay-figure .body-svg { max-width: 260px; }
+.body-overlay-figure {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+}
+.body-overlay-figure .body-svg {
+  max-width: 260px;
+}
 
 /* ── Empath take actions (patient view, panel + overlay) ──────────────────────── */
 .body-actions {
-  display: flex; flex-wrap: wrap; align-items: center; justify-content: center;
-  gap: 8px; margin-top: 10px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 10px;
 }
 .body-take-all-btn {
-  background: var(--accent); color: #14102e; border: 1px solid var(--accent);
-  border-radius: 5px; padding: 4px 12px; font-family: var(--font-ui); font-size: 12px;
-  font-weight: 600; cursor: pointer;
+  background: var(--accent);
+  color: #14102e;
+  border: 1px solid var(--accent);
+  border-radius: 5px;
+  padding: 4px 12px;
+  font-family: var(--font-ui);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
 }
-.body-take-all-btn:hover { filter: brightness(1.08); }
-.body-flash { flex-basis: 100%; text-align: center; font-size: 11px; color: var(--accent); }
+.body-take-all-btn:hover {
+  filter: brightness(1.08);
+}
+.body-flash {
+  flex-basis: 100%;
+  text-align: center;
+  font-size: 11px;
+  color: var(--accent);
+}
 .body-overlay-hint {
-  margin-top: 10px; font-size: 11px; color: var(--text-dim); text-align: center; max-width: 320px;
+  margin-top: 10px;
+  font-size: 11px;
+  color: var(--text-dim);
+  text-align: center;
+  max-width: 320px;
 }
-.body-overlay-hint code { font-family: var(--font-game); color: var(--text-muted); }
+.body-overlay-hint code {
+  font-family: var(--font-game);
+  color: var(--text-muted);
+}

@@ -33,13 +33,12 @@ function useSoundSettings(): SoundSettings {
         const layers = all.ambientSoundLayers ?? {}
         setS({
           // Undefined means on, as with every other ambient layer.
-          master: all.ambientSound === false ? 0
-                : typeof all.ambientSoundVolume === 'number' ? clamp01(all.ambientSoundVolume)
-                : DEFAULTS.master,
+          master:
+            all.ambientSound === false ? 0 : typeof all.ambientSoundVolume === 'number' ? clamp01(all.ambientSoundVolume) : DEFAULTS.master,
           enabled: {
-            rain:  layers.rain  !== false,
-            wind:  layers.wind  !== false,
-            fire:  layers.fire  !== false,
+            rain: layers.rain !== false,
+            wind: layers.wind !== false,
+            fire: layers.fire !== false,
             water: layers.water !== false,
           },
           pauseHidden: all.ambientSoundPauseHidden !== false,
@@ -58,9 +57,9 @@ function clamp01(n: number): number {
 }
 
 export function useAmbientAudio(): void {
-  const weather  = useAtomValue(weatherAtom)
+  const weather = useAtomValue(weatherAtom)
   const ambience = useAtomValue(roomAmbienceAtom)
-  const status   = useAtomValue(connectionStatusAtom)
+  const status = useAtomValue(connectionStatusAtom)
   const settings = useSoundSettings()
 
   const engine = useRef<AmbientAudio | null>(null)
@@ -74,7 +73,13 @@ export function useAmbientAudio(): void {
 
   // Tear the audio device down on unmount rather than leaving a context running
   // behind a closed game view.
-  useEffect(() => () => { engine.current?.dispose(); engine.current = null }, [])
+  useEffect(
+    () => () => {
+      engine.current?.dispose()
+      engine.current = null
+    },
+    [],
+  )
 
   useEffect(() => {
     const silent = settings.master <= 0 || (settings.pauseHidden && hidden)

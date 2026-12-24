@@ -12,26 +12,43 @@
 import { listLineKind } from './listBlocks'
 
 export type HoldingKind = 'inv' | 'vault' | 'family'
-export interface HoldingItem     { name: string; depth: number }
-export interface HoldingSnapshot { at: number; items: HoldingItem[]; by?: string }
-export interface HoldingsCharacter { name: string; inv?: HoldingSnapshot; vault?: HoldingSnapshot }
+export interface HoldingItem {
+  name: string
+  depth: number
+}
+export interface HoldingSnapshot {
+  at: number
+  items: HoldingItem[]
+  by?: string
+}
+export interface HoldingsCharacter {
+  name: string
+  inv?: HoldingSnapshot
+  vault?: HoldingSnapshot
+}
 export interface HoldingsAccount {
-  name:       string
-  family?:    HoldingSnapshot
+  name: string
+  family?: HoldingSnapshot
   characters: Record<string, HoldingsCharacter>
 }
-export interface HoldingsDoc { version: 1; accounts: Record<string, HoldingsAccount> }
+export interface HoldingsDoc {
+  version: 1
+  accounts: Record<string, HoldingsAccount>
+}
 
 export const EMPTY_HOLDINGS: HoldingsDoc = { version: 1, accounts: {} }
 
 // ── Capture ──────────────────────────────────────────────────────────────────
 
 /** One finished report, ready to store. */
-export interface HoldingsCapture { kind: HoldingKind; items: HoldingItem[] }
+export interface HoldingsCapture {
+  kind: HoldingKind
+  items: HoldingItem[]
+}
 
 interface StreamLine {
-  text:    string
-  links?:  { text: string; cmd: string }[]
+  text: string
+  links?: { text: string; cmd: string }[]
   styles?: { preset?: string }[]
 }
 
@@ -39,11 +56,11 @@ interface StreamLine {
 // worn items in the same row shape, so the rows alone can't be trusted: reading a
 // plain INVENTORY as the full list would replace everything in the character's
 // containers with nothing.
-const INV_START_RE   = /rummage about your person, taking stock of your possessions/i
+const INV_START_RE = /rummage about your person, taking stock of your possessions/i
 const VAULT_START_RE = /\bVault Inventory:/i
 // A command as we sent it, or as a script's echo shows it: "[afk2]>vault family".
-const VAULT_CMD_RE   = /^(?:\[[^\]]*\]\s*>\s*)?vault\s+(st|fam)/i
-const INV_CMD_RE     = /^get #\d+((?: in #\d+)+)$/
+const VAULT_CMD_RE = /^(?:\[[^\]]*\]\s*>\s*)?vault\s+(st|fam)/i
+const INV_CMD_RE = /^get #\d+((?: in #\d+)+)$/
 
 /**
  * Collects one report at a time from the main stream.
@@ -71,18 +88,25 @@ export class HoldingsReader {
   command(text: string): void {
     const m = VAULT_CMD_RE.exec(text.trim())
     if (!m) return
-    this.nextVault    = m[1].toLowerCase() === 'fam' ? 'family' : 'vault'
+    this.nextVault = m[1].toLowerCase() === 'fam' ? 'family' : 'vault'
     this.vaultPrompts = 4
   }
 
   line(line: StreamLine): void {
-    if (INV_START_RE.test(line.text)) { this.kind = 'inv'; this.rows = []; return }
+    if (INV_START_RE.test(line.text)) {
+      this.kind = 'inv'
+      this.rows = []
+      return
+    }
     if (VAULT_START_RE.test(line.text)) {
       this.kind = /family/i.test(line.text) ? 'family' : this.nextVault
       this.rows = []
       return
     }
-    if (!this.kind) { this.command(line.text); return }
+    if (!this.kind) {
+      this.command(line.text)
+      return
+    }
 
     const row = listLineKind(line)
     if (this.kind === 'inv' && row === 'inv') {
@@ -115,24 +139,31 @@ export class HoldingsReader {
     return { kind, items: rows.map(r => ({ name: r.name, depth: Math.max(0, Math.round((r.indent - base) / 5)) })) }
   }
 
-  reset(): void { this.kind = null; this.rows = []; this.nextVault = 'vault' }
+  reset(): void {
+    this.kind = null
+    this.rows = []
+    this.nextVault = 'vault'
+  }
 }
 
 // ── Reading the collection ───────────────────────────────────────────────────
 
 /** A place items are kept: one character's person or vault, or an account's family vault. */
 export interface HoldingsSection {
-  kind:     HoldingKind
-  label:    string
+  kind: HoldingKind
+  label: string
   snapshot: HoldingSnapshot
 }
 
-export interface HoldingsCharacterView { name: string; sections: HoldingsSection[] }
+export interface HoldingsCharacterView {
+  name: string
+  sections: HoldingsSection[]
+}
 export interface HoldingsAccountView {
   /** '' when the account was never known — shown as characters with no account. */
-  name:       string
+  name: string
   characters: HoldingsCharacterView[]
-  family?:    HoldingsSection
+  family?: HoldingsSection
 }
 
 const SECTION_LABEL: Record<HoldingKind, string> = { inv: 'On person', vault: 'Vault', family: 'Family vault' }
@@ -148,22 +179,25 @@ export function holdingsView(doc: HoldingsDoc, current = ''): HoldingsAccountVie
   const section = (kind: HoldingKind, s?: HoldingSnapshot): HoldingsSection[] =>
     s ? [{ kind, label: SECTION_LABEL[kind], snapshot: s }] : []
 
-  const accounts = Object.values(doc.accounts).map(a => {
-    const characters = Object.values(a.characters)
-      .map(c => ({ name: c.name, sections: [...section('inv', c.inv), ...section('vault', c.vault)] }))
-      .filter(c => c.sections.length > 0)
-      .sort((x, y) =>
-        Number(y.name.toLowerCase() === me) - Number(x.name.toLowerCase() === me) || x.name.localeCompare(y.name))
-    return { name: a.name, characters, family: section('family', a.family)[0] }
-  }).filter(a => a.characters.length > 0 || a.family)
+  const accounts = Object.values(doc.accounts)
+    .map(a => {
+      const characters = Object.values(a.characters)
+        .map(c => ({ name: c.name, sections: [...section('inv', c.inv), ...section('vault', c.vault)] }))
+        .filter(c => c.sections.length > 0)
+        .sort((x, y) => Number(y.name.toLowerCase() === me) - Number(x.name.toLowerCase() === me) || x.name.localeCompare(y.name))
+      return { name: a.name, characters, family: section('family', a.family)[0] }
+    })
+    .filter(a => a.characters.length > 0 || a.family)
 
   const mine = (a: HoldingsAccountView): number => Number(a.characters.some(c => c.name.toLowerCase() === me))
-  return accounts.sort((x, y) =>
-    mine(y) - mine(x) || Number(!x.name) - Number(!y.name) || x.name.localeCompare(y.name))
+  return accounts.sort((x, y) => mine(y) - mine(x) || Number(!x.name) - Number(!y.name) || x.name.localeCompare(y.name))
 }
 
 /** An item that matched a search, with the containers it is inside (outermost first). */
-export interface HoldingMatch { item: HoldingItem; within: string[] }
+export interface HoldingMatch {
+  item: HoldingItem
+  within: string[]
+}
 
 /**
  * Items in a snapshot matching every word of `query`, each with its chain of
@@ -230,14 +264,19 @@ export function holdingsText(accounts: HoldingsAccountView[], now: number): stri
 
 /** A file name for a saved copy: "lantern-inventory-refia-2026-10-10.txt". */
 export function holdingsFileName(who: string, now: number): string {
-  const slug = who.trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'all'
+  const slug =
+    who
+      .trim()
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-|-$/g, '') || 'all'
   return `lantern-inventory-${slug}-${stamp(now).slice(0, 10)}.txt`
 }
 
 /** "just now", "12 min ago", "3 hr ago", "5 days ago" — how stale a report is. */
 export function ageLabel(at: number, now: number): string {
   const mins = Math.max(0, Math.floor((now - at) / 60_000))
-  if (mins < 1)  return 'just now'
+  if (mins < 1) return 'just now'
   if (mins < 60) return `${mins} min ago`
   const hours = Math.floor(mins / 60)
   if (hours < 24) return `${hours} hr ago`

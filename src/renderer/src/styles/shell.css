@@ -3,8 +3,9 @@
 
 /* ── App shell ───────────────────────────────────────────────────────────── */
 .app-shell {
-  display: flex; flex-direction: column;
-  height: 100vh;   /* viewport unit — full screen in a standalone PWA (matches the
+  display: flex;
+  flex-direction: column;
+  height: 100vh; /* viewport unit — full screen in a standalone PWA (matches the
                       working sibling app); avoids the short `height:100%` chain. */
   overflow: hidden;
   /* Notch / Dynamic Island (top) + side insets. The BOTTOM inset is deliberately
@@ -12,7 +13,7 @@
      edge and adds just enough bottom padding to lift the input above the home
      indicator — so there's no empty gap under it. No-ops on desktop (insets 0). */
   padding: env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left);
-  transition: filter .6s ease;
+  transition: filter 0.6s ease;
 }
 
 /* Not attached to the game: drain the colour out of the client. Not all the way
@@ -25,11 +26,15 @@
    transform, insets are 0 off mobile) — modals and tooltips land where they did.
    Nothing streams in while disconnected either, so the full-tree compositing this
    costs is paid in an idle state. */
-.app-shell-idle { filter: grayscale(.85) saturate(.5) brightness(.92); }
+.app-shell-idle {
+  filter: grayscale(0.85) saturate(0.5) brightness(0.92);
+}
 
 /* The fade is decorative; honour a reduced-motion preference by just switching. */
 @media (prefers-reduced-motion: reduce) {
-  .app-shell { transition: none; }
+  .app-shell {
+    transition: none;
+  }
 }
 
 .main-area {
@@ -79,12 +84,16 @@
 
 /* Default (Magiloom): darken only the game window so the stars pop; modals keep
    their panel colour and just gain the starfield overlay. */
-:root[data-theme="magiloom"] .game-output-wrap { background: #100b2b; }
-:root[data-theme="magiloom"] :is(.game-output-wrap, .modal-card, .modal-box, .broadcast-modal, .avatar-modal, .panel-manager-popup, .map-overlay) {
+:root[data-theme='magiloom'] .game-output-wrap {
+  background: #100b2b;
+}
+:root[data-theme='magiloom']
+  :is(.game-output-wrap, .modal-card, .modal-box, .broadcast-modal, .avatar-modal, .panel-manager-popup, .map-overlay) {
   position: relative;
   isolation: isolate;
 }
-:root[data-theme="magiloom"] :is(.game-output-wrap, .modal-card, .modal-box, .broadcast-modal, .avatar-modal, .panel-manager-popup, .map-overlay)::before {
+:root[data-theme='magiloom']
+  :is(.game-output-wrap, .modal-card, .modal-box, .broadcast-modal, .avatar-modal, .panel-manager-popup, .map-overlay)::before {
   content: '';
   position: absolute;
   inset: 0;
@@ -92,7 +101,7 @@
   pointer-events: none;
   border-radius: inherit;
   background:
-    radial-gradient(ellipse at 50% -10%, rgba(150,146,255,0.12) 0%, transparent 60%),
+    radial-gradient(ellipse at 50% -10%, rgba(150, 146, 255, 0.12) 0%, transparent 60%),
     url('./themes/magiloom-bg.svg') center / cover no-repeat;
   opacity: 0.85;
 }
@@ -106,13 +115,19 @@
    The game window's own background is set per mode: the panel colour alone was too
    flat for a theme this desaturated, so it gets a slightly deeper (dark) or slightly
    cooler (light) surface than the chrome around it. */
-:root[data-theme="ashfall"][data-mode="dark"]  .game-output-wrap { background: #131211; }
-:root[data-theme="ashfall"][data-mode="light"] .game-output-wrap { background: #eae7e2; }
-:root[data-theme="ashfall"] :is(.game-output-wrap, .modal-card, .modal-box, .broadcast-modal, .avatar-modal, .panel-manager-popup, .map-overlay) {
+:root[data-theme='ashfall'][data-mode='dark'] .game-output-wrap {
+  background: #131211;
+}
+:root[data-theme='ashfall'][data-mode='light'] .game-output-wrap {
+  background: #eae7e2;
+}
+:root[data-theme='ashfall']
+  :is(.game-output-wrap, .modal-card, .modal-box, .broadcast-modal, .avatar-modal, .panel-manager-popup, .map-overlay) {
   position: relative;
   isolation: isolate;
 }
-:root[data-theme="ashfall"] :is(.game-output-wrap, .modal-card, .modal-box, .broadcast-modal, .avatar-modal, .panel-manager-popup, .map-overlay)::before {
+:root[data-theme='ashfall']
+  :is(.game-output-wrap, .modal-card, .modal-box, .broadcast-modal, .avatar-modal, .panel-manager-popup, .map-overlay)::before {
   content: '';
   position: absolute;
   inset: 0;
@@ -121,20 +136,22 @@
   border-radius: inherit;
   background:
     radial-gradient(ellipse at 50% 50%, transparent 55%, var(--ash-vignette) 100%),
-    radial-gradient(ellipse at 28% 14%, var(--ash-drift), transparent 46%),
-    url('./themes/ashfall-bg.svg');
+    radial-gradient(ellipse at 28% 14%, var(--ash-drift), transparent 46%), url('./themes/ashfall-bg.svg');
   background-repeat: no-repeat, no-repeat, repeat;
-  background-size: cover, cover, 260px 260px;
+  background-size:
+    cover,
+    cover,
+    260px 260px;
   opacity: var(--ash-grain-opacity);
 }
-:root[data-theme="ashfall"][data-mode="dark"] {
+:root[data-theme='ashfall'][data-mode='dark'] {
   --ash-vignette: rgba(0, 0, 0, 0.34);
-  --ash-drift:    rgba(214, 200, 184, 0.05);
+  --ash-drift: rgba(214, 200, 184, 0.05);
   --ash-grain-opacity: 1;
 }
-:root[data-theme="ashfall"][data-mode="light"] {
+:root[data-theme='ashfall'][data-mode='light'] {
   --ash-vignette: rgba(92, 80, 66, 0.16);
-  --ash-drift:    rgba(80, 70, 58, 0.045);
+  --ash-drift: rgba(80, 70, 58, 0.045);
   /* The same grain is far more conspicuous as soot on a pale ground than as dust on
      a dark one — hold it back so the light face doesn't read as dirty. */
   --ash-grain-opacity: 0.55;
@@ -148,22 +165,26 @@
 
 /* Bloodstone: darkened game window + red corner glow; a large crimson blade pinned
    into the lower-right, enlarged enough to run off the edge. */
-:root[data-theme="bloodstone"] .game-output-wrap { background: #0a0605; }
-:root[data-theme="bloodstone"] :is(.game-output-wrap, .modal-card, .modal-box, .broadcast-modal, .avatar-modal, .panel-manager-popup, .map-overlay) {
+:root[data-theme='bloodstone'] .game-output-wrap {
+  background: #0a0605;
+}
+:root[data-theme='bloodstone']
+  :is(.game-output-wrap, .modal-card, .modal-box, .broadcast-modal, .avatar-modal, .panel-manager-popup, .map-overlay) {
   position: relative;
   isolation: isolate;
 }
-:root[data-theme="bloodstone"] :is(.game-output-wrap, .modal-card, .modal-box, .broadcast-modal, .avatar-modal, .panel-manager-popup, .map-overlay)::before {
+:root[data-theme='bloodstone']
+  :is(.game-output-wrap, .modal-card, .modal-box, .broadcast-modal, .avatar-modal, .panel-manager-popup, .map-overlay)::before {
   content: '';
   position: absolute;
   inset: 0;
   z-index: -1;
   pointer-events: none;
   border-radius: inherit;
-  background: radial-gradient(ellipse at 80% 20%, rgba(120,20,20,0.18) 0%, transparent 60%);
+  background: radial-gradient(ellipse at 80% 20%, rgba(120, 20, 20, 0.18) 0%, transparent 60%);
   opacity: 0.9;
 }
-:root[data-theme="bloodstone"] .game-output-wrap::after {
+:root[data-theme='bloodstone'] .game-output-wrap::after {
   content: '';
   position: absolute;
   inset: 0;
@@ -175,22 +196,26 @@
 
 /* Thornwood (id: forest): deepened game window + green corner glow; a green pine
    tree-line spread across the bottom. */
-:root[data-theme="forest"] .game-output-wrap { background: #060a06; }
-:root[data-theme="forest"] :is(.game-output-wrap, .modal-card, .modal-box, .broadcast-modal, .avatar-modal, .panel-manager-popup, .map-overlay) {
+:root[data-theme='forest'] .game-output-wrap {
+  background: #060a06;
+}
+:root[data-theme='forest']
+  :is(.game-output-wrap, .modal-card, .modal-box, .broadcast-modal, .avatar-modal, .panel-manager-popup, .map-overlay) {
   position: relative;
   isolation: isolate;
 }
-:root[data-theme="forest"] :is(.game-output-wrap, .modal-card, .modal-box, .broadcast-modal, .avatar-modal, .panel-manager-popup, .map-overlay)::before {
+:root[data-theme='forest']
+  :is(.game-output-wrap, .modal-card, .modal-box, .broadcast-modal, .avatar-modal, .panel-manager-popup, .map-overlay)::before {
   content: '';
   position: absolute;
   inset: 0;
   z-index: -1;
   pointer-events: none;
   border-radius: inherit;
-  background: radial-gradient(ellipse at 20% 80%, rgba(20,60,20,0.22) 0%, transparent 60%);
+  background: radial-gradient(ellipse at 20% 80%, rgba(20, 60, 20, 0.22) 0%, transparent 60%);
   opacity: 0.9;
 }
-:root[data-theme="forest"] .game-output-wrap::after {
+:root[data-theme='forest'] .game-output-wrap::after {
   content: '';
   position: absolute;
   inset: 0;
@@ -215,25 +240,49 @@
    tints the ground without colouring the text that crosses it. */
 :root {
   --art-rosequartz:
-    conic-gradient(from 200deg at 88% 6%, transparent 0deg, rgba(255,143,192,0.07) 16deg, transparent 34deg, rgba(255,143,192,0.045) 52deg, transparent 74deg),
-    radial-gradient(ellipse at 85% 0%, rgba(255,120,180,0.16) 0%, transparent 55%),
-    radial-gradient(ellipse at 8% 100%, rgba(190,90,200,0.10) 0%, transparent 50%);
+    conic-gradient(
+      from 200deg at 88% 6%,
+      transparent 0deg,
+      rgba(255, 143, 192, 0.07) 16deg,
+      transparent 34deg,
+      rgba(255, 143, 192, 0.045) 52deg,
+      transparent 74deg
+    ),
+    radial-gradient(ellipse at 85% 0%, rgba(255, 120, 180, 0.16) 0%, transparent 55%),
+    radial-gradient(ellipse at 8% 100%, rgba(190, 90, 200, 0.1) 0%, transparent 50%);
   --prism-spectrum: linear-gradient(90deg, #ff4d5e, #ff9a3c, #ffe04a, #5fe36a, #3fd0ff, #6f8cff, #c06bff, #ff5fc8);
   --art-prism:
     var(--prism-spectrum) top / 100% 3px no-repeat,
-    linear-gradient(118deg, transparent 26%, rgba(255,77,94,0.13) 34%, rgba(255,154,60,0.13) 40%, rgba(255,224,74,0.12) 46%, rgba(95,227,106,0.12) 52%, rgba(63,208,255,0.13) 58%, rgba(111,140,255,0.14) 64%, rgba(192,107,255,0.14) 70%, transparent 78%),
-    radial-gradient(ellipse at 0% 0%, rgba(255,95,200,0.16) 0%, transparent 45%),
-    radial-gradient(ellipse at 100% 0%, rgba(63,208,255,0.14) 0%, transparent 45%),
-    radial-gradient(ellipse at 0% 100%, rgba(255,154,60,0.11) 0%, transparent 45%),
-    radial-gradient(ellipse at 100% 100%, rgba(95,227,106,0.10) 0%, transparent 45%);
+    linear-gradient(
+      118deg,
+      transparent 26%,
+      rgba(255, 77, 94, 0.13) 34%,
+      rgba(255, 154, 60, 0.13) 40%,
+      rgba(255, 224, 74, 0.12) 46%,
+      rgba(95, 227, 106, 0.12) 52%,
+      rgba(63, 208, 255, 0.13) 58%,
+      rgba(111, 140, 255, 0.14) 64%,
+      rgba(192, 107, 255, 0.14) 70%,
+      transparent 78%
+    ),
+    radial-gradient(ellipse at 0% 0%, rgba(255, 95, 200, 0.16) 0%, transparent 45%),
+    radial-gradient(ellipse at 100% 0%, rgba(63, 208, 255, 0.14) 0%, transparent 45%),
+    radial-gradient(ellipse at 0% 100%, rgba(255, 154, 60, 0.11) 0%, transparent 45%),
+    radial-gradient(ellipse at 100% 100%, rgba(95, 227, 106, 0.1) 0%, transparent 45%);
 }
-:root[data-theme="rosequartz"] .game-output-wrap { background: #27141f; }
-:root[data-theme="prism"]      .game-output-wrap { background: #0c0a1e; }
-:root:is([data-theme="rosequartz"], [data-theme="prism"]) :is(.game-output-wrap, .modal-card, .modal-box, .broadcast-modal, .avatar-modal, .panel-manager-popup, .map-overlay) {
+:root[data-theme='rosequartz'] .game-output-wrap {
+  background: #27141f;
+}
+:root[data-theme='prism'] .game-output-wrap {
+  background: #0c0a1e;
+}
+:root:is([data-theme='rosequartz'], [data-theme='prism'])
+  :is(.game-output-wrap, .modal-card, .modal-box, .broadcast-modal, .avatar-modal, .panel-manager-popup, .map-overlay) {
   position: relative;
   isolation: isolate;
 }
-:root:is([data-theme="rosequartz"], [data-theme="prism"]) :is(.game-output-wrap, .modal-card, .modal-box, .broadcast-modal, .avatar-modal, .panel-manager-popup, .map-overlay)::before {
+:root:is([data-theme='rosequartz'], [data-theme='prism'])
+  :is(.game-output-wrap, .modal-card, .modal-box, .broadcast-modal, .avatar-modal, .panel-manager-popup, .map-overlay)::before {
   content: '';
   position: absolute;
   inset: 0;
@@ -241,8 +290,14 @@
   pointer-events: none;
   border-radius: inherit;
 }
-:root[data-theme="rosequartz"] :is(.game-output-wrap, .modal-card, .modal-box, .broadcast-modal, .avatar-modal, .panel-manager-popup, .map-overlay)::before { background: var(--art-rosequartz); }
-:root[data-theme="prism"]      :is(.game-output-wrap, .modal-card, .modal-box, .broadcast-modal, .avatar-modal, .panel-manager-popup, .map-overlay)::before { background: var(--art-prism); }
+:root[data-theme='rosequartz']
+  :is(.game-output-wrap, .modal-card, .modal-box, .broadcast-modal, .avatar-modal, .panel-manager-popup, .map-overlay)::before {
+  background: var(--art-rosequartz);
+}
+:root[data-theme='prism']
+  :is(.game-output-wrap, .modal-card, .modal-box, .broadcast-modal, .avatar-modal, .panel-manager-popup, .map-overlay)::before {
+  background: var(--art-prism);
+}
 /* ── Prism: the spectrum in the chrome ─────────────────────────────────────────
    The palette alone can only hand each element ONE colour, so a rainbow theme needs
    rules of its own. Everything here is either a fill of the whole spectrum or one
@@ -252,7 +307,7 @@
    running text it would make a line's colour depend on where its words happen to
    fall, which is noise — and the semantic colours (speech, whisper, warning) already
    mean something there. */
-:root[data-theme="prism"] :is(.modal-title, .settings-section-label, .preset-roomname, .lf-group-head > span:first-child) {
+:root[data-theme='prism'] :is(.modal-title, .settings-section-label, .preset-roomname, .lf-group-head > span:first-child) {
   background: var(--prism-spectrum);
   -webkit-background-clip: text;
   background-clip: text;
@@ -260,41 +315,68 @@
 }
 /* These are block-level; without this the gradient spans the full row and a short
    title only ever shows its first colour or two. */
-:root[data-theme="prism"] :is(.modal-title, .settings-section-label, .preset-roomname) { width: fit-content; }
-:root[data-theme="prism"] .settings-section-label { border-bottom: none; }
+:root[data-theme='prism'] :is(.modal-title, .settings-section-label, .preset-roomname) {
+  width: fit-content;
+}
+:root[data-theme='prism'] .settings-section-label {
+  border-bottom: none;
+}
 
 /* Sidebar panels step through the spectrum down the rail, one hue per card. */
-:root[data-theme="prism"] .panel-card            { --prism-hue: #ff4d5e; }
-:root[data-theme="prism"] .panel-card:nth-child(8n+2) { --prism-hue: #ff9a3c; }
-:root[data-theme="prism"] .panel-card:nth-child(8n+3) { --prism-hue: #ffe04a; }
-:root[data-theme="prism"] .panel-card:nth-child(8n+4) { --prism-hue: #5fe36a; }
-:root[data-theme="prism"] .panel-card:nth-child(8n+5) { --prism-hue: #3fd0ff; }
-:root[data-theme="prism"] .panel-card:nth-child(8n+6) { --prism-hue: #6f8cff; }
-:root[data-theme="prism"] .panel-card:nth-child(8n+7) { --prism-hue: #c06bff; }
-:root[data-theme="prism"] .panel-card:nth-child(8n+8) { --prism-hue: #ff5fc8; }
-:root[data-theme="prism"] .panel-header {
+:root[data-theme='prism'] .panel-card {
+  --prism-hue: #ff4d5e;
+}
+:root[data-theme='prism'] .panel-card:nth-child(8n + 2) {
+  --prism-hue: #ff9a3c;
+}
+:root[data-theme='prism'] .panel-card:nth-child(8n + 3) {
+  --prism-hue: #ffe04a;
+}
+:root[data-theme='prism'] .panel-card:nth-child(8n + 4) {
+  --prism-hue: #5fe36a;
+}
+:root[data-theme='prism'] .panel-card:nth-child(8n + 5) {
+  --prism-hue: #3fd0ff;
+}
+:root[data-theme='prism'] .panel-card:nth-child(8n + 6) {
+  --prism-hue: #6f8cff;
+}
+:root[data-theme='prism'] .panel-card:nth-child(8n + 7) {
+  --prism-hue: #c06bff;
+}
+:root[data-theme='prism'] .panel-card:nth-child(8n + 8) {
+  --prism-hue: #ff5fc8;
+}
+:root[data-theme='prism'] .panel-header {
   border-bottom-color: color-mix(in srgb, var(--prism-hue) 55%, transparent);
   background: linear-gradient(180deg, color-mix(in srgb, var(--prism-hue) 16%, transparent) 0%, transparent 100%);
 }
-:root[data-theme="prism"] .panel-title { color: var(--prism-hue); }
+:root[data-theme='prism'] .panel-title {
+  color: var(--prism-hue);
+}
 
 /* Filled controls take the whole spectrum. Their labels are dark (see .login-btn in
    modals.css): the gradient is bright from end to end. */
-:root[data-theme="prism"] :is(.login-btn, .jump-present, .toggle.on) {
+:root[data-theme='prism'] :is(.login-btn, .jump-present, .toggle.on) {
   background: var(--prism-spectrum);
   border-color: transparent;
 }
-:root[data-theme="prism"] .settings-nav-item.active {
+:root[data-theme='prism'] .settings-nav-item.active {
   color: var(--text-bright);
   box-shadow: inset 3px 0 0 #ff5fc8;
-  background: linear-gradient(90deg, rgba(255,95,200,0.22), rgba(111,140,255,0.16) 60%, rgba(63,208,255,0.10));
+  background: linear-gradient(90deg, rgba(255, 95, 200, 0.22), rgba(111, 140, 255, 0.16) 60%, rgba(63, 208, 255, 0.1));
 }
 /* A spectrum seam under the title bar and a spectrum ring on the command line. */
-:root[data-theme="prism"] .status-bar {
-  background: var(--prism-spectrum) bottom / 100% 2px no-repeat, var(--bg-shell);
+:root[data-theme='prism'] .status-bar {
+  background:
+    var(--prism-spectrum) bottom / 100% 2px no-repeat,
+    var(--bg-shell);
 }
-:root[data-theme="prism"] .command-input-wrap:focus-within {
-  box-shadow: -3px 0 10px rgba(255,95,200,0.35), 3px 0 10px rgba(63,208,255,0.35), 0 0 0 2px rgba(150,120,255,0.45);
+:root[data-theme='prism'] .command-input-wrap:focus-within {
+  box-shadow:
+    -3px 0 10px rgba(255, 95, 200, 0.35),
+    3px 0 10px rgba(63, 208, 255, 0.35),
+    0 0 0 2px rgba(150, 120, 255, 0.45);
 }
 
 /* Rose Quartz also gets a flight of butterflies rising from the lower-right of the
@@ -302,7 +384,7 @@
    the game window only — the blooms above are enough for a small modal — and sits
    behind the text at z-index:-1. Sized by height so the flight keeps its shape, and
    anchored to the corner so a narrow window crops it rather than squeezing it. */
-:root[data-theme="rosequartz"] .game-output-wrap::after {
+:root[data-theme='rosequartz'] .game-output-wrap::after {
   content: '';
   position: absolute;
   inset: 0;
@@ -314,21 +396,25 @@
 
 /* Theme-preview tiles (Settings → Appearance) preview their OWN theme's art via
    the data-theme-id on each swatch — independent of the active theme. */
-.theme-swatch { position: relative; isolation: isolate; overflow: hidden; }
-.theme-swatch[data-theme-id="magiloom"]::before,
-.theme-swatch[data-theme-id="ashfall"]::before,
-.theme-swatch[data-theme-id="bloodstone"]::before,
-.theme-swatch[data-theme-id="forest"]::before,
-.theme-swatch[data-theme-id="rosequartz"]::before,
-.theme-swatch[data-theme-id="prism"]::before,
-.theme-swatch[data-theme-id="dialup"]::before {
+.theme-swatch {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+.theme-swatch[data-theme-id='magiloom']::before,
+.theme-swatch[data-theme-id='ashfall']::before,
+.theme-swatch[data-theme-id='bloodstone']::before,
+.theme-swatch[data-theme-id='forest']::before,
+.theme-swatch[data-theme-id='rosequartz']::before,
+.theme-swatch[data-theme-id='prism']::before,
+.theme-swatch[data-theme-id='dialup']::before {
   content: '';
   position: absolute;
   inset: 0;
   z-index: -1;
   pointer-events: none;
 }
-.theme-swatch[data-theme-id="magiloom"]::before {
+.theme-swatch[data-theme-id='magiloom']::before {
   background: url('./themes/magiloom-bg.svg') center / cover no-repeat;
   opacity: 0.7;
 }
@@ -343,30 +429,38 @@
    palette — put the light half there and the near-white name disappears into it. The
    top inset keeps the wedge clear of the five colour bars for the same reason: the
    accent and room-name bars are pale, and they vanish on a pale ground. */
-.theme-swatch[data-theme-id="ashfall"]::before {
+.theme-swatch[data-theme-id='ashfall']::before {
   inset: 15px 0 0 0;
   background:
     url('./themes/ashfall-bg.svg') 0 0 / 130px 130px repeat,
     linear-gradient(45deg, transparent 0 50%, #f1eeea 53% 100%);
 }
 /* Bloodstone / Thornwood tiles preview their coloured silhouette. */
-.theme-swatch[data-theme-id="bloodstone"]::before {
+.theme-swatch[data-theme-id='bloodstone']::before {
   background: url('./themes/sword.png') right bottom / auto 125% no-repeat;
   opacity: 0.5;
 }
-.theme-swatch[data-theme-id="forest"]::before {
+.theme-swatch[data-theme-id='forest']::before {
   background: url('./themes/trees.png') center bottom / cover no-repeat;
   opacity: 0.55;
 }
 /* The gradient themes reuse their surface recipe as-is (see --art-* above). */
-.theme-swatch[data-theme-id="rosequartz"]::before {
-  background: url('./themes/butterflies.svg') right 35% / auto 260% no-repeat, var(--art-rosequartz);
+.theme-swatch[data-theme-id='rosequartz']::before {
+  background:
+    url('./themes/butterflies.svg') right 35% / auto 260% no-repeat,
+    var(--art-rosequartz);
   opacity: 0.6;
 }
-.theme-swatch[data-theme-id="prism"]::before      { background: var(--art-prism); }
+.theme-swatch[data-theme-id='prism']::before {
+  background: var(--art-prism);
+}
 /* Dial-Up has no art — its tile gets the raised bevel the theme puts on everything. */
-.theme-swatch[data-theme-id="dialup"]::before {
-  box-shadow: inset -1px -1px 0 #000, inset 1px 1px 0 #fff, inset -2px -2px 0 #808080, inset 2px 2px 0 #dfdfdf;
+.theme-swatch[data-theme-id='dialup']::before {
+  box-shadow:
+    inset -1px -1px 0 #000,
+    inset 1px 1px 0 #fff,
+    inset -2px -2px 0 #808080,
+    inset 2px 2px 0 #dfdfdf;
 }
 
 /* ── Scheduled-restart banner (web; MaintenanceBanner.tsx) ───────────────────
@@ -386,7 +480,9 @@
 }
 .maint-strip {
   flex: none;
-  display: flex; align-items: center; gap: 10px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
   padding: 5px 10px 5px 14px;
   background: var(--maint-bg);
   border-bottom: 1px solid var(--maint-edge);
@@ -395,9 +491,21 @@
   font-size: 12.5px;
   line-height: 1.4;
 }
-.maint-text { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; gap: 2px 12px; }
-.maint-countdown { font-variant-numeric: tabular-nums; white-space: nowrap; }
-.maint-error { color: #7a1414; font-weight: 600; }
+.maint-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 12px;
+}
+.maint-countdown {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.maint-error {
+  color: #7a1414;
+  font-weight: 600;
+}
 .maint-action {
   flex: none;
   padding: 2px 10px;
@@ -405,22 +513,34 @@
   border: 1px solid color-mix(in srgb, var(--maint-ink) 45%, transparent);
   background: transparent;
   color: var(--maint-ink);
-  font: inherit; font-size: 12px; font-weight: 600;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
   cursor: pointer;
 }
-.maint-action:hover:not(:disabled) { background: rgba(0, 0, 0, 0.08); }
-.maint-action:disabled { opacity: .55; cursor: default; }
+.maint-action:hover:not(:disabled) {
+  background: rgba(0, 0, 0, 0.08);
+}
+.maint-action:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
 .maint-close {
   flex: none;
-  width: 22px; height: 22px;
-  border: none; border-radius: 6px;
+  width: 22px;
+  height: 22px;
+  border: none;
+  border-radius: 6px;
   background: transparent;
   color: var(--maint-ink);
-  opacity: .7;
+  opacity: 0.7;
   font-size: 12px;
   cursor: pointer;
 }
-.maint-close:hover { background: rgba(0, 0, 0, 0.08); opacity: 1; }
+.maint-close:hover {
+  background: rgba(0, 0, 0, 0.08);
+  opacity: 1;
+}
 /* Login scene: rides the .login-lich-update pill's placement, in the same caution
    yellow (its "new release" green is good news; this is a warning). */
 .login-lich-update.maint-pill {
@@ -430,5 +550,8 @@
   color: var(--maint-ink);
 }
 @media (max-width: 600px) {
-  .maint-strip { font-size: 12px; padding: 5px 8px 5px 12px; }
+  .maint-strip {
+    font-size: 12px;
+    padding: 5px 8px 5px 12px;
+  }
 }

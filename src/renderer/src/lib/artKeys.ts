@@ -27,8 +27,19 @@ export function roomNightOpacity(daylight: number): number {
   return t * t * (3 - 2 * t)
 }
 
-const GUILDS = ['barbarian', 'bard', 'cleric', 'empath', 'moonmage', 'necromancer',
-  'paladin', 'ranger', 'thief', 'trader', 'warriormage'] as const
+const GUILDS = [
+  'barbarian',
+  'bard',
+  'cleric',
+  'empath',
+  'moonmage',
+  'necromancer',
+  'paladin',
+  'ranger',
+  'thief',
+  'trader',
+  'warriormage',
+] as const
 export type GuildKey = (typeof GUILDS)[number]
 
 /**
@@ -38,7 +49,10 @@ export type GuildKey = (typeof GUILDS)[number]
  */
 export function crestKey(guild: string | undefined | null): GuildKey | null {
   if (!guild) return null
-  const k = guild.toLowerCase().replace(/\bguild\b/g, '').replace(/[^a-z]/g, '')
+  const k = guild
+    .toLowerCase()
+    .replace(/\bguild\b/g, '')
+    .replace(/[^a-z]/g, '')
   return (GUILDS as readonly string[]).includes(k) ? (k as GuildKey) : null
 }
 

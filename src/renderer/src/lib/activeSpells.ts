@@ -21,9 +21,9 @@ export type SpellDuration = 'timed' | 'fading' | 'indefinite' | 'percent'
 export interface ActiveSpell {
   name: string
   kind: SpellDuration
-  roisaen: number   // timed only (0 otherwise)
-  percent: number   // percent only (0 otherwise)
-  expires: number   // epoch-ms, stamped at commit; timed and fading only
+  roisaen: number // timed only (0 otherwise)
+  percent: number // percent only (0 otherwise)
+  expires: number // epoch-ms, stamped at commit; timed and fading only
 }
 
 const LINE_RE = /^(.+?)\s+\((?:(\d+)\s+roisae?n|(Fading)|(Indefinite|OM)|(\d+)%)\)\s*$/i

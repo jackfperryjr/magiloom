@@ -11,32 +11,57 @@ import { Back } from './Shell'
 /** Visible text of one generator line: Wizard control codes and tags removed. */
 function cleanGenLine(line: string): string {
   let text = line
-    .split('\x1c')[0].split('\x1b')[0]             // Wizard control codes (\x1c GSx…) end the visible text
+    .split('\x1c')[0]
+    .split('\x1b')[0] // Wizard control codes (\x1c GSx…) end the visible text
     .replace(/\r/g, '')
   // Strip tags until none are left, so a removal can't splice a new tag together.
-  for (let prev = ''; prev !== text;) { prev = text; text = text.replace(/<[^>]*>/g, '') }
+  for (let prev = ''; prev !== text;) {
+    prev = text
+    text = text.replace(/<[^>]*>/g, '')
+  }
   return text
 }
 
-interface GenOption { cmd: string; label: string }
+interface GenOption {
+  cmd: string
+  label: string
+}
 
-const GEN_RACES = ['Human', 'Dwarven', 'Elven', 'Halfling', 'Gor\'Tog', 'Elothean', 'S\'Kra Mur', 'Gnome', 'Kaldar', 'Prydaen', 'Rakash']
-const GEN_FINISH     = 'FINISH'
+const GEN_RACES = ['Human', 'Dwarven', 'Elven', 'Halfling', "Gor'Tog", 'Elothean', "S'Kra Mur", 'Gnome', 'Kaldar', 'Prydaen', 'Rakash']
+const GEN_FINISH = 'FINISH'
 const GEN_START_OVER = 'START OVER'
-const GEN_YES_NO: GenOption[] = [{ cmd: 'CHOOSE 1', label: 'Yes' }, { cmd: 'CHOOSE 2', label: 'No' }]
+const GEN_YES_NO: GenOption[] = [
+  { cmd: 'CHOOSE 1', label: 'Yes' },
+  { cmd: 'CHOOSE 2', label: 'No' },
+]
 
 /** Questions the generator asks without printing the answers as a list. Checked
  *  only when the screen offered no explicit choices of its own. */
 const GEN_PROMPTS: { test: RegExp; options: GenOption[] }[] = [
-  { test: /What gender would you like your character to be\?/i,
-    options: [{ cmd: 'CHOOSE MALE', label: 'Male' }, { cmd: 'CHOOSE FEMALE', label: 'Female' }] },
-  { test: /There are 11 races in Elanthia\./i,
-    options: GEN_RACES.map((label, i) => ({ cmd: `CHOOSE ${i + 1}`, label })) },
-  { test: /Would you like to choose your features\?/i,
-    options: [{ cmd: 'CHOOSE 1', label: 'Customize features' }, { cmd: 'CHOOSE 2', label: 'Random features' }] },
-  { test: /Are you sure you want to use the name /i,  options: GEN_YES_NO },
-  { test: /Would you like to choose your age\?/i,     options: GEN_YES_NO },
-  { test: /\(Y\/N\)\?/i, options: [{ cmd: 'Y', label: 'Yes' }, { cmd: 'N', label: 'No' }] },
+  {
+    test: /What gender would you like your character to be\?/i,
+    options: [
+      { cmd: 'CHOOSE MALE', label: 'Male' },
+      { cmd: 'CHOOSE FEMALE', label: 'Female' },
+    ],
+  },
+  { test: /There are 11 races in Elanthia\./i, options: GEN_RACES.map((label, i) => ({ cmd: `CHOOSE ${i + 1}`, label })) },
+  {
+    test: /Would you like to choose your features\?/i,
+    options: [
+      { cmd: 'CHOOSE 1', label: 'Customize features' },
+      { cmd: 'CHOOSE 2', label: 'Random features' },
+    ],
+  },
+  { test: /Are you sure you want to use the name /i, options: GEN_YES_NO },
+  { test: /Would you like to choose your age\?/i, options: GEN_YES_NO },
+  {
+    test: /\(Y\/N\)\?/i,
+    options: [
+      { cmd: 'Y', label: 'Yes' },
+      { cmd: 'N', label: 'No' },
+    ],
+  },
 ]
 
 /** The generator's current screen: what it has written since the player's last answer. */
@@ -99,34 +124,40 @@ function genOptions(lines: string[]): GenOption[] {
   return [...out.values()].slice(0, 48)
 }
 
-export function CharGenScreen({ onLeave, onCreated }: {
-  onLeave:   () => void
+export function CharGenScreen({
+  onLeave,
+  onCreated,
+}: {
+  onLeave: () => void
   /** The final Finish went through: enter the game as this character. */
   onCreated: (name: string) => void
 }) {
-  const [lines,  setLines]  = useState<string[]>([])
-  const [ended,  setEnded]  = useState(false)
-  const [error,  setError]  = useState('')
-  const [input,  setInput]  = useState('')
+  const [lines, setLines] = useState<string[]>([])
+  const [ended, setEnded] = useState(false)
+  const [error, setError] = useState('')
+  const [input, setInput] = useState('')
   const tailRef = useRef('')
-  const logRef  = useRef<HTMLDivElement>(null)
+  const logRef = useRef<HTMLDivElement>(null)
   // The generator announces the session with a Wizard \x1cGSB code and then sits
   // silent until the client sends a line. `seen` counts chunks, so the nudge can
   // tell whether anything arrived on its own in the meantime.
   const nudgedRef = useRef(false)
-  const seenRef   = useRef(0)
+  const seenRef = useRef(0)
   // Set when Finish is sent from the final review: the name to enter the game as
   // once the generator has answered and gone quiet. `linesRef`/`onCreatedRef` give
   // the socket listeners (registered once) the current values.
-  const pendingRef   = useRef<string | null>(null)
-  const linesRef     = useRef<string[]>([])
+  const pendingRef = useRef<string | null>(null)
+  const linesRef = useRef<string[]>([])
   const onCreatedRef = useRef(onCreated)
-  linesRef.current     = lines
+  linesRef.current = lines
   onCreatedRef.current = onCreated
 
   useEffect(() => {
     const api = window.dr.chargen
-    if (!api) { setError('Character creation isn\'t available here.'); return }
+    if (!api) {
+      setError("Character creation isn't available here.")
+      return
+    }
     let nudge: ReturnType<typeof setTimeout> | undefined
     let quiet: ReturnType<typeof setTimeout> | undefined
     // Hand over to the game once the generator has answered the final Finish and
@@ -141,11 +172,16 @@ export function CharGenScreen({ onLeave, onCreated }: {
     }
     const unsubs = [
       api.onData(chunk => {
-        if (pendingRef.current) { clearTimeout(quiet); quiet = setTimeout(settle, 1500) }
+        if (pendingRef.current) {
+          clearTimeout(quiet)
+          quiet = setTimeout(settle, 1500)
+        }
         const seen = ++seenRef.current
         if (!nudgedRef.current && chunk.includes('\x1cGSB')) {
           nudgedRef.current = true
-          nudge = setTimeout(() => { if (seenRef.current === seen) api.send('') }, 600)
+          nudge = setTimeout(() => {
+            if (seenRef.current === seen) api.send('')
+          }, 600)
         }
         // Reassemble across chunk boundaries — the generator does not align its
         // writes to line ends.
@@ -154,15 +190,32 @@ export function CharGenScreen({ onLeave, onCreated }: {
         tailRef.current = parts.pop() ?? ''
         if (parts.length) setLines(prev => [...prev, ...parts].slice(-400))
       }),
-      api.onError(m  => setError(m)),
-      api.onClosed(() => { setEnded(true); clearTimeout(quiet); settle() }),
+      api.onError(m => setError(m)),
+      api.onClosed(() => {
+        setEnded(true)
+        clearTimeout(quiet)
+        settle()
+      }),
     ]
-    api.start().then(r => { if (!r.ok) { setError(r.error); setEnded(true) } })
-    return () => { clearTimeout(nudge); clearTimeout(quiet); unsubs.forEach(fn => fn()); api.stop() }
+    api.start().then(r => {
+      if (!r.ok) {
+        setError(r.error)
+        setEnded(true)
+      }
+    })
+    return () => {
+      clearTimeout(nudge)
+      clearTimeout(quiet)
+      unsubs.forEach(fn => fn())
+      api.stop()
+    }
   }, [])
 
   // Follow the tail as the generator writes.
-  useEffect(() => { const el = logRef.current; if (el) el.scrollTop = el.scrollHeight }, [lines])
+  useEffect(() => {
+    const el = logRef.current
+    if (el) el.scrollTop = el.scrollHeight
+  }, [lines])
 
   const send = (cmd: string) => {
     if (ended || !cmd.trim()) return
@@ -173,43 +226,65 @@ export function CharGenScreen({ onLeave, onCreated }: {
 
   const options = ended ? [] : genOptions(lines)
 
-  return <>
-    {/* Top-centre of the wide card, beside the mascot in its corner. */}
-    <div className="login-chargen-head">
-      <div className="login-screen-title">Create a character</div>
-      <p className="login-hint">
-        {ended
-          ? 'The generator session has ended. Sign in again — a character you finished creating will be in the list.'
-          : 'Answer the generator\'s prompts. When you finish, you\'ll enter the game as your new character.'}
-      </p>
-    </div>
-    <div className="login-log login-chargen-log" ref={logRef}>
-      {lines.length === 0 && !error && <div className="login-log-line">Entering the character generator…</div>}
-      {lines.map((l, i) => {
-        const text = l.startsWith('> ') ? l : cleanGenLine(l)
-        return text.trim()
-          ? <div key={i} className={'login-log-line' + (l.startsWith('> ') ? ' login-chargen-echo' : '')}>{text}</div>
-          : null
-      })}
-    </div>
-    {options.length > 0 && (
-      <div className="login-chargen-options">
-        {options.map(o => (
-          <button key={o.cmd} className="login-chargen-option"
-            onClick={() => send(o.cmd)}>{o.label}</button>
-        ))}
+  return (
+    <>
+      {/* Top-centre of the wide card, beside the mascot in its corner. */}
+      <div className="login-chargen-head">
+        <div className="login-screen-title">Create a character</div>
+        <p className="login-hint">
+          {ended
+            ? 'The generator session has ended. Sign in again — a character you finished creating will be in the list.'
+            : "Answer the generator's prompts. When you finish, you'll enter the game as your new character."}
+        </p>
       </div>
-    )}
-    {!ended && (
-      <div className="login-chargen-entry">
-        <input className="login-input" value={input} autoFocus
-          placeholder="Type a command…"
-          onChange={e => setInput(e.target.value)}
-          onKeyDown={e => { if (e.key === 'Enter') { send(input); setInput('') } }} />
-        <button className="login-btn" onClick={() => { send(input); setInput('') }}>Send</button>
+      <div className="login-log login-chargen-log" ref={logRef}>
+        {lines.length === 0 && !error && <div className="login-log-line">Entering the character generator…</div>}
+        {lines.map((l, i) => {
+          const text = l.startsWith('> ') ? l : cleanGenLine(l)
+          return text.trim() ? (
+            <div key={i} className={'login-log-line' + (l.startsWith('> ') ? ' login-chargen-echo' : '')}>
+              {text}
+            </div>
+          ) : null
+        })}
       </div>
-    )}
-    {error && <div className="login-error">{error}</div>}
-    <Back onClick={onLeave} />
-  </>
+      {options.length > 0 && (
+        <div className="login-chargen-options">
+          {options.map(o => (
+            <button key={o.cmd} className="login-chargen-option" onClick={() => send(o.cmd)}>
+              {o.label}
+            </button>
+          ))}
+        </div>
+      )}
+      {!ended && (
+        <div className="login-chargen-entry">
+          <input
+            className="login-input"
+            value={input}
+            autoFocus
+            placeholder="Type a command…"
+            onChange={e => setInput(e.target.value)}
+            onKeyDown={e => {
+              if (e.key === 'Enter') {
+                send(input)
+                setInput('')
+              }
+            }}
+          />
+          <button
+            className="login-btn"
+            onClick={() => {
+              send(input)
+              setInput('')
+            }}
+          >
+            Send
+          </button>
+        </div>
+      )}
+      {error && <div className="login-error">{error}</div>}
+      <Back onClick={onLeave} />
+    </>
+  )
 }

@@ -12,9 +12,24 @@
 
 import { parseLine, resetParser, type GameEvent, type InvEnvelope } from './sge-parser'
 import {
-  InvAssembler, parseInvItem, validateTree, pathTo, isContainer, isClosed, isFixed,
-  depthOf, isBuried, childrenOf, summarizeCarried, sortItems, isInvSort, PLAYER,
-  type InvItem, type InvSnapshot, type InvSortKey, type InvSortDir,
+  InvAssembler,
+  parseInvItem,
+  validateTree,
+  pathTo,
+  isContainer,
+  isClosed,
+  isFixed,
+  depthOf,
+  isBuried,
+  childrenOf,
+  summarizeCarried,
+  sortItems,
+  isInvSort,
+  PLAYER,
+  type InvItem,
+  type InvSnapshot,
+  type InvSortKey,
+  type InvSortDir,
 } from './inventory'
 
 let passed = 0
@@ -94,7 +109,7 @@ resetParser()
   // Cut short by a prompt: hand over what arrived, flagged, rather than staying open.
   const envs = envelopes(
     `<inventoryManager id='test3' room='84105'><i id='1' loc='worn,player' name="a,,cloak" weight='5'/>` +
-    `<prompt time="123">&gt;</prompt>`,
+      `<prompt time="123">&gt;</prompt>`,
   )
   eq('truncated envelope emitted', envs.length, 1)
   eq('flagged malformed', envs[0]?.state, 'malformed')
@@ -113,9 +128,9 @@ resetParser()
 {
   const snap = snapshotOf(CAPTURED)
   const backpack = snap.items.get('57189142')!
-  const razor    = snap.items.get('57189140')!
-  const jacket   = snap.items.get('57189137')!
-  const ring     = snap.items.get('57189139')!
+  const razor = snap.items.get('57189140')!
+  const jacket = snap.items.get('57189137')!
+  const ring = snap.items.get('57189139')!
 
   eq('every item typed', snap.items.size, 7)
   eq('snapshot keeps the room', snap.room, '84105')
@@ -142,7 +157,13 @@ resetParser()
   check('nothing is closed in this sample', !isClosed(jacket))
   check('nothing is fixed in place', !isFixed(backpack))
 
-  eq('path to a nested item lists its containers', pathTo(snap, razor).map(i => i.noun).join(','), 'jacket')
+  eq(
+    'path to a nested item lists its containers',
+    pathTo(snap, razor)
+      .map(i => i.noun)
+      .join(','),
+    'jacket',
+  )
   eq('worn items are at depth 0', depthOf(snap, backpack), 0)
   eq('items in a worn container are at depth 1', depthOf(snap, razor), 1)
   check('nothing is buried behind a closed lid', !isBuried(snap, razor))
@@ -155,7 +176,7 @@ resetParser()
   // The captured sample is a fully dressed character: backpack, workboots, jacket
   // and trousers all worn, with three loose items inside the jacket.
   const snap = snapshotOf(CAPTURED)
-  const sum  = summarizeCarried(snap)
+  const sum = summarizeCarried(snap)
 
   // The bug this guards: every one of those four garments reports an in_max, so
   // classifying each item as EITHER worn OR a container scored this outfit as 0 worn.
@@ -175,9 +196,9 @@ resetParser()
   // must not land in the load, the item count, or the worn count.
   const snap = snapshotOf(
     "<inventoryManager id='feet' room='84105'>" +
-    `<i id='40' loc='worn,player' name="a,,cloak" weight='5'/>` +
-    `<i id='41' loc='atfeet,player' name="a heavy,iron,anvil" weight='900'/>` +
-    '</inventoryManager>',
+      `<i id='40' loc='worn,player' name="a,,cloak" weight='5'/>` +
+      `<i id='41' loc='atfeet,player' name="a heavy,iron,anvil" weight='900'/>` +
+      '</inventoryManager>',
   )
   const sum = summarizeCarried(snap)
   eq('an anvil at your feet is not carried', sum.weight, 5)
@@ -189,12 +210,12 @@ resetParser()
   // Fullest container first, so the pack you're digging in is at the top.
   const snap = snapshotOf(
     "<inventoryManager id='sort' room='84105'>" +
-    `<i id='50' loc='worn,player' name="a,,satchel" weight='10' in_max='500'/>` +
-    `<i id='51' loc='worn,player' name="a,,pouch" weight='5' in_max='500'/>` +
-    `<i id='52' loc='in,50' name="a,,rock" weight='1'/>` +
-    `<i id='53' loc='in,51' name="a,,gem" weight='1'/>` +
-    `<i id='54' loc='in,51' name="a,,coin" weight='1'/>` +
-    '</inventoryManager>',
+      `<i id='50' loc='worn,player' name="a,,satchel" weight='10' in_max='500'/>` +
+      `<i id='51' loc='worn,player' name="a,,pouch" weight='5' in_max='500'/>` +
+      `<i id='52' loc='in,50' name="a,,rock" weight='1'/>` +
+      `<i id='53' loc='in,51' name="a,,gem" weight='1'/>` +
+      `<i id='54' loc='in,51' name="a,,coin" weight='1'/>` +
+      '</inventoryManager>',
   )
   const sum = summarizeCarried(snap)
   eq('containers sort fullest first', sum.containers.map(c => c.item.noun).join(','), 'pouch,satchel')
@@ -207,28 +228,34 @@ resetParser()
   // cases where a key has no value to sort on.
   const snap = snapshotOf(
     "<inventoryManager id='s' room='84105'>" +
-    `<i id='60' loc='worn,player' name="a,,satchel" weight='10' in_max='500'/>` +
-    `<i id='61' loc='in,60' name="a,,rock" weight='7'/>` +
-    `<i id='62' loc='in,60' name="an ancient,silver,amulet" weight='2'/>` +
-    `<i id='63' loc='worn,player' name="a,,cloak" weight='30'/>` +
-    `<i id='64' loc='worn,player' name="a,,belt" weight='4' in_max='120'/>` +
-    `<i id='65' loc='worn,player' name="a,,anklet" weight='-1'/>` +
-    '</inventoryManager>',
+      `<i id='60' loc='worn,player' name="a,,satchel" weight='10' in_max='500'/>` +
+      `<i id='61' loc='in,60' name="a,,rock" weight='7'/>` +
+      `<i id='62' loc='in,60' name="an ancient,silver,amulet" weight='2'/>` +
+      `<i id='63' loc='worn,player' name="a,,cloak" weight='30'/>` +
+      `<i id='64' loc='worn,player' name="a,,belt" weight='4' in_max='120'/>` +
+      `<i id='65' loc='worn,player' name="a,,anklet" weight='-1'/>` +
+      '</inventoryManager>',
   )
   const worn = [...snap.items.values()].filter(i => i.parent === PLAYER)
   const by = (key: InvSortKey, dir: InvSortDir): string =>
-    sortItems(snap, worn, { key, dir }).map(i => i.noun).join(',')
+    sortItems(snap, worn, { key, dir })
+      .map(i => i.noun)
+      .join(',')
 
   eq('location sorting leaves the game’s order alone', by('location', 'asc'), 'satchel,cloak,belt,anklet')
-  eq('… and reverses on demand',                       by('location', 'desc'), 'anklet,belt,cloak,satchel')
+  eq('… and reverses on demand', by('location', 'desc'), 'anklet,belt,cloak,satchel')
 
   // Names begin with "a"/"some" almost universally in DR, so sorting on the display
   // name would file the whole inventory under A. The noun is what people read.
   eq('name sorts by the noun', by('name', 'asc'), 'anklet,belt,cloak,satchel')
-  eq('… and reverses',         by('name', 'desc'), 'satchel,cloak,belt,anklet')
-  eq('the noun wins over the leading adjectives',
-     sortItems(snap, childrenOf(snap, '60'), { key: 'name', dir: 'asc' }).map(i => i.noun).join(','),
-     'amulet,rock')
+  eq('… and reverses', by('name', 'desc'), 'satchel,cloak,belt,anklet')
+  eq(
+    'the noun wins over the leading adjectives',
+    sortItems(snap, childrenOf(snap, '60'), { key: 'name', dir: 'asc' })
+      .map(i => i.noun)
+      .join(','),
+    'amulet,rock',
+  )
 
   eq('weight sorts heaviest first', by('weight', 'desc'), 'cloak,satchel,belt,anklet')
   // The bug this guards: reversing must not float the blanks to the top. An unknown
@@ -262,12 +289,12 @@ resetParser()
   // its contents the same way a worn one does.
   const snap = snapshotOf(
     "<inventoryManager id='g' room='84105'>" +
-    `<i id='30' loc='room' name="a wooden,storage,bin" weight='400' in_max='5000'/>` +
-    `<i id='31' loc='in,30' name="a,,shovel" weight='40'/>` +
-    `<i id='32' loc='room' name="a discarded,leather,boot" weight='10'/>` +
-    '</inventoryManager>',
+      `<i id='30' loc='room' name="a wooden,storage,bin" weight='400' in_max='5000'/>` +
+      `<i id='31' loc='in,30' name="a,,shovel" weight='40'/>` +
+      `<i id='32' loc='room' name="a discarded,leather,boot" weight='10'/>` +
+      '</inventoryManager>',
   )
-  const bin   = snap.items.get('30')!
+  const bin = snap.items.get('30')!
   const spade = snap.items.get('31')!
 
   eq('room items use the room root', bin.parent, 'room')
@@ -282,24 +309,28 @@ resetParser()
 {
   const bad = (attrs: Record<string, string>, why: string): void => {
     let threw = false
-    try { parseInvItem(attrs) } catch { threw = true }
+    try {
+      parseInvItem(attrs)
+    } catch {
+      threw = true
+    }
     check(`rejects ${why}`, threw)
   }
   const ok = { id: '1', loc: 'worn,player', name: 'a,,cloak', weight: '5' }
 
   eq('a minimal item parses', parseInvItem(ok).name, 'a cloak')
-  bad({ ...ok, id: '' },                 'a missing id')
-  bad({ ...ok, loc: '' },                'a missing loc')
-  bad({ ...ok, loc: 'worn' },            'a loc with no parent')
-  bad({ ...ok, loc: 'in,player' },       'a container relation on the character')
-  bad({ ...ok, loc: 'worn,12345' },      'a character relation on a container')
-  bad({ ...ok, loc: 'in,1,2' },          'a loc with too many fields')
-  bad({ ...ok, name: 'a cloak' },        'a name that is not three fields')
-  bad({ ...ok, name: 'a,dark,' },        'a name with no noun')
-  bad({ ...ok, weight: '' },             'an empty weight')
-  bad({ ...ok, weight: '1.5' },          'a fractional weight')
-  bad({ ...ok, weight: '-2' },           'a negative weight')
-  bad({ ...ok, in_max: '-1' },           'a negative capacity')
+  bad({ ...ok, id: '' }, 'a missing id')
+  bad({ ...ok, loc: '' }, 'a missing loc')
+  bad({ ...ok, loc: 'worn' }, 'a loc with no parent')
+  bad({ ...ok, loc: 'in,player' }, 'a container relation on the character')
+  bad({ ...ok, loc: 'worn,12345' }, 'a character relation on a container')
+  bad({ ...ok, loc: 'in,1,2' }, 'a loc with too many fields')
+  bad({ ...ok, name: 'a cloak' }, 'a name that is not three fields')
+  bad({ ...ok, name: 'a,dark,' }, 'a name with no noun')
+  bad({ ...ok, weight: '' }, 'an empty weight')
+  bad({ ...ok, weight: '1.5' }, 'a fractional weight')
+  bad({ ...ok, weight: '-2' }, 'a negative weight')
+  bad({ ...ok, in_max: '-1' }, 'a negative capacity')
 
   eq('-1 weight is the server’s "unknown"', parseInvItem({ ...ok, weight: '-1' }).weight, -1)
   check('… and marks the item fixed in place', isFixed(parseInvItem({ ...ok, weight: '-1' })))
@@ -355,11 +386,9 @@ resetParser()
 
   resetParser()
   const orphan = new InvAssembler()
-  const orphaned = orphan.take(envelopes(
-    "<inventoryManager id='d' room='84105'>" +
-    `<i id='20' loc='in,999' name="a,,coin" weight='1'/>` +
-    '</inventoryManager>',
-  )[0])
+  const orphaned = orphan.take(
+    envelopes("<inventoryManager id='d' room='84105'>" + `<i id='20' loc='in,999' name="a,,coin" weight='1'/>` + '</inventoryManager>')[0],
+  )
   check('a child before its parent fails the walk', orphaned.status === 'failed')
 
   resetParser()

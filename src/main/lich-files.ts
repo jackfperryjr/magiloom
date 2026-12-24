@@ -1,7 +1,5 @@
 import { join, resolve, sep } from 'path'
-import {
-  existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync, rmSync, statSync,
-} from 'fs'
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync, rmSync, statSync } from 'fs'
 
 // ── User-editable Lich files (path-jailed) ──────────────────────────────────────
 // Powers the in-app Lich file editor. ONLY two dirs under the Lich scripts dir are
@@ -34,12 +32,21 @@ export function listFiles(scriptsDir: string): LichFileEntry[] {
   const out: LichFileEntry[] = []
   for (const dir of ROOTS) {
     const abs = join(scriptsDir, dir)
-    if (!existsSync(abs)) { try { mkdirSync(abs, { recursive: true }) } catch { /* ignore */ } continue }
+    if (!existsSync(abs)) {
+      try {
+        mkdirSync(abs, { recursive: true })
+      } catch {
+        /* ignore */
+      }
+      continue
+    }
     for (const name of readdirSync(abs)) {
       try {
         const st = statSync(join(abs, name))
         if (st.isFile()) out.push({ dir, name, size: st.size, mtime: st.mtimeMs })
-      } catch { /* skip unreadable */ }
+      } catch {
+        /* skip unreadable */
+      }
     }
   }
   return out

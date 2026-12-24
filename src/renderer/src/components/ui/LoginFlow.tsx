@@ -1,8 +1,15 @@
 import { useState, useEffect, useRef } from 'react'
 import { MaintenanceBanner, useMaintenance } from './MaintenanceBanner'
 import {
-  type GameCode, INSTANCE_LABELS, type LoginPath, type SGECharacter, type SGEInstance,
-  type SavedAccount, type Screen, TABBED, sortBeacons,
+  type GameCode,
+  INSTANCE_LABELS,
+  type LoginPath,
+  type SGECharacter,
+  type SGEInstance,
+  type SavedAccount,
+  type Screen,
+  TABBED,
+  sortBeacons,
 } from './login/types'
 import { LICH_DISMISS_KEY, type LichUpdate, LichUpdateBanner, Shell, TabBar, readDismissed } from './login/Shell'
 import { AccountListScreen, CredentialsScreen, MagiloomAccountScreen, SyncBadge, WatchSelectScreen } from './login/AccountScreens'
@@ -31,9 +38,7 @@ interface LoginFlowProps {
 function accountForChar(s: Awaited<ReturnType<typeof window.dr.settings.getAll>>, name: string): string {
   const lc = (v: string): string => v.toLowerCase()
   if (!name) return ''
-  const path = [...(s.loginPaths ?? [])]
-    .sort((x, y) => (y.usedAt ?? 0) - (x.usedAt ?? 0))
-    .find(b => lc(b.charName) === lc(name))
+  const path = [...(s.loginPaths ?? [])].sort((x, y) => (y.usedAt ?? 0) - (x.usedAt ?? 0)).find(b => lc(b.charName) === lc(name))
   if (path) return path.account
   return s.accounts?.find(a => a.lastCharacter && lc(a.lastCharacter) === lc(name))?.name ?? ''
 }
@@ -45,57 +50,57 @@ export function LoginFlow({ onEnterGame, onViewSession, onCancel, currentChar, o
   // account screen with no way to skip it — every other screen needs a live WS the
   // server won't grant until we're authenticated.
   const requireAcct = !!window.dr.account?.required?.()
-  const mustSignIn  = requireAcct && !window.dr.account?.isSignedIn?.()
-  const [screen,        setScreen]        = useState<Screen>(mustSignIn ? 'magiloom-account' : 'credentials')
+  const mustSignIn = requireAcct && !window.dr.account?.isSignedIn?.()
+  const [screen, setScreen] = useState<Screen>(mustSignIn ? 'magiloom-account' : 'credentials')
   const [savedAccounts, setSavedAccounts] = useState<SavedAccount[]>([])
   const [activeAccount, setActiveAccount] = useState('')
-  const [instances,     setInstances]     = useState<SGEInstance[]>([])
-  const [characters,    setCharacters]    = useState<SGECharacter[]>([])
-  const [lastCharId,    setLastCharId]    = useState<string | undefined>()
-  const [selectedChar,  setSelectedChar]  = useState<SGECharacter | null>(null)
+  const [instances, setInstances] = useState<SGEInstance[]>([])
+  const [characters, setCharacters] = useState<SGECharacter[]>([])
+  const [lastCharId, setLastCharId] = useState<string | undefined>()
+  const [selectedChar, setSelectedChar] = useState<SGECharacter | null>(null)
   const selectedCharRef = useRef<SGECharacter | null>(null)
   const activeAccountRef = useRef('')
   // Last-played account + character, recovered from settings on mount. On a COLD
   // resume (a page reload / update that reconnects to a still-running server session)
   // the user never walked through character-select, so selectedCharRef is null — these
   // stand in so we re-enter the game as the right character instead of a blank one.
-  const lastAccountRef  = useRef('')
+  const lastAccountRef = useRef('')
   const lastCharNameRef = useRef('')
-  const [logLines,      setLogLines]      = useState<string[]>([])
-  const [error,         setError]         = useState('')
-  const [loading,       setLoading]       = useState(false)
-  const [useLich,       setUseLich]       = useState(false)
+  const [logLines, setLogLines] = useState<string[]>([])
+  const [error, setError] = useState('')
+  const [loading, setLoading] = useState(false)
+  const [useLich, setUseLich] = useState(false)
   const [lichAvailable, setLichAvailable] = useState(false)
   const useLichRef = useRef(false)
-  const [magiAccount,   setMagiAccount]   = useState<MagiloomAccount | null>(null)
-  const [lichUpdate,    setLichUpdate]    = useState<LichUpdate | null>(null)
+  const [magiAccount, setMagiAccount] = useState<MagiloomAccount | null>(null)
+  const [lichUpdate, setLichUpdate] = useState<LichUpdate | null>(null)
   // Which Simutronics game to sign in to. Drives which instances the server screen
   // lists; seeded from what the account actually has once SGE answers.
-  const [game,          setGame]          = useState<GameCode>('DR')
-  const [beacons,       setBeacons]       = useState<LoginPath[]>([])
+  const [game, setGame] = useState<GameCode>('DR')
+  const [beacons, setBeacons] = useState<LoginPath[]>([])
   // Where the connecting screen's Back should return to — the character list on a
   // normal login, the beacon list when a beacon was replaying.
-  const [connectBack,   setConnectBack]   = useState<Screen>('character-select')
+  const [connectBack, setConnectBack] = useState<Screen>('character-select')
 
   useEffect(() => {
-    Promise.all([window.dr.settings.getAll(), window.dr.lich.detectPath()])
-      .then(([s, detected]) => {
-        setSavedAccounts(s.accounts ?? [])
-        setBeacons(sortBeacons(s.loginPaths ?? []))
-        // Land on the last-used account, prefilled (its saved password fills in
-        // behind it). Other saved accounts are one click away.
-        if (s.lastAccount) setActiveAccount(s.lastAccount)
-        // Remember the last-played identity for the cold-resume fallback below.
-        lastAccountRef.current  = s.lastAccount ?? ''
-        lastCharNameRef.current = s.accounts?.find(a => a.name === s.lastAccount)?.lastCharacter ?? ''
-        // Lich is available when a path is configured or auto-detected (desktop),
-        // or the server reports a shared install (web/PWA). Default the toggle to
-        // the user's last choice, else to whether Lich is available at all.
-        const available = !!(s.lichPath || detected)
-        setLichAvailable(available)
-        const initial = s.connectWithLich ?? available
-        setUseLich(initial); useLichRef.current = initial
-      })
+    Promise.all([window.dr.settings.getAll(), window.dr.lich.detectPath()]).then(([s, detected]) => {
+      setSavedAccounts(s.accounts ?? [])
+      setBeacons(sortBeacons(s.loginPaths ?? []))
+      // Land on the last-used account, prefilled (its saved password fills in
+      // behind it). Other saved accounts are one click away.
+      if (s.lastAccount) setActiveAccount(s.lastAccount)
+      // Remember the last-played identity for the cold-resume fallback below.
+      lastAccountRef.current = s.lastAccount ?? ''
+      lastCharNameRef.current = s.accounts?.find(a => a.name === s.lastAccount)?.lastCharacter ?? ''
+      // Lich is available when a path is configured or auto-detected (desktop),
+      // or the server reports a shared install (web/PWA). Default the toggle to
+      // the user's last choice, else to whether Lich is available at all.
+      const available = !!(s.lichPath || detected)
+      setLichAvailable(available)
+      const initial = s.connectWithLich ?? available
+      setUseLich(initial)
+      useLichRef.current = initial
+    })
   }, [])
 
   // Reflect an existing Magiloom sign-in (web only) in the sync badge. Also validates
@@ -107,7 +112,11 @@ export function LoginFlow({ onEnterGame, onViewSession, onCancel, currentChar, o
     if (!api?.isSignedIn()) return
     api.current().then(a => {
       if (a) setMagiAccount(a)
-      else if (requireAcct) { api.signOut(); setMagiAccount(null); setScreen('magiloom-account') }
+      else if (requireAcct) {
+        api.signOut()
+        setMagiAccount(null)
+        setScreen('magiloom-account')
+      }
     })
     // eslint-disable-next-line react-hooks/exhaustive-deps -- validates the stored token once, when the login screen opens
   }, [])
@@ -115,22 +124,41 @@ export function LoginFlow({ onEnterGame, onViewSession, onCancel, currentChar, o
   // After signing in/out, the socket re-buckets to the account (or device); pull the
   // now-current saved DR accounts for this identity and return to the list.
   const onMagiloomSignedIn = async (a: MagiloomAccount) => {
-    setMagiAccount(a); await refreshSettings(); setScreen('credentials')
+    setMagiAccount(a)
+    await refreshSettings()
+    setScreen('credentials')
   }
   const onMagiloomSignOut = async () => {
-    window.dr.account?.signOut(); setMagiAccount(null)
+    window.dr.account?.signOut()
+    setMagiAccount(null)
     // When an account is mandatory, signing out returns to the gate rather than the
     // (now unauthenticated, server-rejected) DR account list.
-    if (requireAcct) { setScreen('magiloom-account'); return }
+    if (requireAcct) {
+      setScreen('magiloom-account')
+      return
+    }
     await refreshSettings()
   }
 
   // Account footer shown on the entry screens: sync status + (paid) a watch entry.
   const accountFooter = (
     <>
-      <SyncBadge account={magiAccount} onSignIn={() => { setError(''); setScreen('magiloom-account') }} onSignOut={onMagiloomSignOut} />
+      <SyncBadge
+        account={magiAccount}
+        onSignIn={() => {
+          setError('')
+          setScreen('magiloom-account')
+        }}
+        onSignOut={onMagiloomSignOut}
+      />
       {magiAccount?.tier === 'paid' && (
-        <button className="login-btn-secondary" onClick={() => { setError(''); setScreen('watch-select') }}>
+        <button
+          className="login-btn-secondary"
+          onClick={() => {
+            setError('')
+            setScreen('watch-select')
+          }}
+        >
           👁 Watch a running session
         </button>
       )}
@@ -140,7 +168,8 @@ export function LoginFlow({ onEnterGame, onViewSession, onCancel, currentChar, o
   // Persist the toggle so it's remembered next login; keep a ref so the character
   // handler reads the current value without re-creating listeners.
   const toggleLich = (on: boolean) => {
-    setUseLich(on); useLichRef.current = on
+    setUseLich(on)
+    useLichRef.current = on
     window.dr.settings.patch({ connectWithLich: on })
   }
 
@@ -152,8 +181,8 @@ export function LoginFlow({ onEnterGame, onViewSession, onCancel, currentChar, o
   // Until a character is picked nothing has touched the running session, so this just
   // closes. Once one has, the old session is being (or has been) ended: let the request
   // settle, stop the new login, and tell App there's nothing left behind the overlay.
-  const cancelledRef  = useRef(false)
-  const connectRef    = useRef<Promise<unknown> | null>(null)
+  const cancelledRef = useRef(false)
+  const connectRef = useRef<Promise<unknown> | null>(null)
   const [cancelling, setCancelling] = useState(false)
   const cancel = async () => {
     if (!onCancel || cancelledRef.current) return
@@ -165,12 +194,20 @@ export function LoginFlow({ onEnterGame, onViewSession, onCancel, currentChar, o
       if (connectRef.current) {
         setCancelling(true)
         await Promise.race([connectRef.current, new Promise(r => setTimeout(r, 10_000))]).catch(() => {})
-        try { await window.dr.game.disconnect(); await window.dr.lich.stop() } catch { /* link down */ }
+        try {
+          await window.dr.game.disconnect()
+          await window.dr.lich.stop()
+        } catch {
+          /* link down */
+        }
       }
       onReturnTo(from)
       return
     }
-    if (!connectRef.current) { onCancel(false); return }
+    if (!connectRef.current) {
+      onCancel(false)
+      return
+    }
     setCancelling(true)
     let dropped = true
     try {
@@ -178,8 +215,13 @@ export function LoginFlow({ onEnterGame, onViewSession, onCancel, currentChar, o
       const [status, char] = await Promise.all([window.dr.game.getStatus(), window.dr.game.getChar()])
       // Refused before anything was torn down (e.g. "Session expired").
       dropped = !(status === 'connected' && !!currentChar && char?.toLowerCase() === currentChar.toLowerCase())
-      if (dropped) { await window.dr.game.disconnect(); await window.dr.lich.stop() }
-    } catch { /* link down, so the session can't be asked about: treat it as dropped */ }
+      if (dropped) {
+        await window.dr.game.disconnect()
+        await window.dr.lich.stop()
+      }
+    } catch {
+      /* link down, so the session can't be asked about: treat it as dropped */
+    }
     onCancel(dropped)
   }
   const cancelRef = useRef(cancel)
@@ -210,10 +252,10 @@ export function LoginFlow({ onEnterGame, onViewSession, onCancel, currentChar, o
     try {
       const [list, s] = await Promise.all([api.sessions(), window.dr.settings.getAll()])
       const cur = list.find(x => x.current)
-      if (!cur?.connected) return                         // nothing live here to protect
+      if (!cur?.connected) return // nothing live here to protect
       const lc = (v: string): string => v.toLowerCase()
       const curAcct = accountForChar(s, cur.charName)
-      if (curAcct && lc(curAcct) === lc(account)) return  // same DR account: replace in place
+      if (curAcct && lc(curAcct) === lc(account)) return // same DR account: replace in place
       const holder = list.find(x => !x.current && x.connected && lc(accountForChar(s, x.charName)) === lc(account))
       routedFromRef.current = routedFromRef.current ?? cur
       onRouteLogin(holder ? holder.conn : null)
@@ -221,7 +263,9 @@ export function LoginFlow({ onEnterGame, onViewSession, onCancel, currentChar, o
       // connected/disconnected) is delivered before this answer, so none of it can be
       // mistaken for the login below completing.
       await api.sessions().catch(() => {})
-    } catch { /* couldn't ask: fall back to signing in on the session we're on */ }
+    } catch {
+      /* couldn't ask: fall back to signing in on the session we're on */
+    }
   }
 
   const selectCharacter = (char: SGECharacter, account: string, lich: boolean) => {
@@ -232,7 +276,9 @@ export function LoginFlow({ onEnterGame, onViewSession, onCancel, currentChar, o
 
   // Keep a ref of the active account so the connection listeners (registered
   // once) always read the current value rather than a stale closure.
-  useEffect(() => { activeAccountRef.current = activeAccount }, [activeAccount])
+  useEffect(() => {
+    activeAccountRef.current = activeAccount
+  }, [activeAccount])
 
   useEffect(() => {
     // Which character/account to enter as. A fresh login has selectedCharRef set (the
@@ -248,19 +294,21 @@ export function LoginFlow({ onEnterGame, onViewSession, onCancel, currentChar, o
       // Moved to another session for this login: that session's attach replay isn't
       // our login finishing. Only a connect after the character was picked counts.
       if (routedFromRef.current && !connectRef.current) return
-      const name = selectedCharRef.current?.name
-        ?? ((await window.dr.game.getChar().catch(() => '')) || lastCharNameRef.current)
+      const name = selectedCharRef.current?.name ?? ((await window.dr.game.getChar().catch(() => '')) || lastCharNameRef.current)
       if (!gone && !cancelledRef.current) onEnterGameRef.current(name, resumeAcct())
     }
     const unsubs = [
-      window.dr.lich.onStatus((s: string) => { if (s === 'ready') void enter() }),
+      window.dr.lich.onStatus((s: string) => {
+        if (s === 'ready') void enter()
+      }),
       window.dr.game.onConnected(() => void enter()),
       window.dr.lich.onError((msg: string) => setError(msg)),
-      window.dr.lich.onLog((l: string) =>
-        setLogLines(prev => [...prev.slice(-99), l.trimEnd()])
-      )
+      window.dr.lich.onLog((l: string) => setLogLines(prev => [...prev.slice(-99), l.trimEnd()])),
     ]
-    return () => { gone = true; unsubs.forEach(fn => fn()) }
+    return () => {
+      gone = true
+      unsubs.forEach(fn => fn())
+    }
   }, [])
 
   const refreshSettings = async () => {
@@ -278,19 +326,17 @@ export function LoginFlow({ onEnterGame, onViewSession, onCancel, currentChar, o
     const s = await window.dr.settings.getAll()
     const prior = s.loginPaths ?? []
     const same = (b: LoginPath) =>
-      b.account.toLowerCase() === account.toLowerCase() &&
-      b.instance === inst.code &&
-      b.charName.toLowerCase() === char.name.toLowerCase()
+      b.account.toLowerCase() === account.toLowerCase() && b.instance === inst.code && b.charName.toLowerCase() === char.name.toLowerCase()
     const entry: LoginPath = {
-      id:           prior.find(same)?.id ?? `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`,
+      id: prior.find(same)?.id ?? `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`,
       account,
-      game:         inst.code.startsWith('GS') ? 'GS4' : 'DR',
-      instance:     inst.code,
+      game: inst.code.startsWith('GS') ? 'GS4' : 'DR',
+      instance: inst.code,
       instanceName: INSTANCE_LABELS[inst.code] ?? inst.name,
-      charId:       char.id,
-      charName:     char.name,
+      charId: char.id,
+      charName: char.name,
       lich,
-      usedAt:       Date.now(),
+      usedAt: Date.now(),
     }
     const loginPaths = [entry, ...prior.filter(b => !same(b))]
     setBeacons(sortBeacons(loginPaths))
@@ -311,22 +357,25 @@ export function LoginFlow({ onEnterGame, onViewSession, onCancel, currentChar, o
   // `created` is the same walk for a character that has just left the generator
   // (enterCreated): failures land on the sign-in screen and are worded for that.
   const runBeacon = async (b: LoginPath, created = false) => {
-    setError(''); setLogLines([])
+    setError('')
+    setLogLines([])
     const pw = await window.dr.auth.getPassword(b.account)
     if (!pw) {
       setActiveAccount(b.account)
       setScreen('credentials')
-      setError(created
-        ? `${b.charName} is ready — sign in to play.`
-        : `No saved password for ${b.account} — sign in once to relight this beacon.`)
+      setError(
+        created ? `${b.charName} is ready — sign in to play.` : `No saved password for ${b.account} — sign in once to relight this beacon.`,
+      )
       return
     }
-    setActiveAccount(b.account); activeAccountRef.current = b.account
+    setActiveAccount(b.account)
+    activeAccountRef.current = b.account
     setGame(b.game)
     setSelectedChar({ id: b.charId, name: b.charName })
     selectedCharRef.current = { id: b.charId, name: b.charName }
     setConnectBack(created ? 'credentials' : 'beacons')
-    setLoading(true); setScreen('connecting')
+    setLoading(true)
+    setScreen('connecting')
     // Leaving the generator screen has just dropped its socket, with the new
     // character still standing in the world on it. Give the game a moment to
     // notice before signing the same character in again.
@@ -336,28 +385,39 @@ export function LoginFlow({ onEnterGame, onViewSession, onCancel, currentChar, o
     if (cancelledRef.current) return
 
     const login = await window.dr.auth.login(b.account, pw)
-    if (!login.ok) { setLoading(false); setError(login.error); return }
+    if (!login.ok) {
+      setLoading(false)
+      setError(login.error)
+      return
+    }
     setInstances(login.instances)
 
     const inst = await window.dr.auth.selectInstance(b.instance)
-    if (!inst.ok) { setLoading(false); setError(inst.error); return }
+    if (!inst.ok) {
+      setLoading(false)
+      setError(inst.error)
+      return
+    }
     setCharacters(inst.characters)
 
     // SGE character ids can be reissued; fall back to the name before giving up.
-    const char = inst.characters.find(c => c.id === b.charId)
-      ?? inst.characters.find(c => c.name.toLowerCase() === b.charName.toLowerCase())
+    const char =
+      inst.characters.find(c => c.id === b.charId) ?? inst.characters.find(c => c.name.toLowerCase() === b.charName.toLowerCase())
     if (!char) {
       setLoading(false)
-      setError(created
-        ? `${b.charName} isn't on ${b.account}'s character list yet — go back and sign in again.`
-        : `${b.charName} is no longer on ${b.account}.`)
+      setError(
+        created
+          ? `${b.charName} isn't on ${b.account}'s character list yet — go back and sign in again.`
+          : `${b.charName} is no longer on ${b.account}.`,
+      )
       return
     }
 
     // Backed out while signing in: the running session hasn't been touched yet.
     if (cancelledRef.current) return
     selectedCharRef.current = char
-    setUseLich(b.lich); useLichRef.current = b.lich
+    setUseLich(b.lich)
+    useLichRef.current = b.lich
     const result = await selectCharacter(char, b.account, b.lich)
     setLoading(false)
     if (!result.ok) setError(result.error ?? 'Failed to connect.')
@@ -368,30 +428,42 @@ export function LoginFlow({ onEnterGame, onViewSession, onCancel, currentChar, o
   // generator session can't be played on, so sign in as them the ordinary way —
   // the same replay a beacon does — and light a beacon for next time.
   const enterCreated = (name: string) => {
-    const inst    = selectedInstRef.current
+    const inst = selectedInstRef.current
     const account = activeAccountRef.current
-    if (!inst || !account) { setError(''); setScreen('credentials'); return }
-    void runBeacon({
-      id:           '',
-      account,
-      game:         inst.code.startsWith('GS') ? 'GS4' : 'DR',
-      instance:     inst.code,
-      instanceName: INSTANCE_LABELS[inst.code] ?? inst.name,
-      charId:       '',
-      charName:     name,
-      lich:         useLichRef.current,
-      usedAt:       Date.now(),
-    }, true)
+    if (!inst || !account) {
+      setError('')
+      setScreen('credentials')
+      return
+    }
+    void runBeacon(
+      {
+        id: '',
+        account,
+        game: inst.code.startsWith('GS') ? 'GS4' : 'DR',
+        instance: inst.code,
+        instanceName: INSTANCE_LABELS[inst.code] ?? inst.name,
+        charId: '',
+        charName: name,
+        lich: useLichRef.current,
+        usedAt: Date.now(),
+      },
+      true,
+    )
   }
 
   // Step 1: credentials → instance list
   const handleCredentials = async (account: string, password: string) => {
-    setLoading(true); setError(''); setLogLines([])
+    setLoading(true)
+    setError('')
+    setLogLines([])
     await routeForAccount(account)
     if (cancelledRef.current) return
     const result = await window.dr.auth.login(account, password)
     setLoading(false)
-    if (!result.ok) { setError(result.error); return }
+    if (!result.ok) {
+      setError(result.error)
+      return
+    }
     window.dr.auth.savePassword(account, password)
     setActiveAccount(account)
     setInstances(result.instances)
@@ -410,10 +482,14 @@ export function LoginFlow({ onEnterGame, onViewSession, onCancel, currentChar, o
   // Step 2: instance → character list
   const selectedInstRef = useRef<SGEInstance | null>(null)
   const handleInstanceSelect = async (inst: SGEInstance) => {
-    setLoading(true); setError('')
+    setLoading(true)
+    setError('')
     const result = await window.dr.auth.selectInstance(inst.code)
     setLoading(false)
-    if (!result.ok) { setError(result.error); return }
+    if (!result.ok) {
+      setError(result.error)
+      return
+    }
     selectedInstRef.current = inst
     setCharacters(result.characters)
     setConnectBack('character-select')
@@ -424,11 +500,16 @@ export function LoginFlow({ onEnterGame, onViewSession, onCancel, currentChar, o
   const handleCharacterSelect = async (char: SGECharacter) => {
     setSelectedChar(char)
     selectedCharRef.current = char
-    setLoading(true); setError(''); setLogLines([])
+    setLoading(true)
+    setError('')
+    setLogLines([])
     setScreen('connecting')
     const result = await selectCharacter(char, activeAccount, useLichRef.current)
     setLoading(false)
-    if (!result.ok) { setError(result.error ?? 'Failed to connect.'); return }
+    if (!result.ok) {
+      setError(result.error ?? 'Failed to connect.')
+      return
+    }
     // The path worked — remember it so it's one click next time.
     const inst = selectedInstRef.current
     if (inst) await lightBeacon(inst, char, activeAccount, useLichRef.current)
@@ -439,70 +520,113 @@ export function LoginFlow({ onEnterGame, onViewSession, onCancel, currentChar, o
   // channel and reject, which just means no banner.
   useEffect(() => {
     let cancelled = false
-    window.dr.lich.updateInfo()
-      .then(info => { if (!cancelled) setLichUpdate(info && info.latest !== readDismissed() ? info : null) })
-      .catch(() => { if (!cancelled) setLichUpdate(null) })
-    return () => { cancelled = true }
+    window.dr.lich
+      .updateInfo()
+      .then(info => {
+        if (!cancelled) setLichUpdate(info && info.latest !== readDismissed() ? info : null)
+      })
+      .catch(() => {
+        if (!cancelled) setLichUpdate(null)
+      })
+    return () => {
+      cancelled = true
+    }
   }, [magiAccount?.email])
   // The scheduled-restart notice outranks the "Lich is out" one: when both exist they
   // are about the same update, and the restart time is the part that matters.
   const maint = useMaintenance()
   const refreshMaint = maint.refresh
-  useEffect(() => { refreshMaint() }, [magiAccount?.email, refreshMaint])
+  useEffect(() => {
+    refreshMaint()
+  }, [magiAccount?.email, refreshMaint])
 
   const dismissLichUpdate = () => {
-    if (lichUpdate) { try { localStorage.setItem(LICH_DISMISS_KEY, lichUpdate.latest) } catch { /* private mode */ } }
+    if (lichUpdate) {
+      try {
+        localStorage.setItem(LICH_DISMISS_KEY, lichUpdate.latest)
+      } catch {
+        /* private mode */
+      }
+    }
     setLichUpdate(null)
   }
 
   return (
-    <Shell wide={screen === 'chargen'}
-      cancel={onCancel && { label: cancelling ? 'Cancelling…' : currentChar ? `Back to ${currentChar}` : 'Cancel', busy: cancelling, run: () => void cancel() }}
+    <Shell
+      wide={screen === 'chargen'}
+      cancel={
+        onCancel && {
+          label: cancelling ? 'Cancelling…' : currentChar ? `Back to ${currentChar}` : 'Cancel',
+          busy: cancelling,
+          run: () => void cancel(),
+        }
+      }
       // Not over the character creator: its card is wide enough to fill the scene.
-      notice={screen === 'chargen' ? undefined
-        : maint.state?.notice ? <MaintenanceBanner variant="pill" m={maint} />
-        : lichUpdate ? <LichUpdateBanner info={lichUpdate} onDismiss={dismissLichUpdate} />
-        : undefined}
-      tabs={TABBED.includes(screen)
-      ? <TabBar tab={screen} onTab={s => { setError(''); setScreen(s) }} onSettings={onOpenSettings} />
-      : undefined}>
+      notice={
+        screen === 'chargen' ? undefined : maint.state?.notice ? (
+          <MaintenanceBanner variant="pill" m={maint} />
+        ) : lichUpdate ? (
+          <LichUpdateBanner info={lichUpdate} onDismiss={dismissLichUpdate} />
+        ) : undefined
+      }
+      tabs={
+        TABBED.includes(screen) ? (
+          <TabBar
+            tab={screen}
+            onTab={s => {
+              setError('')
+              setScreen(s)
+            }}
+            onSettings={onOpenSettings}
+          />
+        ) : undefined
+      }
+    >
       {screen === 'account-list' && (
         <AccountListScreen
           accounts={savedAccounts}
-          onSelect={a => { setActiveAccount(a.name); setLastCharId(a.lastCharacter); setError(''); setScreen('credentials') }}
+          onSelect={a => {
+            setActiveAccount(a.name)
+            setLastCharId(a.lastCharacter)
+            setError('')
+            setScreen('credentials')
+          }}
           onForget={name => window.dr.auth.forgetPassword(name)}
-          onForgetAccount={async name => { await window.dr.auth.forgetAccount(name); await refreshSettings() }}
-          onAddNew={() => { setActiveAccount(''); setError(''); setScreen('credentials') }}
+          onForgetAccount={async name => {
+            await window.dr.auth.forgetAccount(name)
+            await refreshSettings()
+          }}
+          onAddNew={() => {
+            setActiveAccount('')
+            setError('')
+            setScreen('credentials')
+          }}
           onBack={() => setScreen('credentials')}
         />
       )}
       {screen === 'magiloom-account' && (
-        <MagiloomAccountScreen
-          onDone={onMagiloomSignedIn}
-          onBack={mustSignIn ? undefined : () => setScreen('credentials')}
-        />
+        <MagiloomAccountScreen onDone={onMagiloomSignedIn} onBack={mustSignIn ? undefined : () => setScreen('credentials')} />
       )}
-      {screen === 'watch-select' && (
-        <WatchSelectScreen onWatch={onViewSession} onBack={() => setScreen('credentials')} />
-      )}
+      {screen === 'watch-select' && <WatchSelectScreen onWatch={onViewSession} onBack={() => setScreen('credentials')} />}
       {screen === 'credentials' && (
         <CredentialsScreen
           initialAccount={activeAccount}
           onSubmit={handleCredentials}
-          onOtherAccounts={savedAccounts.length > 0 ? () => { setError(''); setScreen('account-list') } : undefined}
+          onOtherAccounts={
+            savedAccounts.length > 0
+              ? () => {
+                  setError('')
+                  setScreen('account-list')
+                }
+              : undefined
+          }
           error={error}
           loading={loading}
           syncBadge={accountFooter}
         />
       )}
       {screen === 'beacons' && (
-        <BeaconsScreen
-          beacons={beacons}
-          onRun={runBeacon}
-          onForget={forgetBeacon}
-          error={error}
-          loading={loading}
-        />
+        <BeaconsScreen beacons={beacons} onRun={runBeacon} onForget={forgetBeacon} error={error} loading={loading} />
       )}
       {screen === 'instance-select' && (
         <InstanceSelectScreen
@@ -520,7 +644,14 @@ export function LoginFlow({ onEnterGame, onViewSession, onCancel, currentChar, o
           characters={characters}
           lastCharId={lastCharId}
           onSelect={handleCharacterSelect}
-          onCreate={window.dr.chargen ? () => { setError(''); setScreen('chargen') } : undefined}
+          onCreate={
+            window.dr.chargen
+              ? () => {
+                  setError('')
+                  setScreen('chargen')
+                }
+              : undefined
+          }
           onBack={() => setScreen(instances.length > 1 ? 'instance-select' : 'credentials')}
           error={error}
           loading={loading}
@@ -532,14 +663,23 @@ export function LoginFlow({ onEnterGame, onViewSession, onCancel, currentChar, o
       {screen === 'chargen' && (
         // Leaving drops the generator socket; the SGE session was consumed to
         // launch it, so the way back to a character list is a fresh sign-in.
-        <CharGenScreen onLeave={() => { setError(''); setScreen('credentials') }} onCreated={enterCreated} />
+        <CharGenScreen
+          onLeave={() => {
+            setError('')
+            setScreen('credentials')
+          }}
+          onCreated={enterCreated}
+        />
       )}
       {screen === 'connecting' && (
         <ConnectingScreen
           characterName={selectedChar?.name ?? ''}
           logLines={logLines}
           error={error}
-          onBack={() => { setError(''); setScreen(connectBack) }}
+          onBack={() => {
+            setError('')
+            setScreen(connectBack)
+          }}
         />
       )}
     </Shell>

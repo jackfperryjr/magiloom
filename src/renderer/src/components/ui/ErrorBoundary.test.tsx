@@ -20,10 +20,14 @@ describe('ErrorBoundary', () => {
   it('contains a panel crash and leaves its siblings running', () => {
     vi.spyOn(console, 'error').mockImplementation(() => {})
     explode = true
-    render(<>
-      <ErrorBoundary name="Room" variant="panel"><Bomb /></ErrorBoundary>
-      <div>game output</div>
-    </>)
+    render(
+      <>
+        <ErrorBoundary name="Room" variant="panel">
+          <Bomb />
+        </ErrorBoundary>
+        <div>game output</div>
+      </>,
+    )
     expect(screen.getByRole('alert')).toHaveTextContent('Room stopped working')
     expect(screen.getByRole('alert')).toHaveTextContent('bad game line')
     expect(screen.getByText('game output')).toBeInTheDocument()
@@ -32,7 +36,11 @@ describe('ErrorBoundary', () => {
   it('Try again remounts the panel', async () => {
     vi.spyOn(console, 'error').mockImplementation(() => {})
     explode = true
-    render(<ErrorBoundary name="Room" variant="panel"><Bomb /></ErrorBoundary>)
+    render(
+      <ErrorBoundary name="Room" variant="panel">
+        <Bomb />
+      </ErrorBoundary>,
+    )
     explode = false
     await userEvent.click(screen.getByRole('button', { name: 'Try again' }))
     expect(screen.getByText('panel content')).toBeInTheDocument()
@@ -43,9 +51,13 @@ describe('ErrorBoundary', () => {
     explode = true
     function Host() {
       const [open, setOpen] = useState(true)
-      return open
-        ? <ErrorBoundary name="Settings" variant="modal" onClose={() => setOpen(false)}><Bomb /></ErrorBoundary>
-        : <div>closed</div>
+      return open ? (
+        <ErrorBoundary name="Settings" variant="modal" onClose={() => setOpen(false)}>
+          <Bomb />
+        </ErrorBoundary>
+      ) : (
+        <div>closed</div>
+      )
     }
     render(<Host />)
     expect(screen.getByRole('alertdialog')).toHaveTextContent('Settings hit a problem')
@@ -56,7 +68,11 @@ describe('ErrorBoundary', () => {
   it('the app fallback offers a reload', () => {
     vi.spyOn(console, 'error').mockImplementation(() => {})
     explode = true
-    render(<ErrorBoundary name="Lantern" variant="app"><Bomb /></ErrorBoundary>)
+    render(
+      <ErrorBoundary name="Lantern" variant="app">
+        <Bomb />
+      </ErrorBoundary>,
+    )
     expect(screen.getByText('Lantern hit a problem')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Reload' })).toBeInTheDocument()
   })

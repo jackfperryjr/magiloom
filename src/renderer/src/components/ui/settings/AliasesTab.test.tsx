@@ -8,8 +8,16 @@ import { varRows, type VarRow } from './util'
 function Harness({ initial }: { initial: Record<string, string> }) {
   const [vars, setVars] = useState<VarRow[]>(() => varRows(initial))
   return (
-    <AliasesTab aliases={[]} setAliases={() => {}} vars={vars} setVars={setVars}
-      classes={{}} toggleClass={() => {}} importGenie={() => {}} importMsg="" />
+    <AliasesTab
+      aliases={[]}
+      setAliases={() => {}}
+      vars={vars}
+      setVars={setVars}
+      classes={{}}
+      toggleClass={() => {}}
+      importGenie={() => {}}
+      importMsg=""
+    />
   )
 }
 

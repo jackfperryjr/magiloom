@@ -26,6 +26,9 @@ NOT_APP=(
   'supabase/**'
   'magiloom-map.xml'
   'eslint.config.mjs'
+  '.prettierrc.json'
+  '.prettierignore'
+  '.git-blame-ignore-revs'
   'vite.tools.config.ts'
   '.gitignore'
 )

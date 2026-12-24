@@ -3,10 +3,7 @@ import { useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useDetachedWindow } from '../../hooks/useDetachedWindow'
 import { useFlash } from '../../hooks/useFlash'
-import {
-  scriptPopoutsAtom, scriptPopoutKey, SCRIPT_FILES,
-  type ScriptKind, type ScriptPopout,
-} from '../../store/scriptPopouts'
+import { scriptPopoutsAtom, scriptPopoutKey, SCRIPT_FILES, type ScriptKind, type ScriptPopout } from '../../store/scriptPopouts'
 import { CodeEditor } from './CodeEditor'
 
 // Script files popped out of Settings into windows of their own (see
@@ -16,8 +13,7 @@ import { CodeEditor } from './CodeEditor'
  *  take it back. */
 export function useScriptPopout(kind: ScriptKind) {
   const [list, setList] = useAtom(scriptPopoutsAtom)
-  const find = (path: string): ScriptPopout | undefined =>
-    list.find(e => e.key === scriptPopoutKey(kind, path))
+  const find = (path: string): ScriptPopout | undefined => list.find(e => e.key === scriptPopoutKey(kind, path))
   return {
     isOut: (path: string): boolean => !!find(path),
     popOut: (path: string, content: string, saved: string): void => {
@@ -42,21 +38,25 @@ export function ScriptPopouts() {
   const [list] = useAtom(scriptPopoutsAtom)
   // One "unsaved changes" prompt at a time; the next shows once it's answered.
   const orphan = list.find(e => e.orphaned)
-  return <>
-    {list.filter(e => !e.orphaned).map(e => <ScriptWindow key={e.key} entry={e} />)}
-    {orphan && <OrphanDialog key={orphan.key} entry={orphan} />}
-  </>
+  return (
+    <>
+      {list
+        .filter(e => !e.orphaned)
+        .map(e => (
+          <ScriptWindow key={e.key} entry={e} />
+        ))}
+      {orphan && <OrphanDialog key={orphan.key} entry={orphan} />}
+    </>
+  )
 }
 
 function useEntryActions(key: string) {
   const setList = useSetAtom(scriptPopoutsAtom)
   return {
-    update: (patch: Partial<ScriptPopout>) =>
-      setList(l => l.map(e => (e.key === key ? { ...e, ...patch } : e))),
+    update: (patch: Partial<ScriptPopout>) => setList(l => l.map(e => (e.key === key ? { ...e, ...patch } : e))),
     remove: () => setList(l => l.filter(e => e.key !== key)),
     /** Its window went away: forget a clean file, keep a dirty one to ask about. */
-    closed: () => setList(l => l.flatMap(e =>
-      e.key !== key ? [e] : e.content !== e.saved ? [{ ...e, orphaned: true }] : [])),
+    closed: () => setList(l => l.flatMap(e => (e.key !== key ? [e] : e.content !== e.saved ? [{ ...e, orphaned: true }] : []))),
   }
 }
 
@@ -65,8 +65,8 @@ function ScriptWindow({ entry }: { entry: ScriptPopout }) {
   const files = SCRIPT_FILES[entry.kind]
   const label = files.label(entry.path)
   const dirty = entry.content !== entry.saved
-  const [status, flashStatus]        = useFlash('', 2500)
-  const [error, setError]             = useState('')
+  const [status, flashStatus] = useFlash('', 2500)
+  const [error, setError] = useState('')
   const [confirmClose, setConfirmClose] = useState(false)
 
   const host = useDetachedWindow(true, {
@@ -80,31 +80,47 @@ function ScriptWindow({ entry }: { entry: ScriptPopout }) {
     try {
       await files.write(entry.path, content)
       update({ saved: content })
-      setError(''); flashStatus('Saved')
-    } catch (e) { setError(String(e)) }
+      setError('')
+      flashStatus('Saved')
+    } catch (e) {
+      setError(String(e))
+    }
   }
 
   if (!host) return null
   return createPortal(
     <div className="script-pop">
       <header className="script-pop-head">
-        <span className="script-pop-name">{label}{dirty ? ' •' : ''}</span>
+        <span className="script-pop-name">
+          {label}
+          {dirty ? ' •' : ''}
+        </span>
         <span className="script-pop-kind">{entry.kind === 'cmd' ? 'Genie script' : 'Lich'}</span>
         {status && <span className="lf-status">{status}</span>}
         <div className="script-pop-spacer" />
-        {confirmClose ? <>
-          <span className="script-pop-warn">Discard unsaved changes?</span>
-          <button className="lf-mini lf-danger" onClick={remove}>Discard</button>
-          <button className="lf-mini" onClick={() => setConfirmClose(false)}>Keep editing</button>
-        </> : <>
-          <button className="login-btn script-pop-save" disabled={!dirty} onClick={() => void save()}>Save</button>
-          <button className="modal-close" aria-label={`Close ${label}`}
-                  onClick={() => (dirty ? setConfirmClose(true) : remove())}>×</button>
-        </>}
+        {confirmClose ? (
+          <>
+            <span className="script-pop-warn">Discard unsaved changes?</span>
+            <button className="lf-mini lf-danger" onClick={remove}>
+              Discard
+            </button>
+            <button className="lf-mini" onClick={() => setConfirmClose(false)}>
+              Keep editing
+            </button>
+          </>
+        ) : (
+          <>
+            <button className="login-btn script-pop-save" disabled={!dirty} onClick={() => void save()}>
+              Save
+            </button>
+            <button className="modal-close" aria-label={`Close ${label}`} onClick={() => (dirty ? setConfirmClose(true) : remove())}>
+              ×
+            </button>
+          </>
+        )}
       </header>
       {error && <div className="lf-error script-pop-error">{error}</div>}
-      <CodeEditor path={label} value={entry.content}
-                  onChange={v => update({ content: v })} onSave={() => void save()} />
+      <CodeEditor path={label} value={entry.content} onChange={v => update({ content: v })} onSave={() => void save()} />
     </div>,
     host,
   )
@@ -119,25 +135,36 @@ function OrphanDialog({ entry }: { entry: ScriptPopout }) {
   const [error, setError] = useState('')
 
   const save = async (): Promise<void> => {
-    try { await files.write(entry.path, entry.content); remove() }
-    catch (e) { setError(String(e)) }
+    try {
+      await files.write(entry.path, entry.content)
+      remove()
+    } catch (e) {
+      setError(String(e))
+    }
   }
 
   return createPortal(
     <div className="modal-overlay">
       <div className="modal-box script-orphan">
-        <div className="modal-header"><span className="modal-title">Unsaved changes</span></div>
+        <div className="modal-header">
+          <span className="modal-title">Unsaved changes</span>
+        </div>
         <div className="modal-body">
           <p className="script-orphan-text">
-            The window for <span className="script-pop-name">{label}</span> was closed before
-            its changes were saved.
+            The window for <span className="script-pop-name">{label}</span> was closed before its changes were saved.
           </p>
           {error && <div className="lf-error lf-error-inline">{error}</div>}
         </div>
         <div className="modal-footer">
-          <button className="login-btn-secondary" onClick={remove}>Discard</button>
-          <button className="login-btn-secondary" onClick={() => update({ orphaned: false })}>Reopen</button>
-          <button className="login-btn" onClick={() => void save()}>Save</button>
+          <button className="login-btn-secondary" onClick={remove}>
+            Discard
+          </button>
+          <button className="login-btn-secondary" onClick={() => update({ orphaned: false })}>
+            Reopen
+          </button>
+          <button className="login-btn" onClick={() => void save()}>
+            Save
+          </button>
         </div>
       </div>
     </div>,

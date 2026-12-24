@@ -17,38 +17,36 @@
  * slower to open, never wrong.
  */
 
-import {
-  datasetToDb, mirrorArcs, isDataset, type Dataset,
-} from './mapDataset'
+import { datasetToDb, mirrorArcs, isDataset, type Dataset } from './mapDataset'
 import { MAP_DB_VERSION, type MapDB, type MapNode, type Zone } from './mapModel'
 
 /** Bumped in scripts/bake-layouts.js when placement changes. Must match. */
 export const LAYOUT_VERSION = 1
 
 export interface BakedArea {
-  name:   string
-  rooms:  number
-  pos:    [string, number, number, number][]   // [nodeId, x, y, z]
+  name: string
+  rooms: number
+  pos: [string, number, number, number][] // [nodeId, x, y, z]
   labels: unknown[]
-  exits:  unknown[]
+  exits: unknown[]
 }
 
 export interface BakedLayouts {
-  instance:      string
+  instance: string
   layoutVersion: number
-  roomsVersion:  string
-  maxAreaNodes:  number
-  areas:         Record<string, BakedArea>
+  roomsVersion: string
+  maxAreaNodes: number
+  areas: Record<string, BakedArea>
 }
 
 export interface SeedResult {
-  db:      MapDB
+  db: MapDB
   /** Rooms contributed by the dataset (i.e. not already recorded). */
-  added:   number
+  added: number
   /** Dataset rooms skipped because the player already had them. */
   skipped: number
   /** Whether baked coordinates were applied. */
-  baked:   boolean
+  baked: boolean
   /** Set when a bake existed but did not match — surfaced for diagnostics. */
   staleReason?: string
 }
@@ -57,9 +55,7 @@ export interface SeedResult {
  * Apply baked coordinates onto a dataset-derived db, in place.
  * Returns false (touching nothing) when the bake doesn't correspond to this graph.
  */
-export function applyBakedLayouts(
-  db: MapDB, layouts: BakedLayouts, roomsVersion: string,
-): { ok: boolean; reason?: string } {
+export function applyBakedLayouts(db: MapDB, layouts: BakedLayouts, roomsVersion: string): { ok: boolean; reason?: string } {
   if (layouts.layoutVersion !== LAYOUT_VERSION) {
     return { ok: false, reason: `layout v${layouts.layoutVersion} != v${LAYOUT_VERSION}` }
   }
@@ -71,7 +67,11 @@ export function applyBakedLayouts(
   for (const area of Object.values(layouts.areas)) {
     for (const [id, x, y, z] of area.pos) {
       const n = index.get(id)
-      if (n) { n.x = x; n.y = y; n.z = z }
+      if (n) {
+        n.x = x
+        n.y = y
+        n.z = z
+      }
     }
   }
   return { ok: true }
@@ -86,7 +86,7 @@ export function applyBakedLayouts(
 export function mergeSeed(recorded: MapDB, seed: MapDB): SeedResult {
   // Everything the player already has, by both handles.
   const haveId = new Set<string>()
-  const haveUid = new Map<string, string>()   // uid → the recorded node's id
+  const haveUid = new Map<string, string>() // uid → the recorded node's id
   for (const z of Object.values(recorded.zones)) {
     for (const id in z.nodes) {
       haveId.add(id)
@@ -96,7 +96,8 @@ export function mergeSeed(recorded: MapDB, seed: MapDB): SeedResult {
   }
 
   const out: MapDB = { version: recorded.version, zones: { ...recorded.zones } }
-  let added = 0, skipped = 0
+  let added = 0,
+    skipped = 0
   // Dataset node ids that we actually kept — arcs referencing a dropped node have
   // to be dropped too, or the graph gains edges pointing at rooms that aren't there.
   const kept = new Set<string>()
@@ -114,9 +115,16 @@ export function mergeSeed(recorded: MapDB, seed: MapDB): SeedResult {
 
     for (const id in sz.nodes) {
       const n = sz.nodes[id]
-      if (haveId.has(id)) { skipped++; continue }
+      if (haveId.has(id)) {
+        skipped++
+        continue
+      }
       const byUid = n.uid ? haveUid.get(n.uid) : undefined
-      if (byUid) { remap.set(id, byUid); skipped++; continue }
+      if (byUid) {
+        remap.set(id, byUid)
+        skipped++
+        continue
+      }
       target.nodes[id] = n
       kept.add(id)
       added++
@@ -135,10 +143,11 @@ export function mergeSeed(recorded: MapDB, seed: MapDB): SeedResult {
     const target = out.zones[sz.id]
     const seen = new Set(target.arcs.map(a => `${a.from}>${a.to}`))
     for (const a of sz.arcs) {
-      const from = resolve(a.from), to = resolve(a.to)
+      const from = resolve(a.from),
+        to = resolve(a.to)
       if (!from || !to || from === to) continue
       const k = `${from}>${to}`
-      if (seen.has(k)) continue      // recorded arcs win; never duplicate one
+      if (seen.has(k)) continue // recorded arcs win; never duplicate one
       seen.add(k)
       target.arcs.push({ ...a, from, to })
     }

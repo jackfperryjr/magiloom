@@ -36,7 +36,9 @@ function cssOf(el: HTMLStyleElement): string {
   try {
     const rules = el.sheet?.cssRules
     if (rules) return Array.from(rules, r => r.cssText).join('\n')
-  } catch { /* unreadable sheet — fall back to its text */ }
+  } catch {
+    /* unreadable sheet — fall back to its text */
+  }
   return el.textContent ?? ''
 }
 
@@ -50,7 +52,11 @@ function mirrorStyles(target: Document): { sync: () => void; dispose: () => void
   const clones = new Map<Element, { node: HTMLElement; text: string | null; rules: number }>()
 
   const ruleCount = (el: Element): number => {
-    try { return (el as HTMLStyleElement).sheet?.cssRules.length ?? 0 } catch { return 0 }
+    try {
+      return (el as HTMLStyleElement).sheet?.cssRules.length ?? 0
+    } catch {
+      return 0
+    }
   }
 
   const sync = (): void => {
@@ -68,7 +74,8 @@ function mirrorStyles(target: Document): { sync: () => void; dispose: () => void
         clones.set(el, { node, text: null, rules: 0 })
         continue
       }
-      const text = el.textContent, rules = ruleCount(el)
+      const text = el.textContent,
+        rules = ruleCount(el)
       if (known && known.text === text && known.rules === rules) continue
       const node = known?.node ?? target.createElement('style')
       if (!known) {
@@ -79,7 +86,10 @@ function mirrorStyles(target: Document): { sync: () => void; dispose: () => void
       clones.set(el, { node, text, rules })
     }
     for (const [el, { node }] of clones) {
-      if (!live.has(el)) { node.remove(); clones.delete(el) }
+      if (!live.has(el)) {
+        node.remove()
+        clones.delete(el)
+      }
     }
   }
 
@@ -91,8 +101,7 @@ function mirrorStyles(target: Document): { sync: () => void; dispose: () => void
 
 export function useDetachedWindow(
   open: boolean,
-  { title, features = 'popup=yes,width=980,height=760', onClose }:
-  { title: string; features?: string; onClose: () => void },
+  { title, features = 'popup=yes,width=980,height=760', onClose }: { title: string; features?: string; onClose: () => void },
 ): HTMLElement | null {
   const [host, setHost] = useState<HTMLElement | null>(null)
   // onClose is called from listeners that outlive their render; keep it current
@@ -106,7 +115,10 @@ export function useDetachedWindow(
     if (!open) return
 
     const child = window.open('about:blank', nameRef.current, features)
-    if (!child) { onCloseRef.current(); return }
+    if (!child) {
+      onCloseRef.current()
+      return
+    }
 
     // Write the skeleton synchronously rather than mutating the blank document:
     // it establishes <base> before anything can resolve a URL against it, and
@@ -114,9 +126,9 @@ export function useDetachedWindow(
     child.document.open()
     child.document.write(
       '<!doctype html><html><head>' +
-      `<base href="${document.baseURI}">` +
-      `<title>${title.replace(/[<&]/g, c => (c === '<' ? '&lt;' : '&amp;'))}</title>` +
-      '</head><body></body></html>',
+        `<base href="${document.baseURI}">` +
+        `<title>${title.replace(/[<&]/g, c => (c === '<' ? '&lt;' : '&amp;'))}</title>` +
+        '</head><body></body></html>',
     )
     child.document.close()
 

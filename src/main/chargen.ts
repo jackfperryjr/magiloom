@@ -34,13 +34,18 @@ export class CharGenConnection extends EventEmitter {
       s.write('GOOD\r\n', 'latin1')
       this.emit('connected')
     })
-    s.on('data',  (c: string) => this.emit('data', c))
-    s.on('error', (e)         => this.emit('error', e.message))
-    s.on('close', ()          => { if (this.sock === s) this.sock = null; this.emit('closed') })
+    s.on('data', (c: string) => this.emit('data', c))
+    s.on('error', e => this.emit('error', e.message))
+    s.on('close', () => {
+      if (this.sock === s) this.sock = null
+      this.emit('closed')
+    })
     s.connect(port, host)
   }
 
-  isOpen(): boolean { return !!this.sock && !this.sock.destroyed }
+  isOpen(): boolean {
+    return !!this.sock && !this.sock.destroyed
+  }
 
   /** One generator command. Trailing newlines are normalised to a single \n. */
   send(line: string): void {

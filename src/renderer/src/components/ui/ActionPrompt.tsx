@@ -22,9 +22,7 @@ const CONTEXT_LINES = 6
 // presets are NOT skipped here — the game may style a creature's lines as speech,
 // and a prompt can be phrased that way; lib/actionPrompt skips players' speech by
 // its text instead.
-const SKIP_PRESETS = new Set([
-  'echo', 'echo-script', 'system', 'roomname', 'roomdesc', 'roomexits', 'mono',
-])
+const SKIP_PRESETS = new Set(['echo', 'echo-script', 'system', 'roomname', 'roomdesc', 'roomexits', 'mono'])
 function isCandidate(l: OutputLine): boolean {
   if (l.separator || l.divider || l.look || l.card || l.artwork || !l.text.trim()) return false
   return !l.styles?.some(s => SKIP_PRESETS.has(s.preset ?? ''))
@@ -33,7 +31,10 @@ function isCandidate(l: OutputLine): boolean {
 const asBlockLine = (o: OutputLine): BlockLine => ({ text: o.text, separator: o.separator, preset: o.styles?.[0]?.preset })
 
 function chime(level: 1 | 2 | 3): void {
-  if (level === 1) { playPing(880); return }
+  if (level === 1) {
+    playPing(880)
+    return
+  }
   const peak = level === 2 ? 0.28 : 0.4
   playPing(880, peak)
   window.setTimeout(() => playPing(1175, peak), 180)
@@ -58,43 +59,59 @@ export function ActionPromptCenter({ status }: { status: ConnectionStatus }) {
 
   const [enabled, setEnabled] = useState(true)
   // `test`: made up by Settings → "Send a test"; Send just closes it.
-  const [prompt,  setPrompt]  = useState<(PromptEvent & { test?: boolean }) | null>(null)
-  const [reply,   setReply]   = useState('')
-  const trackerRef  = useRef(new PromptTracker())
-  useEffect(() => { trackerRef.current.setSelf(selfName) }, [selfName])
+  const [prompt, setPrompt] = useState<(PromptEvent & { test?: boolean }) | null>(null)
+  const [reply, setReply] = useState('')
+  const trackerRef = useRef(new PromptTracker())
+  useEffect(() => {
+    trackerRef.current.setSelf(selfName)
+  }, [selfName])
   // The server's watcher, once it has answered: an older server without one leaves
   // this null, and the page keeps scanning for itself.
   const [server, setServer] = useState<NonNullable<typeof window.dr.actionPrompts> | null>(null)
-  const ignoresRef  = useRef<string[]>([])
+  const ignoresRef = useRef<string[]>([])
   const openedAtRef = useRef(0)
-  const promptRef   = useRef(prompt); useEffect(() => { promptRef.current = prompt }, [prompt])
-  const enabledRef  = useRef(enabled); useEffect(() => { enabledRef.current = enabled }, [enabled])
+  const promptRef = useRef(prompt)
+  useEffect(() => {
+    promptRef.current = prompt
+  }, [prompt])
+  const enabledRef = useRef(enabled)
+  useEffect(() => {
+    enabledRef.current = enabled
+  }, [enabled])
 
   useEffect(() => {
-    const load = () => window.dr.settings.getAll().then(s => {
-      setEnabled(s.actionPrompts?.enabled !== false)
-      ignoresRef.current = s.actionPromptIgnores ?? []
-      trackerRef.current.setIgnores(ignoresRef.current)
-    })
+    const load = () =>
+      window.dr.settings.getAll().then(s => {
+        setEnabled(s.actionPrompts?.enabled !== false)
+        ignoresRef.current = s.actionPromptIgnores ?? []
+        trackerRef.current.setIgnores(ignoresRef.current)
+      })
     load()
     window.addEventListener('settings:saved', load)
     return () => window.removeEventListener('settings:saved', load)
   }, [])
 
   const connectedAtRef = useRef(0)
-  useEffect(() => { if (status === 'connected') connectedAtRef.current = Date.now() }, [status])
+  useEffect(() => {
+    if (status === 'connected') connectedAtRef.current = Date.now()
+  }, [status])
 
   // Ask again on each connect: the first try can land before the socket is up.
   useEffect(() => {
     const bridge = window.dr.actionPrompts
     if (!bridge || server) return
-    bridge.caps().then(() => setServer(bridge)).catch(() => { /* no watcher: scan locally */ })
+    bridge
+      .caps()
+      .then(() => setServer(bridge))
+      .catch(() => {
+        /* no watcher: scan locally */
+      })
   }, [status, server])
 
   // Scan new main-output lines. The backlog present at mount is skipped.
   const lastIdRef = useRef<number | null>(null)
   useEffect(() => {
-    if (server) return   // the server watches (see above)
+    if (server) return // the server watches (see above)
     if (lastIdRef.current === null) {
       lastIdRef.current = output.length ? output[output.length - 1].id : -1
       return
@@ -106,12 +123,14 @@ export function ActionPromptCenter({ status }: { status: ConnectionStatus }) {
       if (l.id <= lastIdRef.current) continue
       lastIdRef.current = l.id
       if (replay || !enabledRef.current || !isCandidate(l)) continue
-      if (!matchPrompt(l.text, '', selfName)) continue   // cheap pre-check before the block walk
+      if (!matchPrompt(l.text, '', selfName)) continue // cheap pre-check before the block walk
       const quiet = now - connectedAtRef.current < LOGIN_QUIET_MS
       const ev = trackerRef.current.observe(l.text, now, quiet, isSolicited(output, i, asBlockLine))
       if (!ev) continue
-      const context = output.slice(Math.max(0, i - CONTEXT_LINES), i)
-        .filter(c => !c.separator && c.text.trim()).map(c => c.text)
+      const context = output
+        .slice(Math.max(0, i - CONTEXT_LINES), i)
+        .filter(c => !c.separator && c.text.trim())
+        .map(c => c.text)
       addCapture({ at: now, text: ev.text, command: ev.command, seen: ev.seen, context })
       surface(ev)
     }
@@ -124,7 +143,7 @@ export function ActionPromptCenter({ status }: { status: ConnectionStatus }) {
     const bridge = window.dr.actionPrompts
     if (!bridge) return
     const offShow = bridge.onShow(p => {
-      setServer(bridge)   // only a server with a watcher sends these
+      setServer(bridge) // only a server with a watcher sends these
       if (!enabledRef.current) return
       const { context, ...ev } = p
       // "Not a prompt" is final here too, whatever the server's watcher decided
@@ -133,8 +152,13 @@ export function ActionPromptCenter({ status }: { status: ConnectionStatus }) {
       if (!ev.test) addCapture({ at: Date.now(), text: ev.text, command: ev.command, seen: ev.seen, context })
       surface(ev)
     })
-    const offClear = bridge.onClear(key => { if (promptRef.current?.key === key) setPrompt(null) })
-    return () => { offShow(); offClear() }
+    const offClear = bridge.onClear(key => {
+      if (promptRef.current?.key === key) setPrompt(null)
+    })
+    return () => {
+      offShow()
+      offClear()
+    }
   }, [])
 
   const surface = (ev: PromptEvent & { test?: boolean }): void => {
@@ -149,9 +173,13 @@ export function ActionPromptCenter({ status }: { status: ConnectionStatus }) {
     chime(ev.level)
     if (!document.hasFocus()) {
       try {
-        new Notification(ev.urgent ? 'Urgent message: reply needed' : ev.stillRepeating ? 'The game is still asking' : 'The game is asking for a reply',
-          { body: ev.text, requireInteraction: ev.level >= 2, silent: true, tag: 'action-prompt' })
-      } catch { /* not permitted */ }
+        new Notification(
+          ev.urgent ? 'Urgent message: reply needed' : ev.stillRepeating ? 'The game is still asking' : 'The game is asking for a reply',
+          { body: ev.text, requireInteraction: ev.level >= 2, silent: true, tag: 'action-prompt' },
+        )
+      } catch {
+        /* not permitted */
+      }
     }
   }
 
@@ -165,7 +193,10 @@ export function ActionPromptCenter({ status }: { status: ConnectionStatus }) {
       flip = !flip
       document.title = flip ? '⚠ Reply needed' : base
     }, REPEAT_CHIME_MS)
-    return () => { window.clearInterval(id); document.title = base }
+    return () => {
+      window.clearInterval(id)
+      document.title = base
+    }
   }, [prompt?.key, prompt?.level]) // eslint-disable-line react-hooks/exhaustive-deps -- restart the alarm for a new prompt or level, not for each repeat of the same one
 
   const close = useCallback(() => setPrompt(null), [])
@@ -174,7 +205,11 @@ export function ActionPromptCenter({ status }: { status: ConnectionStatus }) {
     const p = promptRef.current
     const cmd = reply.trim()
     if (!p || !cmd) return
-    if (p.test) { void server?.resolve(p.key, 'sent'); close(); return }
+    if (p.test) {
+      void server?.resolve(p.key, 'sent')
+      close()
+      return
+    }
     echoCommand(cmd)
     window.dr.game.send(cmd)
     trackerRef.current.markSent(p.key, Date.now())
@@ -185,7 +220,10 @@ export function ActionPromptCenter({ status }: { status: ConnectionStatus }) {
 
   const dismiss = useCallback(() => {
     const p = promptRef.current
-    if (p) { settleCapture(p.text, 'dismissed'); void server?.resolve(p.key, 'dismissed') }
+    if (p) {
+      settleCapture(p.text, 'dismissed')
+      void server?.resolve(p.key, 'dismissed')
+    }
     close()
   }, [close, server])
 
@@ -206,15 +244,25 @@ export function ActionPromptCenter({ status }: { status: ConnectionStatus }) {
   const span = Math.round((prompt.lastAt - prompt.firstAt) / 1000)
   const spanText = span >= 120 ? `${Math.round(span / 60)}m` : `${span}s`
   return (
-    <div className="modal-overlay action-prompt-overlay" role="presentation"
-         onKeyDown={e => { if (e.key === 'Escape') { e.stopPropagation(); dismiss() } }}>
+    <div
+      className="modal-overlay action-prompt-overlay"
+      role="presentation"
+      onKeyDown={e => {
+        if (e.key === 'Escape') {
+          e.stopPropagation()
+          dismiss()
+        }
+      }}
+    >
       <div className={`action-prompt level-${prompt.level}`} role="alertdialog" aria-labelledby="action-prompt-title">
         <div className="action-prompt-header">
           <span id="action-prompt-title" className="modal-title">
             {prompt.urgent ? 'Urgent message: reply needed' : prompt.stillRepeating ? 'Still asking' : 'The game is asking for a reply'}
           </span>
           {prompt.seen > 1 && (
-            <span className="action-prompt-seen">seen {prompt.seen}× over {spanText}</span>
+            <span className="action-prompt-seen">
+              seen {prompt.seen}× over {spanText}
+            </span>
           )}
         </div>
 
@@ -235,18 +283,24 @@ export function ActionPromptCenter({ status }: { status: ConnectionStatus }) {
           spellCheck={false}
           onChange={e => setReply(e.target.value)}
           onKeyDown={e => {
-            if (e.key === 'Enter' && Date.now() - openedAtRef.current > ENTER_GUARD_MS) { e.preventDefault(); send() }
+            if (e.key === 'Enter' && Date.now() - openedAtRef.current > ENTER_GUARD_MS) {
+              e.preventDefault()
+              send()
+            }
           }}
         />
 
         <div className="action-prompt-actions">
-          <button className="login-btn-secondary" onClick={notAPrompt}
-                  data-tooltip="Never show this line again">
+          <button className="login-btn-secondary" onClick={notAPrompt} data-tooltip="Never show this line again">
             Not a prompt
           </button>
           <span className="action-prompt-spacer" />
-          <button className="login-btn-secondary" onClick={dismiss}>Dismiss</button>
-          <button className="login-btn" onClick={send} disabled={!reply.trim()}>Send</button>
+          <button className="login-btn-secondary" onClick={dismiss}>
+            Dismiss
+          </button>
+          <button className="login-btn" onClick={send} disabled={!reply.trim()}>
+            Send
+          </button>
         </div>
       </div>
     </div>

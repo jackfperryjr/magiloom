@@ -21,9 +21,15 @@ export function useTierLimits(): TierLimitsInfo | null {
     const get = window.dr.account?.limits
     if (!get) return
     get()
-      .then(l => { if (alive) setLimits(l) })
-      .catch(() => { /* older server — no notice */ })
-    return () => { alive = false }
+      .then(l => {
+        if (alive) setLimits(l)
+      })
+      .catch(() => {
+        /* older server — no notice */
+      })
+    return () => {
+      alive = false
+    }
   }, [])
   return limits
 }
@@ -45,17 +51,14 @@ export function RetentionNotice({ limits }: { limits: TierLimitsInfo | null }) {
         // A downgrade is being honoured gently. Say exactly when the old allowance
         // ends, because after that the next prune is what enforces the new one.
         <>
-          <b>Your plan changed.</b> You&apos;re still on the previous plan&apos;s storage
-          allowance for another {plural(graceDays, 'day')} — after that, logs older than{' '}
-          {plural(limits.maxDays, 'day')} are removed. Download anything you want to keep.
+          <b>Your plan changed.</b> You&apos;re still on the previous plan&apos;s storage allowance for another {plural(graceDays, 'day')} —
+          after that, logs older than {plural(limits.maxDays, 'day')} are removed. Download anything you want to keep.
         </>
       ) : (
         <>
-          Logs are kept for <b>{plural(limits.effectiveDays, 'day')}</b>, up to{' '}
-          <b>{fmtSize(limits.maxBytes)}</b> total
-          {limits.tier === 'free' && <> on the free plan</>}. Whichever comes first —
-          a heavy week can reach the size limit before the day limit. Download anything
-          worth keeping; you can always read and export everything you still have.
+          Logs are kept for <b>{plural(limits.effectiveDays, 'day')}</b>, up to <b>{fmtSize(limits.maxBytes)}</b> total
+          {limits.tier === 'free' && <> on the free plan</>}. Whichever comes first — a heavy week can reach the size limit before the day
+          limit. Download anything worth keeping; you can always read and export everything you still have.
         </>
       )}
     </div>

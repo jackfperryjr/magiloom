@@ -9,13 +9,13 @@ export interface CmdInstruction {
   /** Lowercased command keyword, e.g. 'put', 'goto', 'matchwait'. */
   command: string
   /** Everything after the command, verbatim (used by put/echo). */
-  args:    string
+  args: string
   /** Whitespace-split args (used by goto/match/pause/…). */
-  argv:    string[]
+  argv: string[]
   /** 1-based source line number, for error messages. */
-  lineNo:  number
+  lineNo: number
   /** The original trimmed source line. */
-  raw:     string
+  raw: string
 }
 
 export interface ParsedCmd {

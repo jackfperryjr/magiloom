@@ -40,7 +40,7 @@ function read(lines: string[]): { report: WealthReport; stoppedAt: string | null
   eq('WEALTH: kronars total from the parenthesis', report.currencies.Kronars?.copper, 506896293)
   eq('WEALTH: lirum coins', report.currencies.Lirums?.coins, { platinum: 0, gold: 1, silver: 6, bronze: 5, copper: 68 })
   eq('WEALTH: dokoras', report.currencies.Dokoras?.copper, 1989)
-  eq('WEALTH: no debt section → null (keep the last INFO\'s)', report.debt, null)
+  eq("WEALTH: no debt section → null (keep the last INFO's)", report.debt, null)
   eq('WEALTH: no purchases section → null', report.purchases, null)
   eq('WEALTH: block ends at the next unindented game line', stoppedAt, 'You go out.')
 }
@@ -66,7 +66,7 @@ function read(lines: string[]): { report: WealthReport; stoppedAt: string | null
     { name: 'Urchin Runners (limited use)', charges: 1 },
     { name: 'Urchin Guides', charges: 9 },
   ])
-  eq('INFO: stops at the next command\'s output', stoppedAt, 'Account Info for ZANARKAND:')
+  eq("INFO: stops at the next command's output", stoppedAt, 'Account Info for ZANARKAND:')
 }
 
 // ── Debt owed ────────────────────────────────────────────────────────────────
@@ -80,35 +80,54 @@ function read(lines: string[]): { report: WealthReport; stoppedAt: string | null
     'You have 1 active purchase:',
     '  Urchin Runners (limited use), charges remaining: 1',
   ])
-  eq('debt entry', report.debt, [{ to: 'Domain of Ilithi', currency: 'Dokoras',
-    coins: { platinum: 0, gold: 1, silver: 2, bronze: 3, copper: 4 }, copper: 1234 }])
+  eq('debt entry', report.debt, [
+    { to: 'Domain of Ilithi', currency: 'Dokoras', coins: { platinum: 0, gold: 1, silver: 2, bronze: 3, copper: 4 }, copper: 1234 },
+  ])
   eq('singular "1 active purchase"', report.purchases?.length, 1)
 }
 
 // ── Irregular coin lines ─────────────────────────────────────────────────────
 {
-  const one = (l: string) => { const r = new WealthReader(); r.feed(l); return r.report.currencies }
+  const one = (l: string) => {
+    const r = new WealthReader()
+    r.feed(l)
+    return r.report.currencies
+  }
   eq('no Oxford comma', one('  12 gold, 3 silver and 4 bronze Dokoras (12340 copper Dokoras).').Dokoras?.copper, 12340)
-  eq('missing parenthesised total → recomputed', one('  1 platinum, 2 gold, 3 silver, 4 bronze, and 5 copper Kronars.').Kronars?.copper, 12345)
+  eq(
+    'missing parenthesised total → recomputed',
+    one('  1 platinum, 2 gold, 3 silver, 4 bronze, and 5 copper Kronars.').Kronars?.copper,
+    12345,
+  )
   eq('single denomination', one('  7 gold Dokoras (7000 copper Dokoras).').Dokoras?.coins.gold, 7)
-  eq('gaps in the list', one('  3 platinum, 1 gold, 2 bronze, and 9 copper Dokoras (31029 copper Dokoras).').Dokoras?.coins,
-    { platinum: 3, gold: 1, silver: 0, bronze: 2, copper: 9 })
+  eq('gaps in the list', one('  3 platinum, 1 gold, 2 bronze, and 9 copper Dokoras (31029 copper Dokoras).').Dokoras?.coins, {
+    platinum: 3,
+    gold: 1,
+    silver: 0,
+    bronze: 2,
+    copper: 9,
+  })
 }
 
 // ── Not part of a block ──────────────────────────────────────────────────────
 {
   const r = new WealthReader()
   check('blank lines are skipped, not a terminator', r.feed(''))
-  check('an unindented prose line ends the block', !r.feed('The clerk counts out 12 gold Dokoras and hands them over, making a notation in her ledger.'))
+  check(
+    'an unindented prose line ends the block',
+    !r.feed('The clerk counts out 12 gold Dokoras and hands them over, making a notation in her ledger.'),
+  )
   check('"Wealth" in prose is not a header', !WealthReader.isHeader('Wealth: 12 gold'))
 }
 
 // ── Merge: a WEALTH keeps the last INFO's debt/purchases ─────────────────────
 {
-  const info: WealthReport = { currencies: { Dokoras: { coins: parseCoins('5 gold'), copper: 5000 } },
-    debt: [], purchases: [{ name: 'Urchin Guides', charges: 9 }] }
-  const wealth: WealthReport = { currencies: { Dokoras: { coins: parseCoins('6 gold'), copper: 6000 } },
-    debt: null, purchases: null }
+  const info: WealthReport = {
+    currencies: { Dokoras: { coins: parseCoins('5 gold'), copper: 5000 } },
+    debt: [],
+    purchases: [{ name: 'Urchin Guides', charges: 9 }],
+  }
+  const wealth: WealthReport = { currencies: { Dokoras: { coins: parseCoins('6 gold'), copper: 6000 } }, debt: null, purchases: null }
   const m = mergeWealth(info, wealth)
   eq('merge: coins take the newer report', m.currencies.Dokoras?.copper, 6000)
   eq('merge: debt survives a WEALTH', m.debt, [])

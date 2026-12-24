@@ -13,9 +13,9 @@ export const isPreparing = (name: string): boolean => !!name && name !== 'None'
 // that matters mid-fight, so it stays up rather than vanishing at zero. On mobile
 // the badge drops the spell name for room (tap to peek).
 export function SpellPrepBadge() {
-  const name    = useAtomValue(activeSpellAtom)
+  const name = useAtomValue(activeSpellAtom)
   const readyAt = useAtomValue(castTimeAtom)
-  useAtomValue(tickAtom)   // re-render every second so the countdown ticks
+  useAtomValue(tickAtom) // re-render every second so the countdown ticks
   const isMobile = useIsMobile()
   const [peek, setPeek] = useState(false)
 
@@ -29,19 +29,20 @@ export function SpellPrepBadge() {
 
   if (!isPreparing(name)) return null
 
-  const known = readyAt > 0                       // castTime can trail the name by a line
-  const left  = known ? Math.max(0, Math.ceil((readyAt - Date.now()) / 1000)) : 0
+  const known = readyAt > 0 // castTime can trail the name by a line
+  const left = known ? Math.max(0, Math.ceil((readyAt - Date.now()) / 1000)) : 0
   const ready = known && left === 0
 
-  const status  = !known ? '…' : ready ? '✓' : `${left}s`
+  const status = !known ? '…' : ready ? '✓' : `${left}s`
   const tooltip = ready ? `${name} — ready to cast` : `Preparing ${name}`
-  const cls     = 'command-prep' + (ready ? ' prep-ready' : '') + (isMobile ? ' prep-compact' : '')
+  const cls = 'command-prep' + (ready ? ' prep-ready' : '') + (isMobile ? ' prep-compact' : '')
 
   return (
     <span
       className={cls}
       data-tooltip={isMobile ? undefined : tooltip}
-      role={isMobile ? 'button' : undefined} tabIndex={isMobile ? 0 : undefined}
+      role={isMobile ? 'button' : undefined}
+      tabIndex={isMobile ? 0 : undefined}
       onClick={isMobile ? () => setPeek(p => !p) : undefined}
       onKeyDown={isMobile ? onActivateKey(() => setPeek(p => !p)) : undefined}
     >

@@ -1,7 +1,16 @@
 import { useAtomValue, useSetAtom } from 'jotai'
 import { createPortal } from 'react-dom'
 import { useEffect, useRef, useState, useLayoutEffect, useCallback, memo, Fragment } from 'react'
-import { outputLinesAtom, avatarsAtom, serverAvatarsAtom, aiAvatarsAtom, selfNameAtom, connectionStatusAtom, setOutputBufferSize, type OutputLine } from '../../store/game'
+import {
+  outputLinesAtom,
+  avatarsAtom,
+  serverAvatarsAtom,
+  aiAvatarsAtom,
+  selfNameAtom,
+  connectionStatusAtom,
+  setOutputBufferSize,
+  type OutputLine,
+} from '../../store/game'
 import { parseExpSkills, type ParsedExpSkill } from '../../lib/exp-parser'
 import { listLineKind, listRowText, listBlockText } from '../../lib/listBlocks'
 import type { LinkSpan } from '../../lib/sge-parser'
@@ -14,15 +23,19 @@ import { matchHighlight as matchHighlightRule } from '../../lib/rules'
 import { onActivateKey } from '../../lib/a11y'
 
 // ── Exp skill line helpers ────────────────────────────────────────────────────
-interface ParsedInfoPair  { label: string; value: string; bonus?: string }
+interface ParsedInfoPair {
+  label: string
+  value: string
+  bonus?: string
+}
 
 const MIND_COLORS_OUTPUT: Record<string, string> = {
-  'clear':      'var(--text-dim)',
-  'dabbling':   '#6bc5a0',
-  'perusing':   '#5fbcd4',
-  'learning':   '#6badd0',
-  'absorbing':  '#7b8fe8',
-  'mind lock':  '#e06060',
+  clear: 'var(--text-dim)',
+  dabbling: '#6bc5a0',
+  perusing: '#5fbcd4',
+  learning: '#6badd0',
+  absorbing: '#7b8fe8',
+  'mind lock': '#e06060',
 }
 
 function mindColorOutput(word: string): string {
@@ -34,7 +47,7 @@ function mindColorOutput(word: string): string {
 const INFO_FIELDS =
   'Name|Race|Guild|Gender|Age|Circle|Strength|Reflex|Agility|Charisma|Discipline|Wisdom|' +
   'Intelligence|Stamina|Concentration|Favors|TDPs|PIRP Points|Encumbrance|Luck|Wealth|Debt|Max'
-const INFO_START_RE   = new RegExp(`^(?:${INFO_FIELDS})\\s*:`, 'i')
+const INFO_START_RE = new RegExp(`^(?:${INFO_FIELDS})\\s*:`, 'i')
 // Lines that open with an INFO field name but belong to other commands: EXP's lone
 // "Circle: 200" header and PROFILE's "Name: Refia Highwind". INFO never starts a line
 // with Circle (it rides the Gender row), and its Name row always carries Race too.
@@ -45,17 +58,17 @@ function isInfoStart(t: string): boolean {
   if (/^Name\s*:/i.test(t) && !/\bRace\s*:/i.test(t)) return false
   return true
 }
-const INFO_FIELD_RE   = new RegExp(`^(?:${INFO_FIELDS})$`, 'i')
+const INFO_FIELD_RE = new RegExp(`^(?:${INFO_FIELDS})$`, 'i')
 const INFO_HEAD_ROW_RE = /^(?:Name|Gender)$/i
 // The eight attribute rows (Strength … Stamina) — spaced off as their own block.
 const INFO_ATTR_ROW_RE = /^(?:Strength|Agility|Discipline|Intelligence|Stamina|Reflex|Charisma|Wisdom)$/i
 // The gap is `\s*`, not `\s+`: a field name can end up butted straight against the
 // previous value once the padding is gone, and a known field name is head enough.
 // "PIRP Points" is INFO's one two-word label; spelled out so it isn't read as "Points".
-const INFO_HEAD_RE    = /(\s*)(PIRP Points|[A-Za-z]+)\s*:\s*/g
+const INFO_HEAD_RE = /(\s*)(PIRP Points|[A-Za-z]+)\s*:\s*/g
 // A stat that's being buffed reads "136 +13". Only split a bare number followed by a
 // signed number — anything looser would carve up values like "3 gold Kronars".
-const INFO_BONUS_RE   = /^(\d+)\s+([+-]\d+)$/
+const INFO_BONUS_RE = /^(\d+)\s+([+-]\d+)$/
 
 /**
  * Split an INFO line into its label/value columns.
@@ -105,28 +118,30 @@ function infoCopyText(pairs: ParsedInfoPair[]): string {
 
 // ── Preset class map ──────────────────────────────────────────────────────────
 const PRESET_CLASS: Record<string, string> = {
-  echo:           'preset-echo',
-  'echo-script':  'preset-echo-script',
-  system:         'preset-system',
-  roomname:       'preset-roomname',
-  roomdesc:       'preset-roomdesc',
-  roomexits:      'preset-roomexits',
+  echo: 'preset-echo',
+  'echo-script': 'preset-echo-script',
+  system: 'preset-system',
+  roomname: 'preset-roomname',
+  roomdesc: 'preset-roomdesc',
+  roomexits: 'preset-roomexits',
   // DR's flowing room render uses camelCase preset ids for name/desc:
-  roomName:       'preset-roomname',
-  roomDesc:       'preset-roomdesc',
-  whisper:        'preset-whisper',
-  speech:         'preset-speech',
-  thought:        'preset-thought',
-  bonus:          'preset-bonus',
-  penalty:        'preset-penalty',
-  warning:        'preset-warning',
-  mono:           'preset-mono',
+  roomName: 'preset-roomname',
+  roomDesc: 'preset-roomdesc',
+  whisper: 'preset-whisper',
+  speech: 'preset-speech',
+  thought: 'preset-thought',
+  bonus: 'preset-bonus',
+  penalty: 'preset-penalty',
+  warning: 'preset-warning',
+  mono: 'preset-mono',
 }
 
 // Classes disabled for the active character — highlights tagged with one are
 // skipped. Mirrors the _highlights module var (set from App on char load/toggle).
 let _disabledClasses: ReadonlySet<string> = new Set()
-export function setDisabledClasses(s: ReadonlySet<string>) { _disabledClasses = s }
+export function setDisabledClasses(s: ReadonlySet<string>) {
+  _disabledClasses = s
+}
 
 // Highlight matching lives in lib/rules.ts so the live renderer and the Test box in
 // the highlights editor run the same code (and both go through the regex guard).
@@ -142,9 +157,7 @@ function matchHighlight(text: string, highlights: Highlight[]): Highlight | null
 // to the bold spans so the highlight wins — otherwise `.text-bold`'s own color
 // rule would override the color inherited from the parent line div.
 function buildSpans(text: string, links: LinkSpan[], bolds: string[], hlColor?: string): React.ReactNode[] {
-  type Mark =
-    | { start: number; end: number; kind: 'link'; link: LinkSpan }
-    | { start: number; end: number; kind: 'bold' }
+  type Mark = { start: number; end: number; kind: 'link'; link: LinkSpan } | { start: number; end: number; kind: 'bold' }
   const marks: Mark[] = []
   for (const l of links) {
     if (!l.text) continue
@@ -159,21 +172,33 @@ function buildSpans(text: string, links: LinkSpan[], bolds: string[], hlColor?: 
   marks.sort((a, b) => a.start - b.start)
 
   const parts: React.ReactNode[] = []
-  let pos = 0, key = 0
+  let pos = 0,
+    key = 0
   for (const m of marks) {
-    if (m.start < pos) continue  // overlaps an earlier span — skip
+    if (m.start < pos) continue // overlaps an earlier span — skip
     if (m.start > pos) parts.push(<span key={key++}>{text.slice(pos, m.start)}</span>)
     if (m.kind === 'link') {
       const link = m.link
       parts.push(
-        <span key={key++} className="game-link" role="button" tabIndex={-1}
-          onClick={() => _sendFn?.(expandCmd(link.cmd))} onKeyDown={onActivateKey(() => _sendFn?.(expandCmd(link.cmd)))}
-          data-tooltip={link.cmd} data-cmd={link.cmd}>
+        <span
+          key={key++}
+          className="game-link"
+          role="button"
+          tabIndex={-1}
+          onClick={() => _sendFn?.(expandCmd(link.cmd))}
+          onKeyDown={onActivateKey(() => _sendFn?.(expandCmd(link.cmd)))}
+          data-tooltip={link.cmd}
+          data-cmd={link.cmd}
+        >
           {text.slice(m.start, m.end)}
-        </span>
+        </span>,
       )
     } else {
-      parts.push(<span key={key++} className="text-bold" style={hlColor ? { color: hlColor } : undefined}>{text.slice(m.start, m.end)}</span>)
+      parts.push(
+        <span key={key++} className="text-bold" style={hlColor ? { color: hlColor } : undefined}>
+          {text.slice(m.start, m.end)}
+        </span>,
+      )
     }
     pos = m.end
   }
@@ -185,24 +210,26 @@ function buildSpans(text: string, links: LinkSpan[], bolds: string[], hlColor?: 
 // Uses hooks (so only this rare card re-renders when avatars load); ensures the
 // server-backed avatar for the name is fetched, then resolves custom → letter.
 function LookCard({ name, lines, self: ownLook, profile }: { name: string; lines: string[]; self?: boolean; profile?: boolean }) {
-  const avatars       = useAtomValue(avatarsAtom)
+  const avatars = useAtomValue(avatarsAtom)
   const serverAvatars = useAtomValue(serverAvatarsAtom)
-  const aiAvatars     = useAtomValue(aiAvatarsAtom)
-  const setAiAvatars  = useSetAtom(aiAvatarsAtom)
-  const self          = useAtomValue(selfNameAtom)
-  const status        = useAtomValue(connectionStatusAtom)
+  const aiAvatars = useAtomValue(aiAvatarsAtom)
+  const setAiAvatars = useSetAtom(aiAvatarsAtom)
+  const self = useAtomValue(selfNameAtom)
+  const status = useAtomValue(connectionStatusAtom)
   useEnsureAvatars([name])
 
-  const key       = name.trim().toLowerCase()
-  const custom    = avatars[key] || serverAvatars[key]       // real upload / bucket image
-  const realImage = custom || aiAvatars[key] || null         // a photo/portrait (not the letter)
+  const key = name.trim().toLowerCase()
+  const custom = avatars[key] || serverAvatars[key] // real upload / bucket image
+  const realImage = custom || aiAvatars[key] || null // a photo/portrait (not the letter)
   // Precedence: real image → AI-generated portrait → letter avatar.
-  const src       = realImage || resolveAvatarSrc(name, avatars, serverAvatars, self)
+  const src = realImage || resolveAvatarSrc(name, avatars, serverAvatars, self)
 
   const [zoomed, setZoomed] = useState(false)
   useEffect(() => {
     if (!zoomed) return
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setZoomed(false) }
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setZoomed(false)
+    }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   }, [zoomed])
@@ -219,29 +246,42 @@ function LookCard({ name, lines, self: ownLook, profile }: { name: string; lines
     // a physical description, so it never asks for a portrait.
     if (profile || status !== 'connected' || isSelf || custom || aiAvatars[key] !== undefined) return
     let cancelled = false
-    window.dr.portrait.generate(name, promptFromLook(lines))
-      .then(url => { if (!cancelled) setAiAvatars(prev => ({ ...prev, [key]: url })) })
-    return () => { cancelled = true }
+    window.dr.portrait.generate(name, promptFromLook(lines)).then(url => {
+      if (!cancelled) setAiAvatars(prev => ({ ...prev, [key]: url }))
+    })
+    return () => {
+      cancelled = true
+    }
   }, [key, name, lines, isSelf, custom, aiAvatars, status, setAiAvatars, profile])
 
   return (
-    <div className={'game-line look-card' + (profile ? ' out-card out-card-start out-card-profile' : '')} data-copy-text={lines.join('\n')} data-copy-atomic="">
-      {realImage
-        ? (
-          <button type="button" className="img-btn" onClick={() => setZoomed(true)} data-tooltip="Click to enlarge">
-            <img className="look-avatar look-avatar-zoomable" src={src} alt={name} />
-          </button>
-        )
-        : <img className="look-avatar" src={src} alt={name} />}
-      <div className="look-card-text">
-        {lines.map((l, i) => <div key={i} className="look-card-line">{l}</div>)}
-      </div>
-      {zoomed && realImage && createPortal(
-        <div className="modal-overlay look-lightbox" role="presentation" onClick={() => setZoomed(false)}>
-          <img className="look-lightbox-img" src={realImage} alt={name} />
-        </div>,
-        document.body,
+    <div
+      className={'game-line look-card' + (profile ? ' out-card out-card-start out-card-profile' : '')}
+      data-copy-text={lines.join('\n')}
+      data-copy-atomic=""
+    >
+      {realImage ? (
+        <button type="button" className="img-btn" onClick={() => setZoomed(true)} data-tooltip="Click to enlarge">
+          <img className="look-avatar look-avatar-zoomable" src={src} alt={name} />
+        </button>
+      ) : (
+        <img className="look-avatar" src={src} alt={name} />
       )}
+      <div className="look-card-text">
+        {lines.map((l, i) => (
+          <div key={i} className="look-card-line">
+            {l}
+          </div>
+        ))}
+      </div>
+      {zoomed &&
+        realImage &&
+        createPortal(
+          <div className="modal-overlay look-lightbox" role="presentation" onClick={() => setZoomed(false)}>
+            <img className="look-lightbox-img" src={realImage} alt={name} />
+          </div>,
+          document.body,
+        )}
     </div>
   )
 }
@@ -255,7 +295,9 @@ function ArtworkCard({ picture }: { picture: string }) {
   const [failed, setFailed] = useState(false)
   useEffect(() => {
     if (!zoomed) return
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setZoomed(false) }
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setZoomed(false)
+    }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   }, [zoomed])
@@ -266,12 +308,13 @@ function ArtworkCard({ picture }: { picture: string }) {
       <button type="button" className="img-btn" onClick={() => setZoomed(true)} data-tooltip="Click to enlarge">
         <img className="artwork-thumb" src={artworkThumbUrl(picture)} alt="Artwork" onError={() => setFailed(true)} />
       </button>
-      {zoomed && createPortal(
-        <div className="modal-overlay look-lightbox" role="presentation" onClick={() => setZoomed(false)}>
-          <img className="look-lightbox-img" src={artworkFullUrl(picture)} alt="Artwork" />
-        </div>,
-        document.body,
-      )}
+      {zoomed &&
+        createPortal(
+          <div className="modal-overlay look-lightbox" role="presentation" onClick={() => setZoomed(false)}>
+            <img className="look-lightbox-img" src={artworkFullUrl(picture)} alt="Artwork" />
+          </div>,
+          document.body,
+        )}
     </div>
   )
 }
@@ -295,7 +338,10 @@ const GameLine = memo(function GameLine({ line, highlights }: { line: OutputLine
   // with the white label.
   if (line.divider) {
     const stamp = new Date(line.timestamp).toLocaleString(undefined, {
-      month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit',
+      month: 'short',
+      day: 'numeric',
+      hour: 'numeric',
+      minute: '2-digit',
     })
     return (
       <div className="game-divider game-divider-error">
@@ -311,8 +357,7 @@ const GameLine = memo(function GameLine({ line, highlights }: { line: OutputLine
   const hl = matchHighlight(line.text, highlights)
   const isMention = _playerRe ? _playerRe.test(line.text) : false
   const isShopLine = Boolean(
-    line.links?.some(l => l.cmd.startsWith('shop')) ||
-    /\b(shop|goods for sale|you see:|shop window)\b/i.test(line.text)
+    line.links?.some(l => l.cmd.startsWith('shop')) || /\b(shop|goods for sale|you see:|shop window)\b/i.test(line.text),
   )
   const isShopHeader = /goods for sale|you see:|shop window/i.test(line.text)
   const isShopSurface = Boolean(line.links?.some(l => /^shop\s+#\d+$/i.test(l.cmd)))
@@ -327,9 +372,11 @@ const GameLine = memo(function GameLine({ line, highlights }: { line: OutputLine
   // INFO's prose rows that sit INSIDE the stat block (between the Name/Gender header
   // and the attributes). They join the copy run so one click takes the whole screen.
   const isInfoProse = /^You were born|^Your birthday/i.test(line.text.trim())
-  const isInfoLine = isInfoStart(line.text.trim()) || isInfoProse ||
-                    /^You have \d+ active/i.test(line.text.trim()) ||
-                    /^\[You can pay/i.test(line.text.trim())
+  const isInfoLine =
+    isInfoStart(line.text.trim()) ||
+    isInfoProse ||
+    /^You have \d+ active/i.test(line.text.trim()) ||
+    /^\[You can pay/i.test(line.text.trim())
 
   // A row of INVENTORY LIST or a vault report: tagged so the run of them can be
   // copied in one click (see ListCopyButton), and copied as the game laid it out.
@@ -339,8 +386,9 @@ const GameLine = memo(function GameLine({ line, highlights }: { line: OutputLine
   // Report card (EXP / INFO / SPELLS / KHRI) — tagged on append, see lib/outputCards.
   const cardCls = line.card ? ` out-card out-card-${line.card}` + (line.cardStart ? ' out-card-start' : '') : ''
 
-  const classList = ['game-line' + cardCls,
-    ...line.styles.map(s => s.preset ? (PRESET_CLASS[s.preset] ?? '') : s.bold ? 'text-bold' : ''),
+  const classList = [
+    'game-line' + cardCls,
+    ...line.styles.map(s => (s.preset ? (PRESET_CLASS[s.preset] ?? '') : s.bold ? 'text-bold' : '')),
     listKind ? `list-row list-row-${listKind}` : '',
     isShopLine ? 'shop-line' : '',
     isShopHeader ? 'shop-header' : '',
@@ -353,14 +401,14 @@ const GameLine = memo(function GameLine({ line, highlights }: { line: OutputLine
     isExpMeta ? 'exp-meta' : '',
     isInfoLine ? 'info-line' : '',
     isInfoProse ? 'info-run' : '',
-    isMention ? 'mention' : ''
+    isMention ? 'mention' : '',
   ].filter(Boolean)
 
   const style: React.CSSProperties = {}
   if (hl) {
-    if (hl.color)   style.color      = hl.color
+    if (hl.color) style.color = hl.color
     if (hl.bgcolor) style.background = hl.bgcolor
-    if (hl.bold)    style.fontWeight = 'bold'
+    if (hl.bold) style.fontWeight = 'bold'
   } else if (line.styles[0]?.color) {
     style.color = line.styles[0].color
   } else if (line.styles[0]?.bold) {
@@ -380,8 +428,11 @@ const GameLine = memo(function GameLine({ line, highlights }: { line: OutputLine
       const head = INFO_HEAD_ROW_RE.test(pairs[0].label)
       const attr = INFO_ATTR_ROW_RE.test(pairs[0].label)
       return (
-        <div className={'game-line info-data-line info-run' + cardCls + (head ? ' info-data-head' : '') + (attr ? ' info-data-attr' : '')}
-          data-copy-text={infoCopyText(pairs)} data-copy-atomic="">
+        <div
+          className={'game-line info-data-line info-run' + cardCls + (head ? ' info-data-head' : '') + (attr ? ' info-data-attr' : '')}
+          data-copy-text={infoCopyText(pairs)}
+          data-copy-atomic=""
+        >
           {pairs.map((p, i) => (
             <Fragment key={p.label + i}>
               {i > 0 && <div className="info-data-sep" />}
@@ -415,8 +466,16 @@ const GameLine = memo(function GameLine({ line, highlights }: { line: OutputLine
           <span className="game-dim">Obvious paths: </span>
           {dirs.map((dir, i) => (
             <span key={dir}>
-              <span className="game-link" role="button" tabIndex={-1} onClick={() => _sendFn?.(dir)}
-                onKeyDown={onActivateKey(() => _sendFn?.(dir))} data-cmd={dir}>{dir}</span>
+              <span
+                className="game-link"
+                role="button"
+                tabIndex={-1}
+                onClick={() => _sendFn?.(dir)}
+                onKeyDown={onActivateKey(() => _sendFn?.(dir))}
+                data-cmd={dir}
+              >
+                {dir}
+              </span>
               {i < dirs.length - 1 && <span className="game-dim">, </span>}
             </span>
           ))}
@@ -436,14 +495,15 @@ const GameLine = memo(function GameLine({ line, highlights }: { line: OutputLine
         <span
           key={key++}
           className="game-link"
-          role="button" tabIndex={-1}
+          role="button"
+          tabIndex={-1}
           onClick={() => _sendFn?.(expandCmd(link.cmd))}
           onKeyDown={onActivateKey(() => _sendFn?.(expandCmd(link.cmd)))}
           data-tooltip={link.cmd}
           data-cmd={link.cmd}
         >
           {link.text}
-        </span>
+        </span>,
       )
       remaining = remaining.slice(idx + link.text.length)
     }
@@ -462,7 +522,7 @@ const GameLine = memo(function GameLine({ line, highlights }: { line: OutputLine
     if (skills.length > 0) {
       return (
         <div className={'game-line exp-data-line' + cardCls} data-copy-text={line.text} data-copy-atomic="">
-            <ExpSkillHalf s={skills[0]} />
+          <ExpSkillHalf s={skills[0]} />
           {skills[1] && (
             <>
               <div className="exp-data-sep" />
@@ -502,12 +562,16 @@ function ExpSkillHalf({ s }: { s: ParsedExpSkill }) {
 // without looking at its neighbours, which would cost GameLine its memo. So the run
 // is read back off the DOM at click time instead: this row and every row of the same
 // kind directly before it, each by its canonical data-copy-text.
-function RunCopyButton({ rowClass, label, join = rows => rows.join('\n') }: {
+function RunCopyButton({
+  rowClass,
+  label,
+  join = rows => rows.join('\n'),
+}: {
   /** The class every row of the run carries, and no other line does. */
   rowClass: string
-  label:    string
+  label: string
   /** Rows → clipboard text. */
-  join?:    (rows: string[]) => string
+  join?: (rows: string[]) => string
 }) {
   const [copied, setCopied] = useState(false)
   useEffect(() => {
@@ -525,16 +589,33 @@ function RunCopyButton({ rowClass, label, join = rows => rows.join('\n') }: {
     try {
       await navigator.clipboard.writeText(join(rows))
       setCopied(true)
-    } catch { /* clipboard blocked — leave the icon as-is rather than lying */ }
+    } catch {
+      /* clipboard blocked — leave the icon as-is rather than lying */
+    }
   }
 
   return (
     <div className="exp-copy-wrap">
       <button className={'exp-copy-btn' + (copied ? ' exp-copy-btn-done' : '')} onClick={copy}>
-        <svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-          {copied
-            ? <path d="M3 8.5l3.2 3.2L13 4.8" />
-            : <><rect x="5.5" y="5.5" width="8" height="8" rx="1.5" /><path d="M10.5 5.5v-2a1 1 0 0 0-1-1h-6a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2" /></>}
+        <svg
+          viewBox="0 0 16 16"
+          width="12"
+          height="12"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.5"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          aria-hidden="true"
+        >
+          {copied ? (
+            <path d="M3 8.5l3.2 3.2L13 4.8" />
+          ) : (
+            <>
+              <rect x="5.5" y="5.5" width="8" height="8" rx="1.5" />
+              <path d="M10.5 5.5v-2a1 1 0 0 0-1-1h-6a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2" />
+            </>
+          )}
         </svg>
         {copied ? 'Copied' : label}
       </button>
@@ -567,18 +648,20 @@ function InfoPairHalf({ pair }: { pair: ParsedInfoPair }) {
   )
 }
 
-
 // Strip "go " prefix — DR accepts bare directions: sw, n, northeast, etc.
 function expandCmd(cmd: string): string {
   return cmd.replace(/^go\s+/, '')
 }
 
-let _highlights:      Highlight[] = []
-export function setHighlights(h: Highlight[]) { _highlights = h }
+let _highlights: Highlight[] = []
+export function setHighlights(h: Highlight[]) {
+  _highlights = h
+}
 
 let _sendFn: ((cmd: string) => void) | null = null
-export function setSendFn(fn: (cmd: string) => void) { _sendFn = fn }
-
+export function setSendFn(fn: (cmd: string) => void) {
+  _sendFn = fn
+}
 
 // Player name — used to flag lines that mention the current character (@mention).
 let _playerRe: RegExp | null = null
@@ -590,12 +673,14 @@ export function setPlayerName(name: string) {
 // Forward the user's Output Buffer Size setting to the store, which owns the
 // rolling cap on the line array. (Previously this only set a local var that was
 // never read, so the setting had no effect.)
-export function setOutputBuffer(v: number) { setOutputBufferSize(v) }
+export function setOutputBuffer(v: number) {
+  setOutputBufferSize(v)
+}
 
 export function GameOutput() {
-  const lines        = useAtomValue(outputLinesAtom)
+  const lines = useAtomValue(outputLinesAtom)
   const containerRef = useRef<HTMLDivElement>(null)
-  const bottomRef    = useRef<HTMLDivElement>(null)
+  const bottomRef = useRef<HTMLDivElement>(null)
   // Track whether user has scrolled up — use ref not state to avoid re-renders
   const userScrolled = useRef(false)
   const [showJump, setShowJump] = useState(false)
@@ -628,7 +713,9 @@ export function GameOutput() {
     setShowJump(prev => (prev === !atBottom ? prev : !atBottom))
   }
 
-  const cancelJump = () => { isJumping.current = false }
+  const cancelJump = () => {
+    isJumping.current = false
+  }
 
   const jumpToPresent = () => {
     userScrolled.current = false
@@ -647,7 +734,7 @@ export function GameOutput() {
       const elRange = document.createRange()
       elRange.selectNodeContents(el)
       const startsBefore = range.compareBoundaryPoints(Range.START_TO_START, elRange) <= 0
-      const endsAfter    = range.compareBoundaryPoints(Range.END_TO_END, elRange) >= 0
+      const endsAfter = range.compareBoundaryPoints(Range.END_TO_END, elRange) >= 0
       // Lines laid out as a GRID (exp rows, info rows, look cards) are built from
       // separate elements whose visible spacing and separators come from CSS, not from
       // text. Reading a sub-range of one back gives the text nodes run together with
@@ -662,10 +749,11 @@ export function GameOutput() {
         // Ordinary prose line, only partly selected — copy exactly that part, clamped
         // to the line's bounds. Half a sentence should copy as half a sentence.
         const clamped = document.createRange()
-        clamped.setStart(startsBefore ? elRange.startContainer : range.startContainer,
-                          startsBefore ? elRange.startOffset    : range.startOffset)
-        clamped.setEnd(endsAfter ? elRange.endContainer : range.endContainer,
-                        endsAfter ? elRange.endOffset    : range.endOffset)
+        clamped.setStart(
+          startsBefore ? elRange.startContainer : range.startContainer,
+          startsBefore ? elRange.startOffset : range.startOffset,
+        )
+        clamped.setEnd(endsAfter ? elRange.endContainer : range.endContainer, endsAfter ? elRange.endOffset : range.endOffset)
         parts.push(clamped.toString())
       }
     }
@@ -686,19 +774,33 @@ export function GameOutput() {
   }, [])
   useEffect(() => {
     if (!linkMenu) return
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setLinkMenu(null) }
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setLinkMenu(null)
+    }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   }, [linkMenu])
   const copyLinkCmd = async () => {
     if (!linkMenu) return
-    try { await navigator.clipboard.writeText(linkMenu.cmd) } catch { /* clipboard blocked */ }
+    try {
+      await navigator.clipboard.writeText(linkMenu.cmd)
+    } catch {
+      /* clipboard blocked */
+    }
     setLinkMenu(null)
   }
 
   return (
     <>
-      <div ref={containerRef} className="game-output" onScroll={handleScroll} onWheel={cancelJump} onTouchStart={cancelJump} onCopy={handleCopy} onContextMenu={handleContextMenu}>
+      <div
+        ref={containerRef}
+        className="game-output"
+        onScroll={handleScroll}
+        onWheel={cancelJump}
+        onTouchStart={cancelJump}
+        onCopy={handleCopy}
+        onContextMenu={handleContextMenu}
+      >
         {lines.map(line => (
           <GameLine key={line.id} line={line} highlights={_highlights} />
         ))}
@@ -709,16 +811,26 @@ export function GameOutput() {
           Jump to present ↓
         </button>
       )}
-      {linkMenu && createPortal(
-        <>
-          <div className="panel-ctx-backdrop" role="presentation" onClick={() => setLinkMenu(null)}
-            onContextMenu={e => { e.preventDefault(); setLinkMenu(null) }} />
-          <div className="panel-ctx-menu" role="menu" style={{ top: linkMenu.y, left: linkMenu.x }}>
-            <div className="panel-ctx-item" role="menuitem" tabIndex={0} onClick={copyLinkCmd} onKeyDown={onActivateKey(copyLinkCmd)}>Copy command</div>
-          </div>
-        </>,
-        document.body,
-      )}
+      {linkMenu &&
+        createPortal(
+          <>
+            <div
+              className="panel-ctx-backdrop"
+              role="presentation"
+              onClick={() => setLinkMenu(null)}
+              onContextMenu={e => {
+                e.preventDefault()
+                setLinkMenu(null)
+              }}
+            />
+            <div className="panel-ctx-menu" role="menu" style={{ top: linkMenu.y, left: linkMenu.x }}>
+              <div className="panel-ctx-item" role="menuitem" tabIndex={0} onClick={copyLinkCmd} onKeyDown={onActivateKey(copyLinkCmd)}>
+                Copy command
+              </div>
+            </div>
+          </>,
+          document.body,
+        )}
     </>
   )
 }

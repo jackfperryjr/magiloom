@@ -2,32 +2,32 @@ import { useEffect, useRef, useState } from 'react'
 import { pickScene, dailyRoll, SCENE, SCENES } from '../../lib/loginScene'
 import { SCENE_FX, fitCanvas, type Fx } from '../../lib/loginArtFx'
 
-import downpour   from '../../assets/login-art/downpour.jpg'
-import snowfall   from '../../assets/login-art/snowfall.jpg'
-import clearday   from '../../assets/login-art/clearday.jpg'
+import downpour from '../../assets/login-art/downpour.jpg'
+import snowfall from '../../assets/login-art/snowfall.jpg'
+import clearday from '../../assets/login-art/clearday.jpg'
 import threemoons from '../../assets/login-art/threemoons.jpg'
-import grove      from '../../assets/login-art/grove.jpg'
-import forge      from '../../assets/login-art/forge.jpg'
-import deepwater  from '../../assets/login-art/deepwater.jpg'
-import blossom    from '../../assets/login-art/blossom.jpg'
-import harvest    from '../../assets/login-art/harvest.jpg'
-import hallows    from '../../assets/login-art/hallows.jpg'
-import yule       from '../../assets/login-art/yule.jpg'
+import grove from '../../assets/login-art/grove.jpg'
+import forge from '../../assets/login-art/forge.jpg'
+import deepwater from '../../assets/login-art/deepwater.jpg'
+import blossom from '../../assets/login-art/blossom.jpg'
+import harvest from '../../assets/login-art/harvest.jpg'
+import hallows from '../../assets/login-art/hallows.jpg'
+import yule from '../../assets/login-art/yule.jpg'
 // Empty sky: every burst on this scene is animated (see SCENE_FX.fireworks), so
 // the painting deliberately has none of its own.
-import fireworks  from '../../assets/login-art/fireworks2.jpg'
+import fireworks from '../../assets/login-art/fireworks2.jpg'
 import clearnight from '../../assets/login-art/clearnight.jpg'
 // Loomy's tales (see TALES in lib/loginScene.ts).
-import tavern      from '../../assets/login-art/tavern.jpg'
-import library     from '../../assets/login-art/library.jpg'
-import market      from '../../assets/login-art/market.jpg'
-import fishing     from '../../assets/login-art/fishing.jpg'
-import ferry       from '../../assets/login-art/ferry.jpg'
-import road        from '../../assets/login-art/road.jpg'
+import tavern from '../../assets/login-art/tavern.jpg'
+import library from '../../assets/login-art/library.jpg'
+import market from '../../assets/login-art/market.jpg'
+import fishing from '../../assets/login-art/fishing.jpg'
+import ferry from '../../assets/login-art/ferry.jpg'
+import road from '../../assets/login-art/road.jpg'
 import observatory from '../../assets/login-art/observatory.jpg'
-import dragon      from '../../assets/login-art/dragon.jpg'
-import campfire    from '../../assets/login-art/campfire.jpg'
-import ship        from '../../assets/login-art/ship.jpg'
+import dragon from '../../assets/login-art/dragon.jpg'
+import campfire from '../../assets/login-art/campfire.jpg'
+import ship from '../../assets/login-art/ship.jpg'
 
 /**
  * The art behind the sign-in card.
@@ -53,35 +53,35 @@ import ship        from '../../assets/login-art/ship.jpg'
 
 /** Indexed by SCENE — the order in lib/loginScene.ts, which the settings pin uses. */
 const SCENE_ART: Record<number, string> = {
-  [SCENE.downpour]:   downpour,
-  [SCENE.snowfall]:   snowfall,
-  [SCENE.clearDay]:   clearday,
-  [SCENE.moons]:      threemoons,
-  [SCENE.grove]:      grove,
-  [SCENE.forge]:      forge,
-  [SCENE.deep]:       deepwater,
-  [SCENE.blossom]:    blossom,
-  [SCENE.harvest]:    harvest,
-  [SCENE.hallows]:    hallows,
-  [SCENE.yule]:       yule,
-  [SCENE.fireworks]:  fireworks,
+  [SCENE.downpour]: downpour,
+  [SCENE.snowfall]: snowfall,
+  [SCENE.clearDay]: clearday,
+  [SCENE.moons]: threemoons,
+  [SCENE.grove]: grove,
+  [SCENE.forge]: forge,
+  [SCENE.deep]: deepwater,
+  [SCENE.blossom]: blossom,
+  [SCENE.harvest]: harvest,
+  [SCENE.hallows]: hallows,
+  [SCENE.yule]: yule,
+  [SCENE.fireworks]: fireworks,
   [SCENE.clearNight]: clearnight,
-  [SCENE.tavern]:      tavern,
-  [SCENE.library]:     library,
-  [SCENE.market]:      market,
-  [SCENE.fishing]:     fishing,
-  [SCENE.ferry]:       ferry,
-  [SCENE.road]:        road,
+  [SCENE.tavern]: tavern,
+  [SCENE.library]: library,
+  [SCENE.market]: market,
+  [SCENE.fishing]: fishing,
+  [SCENE.ferry]: ferry,
+  [SCENE.road]: road,
   [SCENE.observatory]: observatory,
-  [SCENE.dragon]:      dragon,
-  [SCENE.campfire]:    campfire,
-  [SCENE.ship]:        ship,
+  [SCENE.dragon]: dragon,
+  [SCENE.campfire]: campfire,
+  [SCENE.ship]: ship,
 }
 
 interface Prefs {
-  on:       boolean
+  on: boolean
   /** Scene key to pin, or null to follow the calendar. */
-  pinned:   string | null
+  pinned: string | null
   holidays: boolean
 }
 
@@ -103,7 +103,7 @@ function preload(src: string): Promise<void> {
 
 export function LoginArt(): React.JSX.Element | null {
   const [prefs, setPrefs] = useState<Prefs | null>(null)
-  const [srcs,  setSrcs]  = useState<[string, string]>(['', ''])
+  const [srcs, setSrcs] = useState<[string, string]>(['', ''])
   const [front, setFront] = useState(0)
   const [shown, setShown] = useState<number | null>(null)
   // Dev-only: hold one scene on screen instead of following the calendar, so the
@@ -112,20 +112,27 @@ export function LoginArt(): React.JSX.Element | null {
   // Which layer is in front, kept in a ref so alternation survives the effect
   // re-running (which it does on every dev-pin change).
   const sideRef = useRef(1)
-  const fxRef   = useRef<HTMLCanvasElement>(null)
+  const fxRef = useRef<HTMLCanvasElement>(null)
 
   // Settings are global (no character is chosen yet at the login screen).
   useEffect(() => {
     let live = true
-    window.dr.settings.getAll().then(s => {
-      if (!live) return
-      setPrefs({
-        on:       s.loginArt !== false,
-        pinned:   s.loginArtScene && s.loginArtScene !== 'calendar' ? s.loginArtScene : null,
-        holidays: s.loginArtHolidays !== false,
+    window.dr.settings
+      .getAll()
+      .then(s => {
+        if (!live) return
+        setPrefs({
+          on: s.loginArt !== false,
+          pinned: s.loginArtScene && s.loginArtScene !== 'calendar' ? s.loginArtScene : null,
+          holidays: s.loginArtHolidays !== false,
+        })
       })
-    }).catch(() => { if (live) setPrefs(DEFAULTS) })
-    return () => { live = false }
+      .catch(() => {
+        if (live) setPrefs(DEFAULTS)
+      })
+    return () => {
+      live = false
+    }
   }, [])
 
   useEffect(() => {
@@ -148,7 +155,9 @@ export function LoginArt(): React.JSX.Element | null {
       setShown(idx)
     })
 
-    return () => { live = false }
+    return () => {
+      live = false
+    }
   }, [prefs, pinned])
 
   // ── The moving layer ────────────────────────────────────────────────────────
@@ -167,8 +176,10 @@ export function LoginArt(): React.JSX.Element | null {
 
     const fx: Fx = make()
     let raf: number | null = null
-    let last = 0, t = 0
-    let w = 0, h = 0
+    let last = 0,
+      t = 0
+    let w = 0,
+      h = 0
 
     const first = fitCanvas(cv)
     if (!first) return
@@ -180,7 +191,11 @@ export function LoginArt(): React.JSX.Element | null {
       const f = fitCanvas(cv)
       if (!f) return
       ctx = f.ctx
-      if (f.w !== w || f.h !== h) { w = f.w; h = f.h; fx.seed(w, h) }
+      if (f.w !== w || f.h !== h) {
+        w = f.w
+        h = f.h
+        fx.seed(w, h)
+      }
     }
 
     const frame = (now: number): void => {
@@ -193,13 +208,26 @@ export function LoginArt(): React.JSX.Element | null {
       raf = requestAnimationFrame(frame)
     }
 
-    const stop = (): void => { if (raf !== null) { cancelAnimationFrame(raf); raf = null } }
-    const start = (): void => { if (raf === null) { last = 0; raf = requestAnimationFrame(frame) } }
+    const stop = (): void => {
+      if (raf !== null) {
+        cancelAnimationFrame(raf)
+        raf = null
+      }
+    }
+    const start = (): void => {
+      if (raf === null) {
+        last = 0
+        raf = requestAnimationFrame(frame)
+      }
+    }
 
     resize()
     start()
     // Nothing should animate behind a hidden window — this runs on a phone too.
-    const onVis = (): void => { if (document.hidden) stop(); else start() }
+    const onVis = (): void => {
+      if (document.hidden) stop()
+      else start()
+    }
     document.addEventListener('visibilitychange', onVis)
     window.addEventListener('resize', resize)
 
@@ -215,7 +243,7 @@ export function LoginArt(): React.JSX.Element | null {
 
   const cycle = (step: number): void => {
     const order = SCENES.map(s => s.index)
-    const at    = order.indexOf((pinned ?? shown ?? order[0]) as (typeof order)[number])
+    const at = order.indexOf((pinned ?? shown ?? order[0]) as (typeof order)[number])
     setPinned(order[(at + step + order.length) % order.length])
   }
   const label = SCENES.find(s => s.index === shown)
@@ -224,8 +252,7 @@ export function LoginArt(): React.JSX.Element | null {
     <>
       <div className="login-art" aria-hidden>
         {srcs.map((src, i) => (
-          <img key={i} src={src || undefined} alt=""
-            className={front === i && src ? 'is-on' : undefined} />
+          <img key={i} src={src || undefined} alt="" className={front === i && src ? 'is-on' : undefined} />
         ))}
         <canvas ref={fxRef} className={shown !== null ? 'is-on' : undefined} />
       </div>
@@ -233,14 +260,19 @@ export function LoginArt(): React.JSX.Element | null {
           whole block is dropped from a production bundle. */}
       {import.meta.env.DEV && (
         <div className="login-art-dev">
-          <button onClick={() => cycle(-1)} aria-label="Previous scene" data-tooltip="Previous scene">‹</button>
+          <button onClick={() => cycle(-1)} aria-label="Previous scene" data-tooltip="Previous scene">
+            ‹
+          </button>
           <span className="login-art-dev-name">
             {label ? label.name : '…'}
             <em>{pinned === null ? 'calendar' : `${SCENES.findIndex(s => s.index === pinned) + 1}/${SCENES.length}`}</em>
           </span>
-          <button onClick={() => cycle(1)} aria-label="Next scene" data-tooltip="Next scene">›</button>
-          <button onClick={() => setPinned(null)} disabled={pinned === null}
-            data-tooltip="Back to the calendar pick">auto</button>
+          <button onClick={() => cycle(1)} aria-label="Next scene" data-tooltip="Next scene">
+            ›
+          </button>
+          <button onClick={() => setPinned(null)} disabled={pinned === null} data-tooltip="Back to the calendar pick">
+            auto
+          </button>
         </div>
       )}
     </>

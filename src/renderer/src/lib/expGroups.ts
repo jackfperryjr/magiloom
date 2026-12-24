@@ -10,13 +10,23 @@ export const EXP_GROUPS: { name: string; skills: string[] }[] = [
   // skillsets mechanically (Backstab is a Survival skill, Expertise a Weapon skill);
   // this group is a display grouping, not a sixth skillset — see circleReqs.ts, where
   // that distinction decides which skills can satisfy a circle requirement.
-  { name: 'Guild Skills', skills: [
-    'Empathy', 'Instinct', 'Backstab', 'Astrology', 'Bardic Lore', 'Conviction',
-    'Expertise', 'Summoning', 'Thanatology', 'Theurgy', 'Trading',
-  ] },
-  { name: 'Armor', skills: [
-    'Shield Usage', 'Light Armor', 'Chain Armor', 'Brigandine', 'Plate Armor', 'Defending',
-  ] },
+  {
+    name: 'Guild Skills',
+    skills: [
+      'Empathy',
+      'Instinct',
+      'Backstab',
+      'Astrology',
+      'Bardic Lore',
+      'Conviction',
+      'Expertise',
+      'Summoning',
+      'Thanatology',
+      'Theurgy',
+      'Trading',
+    ],
+  },
+  { name: 'Armor', skills: ['Shield Usage', 'Light Armor', 'Chain Armor', 'Brigandine', 'Plate Armor', 'Defending'] },
   // DR 3.0 consolidated and renamed the weapon skills: Light + Medium Edged became
   // Small Edged, Heavy Edged became Large Edged, and the same for Blunt. Bow/Crossbow
   // The old names are gone from the game, so a skill listed under them would never
@@ -25,40 +35,87 @@ export const EXP_GROUPS: { name: string; skills: string[] }[] = [
   // Bow and Crossbow are SINGULAR. The wiki lists them plural (those are article
   // titles), but the stream sends <component id='exp Bow'> — verified against real
   // Lich XML captures, which is the only source that can't be out of date.
-  { name: 'Weapon', skills: [
-    'Parry Ability', 'Small Edged', 'Large Edged', 'Twohanded Edged',
-    'Small Blunt', 'Large Blunt', 'Twohanded Blunt',
-    'Slings', 'Bow', 'Crossbow', 'Staves', 'Polearms', 'Light Thrown', 'Heavy Thrown',
-    'Brawling', 'Offhand Weapon', 'Melee Mastery', 'Missile Mastery',
-  ] },
+  {
+    name: 'Weapon',
+    skills: [
+      'Parry Ability',
+      'Small Edged',
+      'Large Edged',
+      'Twohanded Edged',
+      'Small Blunt',
+      'Large Blunt',
+      'Twohanded Blunt',
+      'Slings',
+      'Bow',
+      'Crossbow',
+      'Staves',
+      'Polearms',
+      'Light Thrown',
+      'Heavy Thrown',
+      'Brawling',
+      'Offhand Weapon',
+      'Melee Mastery',
+      'Missile Mastery',
+    ],
+  },
   // The guild-specific names (Inner Fire, Elemental Magic, …) are each a guild's
   // PRIMARY MAGIC skill — one per guild, and the only one a character will ever have
   // ranks in. See PRIMARY_MAGIC_BY_GUILD in tools/lib/circleReqs.ts.
-  { name: 'Magic', skills: [
-    'Arcana', 'Attunement', 'Augmentation', 'Debilitation', 'Utility', 'Warding',
-    'Sorcery', 'Targeted Magic',
-    'Arcane Magic', 'Elemental Magic', 'Holy Magic', 'Inner Magic', 'Inner Fire',
-    'Life Magic', 'Lunar Magic',
-  ] },
-  { name: 'Survival', skills: [
-    'Evasion', 'Athletics', 'Perception', 'Stealth', 'Locksmithing', 'Thievery',
-    'First Aid', 'Outdoorsmanship', 'Skinning',
-  ] },
-  { name: 'Lore', skills: [
-    'Alchemy', 'Appraisal', 'Enchanting', 'Engineering', 'Forging', 'Outfitting',
-    'Performance', 'Scholarship', 'Mechanical Lore', 'Tactics',
-  ] },
+  {
+    name: 'Magic',
+    skills: [
+      'Arcana',
+      'Attunement',
+      'Augmentation',
+      'Debilitation',
+      'Utility',
+      'Warding',
+      'Sorcery',
+      'Targeted Magic',
+      'Arcane Magic',
+      'Elemental Magic',
+      'Holy Magic',
+      'Inner Magic',
+      'Inner Fire',
+      'Life Magic',
+      'Lunar Magic',
+    ],
+  },
+  {
+    name: 'Survival',
+    skills: ['Evasion', 'Athletics', 'Perception', 'Stealth', 'Locksmithing', 'Thievery', 'First Aid', 'Outdoorsmanship', 'Skinning'],
+  },
+  {
+    name: 'Lore',
+    skills: [
+      'Alchemy',
+      'Appraisal',
+      'Enchanting',
+      'Engineering',
+      'Forging',
+      'Outfitting',
+      'Performance',
+      'Scholarship',
+      'Mechanical Lore',
+      'Tactics',
+    ],
+  },
 ]
 
 const OTHER = 'Other'
-const GROUP_INDEX = new Map<string, number>()   // lowercased skill → EXP_GROUPS index
-const SKILL_ORDER = new Map<string, number>()   // lowercased skill → position within its group
-EXP_GROUPS.forEach((g, gi) => g.skills.forEach((s, si) => {
-  GROUP_INDEX.set(s.toLowerCase(), gi)
-  SKILL_ORDER.set(s.toLowerCase(), si)
-}))
+const GROUP_INDEX = new Map<string, number>() // lowercased skill → EXP_GROUPS index
+const SKILL_ORDER = new Map<string, number>() // lowercased skill → position within its group
+EXP_GROUPS.forEach((g, gi) =>
+  g.skills.forEach((s, si) => {
+    GROUP_INDEX.set(s.toLowerCase(), gi)
+    SKILL_ORDER.set(s.toLowerCase(), si)
+  }),
+)
 
-export interface ExpGroup<T> { name: string; skills: T[] }
+export interface ExpGroup<T> {
+  name: string
+  skills: T[]
+}
 
 /**
  * Bucket skills into their DR groups, returned in canonical group order with each
@@ -66,7 +123,7 @@ export interface ExpGroup<T> { name: string; skills: T[] }
  * (alphabetically) in a trailing "Other" group.
  */
 export function groupExpSkills<T extends { name: string }>(skills: T[]): ExpGroup<T>[] {
-  const buckets = new Map<number, T[]>()   // group index, or -1 for Other
+  const buckets = new Map<number, T[]>() // group index, or -1 for Other
   for (const s of skills) {
     const gi = GROUP_INDEX.get(s.name.toLowerCase()) ?? -1
     const arr = buckets.get(gi) ?? buckets.set(gi, []).get(gi)!

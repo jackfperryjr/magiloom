@@ -48,11 +48,7 @@ eq('partially numeric rm clears', roomIds("<nav rm='10041x'/>")[0], '')
 
 // ── A closing </nav> must NOT clear the id the opening tag just set ──────────
 eq('closing nav emits nothing', roomIds('</nav>').length, 0)
-eq(
-  'self-closing pair keeps the id',
-  roomIds("<nav rm='10041'/></nav>").join(','),
-  '10041',
-)
+eq('self-closing pair keeps the id', roomIds("<nav rm='10041'/></nav>").join(','), '10041')
 
 // ── The tag coexists with the rest of the room feed ──────────────────────────
 // <nav> leads the room feed on arrival, so it shares a line with the stream
@@ -60,7 +56,7 @@ eq(
 {
   resetParser()
   const events = parseLine("<nav rm='10041'/><streamWindow id='room' subtitle=' - [The Crossing, Town Square]'/>")
-  const ids   = events.filter(e => e.type === 'roomId').map(e => (e as { uid: string }).uid)
+  const ids = events.filter(e => e.type === 'roomId').map(e => (e as { uid: string }).uid)
   const names = events.filter(e => e.type === 'roomName').map(e => (e as { name: string }).name)
   eq('id parsed alongside room name', ids[0], '10041')
   eq('room name still parsed', names[0], '[The Crossing, Town Square]')
@@ -75,13 +71,13 @@ function streamOf(id: string): string | undefined {
   const events = parseLine(`<pushStream id='${id}'/>Someone says, "Hello."`)
   return events.find(e => e.type === 'text')?.stream
 }
-eq('talk routes to speech',         streamOf('talk'),         'speech')
-eq('whispers routes to speech',     streamOf('whispers'),     'speech')
-eq('whisper routes to speech',      streamOf('whisper'),      'speech')
+eq('talk routes to speech', streamOf('talk'), 'speech')
+eq('whispers routes to speech', streamOf('whispers'), 'speech')
+eq('whisper routes to speech', streamOf('whisper'), 'speech')
 eq('conversation routes to speech', streamOf('conversation'), 'speech')
-eq('speech still routes to speech', streamOf('speech'),       'speech')
-eq('thoughts gets its own stream',  streamOf('thoughts'),     'thoughts')
-eq('combat still routes to combat', streamOf('combat'),       'combat')
+eq('speech still routes to speech', streamOf('speech'), 'speech')
+eq('thoughts gets its own stream', streamOf('thoughts'), 'thoughts')
+eq('combat still routes to combat', streamOf('combat'), 'combat')
 eq('an unknown stream falls back to main', streamOf('nosuchstream'), 'main')
 
 // Lich's own chatter is retagged onto the 'lich' stream by content, with no
@@ -95,8 +91,11 @@ function bareStream(text: string): string | undefined {
   return parseLine(text).find(e => e.type === 'text')?.stream
 }
 eq('a --- Lich: notice routes to lich', bareStream('--- Lich: no active scripts'), 'lich')
-eq('a real ;list reply routes to lich',
-  bareStream('--- Lich: afk2, almanac, sanowret-crystal, t2, hunting-buddy2, combat-trainer2'), 'lich')
+eq(
+  'a real ;list reply routes to lich',
+  bareStream('--- Lich: afk2, almanac, sanowret-crystal, t2, hunting-buddy2, combat-trainer2'),
+  'lich',
+)
 eq('script chatter routes to lich', bareStream('[bigshot: hunting]'), 'lich')
 eq('ordinary game text still routes to main', bareStream('You see a small rock.'), 'main')
 
@@ -109,7 +108,8 @@ eq('ordinary game text still routes to main', bareStream('You see a small rock.'
 function feed(lines: string[]): { stream: string; text: string }[] {
   resetParser()
   parseLine('<prompt time="1">&gt;</prompt>')
-  return lines.flatMap(l => parseLine(l))
+  return lines
+    .flatMap(l => parseLine(l))
     .filter((e): e is Extract<GameEvent, { type: 'text' }> => e.type === 'text')
     .map(e => ({ stream: e.stream, text: e.text }))
 }
@@ -156,35 +156,33 @@ eq(
 /** Parse one exp component and return the single exp event it produced. */
 function expEvent(id: string, body: string): GameEvent | undefined {
   resetParser()
-  return parseLine(`<component id='${id}'>${body}</component>`)
-    .find(e => e.type === 'expSkill' || e.type === 'expClear' || e.type === 'expMeta')
+  return parseLine(`<component id='${id}'>${body}</component>`).find(
+    e => e.type === 'expSkill' || e.type === 'expClear' || e.type === 'expMeta',
+  )
 }
 
 {
-  const e = expEvent('exp Athletics', '        Athletics:  305 66% learning     [ 17/34]') as
-    Extract<GameEvent, { type: 'expSkill' }>
+  const e = expEvent('exp Athletics', '        Athletics:  305 66% learning     [ 17/34]') as Extract<GameEvent, { type: 'expSkill' }>
   eq('bracketed form is a skill', e?.type, 'expSkill')
-  eq('bracketed rank',  e?.rank, 305)
-  eq('bracketed pct',   e?.pct, 66)
-  eq('bracketed mind',  e?.mind, '17/34')
-  eq('bracketed word',  e?.mindWord, 'learning')
+  eq('bracketed rank', e?.rank, 305)
+  eq('bracketed pct', e?.pct, 66)
+  eq('bracketed mind', e?.mind, '17/34')
+  eq('bracketed word', e?.mindWord, 'learning')
 }
 
 // Ranks pass four digits and DR groups them — a bare \d+ read 1,305 as 1.
 {
-  const e = expEvent('exp Athletics', '        Athletics:  1,305 66% learning     [ 17/34]') as
-    Extract<GameEvent, { type: 'expSkill' }>
+  const e = expEvent('exp Athletics', '        Athletics:  1,305 66% learning     [ 17/34]') as Extract<GameEvent, { type: 'expSkill' }>
   eq('comma-grouped rank parses whole', e?.rank, 1305)
 }
 
 // The fraction-less form was previously unmatched and fell through to the TDP
 // branch, so the push was dropped on the floor.
 {
-  const e = expEvent('exp Athletics', '        Athletics:  305 66% learning') as
-    Extract<GameEvent, { type: 'expSkill' }>
+  const e = expEvent('exp Athletics', '        Athletics:  305 66% learning') as Extract<GameEvent, { type: 'expSkill' }>
   eq('word-only form is a skill', e?.type, 'expSkill')
   eq('word-only rank', e?.rank, 305)
-  eq('word-only pct',  e?.pct, 66)
+  eq('word-only pct', e?.pct, 66)
   eq('word-only word', e?.mindWord, 'learning')
   eq('word-only has no fraction', e?.mind, '')
 }
@@ -206,7 +204,7 @@ eq('whitespace-only component clears', expEvent('exp Athletics', '   ')?.type, '
     "<component id='exp Athletics'/><component id='exp Outdoorsmanship'>  Outdoors:  22 3% clear [ 1/34]</component>",
   )
   const cleared = events.find(e => e.type === 'expClear') as Extract<GameEvent, { type: 'expClear' }>
-  const skill   = events.find(e => e.type === 'expSkill') as Extract<GameEvent, { type: 'expSkill' }>
+  const skill = events.find(e => e.type === 'expSkill') as Extract<GameEvent, { type: 'expSkill' }>
   eq('self-closing component clears', cleared?.name, 'Athletics')
   eq('the next component is still its own skill', skill?.name, 'Outdoorsmanship')
   eq('and carries its own rank', skill?.rank, 22)
@@ -230,12 +228,16 @@ eq('whitespace-only component clears', expEvent('exp Athletics', '   ')?.type, '
     "<component id='exp rexp'>Rested EXP Stored: 4:38 hours  Usable This Cycle: 1 hour  Cycle Refreshes: 45 minutes</component>",
   ).find(x => x.type === 'expRested') as Extract<GameEvent, { type: 'expRested' }>
   eq('filled rexp component is rested exp', e?.type, 'expRested')
-  eq('and carries the parsed figures',      e?.stored, 4 * 3600 + 38 * 60)
+  eq('and carries the parsed figures', e?.stored, 4 * 3600 + 38 * 60)
 }
 {
   resetParser()
   const events = parseLine("<component id='exp rexp'>[Unlock Rested Experience with a subscription]</component>")
-  eq('locked rexp reports nothing', events.some(e => e.type === 'expRested' || e.type === 'expSkill'), false)
+  eq(
+    'locked rexp reports nothing',
+    events.some(e => e.type === 'expRested' || e.type === 'expSkill'),
+    false,
+  )
 }
 
 // ── Sleep ────────────────────────────────────────────────────────────────────
@@ -259,8 +261,7 @@ eq('whitespace-only component clears', expEvent('exp Athletics', '   ')?.type, '
 }
 {
   resetParser()
-  const e = parseLine("<component id='exp sleep'></component>")
-    .find(x => x.type === 'expSleep') as Extract<GameEvent, { type: 'expSleep' }>
+  const e = parseLine("<component id='exp sleep'></component>").find(x => x.type === 'expSleep') as Extract<GameEvent, { type: 'expSleep' }>
   eq('an empty sleep component means awake', e?.text, '')
 }
 {
@@ -269,7 +270,11 @@ eq('whitespace-only component clears', expEvent('exp Athletics', '   ')?.type, '
   const e = events.find(x => x.type === 'expSleep') as Extract<GameEvent, { type: 'expSleep' }>
   eq('self-closing sleep is awake too', e?.text, '')
   // It must not be mistaken for a skill named "sleep" decaying to clear.
-  eq('and is not an expClear', events.some(x => x.type === 'expClear'), false)
+  eq(
+    'and is not an expClear',
+    events.some(x => x.type === 'expClear'),
+    false,
+  )
 }
 
 // ── Artwork ──────────────────────────────────────────────────────────────────
@@ -285,15 +290,27 @@ eq('whitespace-only component clears', expEvent('exp Athletics', '   ')?.type, '
 {
   resetParser()
   const events = parseLine('<resource picture="0"/><style id="roomName" />[Wilds, Pine Needle Path] (**)')
-  eq('picture 0 is not artwork', events.some(x => x.type === 'artwork'), false)
+  eq(
+    'picture 0 is not artwork',
+    events.some(x => x.type === 'artwork'),
+    false,
+  )
   const title = events.find(x => x.type === 'text') as Extract<GameEvent, { type: 'text' }>
   eq('and the room title line is untouched', title?.text, '[Wilds, Pine Needle Path] (**)')
   eq('keeping its roomName style', title?.styles[0]?.preset, 'roomName')
 }
 {
   resetParser()
-  eq('a garbled id is ignored', parseLine('<resource picture="12a"/>').some(x => x.type === 'artwork'), false)
-  eq('an absurd id is ignored', parseLine('<resource picture="123456789012"/>').some(x => x.type === 'artwork'), false)
+  eq(
+    'a garbled id is ignored',
+    parseLine('<resource picture="12a"/>').some(x => x.type === 'artwork'),
+    false,
+  )
+  eq(
+    'an absurd id is ignored',
+    parseLine('<resource picture="123456789012"/>').some(x => x.type === 'artwork'),
+    false,
+  )
 }
 
 // ── Server weather snapshot ──────────────────────────────────────────────────
@@ -301,31 +318,35 @@ eq('whitespace-only component clears', expEvent('exp Athletics', '   ')?.type, '
 // lib/sge-parser.ts. The text attribute arrives entity-encoded like any other.
 {
   resetParser()
-  const e = parseLine('<drWeather room="0" status="known" text="A light rain patters silently down from dark skies above."/>')
-    .find(x => x.type === 'drWeather') as Extract<GameEvent, { type: 'drWeather' }>
+  const e = parseLine('<drWeather room="0" status="known" text="A light rain patters silently down from dark skies above."/>').find(
+    x => x.type === 'drWeather',
+  ) as Extract<GameEvent, { type: 'drWeather' }>
   eq('known weather is reported', e?.status, 'known')
   eq('for the current room', e?.room, '0')
   eq('with its sentence', e?.text, 'A light rain patters silently down from dark skies above.')
 }
 {
   resetParser()
-  const e = parseLine('<drWeather room="1234" status="known" text="The sky&apos;s clear &amp; blue."/>')
-    .find(x => x.type === 'drWeather') as Extract<GameEvent, { type: 'drWeather' }>
+  const e = parseLine('<drWeather room="1234" status="known" text="The sky&apos;s clear &amp; blue."/>').find(
+    x => x.type === 'drWeather',
+  ) as Extract<GameEvent, { type: 'drWeather' }>
   eq('a numbered room is kept', e?.room, '1234')
   eq('entities in the text are decoded', e?.text, "The sky's clear & blue.")
 }
 {
   resetParser()
-  const e = parseLine('<drWeather room="0" status="unavailable"/>')
-    .find(x => x.type === 'drWeather') as Extract<GameEvent, { type: 'drWeather' }>
+  const e = parseLine('<drWeather room="0" status="unavailable"/>').find(x => x.type === 'drWeather') as Extract<
+    GameEvent,
+    { type: 'drWeather' }
+  >
   eq('unavailable is reported without text', e?.status === 'unavailable' && e.text === '', true)
 }
 {
   resetParser()
   const bad = (raw: string): boolean => parseLine(raw).some(x => x.type === 'drWeather')
   eq('known with no text is dropped', bad('<drWeather room="0" status="known" text=""/>'), false)
-  eq('an unknown status is dropped',  bad('<drWeather room="0" status="maybe" text="Clear."/>'), false)
-  eq('a garbled room is dropped',     bad('<drWeather room="x1" status="known" text="Clear."/>'), false)
+  eq('an unknown status is dropped', bad('<drWeather room="0" status="maybe" text="Clear."/>'), false)
+  eq('a garbled room is dropped', bad('<drWeather room="x1" status="known" text="Clear."/>'), false)
 }
 
 // ── INFO buffed attributes stay on one row ───────────────────────────────────
@@ -336,18 +357,26 @@ function textsOf(raw: string): string[] {
     .filter((e: GameEvent): e is Extract<GameEvent, { type: 'text' }> => e.type === 'text')
     .map(e => e.text)
 }
-eq('right column buffed stays one row',
+eq(
+  'right column buffed stays one row',
   textsOf('     Strength :  50   <preset id="speech">       Reflex :  80 +16</preset>').join('|'),
-  'Strength : 50   Reflex : 80 +16')
-eq('left column buffed stays one row',
+  'Strength : 50   Reflex : 80 +16',
+)
+eq(
+  'left column buffed stays one row',
   textsOf('<preset id="speech">   Discipline : 136 +10</preset>          Wisdom : 136    ').join('|'),
-  'Discipline : 136 +10   Wisdom : 136')
-eq('both columns buffed stay one row',
+  'Discipline : 136 +10   Wisdom : 136',
+)
+eq(
+  'both columns buffed stay one row',
   textsOf('<preset id="speech">   Discipline : 136 +12</preset>   <preset id="speech">       Wisdom : 136 +23</preset>').join('|'),
-  'Discipline : 136 +12   Wisdom : 136 +23')
-eq('unbuffed row untouched',
+  'Discipline : 136 +12   Wisdom : 136 +23',
+)
+eq(
+  'unbuffed row untouched',
   textsOf('      Agility :  70            Charisma :  10    ').join('|'),
-  'Agility :  70            Charisma :  10')
+  'Agility :  70            Charisma :  10',
+)
 
 // ── Report ───────────────────────────────────────────────────────────────────
 if (failures.length) {

@@ -10,13 +10,13 @@ import { indicatorsAtom, roomAtom, presenceModeAtom, autoIdleAtom } from '../../
 // spritesheet (assets/emoji-ragdoll-2.png). Shown muted/greyscale while the condition
 // is clear and in full colour once it's active (see .status-cond-sprite in
 // styles/toasts.css). Vite bundles these imports as URLs (works desktop + web).
-import hiddenSprite   from '../../assets/status/hidden.png'
-import stunnedSprite  from '../../assets/status/stunned.png'
+import hiddenSprite from '../../assets/status/hidden.png'
+import stunnedSprite from '../../assets/status/stunned.png'
 import bleedingSprite from '../../assets/status/bleeding.png'
 import poisonedSprite from '../../assets/status/poisoned.png'
 import diseasedSprite from '../../assets/status/diseased.png'
-import webbedSprite   from '../../assets/status/webbed.png'
-import deadSprite     from '../../assets/status/dead.png'
+import webbedSprite from '../../assets/status/webbed.png'
+import deadSprite from '../../assets/status/dead.png'
 import lanternIdleSrc from '../../assets/lantern-idle.png'
 
 function CondSprite({ src }: { src: string }) {
@@ -38,11 +38,11 @@ const SHEET_COLS = 4
 const SHEET_ROWS = 5
 const WAVE_FRAMES = [16, 17]
 const REST: Record<Posture, number> = { standing: 4, sitting: 7, kneeling: 9, prone: 15 }
-const SEQ:  Record<Posture, number[]> = {
-  standing: [1, 2, 3],      // walk cycle (played on room change, not on posture change)
-  sitting:  [4, 5, 6, 7],
+const SEQ: Record<Posture, number[]> = {
+  standing: [1, 2, 3], // walk cycle (played on room change, not on posture change)
+  sitting: [4, 5, 6, 7],
   kneeling: [8, 9],
-  prone:    [12, 13, 14, 15],
+  prone: [12, 13, 14, 15],
 }
 
 // Position the sheet so the given frame fills a `size`×`size` box. The sheet image
@@ -53,9 +53,11 @@ const SEQ:  Record<Posture, number[]> = {
 // the figure. The art is soft-shaded (not hard pixel art) anyway, so bilinear downscaling
 // keeps its proportions and reads cleanly.
 function frameStyle(frame: number, size: number): CSSProperties {
-  const col = frame % SHEET_COLS, row = Math.floor(frame / SHEET_COLS)
+  const col = frame % SHEET_COLS,
+    row = Math.floor(frame / SHEET_COLS)
   return {
-    width: size, height: size,
+    width: size,
+    height: size,
     backgroundSize: `${size * SHEET_COLS}px ${size * SHEET_ROWS}px`,
     backgroundPosition: `${-col * size}px ${-row * size}px`,
   }
@@ -67,9 +69,9 @@ function frameStyle(frame: number, size: number): CSSProperties {
 // (the raised lantern), so this overrides the sheet + box inline. The idle state is
 // the SHARED avatar-idle signal (the yellow status dot), so the two coincide exactly;
 // going active reverts to the normal posture. (Mirrors the landing-page mascot.)
-const LAN_COLS = 3                 // frames 3-5 of the mascot sheet (the raised lantern)
-const LAN_ASPECT = 82 / 80        // lantern-idle frame w:h
-const LAN_LOOP_STEP = 460         // ping-pong cadence (matches the homepage idle loop)
+const LAN_COLS = 3 // frames 3-5 of the mascot sheet (the raised lantern)
+const LAN_ASPECT = 82 / 80 // lantern-idle frame w:h
+const LAN_LOOP_STEP = 460 // ping-pong cadence (matches the homepage idle loop)
 // The lantern-idle figure fills its whole 80px source frame, while a posture cell
 // leaves ~15% headroom/foot padding around its 64px figure. Rendered at the same box
 // height the lantern ragdoll therefore reads ~18% bigger. Shrink the lantern box by
@@ -79,7 +81,8 @@ function lanternFrameStyle(frame: number, size: number): CSSProperties {
   const h = Math.round(size * LAN_FIGURE_SCALE)
   const w = Math.round(h * LAN_ASPECT)
   return {
-    width: w, height: h,
+    width: w,
+    height: h,
     backgroundImage: `url(${lanternIdleSrc})`,
     backgroundSize: `${w * LAN_COLS}px ${h}px`,
     backgroundPosition: `${-frame * w}px 0`,
@@ -91,9 +94,9 @@ export function PostureFrame({ posture, size = 24 }: { posture: Posture; size?: 
   return <span className="posture-sprite" style={frameStyle(REST[posture], size)} aria-hidden />
 }
 
-const WALK_STEP_MS = 160   // walk-cycle frame cadence — constant while moving
-const WALK_IDLE_MS = 650   // keep walking until this long after the last room change
-const WAVE_STEP_MS = 100   // wave-cycle frame cadence (hover, standing only)
+const WALK_STEP_MS = 160 // walk-cycle frame cadence — constant while moving
+const WALK_IDLE_MS = 650 // keep walking until this long after the last room change
+const WAVE_STEP_MS = 100 // wave-cycle frame cadence (hover, standing only)
 
 // The animated inline posture sprite. Plays the sit/kneel/lie-down sequence when the
 // posture changes (and its reverse when standing back up), a continuous walk loop
@@ -101,37 +104,53 @@ const WAVE_STEP_MS = 100   // wave-cycle frame cadence (hover, standing only)
 // — a wave while the pointer rests over a standing character.
 export function PostureSprite({ size = 32 }: { size?: number }) {
   const indicators = useAtomValue(indicatorsAtom)
-  const room       = useAtomValue(roomAtom)
+  const room = useAtomValue(roomAtom)
   const presenceMode = useAtomValue(presenceModeAtom)
-  const autoIdle     = useAtomValue(autoIdleAtom)
-  const idle         = presenceMode === 'idle' || autoIdle  // matches the yellow status dot
-  const posture    = currentPosture(indicators)
+  const autoIdle = useAtomValue(autoIdleAtom)
+  const idle = presenceMode === 'idle' || autoIdle // matches the yellow status dot
+  const posture = currentPosture(indicators)
   const [frame, setFrame] = useState(() => REST[posture])
-  const [lantern, setLantern] = useState<number | null>(null)  // idle lantern-raise frame (null = off)
-  const seqTimers   = useRef<number[]>([])       // one-shot posture-transition timeouts
-  const walkLoop    = useRef<number | null>(null) // interval driving the walk cycle
-  const walkStop    = useRef<number | null>(null) // idle timer that ends the walk
-  const waveLoop    = useRef<number | null>(null) // interval driving the hover wave
-  const hovering    = useRef(false)               // pointer currently over the sprite
+  const [lantern, setLantern] = useState<number | null>(null) // idle lantern-raise frame (null = off)
+  const seqTimers = useRef<number[]>([]) // one-shot posture-transition timeouts
+  const walkLoop = useRef<number | null>(null) // interval driving the walk cycle
+  const walkStop = useRef<number | null>(null) // idle timer that ends the walk
+  const waveLoop = useRef<number | null>(null) // interval driving the hover wave
+  const hovering = useRef(false) // pointer currently over the sprite
   const prevPosture = useRef(posture)
-  const prevRoom    = useRef(room.name)
-  const lanternTimers = useRef<number[]>([])     // idle raise/bob timers
+  const prevRoom = useRef(room.name)
+  const lanternTimers = useRef<number[]>([]) // idle raise/bob timers
 
-  const clearSeq  = () => { seqTimers.current.forEach(clearTimeout); seqTimers.current = [] }
+  const clearSeq = () => {
+    seqTimers.current.forEach(clearTimeout)
+    seqTimers.current = []
+  }
   // clearTimeout also cancels intervals (shared id pool), so it clears both raise + bob.
-  const clearLantern = () => { lanternTimers.current.forEach(clearTimeout); lanternTimers.current = [] }
+  const clearLantern = () => {
+    lanternTimers.current.forEach(clearTimeout)
+    lanternTimers.current = []
+  }
   const clearWalk = () => {
-    if (walkLoop.current != null) { clearInterval(walkLoop.current); walkLoop.current = null }
-    if (walkStop.current != null) { clearTimeout(walkStop.current); walkStop.current = null }
+    if (walkLoop.current != null) {
+      clearInterval(walkLoop.current)
+      walkLoop.current = null
+    }
+    if (walkStop.current != null) {
+      clearTimeout(walkStop.current)
+      walkStop.current = null
+    }
   }
   const clearWave = () => {
-    if (waveLoop.current != null) { clearInterval(waveLoop.current); waveLoop.current = null }
+    if (waveLoop.current != null) {
+      clearInterval(waveLoop.current)
+      waveLoop.current = null
+    }
   }
 
   // Hover wave — standing only. Loops the wave frames until the pointer leaves; cancels
   // any transition/walk first so it owns the frame.
   const startWave = () => {
-    clearSeq(); clearWalk()
+    clearSeq()
+    clearWalk()
     if (waveLoop.current != null) return
     let i = 0
     setFrame(WAVE_FRAMES[0])
@@ -143,7 +162,9 @@ export function PostureSprite({ size = 32 }: { size?: number }) {
 
   // One-shot posture transition: show each frame `step` ms apart, then settle on `hold`.
   const play = (frames: number[], step: number, hold: number) => {
-    clearSeq(); clearWalk(); clearWave()
+    clearSeq()
+    clearWalk()
+    clearWave()
     frames.forEach((f, i) => seqTimers.current.push(window.setTimeout(() => setFrame(f), i * step)))
     seqTimers.current.push(window.setTimeout(() => setFrame(hold), frames.length * step))
   }
@@ -153,7 +174,8 @@ export function PostureSprite({ size = 32 }: { size?: number }) {
   // running smoothly instead of restarting it; it settles WALK_IDLE_MS after the last
   // move. Starting a walk cancels any transition or hover wave.
   const walk = () => {
-    clearSeq(); clearWave()
+    clearSeq()
+    clearWave()
     if (walkLoop.current == null) {
       const cycle = SEQ.standing
       let i = 0
@@ -168,19 +190,23 @@ export function PostureSprite({ size = 32 }: { size?: number }) {
       clearWalk()
       // If the pointer is still resting on the (standing) sprite, pick the wave back
       // up when movement stops; otherwise settle to the idle frame.
-      if (hovering.current) startWave(); else setFrame(REST.standing)
+      if (hovering.current) startWave()
+      else setFrame(REST.standing)
     }, WALK_IDLE_MS)
   }
 
   const onEnter = () => {
     hovering.current = true
-    if (lantern !== null) return   // don't wave while the idle lantern is raised
+    if (lantern !== null) return // don't wave while the idle lantern is raised
     // Wave only from a settled standing pose — not mid-walk or mid-transition.
     if (posture === 'standing' && walkLoop.current == null && seqTimers.current.length === 0) startWave()
   }
   const onLeave = () => {
     hovering.current = false
-    if (waveLoop.current != null) { clearWave(); if (posture === 'standing') setFrame(REST.standing) }
+    if (waveLoop.current != null) {
+      clearWave()
+      if (posture === 'standing') setFrame(REST.standing)
+    }
   }
 
   // Posture change → animate down into the new pose, or up out of the old one.
@@ -189,8 +215,8 @@ export function PostureSprite({ size = 32 }: { size?: number }) {
     const from = prevPosture.current
     prevPosture.current = posture
     if (posture === 'standing') play([...SEQ[from]].reverse(), 90, REST.standing)
-    else                        play(SEQ[posture], 90, REST[posture])
-  }, [posture])  // eslint-disable-line react-hooks/exhaustive-deps -- play() touches refs and state setters only, so any render's copy does the same thing
+    else play(SEQ[posture], 90, REST[posture])
+  }, [posture]) // eslint-disable-line react-hooks/exhaustive-deps -- play() touches refs and state setters only, so any render's copy does the same thing
 
   // Room change while upright → walk. Skip the very first room (empty → name on
   // connect) so we don't "walk" just from logging in.
@@ -199,7 +225,7 @@ export function PostureSprite({ size = 32 }: { size?: number }) {
     const hadRoom = !!prevRoom.current
     prevRoom.current = room.name
     if (hadRoom && room.name && posture === 'standing') walk()
-  }, [room.name, posture])  // eslint-disable-line react-hooks/exhaustive-deps -- walk() touches refs and state setters only, so any render's copy does the same thing
+  }, [room.name, posture]) // eslint-disable-line react-hooks/exhaustive-deps -- walk() touches refs and state setters only, so any render's copy does the same thing
 
   // Idle → Loomy raises the lantern (standing only), in lockstep with the avatar's
   // yellow status dot: this reacts to the SAME shared idle signal instead of a private
@@ -209,47 +235,76 @@ export function PostureSprite({ size = 32 }: { size?: number }) {
     const raised = lanternTimers.current.length > 0
     if (idle && posture === 'standing') {
       if (raised) return
-      clearSeq(); clearWalk(); clearWave(); clearLantern()
+      clearSeq()
+      clearWalk()
+      clearWave()
+      clearLantern()
       // ping-pong frames 0↔2 (the mascot sheet's 3↔5): raises, then loops up/down —
       // same idle animation as the homepage mascot.
-      let f = 0, dir = 1
+      let f = 0,
+        dir = 1
       setLantern(0)
-      lanternTimers.current.push(window.setInterval(() => {
-        f += dir
-        if (f <= 0) dir = 1; else if (f >= LAN_COLS - 1) dir = -1
-        setLantern(f)
-      }, LAN_LOOP_STEP))
+      lanternTimers.current.push(
+        window.setInterval(() => {
+          f += dir
+          if (f <= 0) dir = 1
+          else if (f >= LAN_COLS - 1) dir = -1
+          setLantern(f)
+        }, LAN_LOOP_STEP),
+      )
     } else if (raised) {
-      clearLantern(); setLantern(null)
+      clearLantern()
+      setLantern(null)
       if (posture === 'standing') setFrame(REST.standing)
     }
   }, [idle, posture])
 
-  useEffect(() => () => { clearSeq(); clearWalk(); clearWave(); clearLantern() }, [])
+  useEffect(
+    () => () => {
+      clearSeq()
+      clearWalk()
+      clearWave()
+      clearLantern()
+    },
+    [],
+  )
 
-  return <span
-    className="posture-sprite"
-    data-tooltip="Loomy"
-    style={lantern !== null ? lanternFrameStyle(lantern, size) : frameStyle(frame, size)}
-    onMouseEnter={onEnter} onMouseLeave={onLeave} aria-hidden
-  />
+  return (
+    <span
+      className="posture-sprite"
+      data-tooltip="Loomy"
+      style={lantern !== null ? lanternFrameStyle(lantern, size) : frameStyle(frame, size)}
+      onMouseEnter={onEnter}
+      onMouseLeave={onLeave}
+      aria-hidden
+    />
+  )
 }
 
-export interface Condition { id: string; label: string; danger: boolean; icon: ReactNode }
+export interface Condition {
+  id: string
+  label: string
+  danger: boolean
+  icon: ReactNode
+}
 
 export const CONDITIONS: Condition[] = [
-  { id: 'hidden',   label: 'Hidden',   danger: false, icon: <CondSprite src={hiddenSprite} /> },
-  { id: 'stunned',  label: 'Stunned',  danger: true,  icon: <CondSprite src={stunnedSprite} /> },
-  { id: 'bleeding', label: 'Bleeding', danger: true,  icon: <CondSprite src={bleedingSprite} /> },
-  { id: 'poisoned', label: 'Poisoned', danger: true,  icon: <CondSprite src={poisonedSprite} /> },
-  { id: 'diseased', label: 'Diseased', danger: true,  icon: <CondSprite src={diseasedSprite} /> },
-  { id: 'webbed',   label: 'Webbed',   danger: true,  icon: <CondSprite src={webbedSprite} /> },
-  { id: 'dead',     label: 'Dead',     danger: true,  icon: <CondSprite src={deadSprite} /> },
+  { id: 'hidden', label: 'Hidden', danger: false, icon: <CondSprite src={hiddenSprite} /> },
+  { id: 'stunned', label: 'Stunned', danger: true, icon: <CondSprite src={stunnedSprite} /> },
+  { id: 'bleeding', label: 'Bleeding', danger: true, icon: <CondSprite src={bleedingSprite} /> },
+  { id: 'poisoned', label: 'Poisoned', danger: true, icon: <CondSprite src={poisonedSprite} /> },
+  { id: 'diseased', label: 'Diseased', danger: true, icon: <CondSprite src={diseasedSprite} /> },
+  { id: 'webbed', label: 'Webbed', danger: true, icon: <CondSprite src={webbedSprite} /> },
+  { id: 'dead', label: 'Dead', danger: true, icon: <CondSprite src={deadSprite} /> },
 ]
 
 // Map DR posture indicator ids → the four poses we draw ('lying' → prone).
 const POSTURE_ORDER: [string, Posture][] = [
-  ['prone', 'prone'], ['lying', 'prone'], ['kneeling', 'kneeling'], ['sitting', 'sitting'], ['standing', 'standing'],
+  ['prone', 'prone'],
+  ['lying', 'prone'],
+  ['kneeling', 'kneeling'],
+  ['sitting', 'sitting'],
+  ['standing', 'standing'],
 ]
 export function currentPosture(indicators: Record<string, boolean>): Posture {
   for (const [id, pose] of POSTURE_ORDER) if (indicators[id]) return pose

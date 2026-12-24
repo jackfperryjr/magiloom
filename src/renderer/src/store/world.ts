@@ -15,7 +15,15 @@ import { tickAtom } from './combat'
 // `uid` is the native DR room id from <nav rm='NNNN'/>. Empty when the room has
 // no id, or when Lich predates 5.20.0 / we're connected directly — the automapper
 // falls back to scraping the title tag in that case.
-export interface RoomState { name: string; uid: string; description: string; exits: string[]; objs: string; players: string[]; playerNames: string[] }
+export interface RoomState {
+  name: string
+  uid: string
+  description: string
+  exits: string[]
+  objs: string
+  players: string[]
+  playerNames: string[]
+}
 export const roomAtom = atom<RoomState>({ name: '', uid: '', description: '', exits: [], objs: '', players: [], playerNames: [] })
 
 // Coarse locale of the current room (cave / forest / tavern / …). Drives the ambient
@@ -66,7 +74,7 @@ export const serverWeatherSeenAtom = atom(false)
 export const weatherRegionAtom = atom<WeatherRegion>('standard')
 export const skyCorrectionAtom = atom<number>(0)
 export const skyAtom = atom<SkyState>(get => {
-  get(tickAtom)  // re-evaluate every second so day/night advances live
+  get(tickAtom) // re-evaluate every second so day/night advances live
   return computeSky(Date.now(), get(skyCorrectionAtom))
 })
 
@@ -76,6 +84,6 @@ export const skyAtom = atom<SkyState>(get => {
 // agrees. moonsAtom recomputes off tickAtom so arcs and countdowns advance live.
 export const moonCorrectionsAtom = atom<MoonCorrections>({})
 export const moonsAtom = atom<MoonPosition[]>(get => {
-  get(tickAtom)  // recompute each second so arc + countdowns advance live
+  get(tickAtom) // recompute each second so arc + countdowns advance live
   return computeMoonPositions(Date.now(), get(moonCorrectionsAtom))
 })

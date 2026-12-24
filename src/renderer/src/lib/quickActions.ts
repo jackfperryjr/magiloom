@@ -11,16 +11,16 @@
 export type QuickKind = 'command' | 'cmd' | 'lich'
 
 export interface QuickAction {
-  id:     string
-  label:  string
-  kind:   QuickKind
+  id: string
+  label: string
+  kind: QuickKind
   target: string
 }
 
 export const QUICK_KINDS: { id: QuickKind; label: string; hint: string }[] = [
-  { id: 'command', label: 'Command',    hint: 'sent as typed' },
-  { id: 'cmd',     label: '.cmd script', hint: 'runs a native script' },
-  { id: 'lich',    label: 'Lich script', hint: 'runs ;script' },
+  { id: 'command', label: 'Command', hint: 'sent as typed' },
+  { id: 'cmd', label: '.cmd script', hint: 'runs a native script' },
+  { id: 'lich', label: 'Lich script', hint: 'runs ;script' },
 ]
 
 export const newQuickAction = (): QuickAction => ({
@@ -36,15 +36,17 @@ export function quickActionCommand(a: { kind: QuickKind; target: string }): stri
   const t = a.target.trim()
   if (!t) return ''
   switch (a.kind) {
-    case 'cmd':  return t.startsWith('.') ? t : `.${t}`
-    case 'lich': return t.startsWith(';') ? t : `;${t}`
-    default:     return t
+    case 'cmd':
+      return t.startsWith('.') ? t : `.${t}`
+    case 'lich':
+      return t.startsWith(';') ? t : `;${t}`
+    default:
+      return t
   }
 }
 
 // What to show on a button whose label the user left blank.
-export const quickActionLabel = (a: QuickAction): string =>
-  a.label.trim() || quickActionCommand(a) || 'unnamed'
+export const quickActionLabel = (a: QuickAction): string => a.label.trim() || quickActionCommand(a) || 'unnamed'
 
 // ── Lich `;list` ──────────────────────────────────────────────────────────────
 // Lich answers `;list` on a single line via `respond` (Lich5 lib/global_defs.rb):
@@ -54,10 +56,13 @@ export const quickActionLabel = (a: QuickAction): string =>
 // like that comma-joined list of script names. Returns null for anything else,
 // which lets the caller leave unrelated Lich chatter alone (visible, unparsed).
 
-export interface LichScript { name: string; paused: boolean }
+export interface LichScript {
+  name: string
+  paused: boolean
+}
 
-const LICH_PREFIX  = /^---\s*Lich:\s*(.+?)\s*$/
-const SCRIPT_NAME  = /^[A-Za-z0-9][\w.-]*$/
+const LICH_PREFIX = /^---\s*Lich:\s*(.+?)\s*$/
+const SCRIPT_NAME = /^[A-Za-z0-9][\w.-]*$/
 
 export function parseLichList(text: string): LichScript[] | null {
   const m = LICH_PREFIX.exec(text)
@@ -70,7 +75,7 @@ export function parseLichList(text: string): LichScript[] | null {
     const p = part.trim()
     if (!p) return null
     const paused = / \(paused\)$/.test(p)
-    const name   = paused ? p.slice(0, -' (paused)'.length) : p
+    const name = paused ? p.slice(0, -' (paused)'.length) : p
     // Any token that isn't a bare script name means this was ordinary Lich
     // prose that happened to contain a comma — reject the whole line.
     if (!SCRIPT_NAME.test(name)) return null

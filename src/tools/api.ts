@@ -9,7 +9,7 @@
 // intended behaviour, not an accident: one sign-in for the whole site.
 
 const TOKEN_KEY = 'magiloom-auth-token'
-const ID_KEY    = 'magiloom-account-id'
+const ID_KEY = 'magiloom-account-id'
 
 function env(key: string): string {
   return (import.meta.env as Record<string, string | undefined>)[key] ?? ''
@@ -17,25 +17,37 @@ function env(key: string): string {
 
 /** HTTP origin of the Magiloom server. Same default and override the app uses. */
 export function httpBase(): string {
-  const base =
-    localStorage.getItem('magiloom-server') ||
-    env('VITE_MAGILOOM_SERVER') ||
-    'wss://magiserver.up.railway.app'
+  const base = localStorage.getItem('magiloom-server') || env('VITE_MAGILOOM_SERVER') || 'wss://magiserver.up.railway.app'
   return base.replace(/\/+$/, '').replace(/^ws(s?):\/\//, 'http$1://')
 }
 
-export function authToken(): string { return localStorage.getItem(TOKEN_KEY) || '' }
+export function authToken(): string {
+  return localStorage.getItem(TOKEN_KEY) || ''
+}
 
 function setAuth(token: string | null, id: string | null): void {
-  if (token) localStorage.setItem(TOKEN_KEY, token); else localStorage.removeItem(TOKEN_KEY)
-  if (id)    localStorage.setItem(ID_KEY, id);       else localStorage.removeItem(ID_KEY)
+  if (token) localStorage.setItem(TOKEN_KEY, token)
+  else localStorage.removeItem(TOKEN_KEY)
+  if (id) localStorage.setItem(ID_KEY, id)
+  else localStorage.removeItem(ID_KEY)
 }
 
 export type AccountTier = 'free' | 'paid'
-export interface Account { id: string; email: string; tier: AccountTier }
+export interface Account {
+  id: string
+  email: string
+  tier: AccountTier
+}
 
-interface AuthOk  { ok: true;  account: Account; token: string }
-interface AuthErr { ok: false; error: string }
+interface AuthOk {
+  ok: true
+  account: Account
+  token: string
+}
+interface AuthErr {
+  ok: false
+  error: string
+}
 
 async function post(path: string, body: unknown): Promise<AuthOk | AuthErr> {
   try {
@@ -66,8 +78,8 @@ async function post(path: string, body: unknown): Promise<AuthOk | AuthErr> {
 function unreachableMessage(): string {
   const devOrigin = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)
   return devOrigin
-    ? `Could not reach the Magiloom server at ${httpBase()}. If it's running, check that its `
-      + `MAGILOOM_ALLOW_ORIGIN includes ${location.origin} — a blocked origin looks exactly like this.`
+    ? `Could not reach the Magiloom server at ${httpBase()}. If it's running, check that its ` +
+        `MAGILOOM_ALLOW_ORIGIN includes ${location.origin} — a blocked origin looks exactly like this.`
     : 'Could not reach the Magiloom server.'
 }
 
@@ -83,7 +95,9 @@ export async function register(email: string, password: string): Promise<AuthOk 
   return r
 }
 
-export function logout(): void { setAuth(null, null) }
+export function logout(): void {
+  setAuth(null, null)
+}
 
 /** Resolve the signed-in account, or null when there's no valid token. */
 export async function currentAccount(): Promise<Account | null> {
@@ -92,25 +106,30 @@ export async function currentAccount(): Promise<Account | null> {
   try {
     const res = await fetch(`${httpBase()}/auth/me`, { headers: { authorization: `Bearer ${t}` } })
     if (!res.ok) return null
-    const data = await res.json() as { ok: boolean; account?: Account }
+    const data = (await res.json()) as { ok: boolean; account?: Account }
     return data.ok && data.account ? data.account : null
-  } catch { return null }
+  } catch {
+    return null
+  }
 }
 
 // ── Logs ────────────────────────────────────────────────────────────────────────
 
 export interface LogFileEntry {
-  name:  string   // refia-2026-07-09.log
-  char:  string   // refia
-  day:   string   // 2026-07-09
-  size:  number
+  name: string // refia-2026-07-09.log
+  char: string // refia
+  day: string // 2026-07-09
+  size: number
   mtime: number
   /** A structured sidecar exists for this log, so its experience figures are exact. */
   events: boolean
 }
 
 export interface LogFileRead {
-  name: string; content: string; size: number; truncated: boolean
+  name: string
+  content: string
+  size: number
+  truncated: boolean
 }
 
 async function authedGet<T>(path: string): Promise<T> {
@@ -119,7 +138,7 @@ async function authedGet<T>(path: string): Promise<T> {
   const res = await fetch(`${httpBase()}${path}`, { headers: { authorization: `Bearer ${t}` } })
   if (res.status === 401) throw new Error('Your session expired — sign in again.')
   if (!res.ok) throw new Error(`Request failed (${res.status}).`)
-  const data = await res.json() as { ok: boolean; error?: string } & T
+  const data = (await res.json()) as { ok: boolean; error?: string } & T
   if (!data.ok) throw new Error(data.error ?? 'Request failed.')
   return data
 }
@@ -129,13 +148,13 @@ async function authedGet<T>(path: string): Promise<T> {
  * home. The `.xml` ones are the raw stream and give exact results.
  */
 export interface LichLogEntry {
-  path:  string   // DR-Refia/2026/07/2026-07-02_11-41-01.xml
-  char:  string
-  day:   string
-  time:  string
-  size:  number
+  path: string // DR-Refia/2026/07/2026-07-02_11-41-01.xml
+  char: string
+  day: string
+  time: string
+  size: number
   mtime: number
-  xml:   boolean
+  xml: boolean
 }
 
 /** Both kinds of log this account has on the server, newest first. */

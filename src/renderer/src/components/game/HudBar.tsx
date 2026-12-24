@@ -4,10 +4,10 @@ import type { ConnectionStatus } from '../../store/game'
 
 // ── Vitals (compact bars) ─────────────────────────────────────────────────────
 const VITALS: { key: 'health' | 'mana' | 'stamina' | 'spirit'; label: string; color: string }[] = [
-  { key: 'health',  label: 'HP', color: 'var(--health-color)' },
-  { key: 'mana',    label: 'MP', color: 'var(--mana-color)' },
+  { key: 'health', label: 'HP', color: 'var(--health-color)' },
+  { key: 'mana', label: 'MP', color: 'var(--mana-color)' },
   { key: 'stamina', label: 'ST', color: 'var(--stamina-color)' },
-  { key: 'spirit',  label: 'SP', color: 'var(--spirit-color)' },
+  { key: 'spirit', label: 'SP', color: 'var(--spirit-color)' },
 ]
 
 function VitalsGroup({ stale }: { stale: boolean }) {
@@ -16,11 +16,13 @@ function VitalsGroup({ stale }: { stale: boolean }) {
   return (
     <div className="hud-vitals">
       {VITALS.map(v => {
-        const st  = vitals[v.key]
+        const st = vitals[v.key]
         const pct = st.max > 0 ? Math.max(0, Math.min(100, (st.value / st.max) * 100)) : 0
         return (
           <div className="vital-mini" key={v.key} data-tooltip={`${v.label} ${Math.round(pct)}%${when}`}>
-            <span className="vital-mini-label" style={{ color: v.color }}>{v.label}</span>
+            <span className="vital-mini-label" style={{ color: v.color }}>
+              {v.label}
+            </span>
             <div className="vital-mini-track">
               <div className={`vital-mini-fill vital-${v.key}`} style={{ width: `${pct}%` }} />
             </div>
@@ -46,7 +48,7 @@ function VitalsGroup({ stale }: { stale: boolean }) {
 // a snapshot; the drained colour of the whole idle shell already makes it look like
 // one. A window that never got a reading has only the 100% placeholder — not shown.
 export function HudBar({ status }: { status: ConnectionStatus }) {
-  const seen  = useAtomValue(vitalsSeenAtom)
+  const seen = useAtomValue(vitalsSeenAtom)
   const stale = status !== 'connected'
   if (stale && !seen) return null
   return (

@@ -17,16 +17,18 @@ function urlBase64ToUint8Array(b64: string): Uint8Array {
 
 export async function registerServiceWorker(): Promise<void> {
   if (!('serviceWorker' in navigator)) return
-  try { await navigator.serviceWorker.register('./sw.js') } catch { /* ignore */ }
+  try {
+    await navigator.serviceWorker.register('./sw.js')
+  } catch {
+    /* ignore */
+  }
 }
 
 /** Request notification permission (if needed) and subscribe to Web Push. */
 export async function enablePush(): Promise<boolean> {
   if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) return false
 
-  const permission = Notification.permission === 'granted'
-    ? 'granted'
-    : await Notification.requestPermission()
+  const permission = Notification.permission === 'granted' ? 'granted' : await Notification.requestPermission()
   if (permission !== 'granted') return false
 
   try {
@@ -59,7 +61,10 @@ export async function enablePush(): Promise<boolean> {
  */
 export function setupPush(): void {
   void registerServiceWorker().then(() => {
-    if (Notification?.permission === 'granted') { void enablePush(); return }
+    if (Notification?.permission === 'granted') {
+      void enablePush()
+      return
+    }
     if (Notification?.permission === 'denied') return
     if (localStorage.getItem('magiloom-push-asked')) return
     const ask = () => {

@@ -26,9 +26,7 @@ function live(rule: { enabled: boolean; class?: string }, disabled: ReadonlySet<
 /** Does this pattern match this line? Honors the regex/substring toggle. */
 export function patternMatches(pattern: string, isRegex: boolean, text: string): boolean {
   if (!pattern) return false
-  return isRegex
-    ? safeTest(pattern, text)
-    : text.toLowerCase().includes(pattern.toLowerCase())
+  return isRegex ? safeTest(pattern, text) : text.toLowerCase().includes(pattern.toLowerCase())
 }
 
 /**
@@ -36,9 +34,7 @@ export function patternMatches(pattern: string, isRegex: boolean, text: string):
  * gags and substitutes are applied at ingest instead (see applyGagSub), so a line
  * reaching the renderer has already been through them.
  */
-export function matchHighlight(
-  text: string, highlights: Highlight[], disabled: ReadonlySet<string> = NO_DISABLED,
-): Highlight | null {
+export function matchHighlight(text: string, highlights: Highlight[], disabled: ReadonlySet<string> = NO_DISABLED): Highlight | null {
   for (const hl of highlights) {
     if (!live(hl, disabled) || !hl.pattern) continue
     if (patternMatches(hl.pattern, hl.isRegex, text)) return hl
@@ -60,9 +56,7 @@ export interface TextRule {
  * Apply gags and substitutes to an incoming line. Returns the (possibly rewritten)
  * text, or null when a gag suppresses the line entirely.
  */
-export function applyGagSub(
-  text: string, rules: TextRule[], disabled: ReadonlySet<string> = NO_DISABLED,
-): string | null {
+export function applyGagSub(text: string, rules: TextRule[], disabled: ReadonlySet<string> = NO_DISABLED): string | null {
   if (rules.length === 0) return text
   let out = text
   for (const r of rules) {
@@ -73,7 +67,7 @@ export function applyGagSub(
       // Substitute every occurrence. A literal pattern is escaped so its
       // metacharacters are taken at face value.
       const { re } = safeRegex(r.isRegex ? r.pattern : escapeRe(r.pattern), 'gi')
-      if (!re) continue                     // invalid or benched — leave the line alone
+      if (!re) continue // invalid or benched — leave the line alone
       re.lastIndex = 0
       out = out.replace(re, r.replace ?? '')
     }
@@ -106,7 +100,10 @@ export function alertMatcher(rule: AlertRule): ((s: string) => boolean) | null {
   if (rule.isRegex) {
     const { re } = safeRegex(p)
     if (!re) return null
-    return s => { re.lastIndex = 0; return re.test(s) }
+    return s => {
+      re.lastIndex = 0
+      return re.test(s)
+    }
   }
   const needle = p.toLowerCase()
   return s => s.toLowerCase().includes(needle)
@@ -123,15 +120,13 @@ export function alertMatcher(rule: AlertRule): ((s: string) => boolean) | null {
 export interface HighlightPreview {
   gagged: boolean
   gaggedBy?: Highlight
-  text: string                  // after substitutions
-  changed: boolean              // a substitute rewrote it
+  text: string // after substitutions
+  changed: boolean // a substitute rewrote it
   subbedBy: Highlight[]
-  hl: Highlight | null          // the colouring rule that won, if any
+  hl: Highlight | null // the colouring rule that won, if any
 }
 
-export function previewHighlights(
-  input: string, highlights: Highlight[], disabled: ReadonlySet<string> = NO_DISABLED,
-): HighlightPreview {
+export function previewHighlights(input: string, highlights: Highlight[], disabled: ReadonlySet<string> = NO_DISABLED): HighlightPreview {
   let text = input
   const subbedBy: Highlight[] = []
 
@@ -143,9 +138,15 @@ export function previewHighlights(
       }
     } else if (h.action === 'sub') {
       const before = text
-      const out = applyGagSub(text, [{
-        pattern: h.pattern, isRegex: h.isRegex, action: 'sub', replace: h.replace, enabled: true,
-      }])
+      const out = applyGagSub(text, [
+        {
+          pattern: h.pattern,
+          isRegex: h.isRegex,
+          action: 'sub',
+          replace: h.replace,
+          enabled: true,
+        },
+      ])
       text = out ?? text
       if (text !== before) subbedBy.push(h)
     }

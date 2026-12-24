@@ -17,23 +17,23 @@ import type { InvEnvelope } from '../lib/sge-parser'
  * `snapshot.room` at the point of use.
  */
 
-const MAX_IN_FLIGHT = 4       // matches what the official client asks of the server
+const MAX_IN_FLIGHT = 4 // matches what the official client asks of the server
 const RESPONSE_TIMEOUT = 12_000
 
 export type InvStatus = 'idle' | 'loading' | 'ready' | 'error'
 
-export const invStatusAtom   = atom<InvStatus>('idle')
+export const invStatusAtom = atom<InvStatus>('idle')
 export const invSnapshotAtom = atom<InvSnapshot | null>(null)
-export const invErrorAtom    = atom<string | null>(null)
+export const invErrorAtom = atom<string | null>(null)
 /** Branches still outstanding — shown while a large inventory pages in. */
-export const invPendingAtom  = atom(0)
+export const invPendingAtom = atom(0)
 
 interface Walk {
-  asm:     InvAssembler
-  pending: Set<string>                              // request ids awaiting an envelope
-  timer:   ReturnType<typeof setTimeout> | null
-  retried: boolean                                  // whether the silent retry has been used
-  onSilence: () => void                             // what to do when the clock runs out
+  asm: InvAssembler
+  pending: Set<string> // request ids awaiting an envelope
+  timer: ReturnType<typeof setTimeout> | null
+  retried: boolean // whether the silent retry has been used
+  onSilence: () => void // what to do when the clock runs out
 }
 
 // One walk at a time. A response whose id isn't in `pending` belongs to a walk that
@@ -58,7 +58,9 @@ function endWalk(): void {
 /** (Re)start the silence clock. Any progress on a walk should push it back. */
 function armClock(walk: Walk): void {
   if (walk.timer) clearTimeout(walk.timer)
-  walk.timer = setTimeout(() => { if (_walk === walk) walk.onSilence() }, RESPONSE_TIMEOUT)
+  walk.timer = setTimeout(() => {
+    if (_walk === walk) walk.onSilence()
+  }, RESPONSE_TIMEOUT)
 }
 
 /** Start (or restart) a walk. `keepSnapshot` leaves the old tree visible while reloading. */
@@ -66,7 +68,10 @@ export const refreshInventoryAtom = atom(null, (_get, set, keepSnapshot = true) 
   endWalk()
 
   const walk: Walk = {
-    asm: new InvAssembler(), pending: new Set(), timer: null, retried: false,
+    asm: new InvAssembler(),
+    pending: new Set(),
+    timer: null,
+    retried: false,
     onSilence: () => {},
   }
   _walk = walk
@@ -90,7 +95,7 @@ export const refreshInventoryAtom = atom(null, (_get, set, keepSnapshot = true) 
   walk.onSilence = () => {
     if (!walk.retried) {
       walk.retried = true
-      walk.pending.clear()   // abandon the first request; a late reply is ignored
+      walk.pending.clear() // abandon the first request; a late reply is ignored
       ask()
       return
     }
@@ -118,7 +123,7 @@ export const ensureInventoryAtom = atom(null, (get, set) => {
 /** Fold in one `<inventoryManager>` envelope. Called from the game event stream. */
 export const receiveInvEnvelopeAtom = atom(null, (_get, set, env: InvEnvelope) => {
   const walk = _walk
-  if (!walk || !env.id || !walk.pending.has(env.id)) return   // not ours — ignore
+  if (!walk || !env.id || !walk.pending.has(env.id)) return // not ours — ignore
   walk.pending.delete(env.id)
 
   const state = walk.asm.take(env)
@@ -127,9 +132,12 @@ export const receiveInvEnvelopeAtom = atom(null, (_get, set, env: InvEnvelope) =
     endWalk()
     set(invStatusAtom, 'error')
     set(invPendingAtom, 0)
-    set(invErrorAtom, state.status === 'stale'
-      ? 'The game restarted the inventory walk. Refresh to try again.'
-      : `Inventory data did not make sense: ${state.error}`)
+    set(
+      invErrorAtom,
+      state.status === 'stale'
+        ? 'The game restarted the inventory walk. Refresh to try again.'
+        : `Inventory data did not make sense: ${state.error}`,
+    )
     return
   }
 

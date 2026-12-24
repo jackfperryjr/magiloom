@@ -13,46 +13,60 @@ import { onActivateKey } from '../../lib/a11y'
 // the web client these live in the user's server-side Lich home; on desktop, the
 // local Lich install's scripts/.
 
-interface LichFileEntry { dir: 'profiles' | 'custom'; name: string; size: number; mtime: number }
+interface LichFileEntry {
+  dir: 'profiles' | 'custom'
+  name: string
+  size: number
+  mtime: number
+}
 
 const GROUPS: { dir: 'profiles' | 'custom'; label: string; ext: RegExp; suffix: string; hint: string }[] = [
   { dir: 'profiles', label: 'Character setups', ext: /\.ya?ml$/i, suffix: '.yaml', hint: 'Charname-setup.yaml' },
-  { dir: 'custom',   label: 'Custom scripts',   ext: /\.lic$/i,   suffix: '.lic',  hint: 'script.lic' },
+  { dir: 'custom', label: 'Custom scripts', ext: /\.lic$/i, suffix: '.lic', hint: 'script.lic' },
 ]
 
 export function LichFilesEditor({ charName }: { charName?: string }) {
-  const [files, setFiles]     = useState<LichFileEntry[]>([])
+  const [files, setFiles] = useState<LichFileEntry[]>([])
   const [selected, setSelected] = useState<string | null>(null)
   const [content, setContent] = useState('')
-  const [saved, setSaved]     = useState('')    // what's on disk, for handing a file to a pop-out
-  const [dirty, setDirty]     = useState(false)
-  const [error, setError]     = useState('')
-  const [status, flash]  = useFlash('', 2500)
-  const [newFor, setNewFor]   = useState<'profiles' | 'custom' | null>(null)
+  const [saved, setSaved] = useState('') // what's on disk, for handing a file to a pop-out
+  const [dirty, setDirty] = useState(false)
+  const [error, setError] = useState('')
+  const [status, flash] = useFlash('', 2500)
+  const [newFor, setNewFor] = useState<'profiles' | 'custom' | null>(null)
   const [newName, setNewName] = useState('')
   const [confirmDelete, setConfirmDelete] = useState<string | null>(null)
   const fileInputRef = useRef<HTMLInputElement>(null)
-  const uploadDir    = useRef<'profiles' | 'custom'>('custom')
-  const pop      = useScriptPopout('lich')
+  const uploadDir = useRef<'profiles' | 'custom'>('custom')
+  const pop = useScriptPopout('lich')
   const isMobile = useIsMobile()
-  const out      = selected !== null && pop.isOut(selected)
-
+  const out = selected !== null && pop.isOut(selected)
 
   const refresh = useCallback(async () => {
-    try { setFiles(await window.dr.lich.listFiles()) }
-    catch (e) { setError(String(e)) }
+    try {
+      setFiles(await window.dr.lich.listFiles())
+    } catch (e) {
+      setError(String(e))
+    }
   }, [])
-  useEffect(() => { void refresh() }, [refresh])
+  useEffect(() => {
+    void refresh()
+  }, [refresh])
 
   // GitHub sync (web only): files the repo owns are read-only here. A push landing
   // (from the repo's workflow) refreshes the list and any clean open file.
   const [managed, setManaged] = useState<string[]>([])
   const selectedRef = useRef<{ rel: string | null; dirty: boolean }>({ rel: null, dirty: false })
-  useEffect(() => { selectedRef.current = { rel: selected, dirty } }, [selected, dirty])
+  useEffect(() => {
+    selectedRef.current = { rel: selected, dirty }
+  }, [selected, dirty])
   useEffect(() => {
     const api = window.dr.profileSync
     if (!api) return
-    void api.status().then(s => setManaged(s.managed)).catch(() => {})
+    void api
+      .status()
+      .then(s => setManaged(s.managed))
+      .catch(() => {})
     return api.onChanged(s => {
       setManaged(s.managed)
       void refresh()
@@ -66,8 +80,14 @@ export function LichFilesEditor({ charName }: { charName?: string }) {
   const open = async (rel: string) => {
     try {
       const res = await window.dr.lich.readFile(rel)
-      setSelected(rel); setContent(res.content); setSaved(res.content); setDirty(false); setError('')
-    } catch (e) { setError(String(e)) }
+      setSelected(rel)
+      setContent(res.content)
+      setSaved(res.content)
+      setDirty(false)
+      setError('')
+    } catch (e) {
+      setError(String(e))
+    }
   }
 
   // Same hand-over as CmdFilesEditor: the pop-out owns the file while it's out.
@@ -78,7 +98,11 @@ export function LichFilesEditor({ charName }: { charName?: string }) {
   }
   const bringBack = () => {
     const entry = selected ? pop.bringBack(selected) : null
-    if (entry) { setContent(entry.content); setSaved(entry.saved); setDirty(entry.content !== entry.saved) }
+    if (entry) {
+      setContent(entry.content)
+      setSaved(entry.saved)
+      setDirty(entry.content !== entry.saved)
+    }
   }
   const wasOut = useRef(false)
   useEffect(() => {
@@ -89,8 +113,15 @@ export function LichFilesEditor({ charName }: { charName?: string }) {
 
   const save = async () => {
     if (!selected) return
-    try { await window.dr.lich.writeFile(selected, content); setSaved(content); setDirty(false); flash('Saved'); void refresh() }
-    catch (e) { setError(String(e)) }
+    try {
+      await window.dr.lich.writeFile(selected, content)
+      setSaved(content)
+      setDirty(false)
+      flash('Saved')
+      void refresh()
+    } catch (e) {
+      setError(String(e))
+    }
   }
 
   const remove = async (rel: string) => {
@@ -98,9 +129,16 @@ export function LichFilesEditor({ charName }: { charName?: string }) {
       await window.dr.lich.deleteFile(rel)
       setConfirmDelete(null)
       pop.drop(rel)
-      if (selected === rel) { setSelected(null); setContent(''); setDirty(false) }
-      flash('Deleted'); void refresh()
-    } catch (e) { setError(String(e)) }
+      if (selected === rel) {
+        setSelected(null)
+        setContent('')
+        setDirty(false)
+      }
+      flash('Deleted')
+      void refresh()
+    } catch (e) {
+      setError(String(e))
+    }
   }
 
   const createNew = async () => {
@@ -111,22 +149,31 @@ export function LichFilesEditor({ charName }: { charName?: string }) {
     const rel = `${newFor}/${name}`
     try {
       await window.dr.lich.writeFile(rel, '')
-      setNewFor(null); setNewName('')
-      await refresh(); void open(rel)
-    } catch (e) { setError(String(e)) }
+      setNewFor(null)
+      setNewName('')
+      await refresh()
+      void open(rel)
+    } catch (e) {
+      setError(String(e))
+    }
   }
 
   const onUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0]; e.target.value = ''
+    const file = e.target.files?.[0]
+    e.target.value = ''
     if (!file) return
     try {
       const rel = `${uploadDir.current}/${file.name}`
       await window.dr.lich.writeFile(rel, await file.text())
-      await refresh(); void open(rel); flash('Uploaded ' + file.name)
-    } catch (err) { setError(String(err)) }
+      await refresh()
+      void open(rel)
+      flash('Uploaded ' + file.name)
+    } catch (err) {
+      setError(String(err))
+    }
   }
 
-  const renderGroup = (g: typeof GROUPS[number]) => {
+  const renderGroup = (g: (typeof GROUPS)[number]) => {
     // A Lich home is shared across every character run from this bucket, so its
     // profiles/ holds ALL characters' <Char>-setup.yaml. Only surface the current
     // character's setup(s) here — seeing another character's setup while playing
@@ -143,17 +190,49 @@ export function LichFilesEditor({ charName }: { charName?: string }) {
         <div className="lf-group-head">
           <span>{g.label}</span>
           <span className="lf-group-actions">
-            <Tooltip text="New file"><button className="lf-mini" onClick={() => { setNewFor(g.dir); setNewName('') }}>+</button></Tooltip>
-            <Tooltip text="Upload a file"><button className="lf-mini" onClick={() => { uploadDir.current = g.dir; fileInputRef.current?.click() }}>↑</button></Tooltip>
+            <Tooltip text="New file">
+              <button
+                className="lf-mini"
+                onClick={() => {
+                  setNewFor(g.dir)
+                  setNewName('')
+                }}
+              >
+                +
+              </button>
+            </Tooltip>
+            <Tooltip text="Upload a file">
+              <button
+                className="lf-mini"
+                onClick={() => {
+                  uploadDir.current = g.dir
+                  fileInputRef.current?.click()
+                }}
+              >
+                ↑
+              </button>
+            </Tooltip>
           </span>
         </div>
         {newFor === g.dir && (
           <div className="lf-new">
-            <input autoFocus className="lf-new-input" placeholder={g.hint} value={newName}
+            <input
+              autoFocus
+              className="lf-new-input"
+              placeholder={g.hint}
+              value={newName}
               onChange={e => setNewName(e.target.value)}
-              onKeyDown={e => { if (e.key === 'Enter') void createNew(); if (e.key === 'Escape') setNewFor(null) }} />
-            <button className="lf-mini" aria-label="Create" data-tooltip="Create" onClick={() => void createNew()}>✓</button>
-            <button className="lf-mini" aria-label="Cancel" data-tooltip="Cancel" onClick={() => setNewFor(null)}>×</button>
+              onKeyDown={e => {
+                if (e.key === 'Enter') void createNew()
+                if (e.key === 'Escape') setNewFor(null)
+              }}
+            />
+            <button className="lf-mini" aria-label="Create" data-tooltip="Create" onClick={() => void createNew()}>
+              ✓
+            </button>
+            <button className="lf-mini" aria-label="Cancel" data-tooltip="Cancel" onClick={() => setNewFor(null)}>
+              ×
+            </button>
           </div>
         )}
         {items.length === 0 && newFor !== g.dir && <div className="lf-none">— none —</div>}
@@ -161,19 +240,34 @@ export function LichFilesEditor({ charName }: { charName?: string }) {
           const rel = `${f.dir}/${f.name}`
           return (
             <div key={rel} className={'lf-item' + (selected === rel ? ' active' : '')}>
-              <span className="lf-item-name" role="button" tabIndex={0} onClick={() => void open(rel)}
-                  onKeyDown={onActivateKey(() => void open(rel))}>{f.name}</span>
+              <span
+                className="lf-item-name"
+                role="button"
+                tabIndex={0}
+                onClick={() => void open(rel)}
+                onKeyDown={onActivateKey(() => void open(rel))}
+              >
+                {f.name}
+              </span>
               {isSynced(rel) ? (
                 <Tooltip text="Synced from GitHub — edit it in your repo">
                   <span className="lf-synced-badge">GitHub</span>
                 </Tooltip>
               ) : confirmDelete === rel ? (
                 <span className="lf-confirm">
-                  <button className="lf-mini lf-danger" onClick={() => void remove(rel)}>Delete</button>
-                  <button className="lf-mini" aria-label="Keep it" data-tooltip="Keep it" onClick={() => setConfirmDelete(null)}>×</button>
+                  <button className="lf-mini lf-danger" onClick={() => void remove(rel)}>
+                    Delete
+                  </button>
+                  <button className="lf-mini" aria-label="Keep it" data-tooltip="Keep it" onClick={() => setConfirmDelete(null)}>
+                    ×
+                  </button>
                 </span>
               ) : (
-                <Tooltip text="Delete"><button className="lf-mini" onClick={() => setConfirmDelete(rel)}>🗑</button></Tooltip>
+                <Tooltip text="Delete">
+                  <button className="lf-mini" onClick={() => setConfirmDelete(rel)}>
+                    🗑
+                  </button>
+                </Tooltip>
               )}
             </div>
           )
@@ -193,25 +287,49 @@ export function LichFilesEditor({ charName }: { charName?: string }) {
         <div className="lf-editor">
           {selected && out ? (
             <div className="lf-empty lf-popped">
-              <span><span className="lf-popped-name">{selected}</span> is open in its own window.</span>
-              <button className="lf-mini" onClick={bringBack}>Bring it back here</button>
+              <span>
+                <span className="lf-popped-name">{selected}</span> is open in its own window.
+              </span>
+              <button className="lf-mini" onClick={bringBack}>
+                Bring it back here
+              </button>
             </div>
-          ) : selected ? <>
-            <div className="lf-editor-bar">
-              <span className="lf-editor-name">{selected}{dirty ? ' •' : ''}</span>
-              {locked ? (
-                <span className="lf-editor-actions lf-synced-note">Synced from GitHub · read-only</span>
-              ) : (
-                <span className="lf-editor-actions">
-                  {!isMobile && <PopoutButton className="lf-mini" label="Edit in its own window" onClick={popOut} />}
-                  <button className="login-btn login-btn-compact" disabled={!dirty} onClick={() => void save()}>Save</button>
+          ) : selected ? (
+            <>
+              <div className="lf-editor-bar">
+                <span className="lf-editor-name">
+                  {selected}
+                  {dirty ? ' •' : ''}
                 </span>
-              )}
-            </div>
-            <CodeEditor path={selected} value={content} readOnly={locked}
-              onChange={v => { if (!locked) { setContent(v); setDirty(true) } }}
-              onSave={() => { if (!locked) void save() }} />
-          </> : <div className="lf-empty">Select a file to edit, or use + / ↑ to create or upload one.</div>}
+                {locked ? (
+                  <span className="lf-editor-actions lf-synced-note">Synced from GitHub · read-only</span>
+                ) : (
+                  <span className="lf-editor-actions">
+                    {!isMobile && <PopoutButton className="lf-mini" label="Edit in its own window" onClick={popOut} />}
+                    <button className="login-btn login-btn-compact" disabled={!dirty} onClick={() => void save()}>
+                      Save
+                    </button>
+                  </span>
+                )}
+              </div>
+              <CodeEditor
+                path={selected}
+                value={content}
+                readOnly={locked}
+                onChange={v => {
+                  if (!locked) {
+                    setContent(v)
+                    setDirty(true)
+                  }
+                }}
+                onSave={() => {
+                  if (!locked) void save()
+                }}
+              />
+            </>
+          ) : (
+            <div className="lf-empty">Select a file to edit, or use + / ↑ to create or upload one.</div>
+          )}
         </div>
       </div>
       {error && <div className="lf-error">{error}</div>}

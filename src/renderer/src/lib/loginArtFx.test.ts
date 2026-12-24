@@ -37,7 +37,9 @@ function recorder(): Recorder {
     draws: 0,
     bad: [],
     strokesThisFrame: 0,
-    resetFrame() { r.strokesThisFrame = 0 },
+    resetFrame() {
+      r.strokesThisFrame = 0
+    },
   }
 
   const num = (where: string, ...vs: number[]): void => {
@@ -48,9 +50,12 @@ function recorder(): Recorder {
   // rgba(...) with a NaN alpha silently paints nothing, which is the single most
   // likely way one of these effects fails invisibly.
   const colour = (where: string, v: unknown): void => {
-    if (typeof v !== 'string') return                    // a gradient object
+    if (typeof v !== 'string') return // a gradient object
     const m = /^rgba?\(([^)]*)\)$/.exec(v)
-    if (!m) { r.bad.push(`${where}: unparseable ${v}`); return }
+    if (!m) {
+      r.bad.push(`${where}: unparseable ${v}`)
+      return
+    }
     const parts = m[1].split(',').map(s => Number(s.trim()))
     if (parts.some(n => !Number.isFinite(n))) r.bad.push(`${where}: ${v}`)
     if (parts.length === 4 && (parts[3] < 0 || parts[3] > 1)) r.bad.push(`${where}: alpha ${parts[3]}`)
@@ -60,7 +65,10 @@ function recorder(): Recorder {
   }
 
   const grad = {
-    addColorStop: (o: number, c: string) => { num('gradient stop', o); colour('gradient stop', c) },
+    addColorStop: (o: number, c: string) => {
+      num('gradient stop', o)
+      colour('gradient stop', c)
+    },
   }
 
   const ctx = {
@@ -71,15 +79,25 @@ function recorder(): Recorder {
     lineJoin: 'miter',
     _fill: '' as unknown,
     _stroke: '' as unknown,
-    set fillStyle(v: unknown)   { colour('fillStyle', v); ctx._fill = v },
-    get fillStyle()             { return ctx._fill },
-    set strokeStyle(v: unknown) { colour('strokeStyle', v); ctx._stroke = v },
-    get strokeStyle()           { return ctx._stroke },
+    set fillStyle(v: unknown) {
+      colour('fillStyle', v)
+      ctx._fill = v
+    },
+    get fillStyle() {
+      return ctx._fill
+    },
+    set strokeStyle(v: unknown) {
+      colour('strokeStyle', v)
+      ctx._stroke = v
+    },
+    get strokeStyle() {
+      return ctx._stroke
+    },
 
-    beginPath()  {},
-    closePath()  {},
-    save()       {},
-    restore()    {},
+    beginPath() {},
+    closePath() {},
+    save() {},
+    restore() {},
     moveTo: (x: number, y: number) => num('moveTo', x, y),
     lineTo: (x: number, y: number) => num('lineTo', x, y),
     quadraticCurveTo: (a: number, b: number, c: number, d: number) => num('quadraticCurveTo', a, b, c, d),
@@ -91,27 +109,41 @@ function recorder(): Recorder {
       num('ellipse', x, y, rx, ry)
       if (rx < 0 || ry < 0) r.bad.push(`ellipse radius ${rx},${ry}`)
     },
-    rect:       (x: number, y: number, w: number, h: number) => num('rect', x, y, w, h),
-    clearRect:  (x: number, y: number, w: number, h: number) => num('clearRect', x, y, w, h),
-    fillRect:   (x: number, y: number, w: number, h: number) => num('fillRect', x, y, w, h),
-    translate:  (x: number, y: number) => num('translate', x, y),
-    rotate:     (a: number) => num('rotate', a),
-    scale:      (x: number, y: number) => {
+    rect: (x: number, y: number, w: number, h: number) => num('rect', x, y, w, h),
+    clearRect: (x: number, y: number, w: number, h: number) => num('clearRect', x, y, w, h),
+    fillRect: (x: number, y: number, w: number, h: number) => num('fillRect', x, y, w, h),
+    translate: (x: number, y: number) => num('translate', x, y),
+    rotate: (a: number) => num('rotate', a),
+    scale: (x: number, y: number) => {
       num('scale', x, y)
       if (x === 0 || y === 0) r.bad.push('scale by zero')
     },
-    fill()   { r.draws++ },
-    stroke() { r.draws++; r.strokesThisFrame++ },
-    createLinearGradient: (...v: number[]) => { num('createLinearGradient', ...v); return grad },
-    createRadialGradient: (...v: number[]) => { num('createRadialGradient', ...v); return grad },
+    fill() {
+      r.draws++
+    },
+    stroke() {
+      r.draws++
+      r.strokesThisFrame++
+    },
+    createLinearGradient: (...v: number[]) => {
+      num('createLinearGradient', ...v)
+      return grad
+    },
+    createRadialGradient: (...v: number[]) => {
+      num('createRadialGradient', ...v)
+      return grad
+    },
   }
 
   r.ctx = ctx as unknown as Ctx
   return r
 }
 
-const SIZES: [number, number][] = [[1440, 800], [420, 900]]   // desktop, phone portrait
-const FRAMES = 400                                            // ~6.7s at 60fps
+const SIZES: [number, number][] = [
+  [1440, 800],
+  [420, 900],
+] // desktop, phone portrait
+const FRAMES = 400 // ~6.7s at 60fps
 
 for (const [key, make] of Object.entries(SCENE_FX)) {
   for (const [w, h] of SIZES) {
@@ -155,8 +187,10 @@ for (const [key, make] of Object.entries(SCENE_FX)) {
   const r = recorder()
   const fx = SCENE_FX.fireworks()
   fx.seed(1440, 800)
-  let t = 0, peak = 0
-  for (let i = 0; i < 60 * 90; i++) {          // 90 seconds
+  let t = 0,
+    peak = 0
+  for (let i = 0; i < 60 * 90; i++) {
+    // 90 seconds
     const dt = 1 / 60
     t += dt
     r.resetFrame()
@@ -182,8 +216,20 @@ for (const [key, make] of Object.entries(SCENE_FX)) {
 // Every scene named in the registry must exist in the scene table, or the lookup
 // in LoginArt silently finds nothing and the canvas stays empty.
 {
-  const keys = ['downpour', 'snowfall', 'clearDay', 'moons', 'forge', 'blossom',
-                'hallows', 'yule', 'fireworks', 'clearNight', 'road', 'fishing']
+  const keys = [
+    'downpour',
+    'snowfall',
+    'clearDay',
+    'moons',
+    'forge',
+    'blossom',
+    'hallows',
+    'yule',
+    'fireworks',
+    'clearNight',
+    'road',
+    'fishing',
+  ]
   for (const k of keys) check(`${k} has an effect`, typeof SCENE_FX[k] === 'function')
   eq('no unexpected effects', Object.keys(SCENE_FX).sort().join(','), [...keys].sort().join(','))
 }

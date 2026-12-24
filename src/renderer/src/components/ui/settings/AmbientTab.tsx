@@ -14,45 +14,56 @@ import { SettingRow, Toggle } from './Field'
 
 /** Ambient sound preferences, kept as one object rather than eight loose props. */
 export interface SoundPrefs {
-  on:          boolean
-  volume:      number     // 0..1
-  layers:      { rain: boolean; wind: boolean; fire: boolean; water: boolean }
+  on: boolean
+  volume: number // 0..1
+  layers: { rain: boolean; wind: boolean; fire: boolean; water: boolean }
   pauseHidden: boolean
 }
 
 export const DEFAULT_SOUND: SoundPrefs = {
-  on: true, volume: 0.5, pauseHidden: true,
+  on: true,
+  volume: 0.5,
+  pauseHidden: true,
   layers: { rain: true, wind: true, fire: true, water: true },
 }
 
 const SOUND_LAYERS: { id: keyof SoundPrefs['layers']; label: string; hint: string }[] = [
-  { id: 'rain',  label: 'Rain',  hint: 'Rainfall, getting heavier as the storm does.' },
-  { id: 'wind',  label: 'Wind',  hint: 'Gusts during snow, and the sandstorms out in the Muspar’i desert.' },
-  { id: 'fire',  label: 'Fire',  hint: 'Crackling coals in a forge or beside a lava field.' },
+  { id: 'rain', label: 'Rain', hint: 'Rainfall, getting heavier as the storm does.' },
+  { id: 'wind', label: 'Wind', hint: 'Gusts during snow, and the sandstorms out in the Muspar’i desert.' },
+  { id: 'fire', label: 'Fire', hint: 'Crackling coals in a forge or beside a lava field.' },
   { id: 'water', label: 'Water', hint: 'Muffled water and rising bubbles while you’re underwater.' },
 ]
 
 export function AmbientTab({
-  ambientRoomTint, setAmbientRoomTint, ambientHeat, setAmbientHeat,
-  ambientStrike, setAmbientStrike,
-  ambientRoomEffects, setAmbientRoomEffects, ambientDeath, setAmbientDeath,
-  ambientWeatherPoll, setAmbientWeatherPoll,
-  sound, setSound,
+  ambientRoomTint,
+  setAmbientRoomTint,
+  ambientHeat,
+  setAmbientHeat,
+  ambientStrike,
+  setAmbientStrike,
+  ambientRoomEffects,
+  setAmbientRoomEffects,
+  ambientDeath,
+  setAmbientDeath,
+  ambientWeatherPoll,
+  setAmbientWeatherPoll,
+  sound,
+  setSound,
 }: {
-  ambientRoomTint:        boolean
-  setAmbientRoomTint:     Dispatch<SetStateAction<boolean>>
-  ambientHeat:            boolean
-  setAmbientHeat:         Dispatch<SetStateAction<boolean>>
-  ambientStrike:          boolean
-  setAmbientStrike:       Dispatch<SetStateAction<boolean>>
-  ambientRoomEffects:     boolean
-  setAmbientRoomEffects:  Dispatch<SetStateAction<boolean>>
-  ambientDeath:           boolean
-  setAmbientDeath:        Dispatch<SetStateAction<boolean>>
-  ambientWeatherPoll:     boolean
-  setAmbientWeatherPoll:  Dispatch<SetStateAction<boolean>>
-  sound:                  SoundPrefs
-  setSound:               Dispatch<SetStateAction<SoundPrefs>>
+  ambientRoomTint: boolean
+  setAmbientRoomTint: Dispatch<SetStateAction<boolean>>
+  ambientHeat: boolean
+  setAmbientHeat: Dispatch<SetStateAction<boolean>>
+  ambientStrike: boolean
+  setAmbientStrike: Dispatch<SetStateAction<boolean>>
+  ambientRoomEffects: boolean
+  setAmbientRoomEffects: Dispatch<SetStateAction<boolean>>
+  ambientDeath: boolean
+  setAmbientDeath: Dispatch<SetStateAction<boolean>>
+  ambientWeatherPoll: boolean
+  setAmbientWeatherPoll: Dispatch<SetStateAction<boolean>>
+  sound: SoundPrefs
+  setSound: Dispatch<SetStateAction<SoundPrefs>>
 }) {
   return (
     <>
@@ -125,7 +136,10 @@ export function AmbientTab({
         <SettingRow label="Volume" disabled={!sound.on}>
           <input
             className="settings-range"
-            type="range" min={0} max={100} value={Math.round(sound.volume * 100)}
+            type="range"
+            min={0}
+            max={100}
+            value={Math.round(sound.volume * 100)}
             aria-label="Ambient volume"
             disabled={!sound.on}
             onChange={e => setSound(s => ({ ...s, volume: Number(e.target.value) / 100 }))}

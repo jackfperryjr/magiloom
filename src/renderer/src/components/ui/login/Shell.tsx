@@ -9,8 +9,17 @@ import type { Screen } from './types'
 // mascot slides from top-centre to the top-left corner, and the wordmark gives
 // its place to the screen's own heading. All of it is CSS on .login-card-wide,
 // so the same elements animate between the two states.
-export function Shell({ children, tabs, wide, notice, cancel }: {
-  children: React.ReactNode; tabs?: React.ReactNode; wide?: boolean; notice?: React.ReactNode
+export function Shell({
+  children,
+  tabs,
+  wide,
+  notice,
+  cancel,
+}: {
+  children: React.ReactNode
+  tabs?: React.ReactNode
+  wide?: boolean
+  notice?: React.ReactNode
   cancel?: { label: string; busy: boolean; run: () => void }
 }) {
   return (
@@ -41,13 +50,18 @@ export function Shell({ children, tabs, wide, notice, cancel }: {
 // A desktop launch-check update keeps its title-bar icon (App's UpdateIcon).
 function LoginUpdate() {
   const [ready, setReady] = useState(false)
-  useEffect(() => window.dr.updater.onReady(info => { if (!info?.fromLaunch) setReady(true) }), [])
+  useEffect(
+    () =>
+      window.dr.updater.onReady(info => {
+        if (!info?.fromLaunch) setReady(true)
+      }),
+    [],
+  )
   if (!ready) return null
   return (
     <div className="login-update">
       <Tooltip text="Update available — click to apply" placement="left">
-        <button className="login-update-btn" onClick={() => window.dr.updater.install()}
-          aria-label="Update available — click to apply">
+        <button className="login-update-btn" onClick={() => window.dr.updater.install()} aria-label="Update available — click to apply">
           <IconArrowDownTray size={20} />
         </button>
       </Tooltip>
@@ -64,24 +78,48 @@ export type LichUpdate = NonNullable<Awaited<ReturnType<typeof window.dr.lich.up
 export const LICH_DISMISS_KEY = 'lantern-lich-update-dismissed'
 
 export function readDismissed(): string {
-  try { return localStorage.getItem(LICH_DISMISS_KEY) ?? '' } catch { return '' }
+  try {
+    return localStorage.getItem(LICH_DISMISS_KEY) ?? ''
+  } catch {
+    return ''
+  }
 }
 
 export function LichUpdateBanner({ info, onDismiss }: { info: LichUpdate; onDismiss: () => void }) {
-  const open = (url: string) => { void window.dr.app.openExternal(url) }
+  const open = (url: string) => {
+    void window.dr.app.openExternal(url)
+  }
   return (
     <div className="login-lich-update" role="status">
       <div className="login-lich-update-text">
-        <span>{info.managed
-          ? <>Lich <b>{info.latest}</b> is out. The server runs {info.installed}.</>
-          : <>Lich <b>{info.latest}</b> is out. You have {info.installed}. In game, run <code>;lich5-update --update</code>.</>}</span>
+        <span>
+          {info.managed ? (
+            <>
+              Lich <b>{info.latest}</b> is out. The server runs {info.installed}.
+            </>
+          ) : (
+            <>
+              Lich <b>{info.latest}</b> is out. You have {info.installed}. In game, run <code>;lich5-update --update</code>.
+            </>
+          )}
+        </span>
         <span className="login-lich-update-links">
-          {info.managed && <button className="login-link" onClick={() => open(info.managed!.prsUrl)}>Review the update PR</button>}
-          {info.url && <button className="login-link" onClick={() => open(info.url)}>Release notes</button>}
+          {info.managed && (
+            <button className="login-link" onClick={() => open(info.managed!.prsUrl)}>
+              Review the update PR
+            </button>
+          )}
+          {info.url && (
+            <button className="login-link" onClick={() => open(info.url)}>
+              Release notes
+            </button>
+          )}
         </span>
       </div>
       <Tooltip text="Hide until the next Lich release">
-        <button className="login-lich-update-close" onClick={onDismiss} aria-label="Dismiss">✕</button>
+        <button className="login-lich-update-close" onClick={onDismiss} aria-label="Dismiss">
+          ✕
+        </button>
       </Tooltip>
     </div>
   )
@@ -91,19 +129,19 @@ export function LichUpdateBanner({ info, onDismiss }: { info: LichUpdate; onDism
 // Sign in (type an account) vs Beacons (one click down a remembered path).
 // Settings rides along on the right — the login card is the only way in before a
 // character exists, so it can't live behind the game UI.
-export function TabBar({ tab, onTab, onSettings }: {
-  tab:        Screen
-  onTab:      (s: Screen) => void
-  onSettings: () => void
-}) {
+export function TabBar({ tab, onTab, onSettings }: { tab: Screen; onTab: (s: Screen) => void; onSettings: () => void }) {
   return (
     <div className="login-tabs" role="tablist">
-      <button className="login-tab" role="tab" aria-selected={tab === 'credentials'}
-        onClick={() => onTab('credentials')}>Sign in</button>
-      <button className="login-tab" role="tab" aria-selected={tab === 'beacons'}
-        onClick={() => onTab('beacons')}>Beacons</button>
+      <button className="login-tab" role="tab" aria-selected={tab === 'credentials'} onClick={() => onTab('credentials')}>
+        Sign in
+      </button>
+      <button className="login-tab" role="tab" aria-selected={tab === 'beacons'} onClick={() => onTab('beacons')}>
+        Beacons
+      </button>
       <Tooltip text="Settings">
-        <button className="login-tab-settings" onClick={onSettings} aria-label="Settings">⚙</button>
+        <button className="login-tab-settings" onClick={onSettings} aria-label="Settings">
+          ⚙
+        </button>
       </Tooltip>
     </div>
   )
@@ -111,5 +149,9 @@ export function TabBar({ tab, onTab, onSettings }: {
 
 // Back always renders LAST in a screen so it lands at the bottom of the card.
 export function Back({ onClick }: { onClick: () => void }) {
-  return <button className="login-btn-secondary login-back" onClick={onClick}>← Back</button>
+  return (
+    <button className="login-btn-secondary login-back" onClick={onClick}>
+      ← Back
+    </button>
+  )
 }

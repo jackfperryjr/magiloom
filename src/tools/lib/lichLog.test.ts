@@ -10,15 +10,16 @@
  * Run: npm run test:tools
  */
 
-import {
-  parseLichLog, parseLichXml, looksLikeLichXml, looksLikeLichText, charFromPath,
-} from './lichLog'
+import { parseLichLog, parseLichXml, looksLikeLichXml, looksLikeLichText, charFromPath } from './lichLog'
 import { analyze } from './logAnalysis'
 
 let passed = 0
 const failures: string[] = []
 function check(name: string, cond: boolean, detail = ''): void {
-  if (cond) { passed++; return }
+  if (cond) {
+    passed++
+    return
+  }
   failures.push(`${name}${detail ? ` — ${detail}` : ''}`)
 }
 function eq<T>(name: string, actual: T, expected: T): void {
@@ -28,8 +29,7 @@ function eq<T>(name: string, actual: T, expected: T): void {
 // Epoch seconds, as `<prompt time=…>` carries them.
 const T0 = 1783010459
 const prompt = (t: number) => `<prompt time="${t}">&gt;</prompt>`
-const room = (name: string, id: string) =>
-  `<streamWindow id='room' title='Room' subtitle=" - [${name}] (${id})"/>`
+const room = (name: string, id: string) => `<streamWindow id='room' title='Room' subtitle=" - [${name}] (${id})"/>`
 const exp = (skill: string, abbr: string, rank: number, pct: number) =>
   `<component id='exp ${skill}'><d cmd='skill ${skill}'>${abbr}</d>: ${rank} ${pct}%  [ 2/34]</component>`
 
@@ -65,42 +65,39 @@ check('detect: flattened log is not XML', !looksLikeLichXml(TEXT_FIXTURE))
 
 const MAGILOOM_FIXTURE = '[12:00:00] You see a kobold.\n[12:00:01] Obvious paths: north.\n'
 check('detect: a Magiloom log is neither', !looksLikeLichXml(MAGILOOM_FIXTURE) && !looksLikeLichText(MAGILOOM_FIXTURE))
-eq('detect: and is reported as not-lich',
-   parseLichLog('refia-2026-07-09.log', MAGILOOM_FIXTURE).kind, 'not-lich')
-eq('detect: the flattened log is reported as text',
-   parseLichLog('2026-07-02_11-41-01.log', TEXT_FIXTURE).kind, 'text')
+eq('detect: and is reported as not-lich', parseLichLog('refia-2026-07-09.log', MAGILOOM_FIXTURE).kind, 'not-lich')
+eq('detect: the flattened log is reported as text', parseLichLog('2026-07-02_11-41-01.log', TEXT_FIXTURE).kind, 'text')
 
 // ── Character from the path ────────────────────────────────────────────────────
 eq('char: from a folder pick', charFromPath('DR-Refia/2026/07/2026-07-02_11-41-01.xml'), 'refia')
-eq('char: from a full path',   charFromPath('C:/Ruby4Lich5/Lich5/logs/DR-Penello/2026/07/x.xml'), 'penello')
-eq('char: backslashes too',    charFromPath('logs\\DR-Jackreous\\2026\\07\\x.xml'), 'jackreous')
+eq('char: from a full path', charFromPath('C:/Ruby4Lich5/Lich5/logs/DR-Penello/2026/07/x.xml'), 'penello')
+eq('char: backslashes too', charFromPath('logs\\DR-Jackreous\\2026\\07\\x.xml'), 'jackreous')
 eq('char: no directory → none', charFromPath('2026-07-02_11-41-01.xml'), '')
 
 // ── Parsing ────────────────────────────────────────────────────────────────────
 {
   const p = parseLichXml('2026-07-02_11-41-01.xml', XML_FIXTURE, 'DR-Refia/2026/07/2026-07-02_11-41-01.xml')
   eq('parse: character from the path', p.log.char, 'refia')
-  eq('parse: day from the filename',   p.log.day, '2026-07-02')
+  eq('parse: day from the filename', p.log.day, '2026-07-02')
 
   const rooms = p.events.filter(e => e.e === 'room')
   eq('parse: two rooms', rooms.length, 2)
   // Both Lich quirks at once: the appended id is dropped, the apostrophe survives.
-  eq('parse: apostrophe intact and id stripped',
-     rooms[0]?.e === 'room' ? rooms[0].name : '', "Vela'Tohr Woods, Blighted Tangle")
-  eq('parse: the unknown-room marker (**) is stripped too',
-     rooms[1]?.e === 'room' ? rooms[1].name : '', 'Kaal Utewg, Old Growth')
+  eq('parse: apostrophe intact and id stripped', rooms[0]?.e === 'room' ? rooms[0].name : '', "Vela'Tohr Woods, Blighted Tangle")
+  eq('parse: the unknown-room marker (**) is stripped too', rooms[1]?.e === 'room' ? rooms[1].name : '', 'Kaal Utewg, Old Growth')
 
   const exps = p.events.filter(e => e.e === 'exp')
   eq('parse: two experience updates', exps.length, 2)
-  eq('parse: full skill name from the tag',
-     exps[0]?.e === 'exp' ? exps[0].skill : '', 'Small Edged')
+  eq('parse: full skill name from the tag', exps[0]?.e === 'exp' ? exps[0].skill : '', 'Small Edged')
 
   // Timing comes from the prompts, and output is stamped with the prompt that ends it.
   eq('parse: first run stamped by its closing prompt', exps[0]?.t, T0 * 1000)
-  eq('parse: second run stamped by the next prompt',  exps[1]?.t, (T0 + 600) * 1000)
+  eq('parse: second run stamped by the next prompt', exps[1]?.t, (T0 + 600) * 1000)
 
-  check('parse: prose lines were kept for matching',
-        p.log.lines.some(l => l.text.includes('falls to the ground and dies')))
+  check(
+    'parse: prose lines were kept for matching',
+    p.log.lines.some(l => l.text.includes('falls to the ground and dies')),
+  )
 }
 
 // ── Whole analysis ─────────────────────────────────────────────────────────────
@@ -109,14 +106,13 @@ eq('char: no directory → none', charFromPath('2026-07-02_11-41-01.xml'), '')
   const a = analyze(p.log, { streamEvents: p.events })
 
   eq('analysis: experience is exact', a.expSource, 'events')
-  eq('analysis: rooms are exact',     a.roomSource, 'events')
+  eq('analysis: rooms are exact', a.roomSource, 'events')
   check('analysis: half a rank gained', Math.abs(a.totalRanks - 0.5) < 1e-9, `got ${a.totalRanks}`)
   eq('analysis: the kill was counted', a.events.totalKills, 1)
   check('analysis: rooms recorded', a.rooms.length > 0)
   // 10 minutes between the first two prompts exceeds the 5-minute idle threshold, so
   // active time is NOT the full 20-minute wall span.
-  check('analysis: idle gaps excluded from active time', a.activeMs < a.wallMs,
-        `active ${a.activeMs} wall ${a.wallMs}`)
+  check('analysis: idle gaps excluded from active time', a.activeMs < a.wallMs, `active ${a.activeMs} wall ${a.wallMs}`)
 }
 
 // ── Degenerate input ───────────────────────────────────────────────────────────

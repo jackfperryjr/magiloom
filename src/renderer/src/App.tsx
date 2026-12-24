@@ -23,12 +23,12 @@ function accountOf(s: Awaited<ReturnType<typeof window.dr.settings.getAll>>, nam
 }
 
 function AppInner() {
-  const [inGame,        setInGame]        = useState(false)
-  const [watching,      setWatching]      = useState(false)   // viewing another device's session
+  const [inGame, setInGame] = useState(false)
+  const [watching, setWatching] = useState(false) // viewing another device's session
   const [showReconnect, setShowReconnect] = useState(false)
-  const [charName,      setCharName]      = useState('')
-  const [accountName,   setAccountName]   = useState('')
-  const [showSettings,  setShowSettings]  = useState(false)
+  const [charName, setCharName] = useState('')
+  const [accountName, setAccountName] = useState('')
+  const [showSettings, setShowSettings] = useState(false)
   // The login screen is always the default theme, whatever the character's own is:
   // it is built around its scene art and a translucent card, and a theme that
   // restyles the chrome wholesale (Dial-Up) comes out wrong on it. That covers the
@@ -39,46 +39,54 @@ function AppInner() {
   // This is the one place the appearance atom reaches the document. showSettings is
   // a dependency so closing Settings — which previews themes live — puts back
   // whichever of the two belongs here.
-  const appearance   = useAtomValue(appearanceAtom)
+  const appearance = useAtomValue(appearanceAtom)
   const loginShowing = !inGame || showReconnect
   useEffect(() => {
-    applyAppearance(loginShowing
-      ? { ...appearance, theme: DEFAULT_APPEARANCE.theme, themeMode: DEFAULT_APPEARANCE.themeMode }
-      : appearance)
+    applyAppearance(loginShowing ? { ...appearance, theme: DEFAULT_APPEARANCE.theme, themeMode: DEFAULT_APPEARANCE.themeMode } : appearance)
   }, [loginShowing, appearance, showSettings])
-  const [offline,       setOffline]       = useState(!navigator.onLine)
+  const [offline, setOffline] = useState(!navigator.onLine)
 
   // Tab-memory watchdog (lib/memoryWatchdog.ts): reloads the web client while it's in
   // the background if memory runs high or it's been open a day. No-op off desktop web.
   const appendSystemLineForMem = useSetAtom(appendSystemLineAtom)
   useEffect(() => {
     startMemoryWatchdog({
-      onWarn: heap => appendSystemLineForMem(
-        `Lantern is using a lot of memory (${Math.round(heap)} MB). Refresh the page soon — your game session stays connected.`),
+      onWarn: heap =>
+        appendSystemLineForMem(
+          `Lantern is using a lot of memory (${Math.round(heap)} MB). Refresh the page soon — your game session stays connected.`,
+        ),
     })
   }, [appendSystemLineForMem])
   // A launch-check update (desktop) surfaces in the title bar; a while-running update
   // (poll / web) is filtered to the panel rail (see PanelSidebar).
-  const [launchUpdate,  setLaunchUpdate]  = useState(false)
+  const [launchUpdate, setLaunchUpdate] = useState(false)
   // Web only: after a reload (e.g. applying an update) the server may still hold this
   // client's live session, so start by waiting to resume rather than flashing login.
   // Resume a still-running server session on web load — but not when sign-in is
   // required and we're not signed in: the server rejects that WS, so there's nothing
   // to resume and we'd just wait out the timeout before showing the mandatory gate.
-  const [resuming,      setResuming]      = useState(
-    window.dr.app.platform === 'web' &&
-    !(window.dr.account?.required?.() && !window.dr.account?.isSignedIn?.())
+  const [resuming, setResuming] = useState(
+    window.dr.app.platform === 'web' && !(window.dr.account?.required?.() && !window.dr.account?.isSignedIn?.()),
   )
 
   useEffect(() => {
     // Connectivity indicator: the red triangle shows only when actually offline.
     const update = () => setOffline(!navigator.onLine)
-    window.addEventListener('online',  update)
+    window.addEventListener('online', update)
     window.addEventListener('offline', update)
-    return () => { window.removeEventListener('online', update); window.removeEventListener('offline', update) }
+    return () => {
+      window.removeEventListener('online', update)
+      window.removeEventListener('offline', update)
+    }
   }, [])
 
-  useEffect(() => window.dr.updater.onReady(info => { if (info?.fromLaunch) setLaunchUpdate(true) }), [])
+  useEffect(
+    () =>
+      window.dr.updater.onReady(info => {
+        if (info?.fromLaunch) setLaunchUpdate(true)
+      }),
+    [],
+  )
 
   const updateSlot = <UpdateIcon offline={offline} updateReady={launchUpdate} />
 
@@ -87,19 +95,29 @@ function AppInner() {
   // room/exp/hands it pushed before we reloaded. Gates the snapshot restore.
   const [resumedSession, setResumedSession] = useState(false)
   const resetSession = useSetAtom(resetSessionAtom)
-  const say          = useSetAtom(appendSystemLineAtom)
-  const status       = useAtomValue(connectionStatusAtom)
+  const say = useSetAtom(appendSystemLineAtom)
+  const status = useAtomValue(connectionStatusAtom)
   // Remounts the game layout when a DIFFERENT running session is put on screen, so
   // nothing of the last one (restore flags, timers, capture state) carries over.
   const [viewKey, setViewKey] = useState(0)
   const viewSeq = useRef(0)
-  const enterGame = (name: string, account: string, watch = false, resumed = false) => { setCharName(name); setAccountName(account); setWatching(watch); setResumedSession(resumed); setInGame(true); setShowReconnect(false) }
+  const enterGame = (name: string, account: string, watch = false, resumed = false) => {
+    setCharName(name)
+    setAccountName(account)
+    setWatching(watch)
+    setResumedSession(resumed)
+    setInGame(true)
+    setShowReconnect(false)
+  }
   // Open the reconnect overlay on the first sign-in screen. "Switch character" uses
   // it too, so you can change DR accounts or take a Beacon, not just pick another
   // character on the same account. The game keeps running behind it until a new
   // character is chosen, and the card's Back button (or Escape) backs out.
   const liveAtOpen = useRef(false)
-  const openConnect = () => { liveAtOpen.current = status === 'connected'; setShowReconnect(true) }
+  const openConnect = () => {
+    liveAtOpen.current = status === 'connected'
+    setShowReconnect(true)
+  }
   // Changed their mind. If the switch had already ended the old session, log the
   // character that was being played back in rather than leaving them offline.
   const cancelConnect = (dropped: boolean) => {
@@ -108,9 +126,13 @@ function AppInner() {
     say(`[switch] Cancelled. Signing ${charName} back in.`)
     void signBackIn(charName, accountName)
       .catch((e: unknown) => ({ error: e instanceof Error ? e.message : String(e) }))
-      .then(r => say(r.error
-        ? `[switch] Could not sign ${charName} back in: ${r.error}. Use Connect in the character menu.`
-        : `[switch] ${charName} is back.`))
+      .then(r =>
+        say(
+          r.error
+            ? `[switch] Could not sign ${charName} back in: ${r.error}. Use Connect in the character menu.`
+            : `[switch] ${charName} is back.`,
+        ),
+      )
   }
   const toLogin = () => {
     viewSeq.current++
@@ -135,19 +157,28 @@ function AppInner() {
     setViewKey(k => k + 1)
     const own = target.own || (adopt && !!api.adopt)
     if (adopt && api.adopt) api.adopt(target.conn)
-    else if (target.own) api.unwatch(); else api.watch(target.conn)
+    else if (target.own) api.unwatch()
+    else api.watch(target.conn)
     enterGame(target.charName, '', !own, own)
     void (async () => {
       const cur = (await api.sessions()).find(s => s.current)
       if (!cur || seq !== viewSeq.current) return
-      if (cur.own && !cur.connected) { toLogin(); return }
-      if (cur.own && !own) { viewSession(cur); return }
+      if (cur.own && !cur.connected) {
+        toLogin()
+        return
+      }
+      if (cur.own && !own) {
+        viewSession(cur)
+        return
+      }
       if (!cur.charName) return
       const account = cur.own ? accountOf(await window.dr.settings.getAll(), cur.charName) : ''
       if (seq !== viewSeq.current) return
       setCharName(cur.charName)
       setAccountName(account)
-    })().catch(() => { /* link down: the transport reconnects and re-attaches */ })
+    })().catch(() => {
+      /* link down: the transport reconnects and re-attaches */
+    })
   }
   // A login for a DIFFERENT DR account than the session on screen: move this device
   // onto the session already holding that account (conn) or a fresh one (null) BEFORE
@@ -170,9 +201,10 @@ function AppInner() {
       window.dr.account?.sessions().catch(() => []),
       new Promise<WatchSession[]>(r => window.setTimeout(() => r([]), 3000)),
     ])
-    if (seq !== viewSeq.current) return   // switched somewhere else meanwhile
+    if (seq !== viewSeq.current) return // switched somewhere else meanwhile
     const own = list?.find(s => s.own && s.connected)
-    if (own) viewSession(own); else toLogin()
+    if (own) viewSession(own)
+    else toLogin()
   }
 
   // Resume decision (web). The freshly-loaded page reconnects with its persisted
@@ -217,13 +249,20 @@ function AppInner() {
       for (let i = 0; i < 8 && !cancelled; i++) {
         try {
           const target = (await api.sessions()).find(s => s.conn === promptConn)
-          if (target) { if (!target.current && !cancelled) viewSessionRef.current(target); break }
-        } catch { /* not connected yet */ }
+          if (target) {
+            if (!target.current && !cancelled) viewSessionRef.current(target)
+            break
+          }
+        } catch {
+          /* not connected yet */
+        }
         await new Promise(r => window.setTimeout(r, 1000))
       }
       if (!cancelled) setPromptConn(null)
     })()
-    return () => { cancelled = true }
+    return () => {
+      cancelled = true
+    }
   }, [promptConn, resuming])
 
   // The character comes from the SERVER (game:get-char), never from the client's saved
@@ -246,7 +285,10 @@ function AppInner() {
     void (async () => {
       try {
         const status = await window.dr.game.getStatus()
-        if (status !== 'connected') { settle(); return }   // no live session → login
+        if (status !== 'connected') {
+          settle()
+          return
+        } // no live session → login
         // Live session — get the character it's actually connected as. Briefly retry
         // if the name hasn't been parsed yet (rare: resuming mid-connect).
         let serverChar = ''
@@ -260,14 +302,16 @@ function AppInner() {
         // the resolved character; fall back to the last-used account.
         settle({ name, account: accountOf(s, name) })
       } catch {
-        settle()   // socket closed / server unreachable → fall through to login
+        settle() // socket closed / server unreachable → fall through to login
       }
     })()
     // Fallback: if the server never answers (unreachable / stuck cold start), stop
     // waiting and show login rather than hanging on the splash. Generous, since a
     // freshly-deployed server can take several seconds to accept the socket.
     const timer = window.setTimeout(() => settle(), 10000)
-    return () => { window.clearTimeout(timer) }
+    return () => {
+      window.clearTimeout(timer)
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps -- runs once at start-up: which character to resume is decided a single time
   }, [])
 
@@ -275,23 +319,46 @@ function AppInner() {
 
   return (
     <>
-      {!inGame && <div className="app-titlebar-shell">{updateSlot}<WindowControls /></div>}
-      {!inGame
-        ? <LoginFlow onEnterGame={enterGame} onViewSession={viewSession} onOpenSettings={() => setShowSettings(true)} />
-        : <GameLayout key={viewKey} charName={charName} accountName={accountName} watching={watching} resumed={resumedSession} loginOpen={showReconnect} onLeaveWatch={() => void leaveWatch()} onViewSession={viewSession} onOpenSettings={() => setShowSettings(true)} onRequestConnect={openConnect} onSwitchCharacter={openConnect} updateSlot={updateSlot} />
-      }
+      {!inGame && (
+        <div className="app-titlebar-shell">
+          {updateSlot}
+          <WindowControls />
+        </div>
+      )}
+      {!inGame ? (
+        <LoginFlow onEnterGame={enterGame} onViewSession={viewSession} onOpenSettings={() => setShowSettings(true)} />
+      ) : (
+        <GameLayout
+          key={viewKey}
+          charName={charName}
+          accountName={accountName}
+          watching={watching}
+          resumed={resumedSession}
+          loginOpen={showReconnect}
+          onLeaveWatch={() => void leaveWatch()}
+          onViewSession={viewSession}
+          onOpenSettings={() => setShowSettings(true)}
+          onRequestConnect={openConnect}
+          onSwitchCharacter={openConnect}
+          updateSlot={updateSlot}
+        />
+      )}
       {inGame && showReconnect && (
         <div className="reconnect-overlay">
-          <LoginFlow onEnterGame={enterGame} onViewSession={viewSession} onCancel={cancelConnect} currentChar={charName} onOpenSettings={() => setShowSettings(true)}
-            onRouteLogin={routeLogin} onReturnTo={s => viewSession(s, true)} />
+          <LoginFlow
+            onEnterGame={enterGame}
+            onViewSession={viewSession}
+            onCancel={cancelConnect}
+            currentChar={charName}
+            onOpenSettings={() => setShowSettings(true)}
+            onRouteLogin={routeLogin}
+            onReturnTo={s => viewSession(s, true)}
+          />
         </div>
       )}
       {showSettings && (
         <ErrorBoundary name="Settings" variant="modal" onClose={() => setShowSettings(false)}>
-          <SettingsModal
-            charName={charName}
-            onClose={() => setShowSettings(false)}
-          />
+          <SettingsModal charName={charName} onClose={() => setShowSettings(false)} />
         </ErrorBoundary>
       )}
       {/* Script files popped out of Settings — outside it, so they outlive it. */}
@@ -303,7 +370,9 @@ function AppInner() {
 export default function App() {
   return (
     <ErrorBoundary name="Lantern" variant="app">
-      <Provider><AppInner /></Provider>
+      <Provider>
+        <AppInner />
+      </Provider>
     </ErrorBoundary>
   )
 }

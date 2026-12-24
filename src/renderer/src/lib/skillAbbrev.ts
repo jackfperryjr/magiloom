@@ -27,7 +27,11 @@ const OVERRIDES: Record<string, string> = {}
 const ALL_SKILLS: string[] = EXP_GROUPS.flatMap(g => g.skills)
 
 const norm = (s: string): string =>
-  s.toLowerCase().replace(/[^a-z0-9 ]+/g, ' ').replace(/\s+/g, ' ').trim()
+  s
+    .toLowerCase()
+    .replace(/[^a-z0-9 ]+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
 
 const EXACT = new Map<string, string>(ALL_SKILLS.map(s => [norm(s), s]))
 
@@ -81,7 +85,7 @@ export function resolveSkillAbbrev(abbr: string): string | null {
   if (specificity(key) >= 2) {
     const byPrefix = ALL_SKILLS.filter(s => prefixMatches(key, s))
     if (byPrefix.length === 1) return byPrefix[0]
-    if (byPrefix.length > 1) return null   // genuinely ambiguous
+    if (byPrefix.length > 1) return null // genuinely ambiguous
   }
 
   // Initials scheme ("tm", "ml"). Single-word abbreviations only; a multi-word

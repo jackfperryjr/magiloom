@@ -65,28 +65,74 @@ export function isProjectedCircle(guild: string, circle: number): boolean {
  */
 export const SKILLSETS: Record<string, string[]> = {
   Weapon: [
-    'Parry Ability', 'Small Edged', 'Large Edged', 'Twohanded Edged',
-    'Small Blunt', 'Large Blunt', 'Twohanded Blunt',
-    'Slings', 'Bow', 'Crossbow', 'Staves', 'Polearms',
-    'Light Thrown', 'Heavy Thrown', 'Brawling', 'Offhand Weapon', 'Expertise',
+    'Parry Ability',
+    'Small Edged',
+    'Large Edged',
+    'Twohanded Edged',
+    'Small Blunt',
+    'Large Blunt',
+    'Twohanded Blunt',
+    'Slings',
+    'Bow',
+    'Crossbow',
+    'Staves',
+    'Polearms',
+    'Light Thrown',
+    'Heavy Thrown',
+    'Brawling',
+    'Offhand Weapon',
+    'Expertise',
   ],
-  Armor: [
-    'Shield Usage', 'Light Armor', 'Chain Armor', 'Brigandine', 'Plate Armor', 'Defending',
-  ],
+  Armor: ['Shield Usage', 'Light Armor', 'Chain Armor', 'Brigandine', 'Plate Armor', 'Defending'],
   Survival: [
-    'Evasion', 'Athletics', 'Perception', 'Stealth', 'Locksmithing', 'Thievery',
-    'First Aid', 'Outdoorsmanship', 'Skinning', 'Backstab', 'Instinct',
+    'Evasion',
+    'Athletics',
+    'Perception',
+    'Stealth',
+    'Locksmithing',
+    'Thievery',
+    'First Aid',
+    'Outdoorsmanship',
+    'Skinning',
+    'Backstab',
+    'Instinct',
   ],
   Lore: [
-    'Alchemy', 'Appraisal', 'Enchanting', 'Engineering', 'Forging', 'Outfitting',
-    'Performance', 'Scholarship', 'Mechanical Lore', 'Tactics', 'Bardic Lore', 'Trading',
+    'Alchemy',
+    'Appraisal',
+    'Enchanting',
+    'Engineering',
+    'Forging',
+    'Outfitting',
+    'Performance',
+    'Scholarship',
+    'Mechanical Lore',
+    'Tactics',
+    'Bardic Lore',
+    'Trading',
   ],
   Magic: [
-    'Arcana', 'Attunement', 'Augmentation', 'Debilitation', 'Utility', 'Warding',
-    'Sorcery', 'Targeted Magic',
-    'Arcane Magic', 'Elemental Magic', 'Holy Magic', 'Inner Magic', 'Inner Fire',
-    'Life Magic', 'Lunar Magic',
-    'Astrology', 'Theurgy', 'Thanatology', 'Summoning', 'Conviction', 'Empathy',
+    'Arcana',
+    'Attunement',
+    'Augmentation',
+    'Debilitation',
+    'Utility',
+    'Warding',
+    'Sorcery',
+    'Targeted Magic',
+    'Arcane Magic',
+    'Elemental Magic',
+    'Holy Magic',
+    'Inner Magic',
+    'Inner Fire',
+    'Life Magic',
+    'Lunar Magic',
+    'Astrology',
+    'Theurgy',
+    'Thanatology',
+    'Summoning',
+    'Conviction',
+    'Empathy',
   ],
 }
 
@@ -97,16 +143,16 @@ export const SKILLSETS: Record<string, string[]> = {
  * Source: https://elanthipedia.play.net/Primary_Magic_skill
  */
 export const PRIMARY_MAGIC_BY_GUILD: Record<string, string> = {
-  Barbarian:      'Inner Fire',
-  Bard:           'Elemental Magic',
-  Cleric:         'Holy Magic',
-  Empath:         'Life Magic',
-  'Moon Mage':    'Lunar Magic',
-  Necromancer:    'Arcane Magic',
-  Paladin:        'Holy Magic',
-  Ranger:         'Life Magic',
-  Thief:          'Inner Magic',
-  Trader:         'Lunar Magic',
+  Barbarian: 'Inner Fire',
+  Bard: 'Elemental Magic',
+  Cleric: 'Holy Magic',
+  Empath: 'Life Magic',
+  'Moon Mage': 'Lunar Magic',
+  Necromancer: 'Arcane Magic',
+  Paladin: 'Holy Magic',
+  Ranger: 'Life Magic',
+  Thief: 'Inner Magic',
+  Trader: 'Lunar Magic',
   'Warrior Mage': 'Elemental Magic',
 }
 
@@ -124,10 +170,10 @@ export const PRIMARY_MAGIC_BY_GUILD: Record<string, string> = {
  * so does a requirement table using either name.
  */
 const SKILL_ALIASES: Record<string, string> = {
-  'outdoors':     'Outdoorsmanship',
-  'scouting':     'Instinct',       // renamed; Scouting redirects to Instinct
-  'blindside':    'Backstab',       // the command was renamed, the skill wasn't
-  'music theory': 'Bardic Lore',    // renamed
+  outdoors: 'Outdoorsmanship',
+  scouting: 'Instinct', // renamed; Scouting redirects to Instinct
+  blindside: 'Backstab', // the command was renamed, the skill wasn't
+  'music theory': 'Bardic Lore', // renamed
 }
 
 /** Resolve any known alternate name to the canonical one; other names pass through. */
@@ -142,17 +188,17 @@ export function canonicalSkill(name: string): string {
  * requirements, so they simply don't resolve.)
  */
 export const GUILD_BY_SKILL: Record<string, string> = {
-  'Expertise':   'Barbarian',
+  Expertise: 'Barbarian',
   'Bardic Lore': 'Bard',
-  'Theurgy':     'Cleric',
-  'Empathy':     'Empath',
-  'Astrology':   'Moon Mage',
-  'Thanatology': 'Necromancer',
-  'Conviction':  'Paladin',
-  'Instinct':    'Ranger',
-  'Backstab':    'Thief',
-  'Trading':     'Trader',
-  'Summoning':   'Warrior Mage',
+  Theurgy: 'Cleric',
+  Empathy: 'Empath',
+  Astrology: 'Moon Mage',
+  Thanatology: 'Necromancer',
+  Conviction: 'Paladin',
+  Instinct: 'Ranger',
+  Backstab: 'Thief',
+  Trading: 'Trader',
+  Summoning: 'Warrior Mage',
 }
 
 // ── Which skills can fill an Nth slot ───────────────────────────────────────────
@@ -177,12 +223,12 @@ const NEVER_NTH = ['Defending', 'Parry Ability', 'Offhand Weapon', 'Melee Master
  * its only hard requirement, which leaves Scholarship and Targeted Magic soft.
  */
 const SOFT_BY_GUILD: Record<string, string[]> = {
-  Bard:           ['Tactics'],
-  Empath:         ['Outdoorsmanship'],
-  Necromancer:    ['Targeted Magic'],
-  Paladin:        ['Shield Usage', 'Tactics', 'Scholarship'],
-  Ranger:         ['Instinct'],
-  Thief:          ['Stealth', 'Thievery'],
+  Bard: ['Tactics'],
+  Empath: ['Outdoorsmanship'],
+  Necromancer: ['Targeted Magic'],
+  Paladin: ['Shield Usage', 'Tactics', 'Scholarship'],
+  Ranger: ['Instinct'],
+  Thief: ['Stealth', 'Thievery'],
   'Warrior Mage': ['Scholarship', 'Targeted Magic'],
 }
 
@@ -197,10 +243,10 @@ const SOFT_BY_GUILD: Record<string, string[]> = {
  * Thief's Nth Survival — and those are left counting, as they did before.
  */
 const BARRED_BY_GUILD: Record<string, string[]> = {
-  Barbarian:      ['Expertise', 'Targeted Magic', 'Sorcery', 'Thievery'],
-  Bard:           ['Bardic Lore'],
-  Cleric:         ['Sorcery', 'Thievery'],
-  'Moon Mage':    ['Thievery'],
+  Barbarian: ['Expertise', 'Targeted Magic', 'Sorcery', 'Thievery'],
+  Bard: ['Bardic Lore'],
+  Cleric: ['Sorcery', 'Thievery'],
+  'Moon Mage': ['Thievery'],
   'Warrior Mage': ['Sorcery', 'Thievery'],
 }
 
@@ -209,15 +255,17 @@ const BARRED_BY_GUILD: Record<string, string[]> = {
  * members, less everything the rules above take out. Order is not meaningful.
  */
 export function nthPool(guild: string, skillset: string): string[] {
-  const named = (CIRCLE_REQS[guild]?.slots ?? []).map(parseSlot)
-    .filter(p => p.skill).map(p => p.skill!.toLowerCase())
+  const named = (CIRCLE_REQS[guild]?.slots ?? [])
+    .map(parseSlot)
+    .filter(p => p.skill)
+    .map(p => p.skill!.toLowerCase())
   const soft = new Set((SOFT_BY_GUILD[guild] ?? []).map(s => s.toLowerCase()))
-  const out = new Set([
-    ...NEVER_NTH,
-    ...(BARRED_BY_GUILD[guild] ?? []),
-    ...(PRIMARY_MAGIC_BY_GUILD[guild] ? [PRIMARY_MAGIC_BY_GUILD[guild]] : []),
-  ].map(s => s.toLowerCase()))
-  for (const n of named) if (!soft.has(n)) out.add(n)   // hard requirements
+  const out = new Set(
+    [...NEVER_NTH, ...(BARRED_BY_GUILD[guild] ?? []), ...(PRIMARY_MAGIC_BY_GUILD[guild] ? [PRIMARY_MAGIC_BY_GUILD[guild]] : [])].map(s =>
+      s.toLowerCase(),
+    ),
+  )
+  for (const n of named) if (!soft.has(n)) out.add(n) // hard requirements
   // Another guild's guild skill: nobody outside that guild can train it at all.
   for (const [skill, owner] of Object.entries(GUILD_BY_SKILL)) if (owner !== guild) out.add(skill.toLowerCase())
   return (SKILLSETS[skillset] ?? []).filter(s => !out.has(s.toLowerCase()))
@@ -278,13 +326,13 @@ export function guildFromSkills(skillNames: Iterable<string>): string | null {
 // ── Requirement checking ────────────────────────────────────────────────────────
 
 export interface SlotResult {
-  slot:     string
+  slot: string
   /** The skill this slot resolved to, or null when nothing could fill it. */
-  skill:    string | null
-  needed:   number
-  have:     number
-  short:    number
-  met:      boolean
+  skill: string | null
+  needed: number
+  have: number
+  short: number
+  met: boolean
   /**
    * The highest circle this slot alone would allow, given the rank you have. Your
    * actual circle is the lowest of these across every slot, so comparing a slot's own
@@ -307,13 +355,13 @@ export interface SlotResult {
 }
 
 export interface CircleCheck {
-  guild:   string
-  circle:  number
-  slots:   SlotResult[]
+  guild: string
+  circle: number
+  slots: SlotResult[]
   /** Slots not yet met, worst shortfall first. */
-  unmet:   SlotResult[]
+  unmet: SlotResult[]
   totalShort: number
-  ready:   boolean
+  ready: boolean
 }
 
 export function reqsFor(guild: string, circle: number): { slots: string[]; values: number[] } | null {
@@ -330,11 +378,7 @@ export function reqsFor(guild: string, circle: number): { slots: string[]; value
  * the map are treated as rank 0, which is right: a skill you've never trained doesn't
  * appear in your report and you are short by the whole requirement.
  */
-export function checkCircle(
-  guild: string,
-  circle: number,
-  ranks: Map<string, number>,
-): CircleCheck | null {
+export function checkCircle(guild: string, circle: number, ranks: Map<string, number>): CircleCheck | null {
   const req = reqsFor(guild, circle)
   if (!req) return null
 
@@ -353,9 +397,12 @@ export function checkCircle(
   // ranked high to low. Built once per skillset rather than per slot.
   const pools = new Map<string, { skill: string; rank: number }[]>()
   for (const set of Object.keys(SKILLSETS)) {
-    pools.set(set, nthPool(guild, set)
-      .map(s => ({ skill: s, rank: rankOf(s) }))
-      .sort((a, b) => b.rank - a.rank || a.skill.localeCompare(b.skill)))
+    pools.set(
+      set,
+      nthPool(guild, set)
+        .map(s => ({ skill: s, rank: rankOf(s) }))
+        .sort((a, b) => b.rank - a.rank || a.skill.localeCompare(b.skill)),
+    )
   }
 
   const slots: SlotResult[] = parsed.map((p, i) => {
@@ -366,10 +413,11 @@ export function checkCircle(
 
     if (p.bestOf) {
       // Whichever candidate you've trained highest is the one being asked about.
-      const best = p.bestOf
-        .map(s => ({ skill: s, rank: rankOf(s) }))
-        .sort((a, b) => b.rank - a.rank || a.skill.localeCompare(b.skill))[0]
-      if (best) { skill = best.skill; have = best.rank }
+      const best = p.bestOf.map(s => ({ skill: s, rank: rankOf(s) })).sort((a, b) => b.rank - a.rank || a.skill.localeCompare(b.skill))[0]
+      if (best) {
+        skill = best.skill
+        have = best.rank
+      }
     } else if (p.skill) {
       skill = p.skill
       have = rankOf(p.skill)
@@ -389,15 +437,24 @@ export function checkCircle(
 
     const short = Math.max(0, needed - have)
     return {
-      slot: p.label, skill, needed, have, short, met: short === 0,
-      tiedWith: Math.max(0, tied.length - 1), tied,
+      slot: p.label,
+      skill,
+      needed,
+      have,
+      short,
+      met: short === 0,
+      tiedWith: Math.max(0, tied.length - 1),
+      tied,
       atCircle: circleForSlot(guild, i, have),
     }
   })
 
   const unmet = slots.filter(s => !s.met).sort((a, b) => b.short - a.short)
   return {
-    guild, circle, slots, unmet,
+    guild,
+    circle,
+    slots,
+    unmet,
     totalShort: unmet.reduce((n, s) => n + s.short, 0),
     ready: unmet.length === 0,
   }
@@ -416,7 +473,8 @@ export function circleForSlot(guild: string, slotIndex: number, rank: number): n
   const at = (c: number): number => g.table[c - g.firstCircle][slotIndex]
 
   if (rank < at(g.firstCircle)) return g.firstCircle - 1
-  let lo = g.firstCircle, hi = g.lastCircle
+  let lo = g.firstCircle,
+    hi = g.lastCircle
   while (lo < hi) {
     const mid = Math.ceil((lo + hi) / 2)
     if (at(mid) <= rank) lo = mid

@@ -13,13 +13,13 @@ import { atom } from 'jotai'
 export type ScriptKind = 'cmd' | 'lich'
 
 export interface ScriptPopout {
-  key:     string        // `${kind}:${path}` — one window per file
-  kind:    ScriptKind
+  key: string // `${kind}:${path}` — one window per file
+  kind: ScriptKind
   /** The id the file API uses: a .cmd script's basename, a Lich file's `dir/name`. */
-  path:    string
+  path: string
   content: string
   /** What's on disk, as far as we know — `content !== saved` is "unsaved changes". */
-  saved:   string
+  saved: string
   /** Its window was closed with unsaved changes; waiting on Save or Discard. */
   orphaned?: boolean
 }
@@ -29,19 +29,26 @@ export const scriptPopoutKey = (kind: ScriptKind, path: string): string => `${ki
 export const scriptPopoutsAtom = atom<ScriptPopout[]>([])
 
 /** The two file APIs, behind one shape. */
-export const SCRIPT_FILES: Record<ScriptKind, {
-  read:  (path: string) => Promise<string>
-  write: (path: string, content: string) => Promise<void>
-  label: (path: string) => string
-}> = {
+export const SCRIPT_FILES: Record<
+  ScriptKind,
+  {
+    read: (path: string) => Promise<string>
+    write: (path: string, content: string) => Promise<void>
+    label: (path: string) => string
+  }
+> = {
   cmd: {
-    read:  async p => (await window.dr.script.readFile(p)).content,
-    write: async (p, c) => { await window.dr.script.writeFile(p, c) },
+    read: async p => (await window.dr.script.readFile(p)).content,
+    write: async (p, c) => {
+      await window.dr.script.writeFile(p, c)
+    },
     label: p => p + '.cmd',
   },
   lich: {
-    read:  async p => (await window.dr.lich.readFile(p)).content,
-    write: async (p, c) => { await window.dr.lich.writeFile(p, c) },
+    read: async p => (await window.dr.lich.readFile(p)).content,
+    write: async (p, c) => {
+      await window.dr.lich.writeFile(p, c)
+    },
     // `custom/foo.lic` → `foo.lic`; the folder is Settings' grouping, not the name.
     label: p => p.slice(p.lastIndexOf('/') + 1),
   },

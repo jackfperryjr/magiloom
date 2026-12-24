@@ -6,11 +6,18 @@
 // Distinct, sorted class names present across a set of rules.
 export function distinctClasses(rules: { class?: string }[]): string[] {
   const s = new Set<string>()
-  for (const r of rules) { const c = r.class?.trim(); if (c) s.add(c) }
+  for (const r of rules) {
+    const c = r.class?.trim()
+    if (c) s.add(c)
+  }
   return Array.from(s).sort((a, b) => a.localeCompare(b))
 }
 
-export function ClassToggleStrip({ names, states, onToggle }: {
+export function ClassToggleStrip({
+  names,
+  states,
+  onToggle,
+}: {
   names: string[]
   states: Record<string, boolean>
   onToggle: (name: string) => void

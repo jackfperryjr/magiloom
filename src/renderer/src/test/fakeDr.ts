@@ -15,13 +15,13 @@ type Tree = { [k: string]: unknown }
 
 // Desktop by default: the bridges DrAPI marks optional (web/server-only) are absent.
 const BASE: Tree = {
-  app:           { platform: 'win32' },
-  account:       undefined,
+  app: { platform: 'win32' },
+  account: undefined,
   actionPrompts: undefined,
-  chargen:       undefined,
-  maintenance:   undefined,
-  profileSync:   undefined,
-  rewards:       undefined,
+  chargen: undefined,
+  maintenance: undefined,
+  profileSync: undefined,
+  rewards: undefined,
 }
 
 const leaves = new Map<string, Mock>()
@@ -44,7 +44,7 @@ function node(given: Tree, path: string): Tree {
   return new Proxy(given, {
     get(target, key) {
       if (typeof key !== 'string') return undefined
-      if (key === 'then') return undefined   // never look like a promise
+      if (key === 'then') return undefined // never look like a promise
       const p = path ? `${path}.${key}` : key
       if (key in target) {
         const v = target[key]

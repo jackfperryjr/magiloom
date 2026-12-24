@@ -16,48 +16,55 @@ import type { InvEnvelope } from './sge-parser'
 
 /** Where an item sits relative to its parent. */
 export type InvRelation =
-  | 'in' | 'on' | 'behind' | 'underneath'          // inside/against a container
-  | 'worn' | 'righthand' | 'lefthand' | 'atfeet' | 'reserved'   // directly on the character
+  | 'in'
+  | 'on'
+  | 'behind'
+  | 'underneath' // inside/against a container
+  | 'worn'
+  | 'righthand'
+  | 'lefthand'
+  | 'atfeet'
+  | 'reserved' // directly on the character
 
 const CONTAINER_RELATIONS = new Set(['in', 'on', 'behind', 'underneath'])
-const PLAYER_RELATIONS    = new Set(['worn', 'righthand', 'lefthand', 'atfeet', 'reserved'])
+const PLAYER_RELATIONS = new Set(['worn', 'righthand', 'lefthand', 'atfeet', 'reserved'])
 
 /** `parent` is an exist id, or one of these two roots. */
 export type InvParent = string
 export const PLAYER = 'player'
-export const ROOM   = 'room'
+export const ROOM = 'room'
 
 export interface InvItem {
-  id:       string        // exist id — what commands address as #id
-  parent:   InvParent
+  id: string // exist id — what commands address as #id
+  parent: InvParent
   relation: InvRelation
   /** Full display name, e.g. "a rugged brown backpack". */
-  name:     string
+  name: string
   /** The server's three comma-separated name fields, kept for command building. */
-  article:  string
+  article: string
   adjective: string
-  noun:     string
+  noun: string
   /** Longer description where the server sends one; falls back to `name`. */
-  long?:    string
+  long?: string
   /** Raw server units — NOT pounds. See weightOf(). -1 means unknown. */
-  weight:   number
-  encum?:   number
+  weight: number
+  encum?: number
   /** Capacity for things put in / on this item. Absent or 0 = holds nothing. */
-  inMax?:   number
-  onMax?:   number
+  inMax?: number
+  onMax?: number
   inEncum?: number
   /** Server-supplied noun phrase for addressing this container in a command. */
   inSelector?: string
-  flags:    Set<string>
-  locker?:      boolean
+  flags: Set<string>
+  locker?: boolean
   familyVault?: boolean
 }
 
 export interface InvSnapshot {
   /** Room the snapshot was taken in — it is only valid for that room. */
-  room:  string
+  room: string
   items: Map<string, InvItem>
-  at:    number
+  at: number
 }
 
 // ── Field parsing ─────────────────────────────────────────────────────────────
@@ -73,9 +80,9 @@ function parseName(raw: string | undefined): Pick<InvItem, 'article' | 'adjectiv
   const first = raw.indexOf(',')
   const second = first < 0 ? -1 : raw.indexOf(',', first + 1)
   if (first < 0 || second < 0) throw new Error(`name is not three comma-separated fields: "${raw}"`)
-  const article   = raw.slice(0, first).trim()
+  const article = raw.slice(0, first).trim()
   const adjective = raw.slice(first + 1, second).trim()
-  const noun      = raw.slice(second + 1).trim()
+  const noun = raw.slice(second + 1).trim()
   if (!noun) throw new Error(`name has no noun: "${raw}"`)
   return { article, adjective, noun, name: [article, adjective, noun].filter(Boolean).join(' ') }
 }
@@ -90,7 +97,7 @@ function parseLoc(raw: string | undefined, id: string): Pick<InvItem, 'parent' |
     throw new Error(`item ${id} has invalid loc "${raw}"`)
   }
   const relation = raw.slice(0, comma)
-  const parent   = raw.slice(comma + 1)
+  const parent = raw.slice(comma + 1)
   const ok = parent === PLAYER ? PLAYER_RELATIONS.has(relation) : CONTAINER_RELATIONS.has(relation)
   if (!ok) throw new Error(`item ${id} has invalid relation "${relation}" for parent "${parent}"`)
   return { parent, relation: relation as InvRelation }
@@ -115,24 +122,27 @@ export function parseInvItem(attrs: Record<string, string>): InvItem {
   if (weight === undefined) throw new Error(`item ${id} is missing weight`)
 
   const flags = new Set(
-    (attrs['flags'] ?? '').split(',').map(f => f.trim()).filter(Boolean),
+    (attrs['flags'] ?? '')
+      .split(',')
+      .map(f => f.trim())
+      .filter(Boolean),
   )
-  const long  = attrs['long']?.replace(/\$_/g, '').trim()
+  const long = attrs['long']?.replace(/\$_/g, '').trim()
   const inSel = attrs['in_selector']?.trim()
 
   return {
     id,
     ...parseLoc(attrs['loc'], id),
     ...parseName(attrs['name']),
-    ...(long  ? { long } : {}),
+    ...(long ? { long } : {}),
     weight,
-    ...(attrs['encum']    != null ? { encum:   parseInt_(attrs['encum'],    id, 'encum', true)! } : {}),
-    ...(attrs['in_max']   != null ? { inMax:   parseInt_(attrs['in_max'],   id, 'in_max')!     } : {}),
-    ...(attrs['on_max']   != null ? { onMax:   parseInt_(attrs['on_max'],   id, 'on_max')!     } : {}),
-    ...(attrs['in_encum'] != null ? { inEncum: parseInt_(attrs['in_encum'], id, 'in_encum')!   } : {}),
+    ...(attrs['encum'] != null ? { encum: parseInt_(attrs['encum'], id, 'encum', true)! } : {}),
+    ...(attrs['in_max'] != null ? { inMax: parseInt_(attrs['in_max'], id, 'in_max')! } : {}),
+    ...(attrs['on_max'] != null ? { onMax: parseInt_(attrs['on_max'], id, 'on_max')! } : {}),
+    ...(attrs['in_encum'] != null ? { inEncum: parseInt_(attrs['in_encum'], id, 'in_encum')! } : {}),
     ...(inSel ? { inSelector: inSel } : {}),
     flags,
-    ...(attrs['locker']      === '1' ? { locker: true }      : {}),
+    ...(attrs['locker'] === '1' ? { locker: true } : {}),
     ...(attrs['familyvault'] === '1' ? { familyVault: true } : {}),
   }
 }
@@ -140,9 +150,9 @@ export function parseInvItem(attrs: Record<string, string>): InvItem {
 // ── Item questions ────────────────────────────────────────────────────────────
 
 export const isContainer = (i: InvItem): boolean => (i.inMax ?? 0) > 0 || (i.onMax ?? 0) > 0
-export const isClosed    = (i: InvItem): boolean => i.flags.has('closed')
+export const isClosed = (i: InvItem): boolean => i.flags.has('closed')
 /** The server's "you can't pick this up" marker. */
-export const isFixed     = (i: InvItem): boolean => (i.encum ?? i.weight) === -1
+export const isFixed = (i: InvItem): boolean => (i.encum ?? i.weight) === -1
 
 /**
  * Weight and capacity arrive as raw integers whose scale is not yet pinned down for
@@ -151,7 +161,7 @@ export const isFixed     = (i: InvItem): boolean => (i.encum ?? i.weight) === -1
  * measurement. Everything funnels through these two so there is exactly one place
  * to fix once we've compared a container against what the game reports.
  */
-export const weightOf   = (i: InvItem): number | null => (i.weight === -1 ? null : i.weight)
+export const weightOf = (i: InvItem): number | null => (i.weight === -1 ? null : i.weight)
 export const capacityOf = (i: InvItem, side: 'in' | 'on' = 'in'): number | null => {
   const raw = side === 'in' ? i.inMax : i.onMax
   return raw == null || raw === 0 ? null : raw
@@ -176,8 +186,7 @@ export function pathTo(snapshot: InvSnapshot, item: InvItem): InvItem[] {
 export const depthOf = (snapshot: InvSnapshot, item: InvItem): number => pathTo(snapshot, item).length
 
 /** True when any container between the item and the character is shut. */
-export const isBuried = (snapshot: InvSnapshot, item: InvItem): boolean =>
-  pathTo(snapshot, item).some(isClosed)
+export const isBuried = (snapshot: InvSnapshot, item: InvItem): boolean => pathTo(snapshot, item).some(isClosed)
 
 /** Direct children of a container, in server order. */
 export function childrenOf(snapshot: InvSnapshot, parentId: string): InvItem[] {
@@ -190,14 +199,21 @@ export function childrenOf(snapshot: InvSnapshot, parentId: string): InvItem[] {
 
 export type InvSortKey = 'location' | 'name' | 'weight' | 'contents' | 'capacity'
 export type InvSortDir = 'asc' | 'desc'
-export interface InvSort { key: InvSortKey; dir: InvSortDir }
+export interface InvSort {
+  key: InvSortKey
+  dir: InvSortDir
+}
 
 /** Location order is the server's own depth-first order — the tree as the game sees it. */
 export const DEFAULT_SORT: InvSort = { key: 'location', dir: 'asc' }
 
 /** Which direction reads as "most interesting first" when a key is first chosen. */
 export const NATURAL_DIR: Record<InvSortKey, InvSortDir> = {
-  location: 'asc', name: 'asc', weight: 'desc', contents: 'desc', capacity: 'desc',
+  location: 'asc',
+  name: 'asc',
+  weight: 'desc',
+  contents: 'desc',
+  capacity: 'desc',
 }
 
 const SORT_KEYS = new Set<string>(Object.keys(NATURAL_DIR))
@@ -209,7 +225,11 @@ export function isInvSort(value: unknown): value is InvSort {
   return typeof key === 'string' && SORT_KEYS.has(key) && (dir === 'asc' || dir === 'desc')
 }
 
-interface SortEntry { item: InvItem; index: number; num: number | null }
+interface SortEntry {
+  item: InvItem
+  index: number
+  num: number | null
+}
 
 /**
  * Sort one row of siblings.
@@ -236,15 +256,18 @@ export function sortItems(snapshot: InvSnapshot, items: InvItem[], sort: InvSort
   const byName = (a: InvItem, b: InvItem): number =>
     // The bare noun first: in DR nearly every name begins with "a"/"some", so sorting
     // on the display name just files the whole inventory under A.
-    a.noun.localeCompare(b.noun, undefined, { numeric: true }) ||
-    a.name.localeCompare(b.name, undefined, { numeric: true })
+    a.noun.localeCompare(b.noun, undefined, { numeric: true }) || a.name.localeCompare(b.name, undefined, { numeric: true })
 
   const value = (item: InvItem): number | null => {
     switch (sort.key) {
-      case 'weight':   return weightOf(item)
-      case 'capacity': return capacityOf(item)
-      case 'contents': return isContainer(item) ? childrenOf(snapshot, item.id).length : null
-      default:         return null      // 'name' sorts on text; 'location' returned above
+      case 'weight':
+        return weightOf(item)
+      case 'capacity':
+        return capacityOf(item)
+      case 'contents':
+        return isContainer(item) ? childrenOf(snapshot, item.id).length : null
+      default:
+        return null // 'name' sorts on text; 'location' returned above
     }
   }
 
@@ -274,9 +297,9 @@ export interface CarriedSummary {
   /** Raw server weight units for everything on the character. */
   weight: number
   /** Every item on you, at any depth. */
-  items:  number
+  items: number
   /** How many things you're wearing. */
-  worn:   number
+  worn: number
   /** Containers holding something, fullest first. */
   containers: { item: InvItem; count: number }[]
 }
@@ -300,13 +323,13 @@ export interface CarriedSummary {
  */
 export function summarizeCarried(snapshot: InvSnapshot): CarriedSummary {
   let weight = 0
-  let items  = 0
-  let worn   = 0
+  let items = 0
+  let worn = 0
   const containers: { item: InvItem; count: number }[] = []
 
   for (const item of snapshot.items.values()) {
     if (item.relation === 'atfeet') continue
-    const root = item.parent === PLAYER ? PLAYER : pathTo(snapshot, item)[0]?.parent ?? item.parent
+    const root = item.parent === PLAYER ? PLAYER : (pathTo(snapshot, item)[0]?.parent ?? item.parent)
     if (root !== PLAYER) continue
 
     weight += Math.max(0, weightOf(item) ?? 0)
@@ -325,13 +348,17 @@ export function summarizeCarried(snapshot: InvSnapshot): CarriedSummary {
 
 // ── Assembly ──────────────────────────────────────────────────────────────────
 
-export interface Cursor { room: string; root: string; last: string }
+export interface Cursor {
+  room: string
+  root: string
+  last: string
+}
 
 export type AssemblyState =
-  | { status: 'collecting'; pending: Cursor[] }   // more envelopes to request
-  | { status: 'ready';   snapshot: InvSnapshot }
-  | { status: 'stale' }                           // server invalidated the walk; start over
-  | { status: 'failed';  error: string }
+  | { status: 'collecting'; pending: Cursor[] } // more envelopes to request
+  | { status: 'ready'; snapshot: InvSnapshot }
+  | { status: 'stale' } // server invalidated the walk; start over
+  | { status: 'failed'; error: string }
 
 /**
  * Accumulates the envelopes of one `_inventory manager` walk.
@@ -343,24 +370,24 @@ export type AssemblyState =
  * assembled tree validates.
  */
 export class InvAssembler {
-  private items    = new Map<string, InvItem>()
+  private items = new Map<string, InvItem>()
   private queue: Cursor[] = []
-  private seen     = new Set<string>()   // cursor keys, so a loop can't re-request forever
-  private room     = ''
-  private started  = false
+  private seen = new Set<string>() // cursor keys, so a loop can't re-request forever
+  private room = ''
+  private started = false
 
   /** Fold in one envelope and report what the walk needs next. */
   take(env: InvEnvelope): AssemblyState {
-    if (env.state === 'stale')     return { status: 'stale' }
-    if (env.state != null)         return { status: 'failed', error: `unexpected state "${env.state}"` }
-    if (!env.room)                 return { status: 'failed', error: 'envelope is missing room' }
+    if (env.state === 'stale') return { status: 'stale' }
+    if (env.state != null) return { status: 'failed', error: `unexpected state "${env.state}"` }
+    if (!env.room) return { status: 'failed', error: 'envelope is missing room' }
 
     if (!this.started) {
       // The first envelope opens the walk and fixes the room every later one must match.
       if (env.root != null || env.after != null) {
         return { status: 'failed', error: 'first envelope carries continuation fields' }
       }
-      this.room    = env.room
+      this.room = env.room
       this.started = true
     } else if (env.room !== this.room) {
       return { status: 'failed', error: `envelope room ${env.room} does not match ${this.room}` }

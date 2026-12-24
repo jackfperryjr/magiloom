@@ -36,15 +36,40 @@ monaco.languages.register({ id: GENIE, extensions: ['.cmd'], aliases: ['Genie Sc
 monaco.languages.setMonarchTokensProvider(GENIE, {
   ignoreCase: true,
   commands: [
-    'put', 'send', 'echo', 'goto', 'gosub', 'return', 'match', 'matchre', 'matchwait',
-    'waitfor', 'waitforre', 'wait', 'nextroom', 'move', 'pause', 'setvariable', 'setv',
-    'var', 'deletevariable', 'delvariable', 'unvar', 'math', 'counter', 'random', 'save',
-    'if', 'else', 'exit', 'shutdown',
+    'put',
+    'send',
+    'echo',
+    'goto',
+    'gosub',
+    'return',
+    'match',
+    'matchre',
+    'matchwait',
+    'waitfor',
+    'waitforre',
+    'wait',
+    'nextroom',
+    'move',
+    'pause',
+    'setvariable',
+    'setv',
+    'var',
+    'deletevariable',
+    'delvariable',
+    'unvar',
+    'math',
+    'counter',
+    'random',
+    'save',
+    'if',
+    'else',
+    'exit',
+    'shutdown',
   ],
   tokenizer: {
     root: [
       [/^\s*#.*$/, 'comment'],
-      [/^\s*[A-Za-z_][\w.-]*:/, 'type'],                           // a label
+      [/^\s*[A-Za-z_][\w.-]*:/, 'type'], // a label
       [/^(\s*if_\d+)(\s+)([A-Za-z_]\w*)/, ['keyword', '', COMMAND]],
       [/^\s*if_\d+/, 'keyword'],
       [/^(\s*)([A-Za-z_]\w*)/, ['', COMMAND]],
@@ -58,16 +83,24 @@ monaco.languages.setMonarchTokensProvider(GENIE, {
 })
 monaco.languages.setLanguageConfiguration(GENIE, {
   comments: { lineComment: '#' },
-  brackets: [['(', ')'], ['{', '}'], ['[', ']']],
-  autoClosingPairs: [{ open: '(', close: ')' }, { open: '{', close: '}' }, { open: '"', close: '"' }],
+  brackets: [
+    ['(', ')'],
+    ['{', '}'],
+    ['[', ']'],
+  ],
+  autoClosingPairs: [
+    { open: '(', close: ')' },
+    { open: '{', close: '}' },
+    { open: '"', close: '"' },
+  ],
 })
 
 const LANGUAGES: Record<string, { id: string; name: string }> = {
-  cmd:  { id: GENIE,  name: 'Genie Script' },
-  lic:  { id: 'ruby', name: 'Ruby' },
-  rb:   { id: 'ruby', name: 'Ruby' },
+  cmd: { id: GENIE, name: 'Genie Script' },
+  lic: { id: 'ruby', name: 'Ruby' },
+  rb: { id: 'ruby', name: 'Ruby' },
   yaml: { id: 'yaml', name: 'YAML' },
-  yml:  { id: 'yaml', name: 'YAML' },
+  yml: { id: 'yaml', name: 'YAML' },
 }
 const languageFor = (path: string) =>
   LANGUAGES[path.slice(path.lastIndexOf('.') + 1).toLowerCase()] ?? { id: 'plaintext', name: 'Plain Text' }
@@ -92,91 +125,91 @@ function toHex(value: string, fallback: string): string {
 
 function applyEditorTheme(): void {
   const root = document.documentElement
-  const css  = getComputedStyle(root)
+  const css = getComputedStyle(root)
   const v = (name: string, fallback: string): string => toHex(css.getPropertyValue(name), fallback)
   // With an alpha suffix, for washes. Only ever applied to the opaque colours.
   const a = (hex: string, alpha: string): string => hex.slice(0, 7) + alpha
 
-  const light  = root.dataset.mode === 'light'
-  const bg     = v('--bg-input', light ? '#ffffff' : '#101014')
-  const shell  = v('--bg-shell', bg)
-  const text   = v('--text-main', light ? '#222222' : '#dddddd')
-  const dim    = v('--text-dim', '#777777')
+  const light = root.dataset.mode === 'light'
+  const bg = v('--bg-input', light ? '#ffffff' : '#101014')
+  const shell = v('--bg-shell', bg)
+  const text = v('--text-main', light ? '#222222' : '#dddddd')
+  const dim = v('--text-dim', '#777777')
   const bright = v('--text-bright', text)
   const accent = v('--accent', '#6467dc')
   const border = v('--border', dim)
-  const soft   = v('--border-soft', border)
+  const soft = v('--border-soft', border)
   const dimAcc = v('--accent-dim', shell)
-  const bold   = v('--color-bold', accent)
-  const tok = (c: string): string => c.slice(1, 7)   // token rules take hex without '#'
+  const bold = v('--color-bold', accent)
+  const tok = (c: string): string => c.slice(1, 7) // token rules take hex without '#'
 
   monaco.editor.defineTheme(THEME, {
     base: light ? 'vs' : 'vs-dark',
     inherit: true,
     rules: [
-      { token: '',         foreground: tok(text) },
-      { token: 'comment',  foreground: tok(dim), fontStyle: 'italic' },
-      { token: 'keyword',  foreground: tok(accent) },
-      { token: 'string',   foreground: tok(v('--color-speech', text)) },
-      { token: 'number',   foreground: tok(bold) },
+      { token: '', foreground: tok(text) },
+      { token: 'comment', foreground: tok(dim), fontStyle: 'italic' },
+      { token: 'keyword', foreground: tok(accent) },
+      { token: 'string', foreground: tok(v('--color-speech', text)) },
+      { token: 'number', foreground: tok(bold) },
       { token: 'variable', foreground: tok(v('--color-whisper', text)) },
-      { token: 'type',     foreground: tok(v('--color-thought', text)) },
-      { token: 'tag',      foreground: tok(v('--color-thought', text)) },
+      { token: 'type', foreground: tok(v('--color-thought', text)) },
+      { token: 'tag', foreground: tok(v('--color-thought', text)) },
       { token: 'constant', foreground: tok(bold) },
-      { token: 'regexp',   foreground: tok(v('--color-warning', text)) },
+      { token: 'regexp', foreground: tok(v('--color-warning', text)) },
     ],
     colors: {
-      'editor.background':                    bg,
-      'editor.foreground':                    text,
-      'editorGutter.background':              bg,
-      'minimap.background':                   bg,
-      'editorStickyScroll.background':        bg,
-      'editorLineNumber.foreground':          dim,
-      'editorLineNumber.activeForeground':    bright,
-      'editorCursor.foreground':              accent,
-      'editor.selectionBackground':           a(accent, '55'),
-      'editor.inactiveSelectionBackground':   a(accent, '2a'),
-      'editor.selectionHighlightBackground':  a(accent, '22'),
-      'editor.wordHighlightBackground':       a(accent, '22'),
-      'editor.lineHighlightBackground':       a(text, '0d'),
-      'editor.lineHighlightBorder':           '#00000000',
-      'editor.findMatchBackground':           a(bold, '66'),
-      'editor.findMatchHighlightBackground':  a(bold, '2e'),
-      'editorBracketMatch.background':        a(accent, '22'),
-      'editorBracketMatch.border':            a(accent, '99'),
-      'editorIndentGuide.background1':        soft,
-      'editorIndentGuide.activeBackground1':  border,
-      'editorWhitespace.foreground':          a(dim, '66'),
-      'editorWidget.background':              shell,
-      'editorWidget.border':                  border,
-      'editorHoverWidget.background':         shell,
-      'editorHoverWidget.border':             border,
-      'editorSuggestWidget.background':       shell,
-      'editorSuggestWidget.border':           border,
+      'editor.background': bg,
+      'editor.foreground': text,
+      'editorGutter.background': bg,
+      'minimap.background': bg,
+      'editorStickyScroll.background': bg,
+      'editorLineNumber.foreground': dim,
+      'editorLineNumber.activeForeground': bright,
+      'editorCursor.foreground': accent,
+      'editor.selectionBackground': a(accent, '55'),
+      'editor.inactiveSelectionBackground': a(accent, '2a'),
+      'editor.selectionHighlightBackground': a(accent, '22'),
+      'editor.wordHighlightBackground': a(accent, '22'),
+      'editor.lineHighlightBackground': a(text, '0d'),
+      'editor.lineHighlightBorder': '#00000000',
+      'editor.findMatchBackground': a(bold, '66'),
+      'editor.findMatchHighlightBackground': a(bold, '2e'),
+      'editorBracketMatch.background': a(accent, '22'),
+      'editorBracketMatch.border': a(accent, '99'),
+      'editorIndentGuide.background1': soft,
+      'editorIndentGuide.activeBackground1': border,
+      'editorWhitespace.foreground': a(dim, '66'),
+      'editorWidget.background': shell,
+      'editorWidget.border': border,
+      'editorHoverWidget.background': shell,
+      'editorHoverWidget.border': border,
+      'editorSuggestWidget.background': shell,
+      'editorSuggestWidget.border': border,
       'editorSuggestWidget.selectedBackground': dimAcc,
-      'input.background':                     bg,
-      'input.foreground':                     bright,
-      'input.border':                         soft,
-      'inputOption.activeBorder':             accent,
-      'inputOption.activeBackground':         a(accent, '33'),
-      'focusBorder':                          v('--border-accent', accent),
-      'quickInput.background':                shell,
-      'quickInput.foreground':                text,
-      'list.hoverBackground':                 a(text, '0f'),
-      'list.activeSelectionBackground':       dimAcc,
-      'list.activeSelectionForeground':       bright,
-      'list.focusBackground':                 dimAcc,
-      'list.highlightForeground':             accent,
-      'menu.background':                      shell,
-      'menu.foreground':                      text,
-      'menu.selectionBackground':             dimAcc,
-      'menu.selectionForeground':             bright,
-      'menu.separatorBackground':             soft,
-      'scrollbarSlider.background':           a(dim, '44'),
-      'scrollbarSlider.hoverBackground':      a(dim, '77'),
-      'scrollbarSlider.activeBackground':     a(dim, 'aa'),
-      'scrollbar.shadow':                     '#00000000',
-      'editorOverviewRuler.border':           '#00000000',
+      'input.background': bg,
+      'input.foreground': bright,
+      'input.border': soft,
+      'inputOption.activeBorder': accent,
+      'inputOption.activeBackground': a(accent, '33'),
+      focusBorder: v('--border-accent', accent),
+      'quickInput.background': shell,
+      'quickInput.foreground': text,
+      'list.hoverBackground': a(text, '0f'),
+      'list.activeSelectionBackground': dimAcc,
+      'list.activeSelectionForeground': bright,
+      'list.focusBackground': dimAcc,
+      'list.highlightForeground': accent,
+      'menu.background': shell,
+      'menu.foreground': text,
+      'menu.selectionBackground': dimAcc,
+      'menu.selectionForeground': bright,
+      'menu.separatorBackground': soft,
+      'scrollbarSlider.background': a(dim, '44'),
+      'scrollbarSlider.hoverBackground': a(dim, '77'),
+      'scrollbarSlider.activeBackground': a(dim, 'aa'),
+      'scrollbar.shadow': '#00000000',
+      'editorOverviewRuler.border': '#00000000',
     },
   })
   monaco.editor.setTheme(THEME)
@@ -184,31 +217,33 @@ function applyEditorTheme(): void {
 
 // ── Component ────────────────────────────────────────────────────────────────
 export interface CodeEditorProps {
-  value:        string
-  onChange:     (v: string) => void
+  value: string
+  onChange: (v: string) => void
   /** The file being edited. Picks the language, and a change of path is a change of
    *  document: undo history and cursor start over. */
-  path?:        string
+  path?: string
   /** Ctrl/Cmd+S. */
-  onSave?:      () => void
+  onSave?: () => void
   placeholder?: string
-  spellCheck?:  boolean
+  spellCheck?: boolean
   /** View-only (e.g. a setup file owned by GitHub sync). */
-  readOnly?:    boolean
+  readOnly?: boolean
 }
 
 export default function MonacoEditor({ value, onChange, path = '', onSave, readOnly = false }: CodeEditorProps) {
-  const hostRef   = useRef<HTMLDivElement>(null)
+  const hostRef = useRef<HTMLDivElement>(null)
   const editorRef = useRef<monaco.editor.IStandaloneCodeEditor | null>(null)
   // Latest props, for callbacks Monaco holds on to for the editor's whole life.
-  const latest    = useRef({ value, onChange, onSave })
+  const latest = useRef({ value, onChange, onSave })
   // Set while WE are writing the model, so that write isn't echoed back as an edit.
-  const applying  = useRef(false)
+  const applying = useRef(false)
   const [cursor, setCursor] = useState({ line: 1, col: 1, selected: 0 })
   const language = languageFor(path)
 
   // Declared first so it runs first: the effects below read `latest`.
-  useEffect(() => { latest.current = { value, onChange, onSave } })
+  useEffect(() => {
+    latest.current = { value, onChange, onSave }
+  })
 
   useEffect(() => {
     applyEditorTheme()
@@ -242,7 +277,7 @@ export default function MonacoEditor({ value, onChange, path = '', onSave, readO
       const model = editor.getModel()
       setCursor({
         line: e.selection.positionLineNumber,
-        col:  e.selection.positionColumn,
+        col: e.selection.positionColumn,
         selected: model ? model.getValueInRange(e.selection).length : 0,
       })
     })
@@ -263,7 +298,9 @@ export default function MonacoEditor({ value, onChange, path = '', onSave, readO
     }
   }, [])
 
-  useEffect(() => { editorRef.current?.updateOptions({ readOnly, domReadOnly: readOnly }) }, [readOnly])
+  useEffect(() => {
+    editorRef.current?.updateOptions({ readOnly, domReadOnly: readOnly })
+  }, [readOnly])
 
   // One model per file, so switching files doesn't let Ctrl+Z walk back into the
   // previous one.
@@ -277,7 +314,10 @@ export default function MonacoEditor({ value, onChange, path = '', onSave, readO
     })
     editor.setModel(model)
     setCursor({ line: 1, col: 1, selected: 0 })
-    return () => { sub.dispose(); model.dispose() }
+    return () => {
+      sub.dispose()
+      model.dispose()
+    }
   }, [path])
 
   // The parent replaced the text (a reload of the same file). Typing never lands
@@ -294,7 +334,10 @@ export default function MonacoEditor({ value, onChange, path = '', onSave, readO
     <div className="code-editor code-editor-rich">
       <div className="code-monaco" ref={hostRef} />
       <div className="code-status">
-        <span>Ln {cursor.line}, Col {cursor.col}{cursor.selected ? ` (${cursor.selected} selected)` : ''}</span>
+        <span>
+          Ln {cursor.line}, Col {cursor.col}
+          {cursor.selected ? ` (${cursor.selected} selected)` : ''}
+        </span>
         <span className="code-status-gap" />
         <span>Spaces: 2</span>
         <span>{language.name}</span>

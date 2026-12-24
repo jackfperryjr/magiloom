@@ -9,10 +9,21 @@ import { httpBase, authToken, setAuth } from './config'
 // server keys this client to its account's cross-device session.
 
 export type AccountTier = 'free' | 'paid'
-export interface Account { id: string; email: string; tier: AccountTier }
+export interface Account {
+  id: string
+  email: string
+  tier: AccountTier
+}
 
-interface AuthOk  { ok: true;  account: Account; token: string }
-interface AuthErr { ok: false; error: string }
+interface AuthOk {
+  ok: true
+  account: Account
+  token: string
+}
+interface AuthErr {
+  ok: false
+  error: string
+}
 type AuthResult = AuthOk | AuthErr
 
 async function post(path: string, body: unknown): Promise<AuthResult> {
@@ -42,7 +53,9 @@ export async function login(email: string, password: string): Promise<AuthResult
   return r
 }
 
-export function logout(): void { setAuth(null, null) }
+export function logout(): void {
+  setAuth(null, null)
+}
 
 /** Ask the operator for an invite. The server answers the same whether it was filed
  *  or the email was already in, so success here only means "received". */
@@ -68,11 +81,16 @@ export function signupInviteOnly(): Promise<boolean> {
   _inviteOnly ??= fetch(`${httpBase()}/auth/signup-status`)
     .then(r => (r.ok ? r.json() : {}) as Promise<{ inviteOnly?: boolean }>)
     .then(d => !!d.inviteOnly)
-    .catch(() => { _inviteOnly = null; return false })
+    .catch(() => {
+      _inviteOnly = null
+      return false
+    })
   return _inviteOnly
 }
 
-export function isSignedIn(): boolean { return !!authToken() }
+export function isSignedIn(): boolean {
+  return !!authToken()
+}
 
 /** Resolve the signed-in account, or null (invalid/expired token, or disabled). */
 export async function currentAccount(): Promise<Account | null> {
@@ -81,7 +99,7 @@ export async function currentAccount(): Promise<Account | null> {
   try {
     const res = await fetch(`${httpBase()}/auth/me`, { headers: { authorization: `Bearer ${t}` } })
     if (!res.ok) return null
-    const data = await res.json() as { ok: boolean; account?: Account }
+    const data = (await res.json()) as { ok: boolean; account?: Account }
     return data.ok && data.account ? data.account : null
   } catch {
     return null

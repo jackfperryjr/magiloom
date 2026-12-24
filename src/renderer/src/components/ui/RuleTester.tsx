@@ -69,9 +69,11 @@ export function RuleTester({
         onChange={e => setInput(e.target.value)}
       />
       <div className="rule-tester-out">
-        {input.trim()
-          ? render(input)
-          : <span className="rule-tester-idle">{hint ?? 'Type a line above to see what your rules would do with it.'}</span>}
+        {input.trim() ? (
+          render(input)
+        ) : (
+          <span className="rule-tester-idle">{hint ?? 'Type a line above to see what your rules would do with it.'}</span>
+        )}
       </div>
     </div>
   )

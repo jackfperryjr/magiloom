@@ -5,13 +5,23 @@ import { Tooltip } from '../ui/Tooltip'
 import { PopoutButton } from '../ui/PopoutButton'
 import { useDetachedWindow } from '../../hooks/useDetachedWindow'
 import { roomAtom } from '../../store/game'
+import { invSnapshotAtom, invStatusAtom, invErrorAtom, invPendingAtom, refreshInventoryAtom } from '../../store/inventory'
 import {
-  invSnapshotAtom, invStatusAtom, invErrorAtom, invPendingAtom, refreshInventoryAtom,
-} from '../../store/inventory'
-import {
-  type InvItem, type InvSnapshot, type InvSort, type InvSortKey, PLAYER, ROOM,
-  isContainer, isClosed, weightOf, capacityOf, childrenOf,
-  sortItems, isInvSort, DEFAULT_SORT, NATURAL_DIR,
+  type InvItem,
+  type InvSnapshot,
+  type InvSort,
+  type InvSortKey,
+  PLAYER,
+  ROOM,
+  isContainer,
+  isClosed,
+  weightOf,
+  capacityOf,
+  childrenOf,
+  sortItems,
+  isInvSort,
+  DEFAULT_SORT,
+  NATURAL_DIR,
 } from '../../lib/inventory'
 import { actionsFor, destinationsFor, putIn } from '../../lib/inventoryCommands'
 import { useEscapeKey } from '../../hooks/useEscapeKey'
@@ -28,23 +38,29 @@ import { useEscapeKey } from '../../hooks/useEscapeKey'
 // Top-level items are bucketed by where they sit on the character; everything else
 // hangs off its container. Order here is the order shown.
 const GROUPS = [
-  { id: 'held',   label: 'Held' },
-  { id: 'worn',   label: 'Worn' },
-  { id: 'feet',   label: 'At your feet' },
+  { id: 'held', label: 'Held' },
+  { id: 'worn', label: 'Worn' },
+  { id: 'feet', label: 'At your feet' },
   { id: 'reserved', label: 'Reserved' },
   { id: 'ground', label: 'On the ground' },
 ] as const
-type GroupId = typeof GROUPS[number]['id']
+type GroupId = (typeof GROUPS)[number]['id']
 
 function groupOf(item: InvItem): GroupId | null {
   if (item.parent === ROOM) return 'ground'
-  if (item.parent !== PLAYER) return null      // nested — shown under its container
+  if (item.parent !== PLAYER) return null // nested — shown under its container
   switch (item.relation) {
-    case 'righthand': case 'lefthand': return 'held'
-    case 'worn':      return 'worn'
-    case 'atfeet':    return 'feet'
-    case 'reserved':  return 'reserved'
-    default:          return null
+    case 'righthand':
+    case 'lefthand':
+      return 'held'
+    case 'worn':
+      return 'worn'
+    case 'atfeet':
+      return 'feet'
+    case 'reserved':
+      return 'reserved'
+    default:
+      return null
   }
 }
 
@@ -52,16 +68,22 @@ function describeLocation(snapshot: InvSnapshot, item: InvItem): string {
   if (item.parent === ROOM) return 'On the ground.'
   if (item.parent === PLAYER) {
     switch (item.relation) {
-      case 'worn':      return 'Worn.'
-      case 'righthand': return 'In your right hand.'
-      case 'lefthand':  return 'In your left hand.'
-      case 'atfeet':    return 'At your feet.'
-      case 'reserved':  return 'Reserved.'
-      default:          return `${item.relation}.`
+      case 'worn':
+        return 'Worn.'
+      case 'righthand':
+        return 'In your right hand.'
+      case 'lefthand':
+        return 'In your left hand.'
+      case 'atfeet':
+        return 'At your feet.'
+      case 'reserved':
+        return 'Reserved.'
+      default:
+        return `${item.relation}.`
     }
   }
   const parent = snapshot.items.get(item.parent)
-  const where  = item.relation === 'underneath' ? 'under' : item.relation
+  const where = item.relation === 'underneath' ? 'under' : item.relation
   return parent ? `${where.charAt(0).toUpperCase()}${where.slice(1)} ${parent.name}.` : 'Location unknown.'
 }
 
@@ -95,9 +117,9 @@ function containedWeights(snapshot: InvSnapshot): Map<string, number> {
 // The server's numbers are unlabelled integers, so every place one is shown says
 // what it is. Scale is still uncalibrated — see weightOf/capacityOf in lib/inventory.
 const COLUMNS = {
-  contents: { label: 'Items',  hint: 'How many items are directly inside this container.' },
-  weight:   { label: 'Weight', hint: 'The item’s own weight, in the game’s raw units. “+N” is what it carries inside.' },
-  capacity: { label: 'Holds',  hint: 'How much this container can hold, in the game’s raw units. Blank means it isn’t a container.' },
+  contents: { label: 'Items', hint: 'How many items are directly inside this container.' },
+  weight: { label: 'Weight', hint: 'The item’s own weight, in the game’s raw units. “+N” is what it carries inside.' },
+  capacity: { label: 'Holds', hint: 'How much this container can hold, in the game’s raw units. Blank means it isn’t a container.' },
 } as const
 
 // ── Sorting ───────────────────────────────────────────────────────────────────
@@ -105,10 +127,10 @@ const COLUMNS = {
 // apply just as well to the cards, where the tree is implied rather than drawn.
 const SORTS: { key: InvSortKey; label: string; hint: string }[] = [
   { key: 'location', label: 'Location', hint: 'The game’s own order — held, then worn, in the order it lists them.' },
-  { key: 'name',     label: 'Name',     hint: 'By the item’s noun, so “a rugged brown backpack” files under B rather than A.' },
-  { key: 'weight',   label: 'Weight',   hint: 'By the item’s own weight. Unknown weights sit at the bottom.' },
-  { key: 'contents', label: 'Items',    hint: 'By how many things are directly inside. Anything that isn’t a container sits at the bottom.' },
-  { key: 'capacity', label: 'Holds',    hint: 'By how much the container can hold. Anything that isn’t a container sits at the bottom.' },
+  { key: 'name', label: 'Name', hint: 'By the item’s noun, so “a rugged brown backpack” files under B rather than A.' },
+  { key: 'weight', label: 'Weight', hint: 'By the item’s own weight. Unknown weights sit at the bottom.' },
+  { key: 'contents', label: 'Items', hint: 'By how many things are directly inside. Anything that isn’t a container sits at the bottom.' },
+  { key: 'capacity', label: 'Holds', hint: 'By how much the container can hold. Anything that isn’t a container sits at the bottom.' },
 ]
 
 const sortLabel = (key: InvSortKey): string => SORTS.find(s => s.key === key)?.label ?? key
@@ -120,8 +142,18 @@ const ariaSort = (sort: InvSort, key: InvSortKey): 'ascending' | 'descending' | 
  * A column heading that sorts by its own column. The caret's space is held even when
  * the column isn't the active one, so switching columns doesn't shuffle the widths.
  */
-function SortHeader({ sort, sortKey, label, hint, onSort }: {
-  sort: InvSort; sortKey: InvSortKey; label: string; hint: string; onSort: (k: InvSortKey) => void
+function SortHeader({
+  sort,
+  sortKey,
+  label,
+  hint,
+  onSort,
+}: {
+  sort: InvSort
+  sortKey: InvSortKey
+  label: string
+  hint: string
+  onSort: (k: InvSortKey) => void
 }) {
   const on = sort.key === sortKey
   return (
@@ -131,15 +163,26 @@ function SortHeader({ sort, sortKey, label, hint, onSort }: {
       onClick={() => onSort(sortKey)}
     >
       <span>{label}</span>
-      <span className="inv-mgr-caret" aria-hidden="true">{on ? (sort.dir === 'asc' ? '▲' : '▼') : ''}</span>
+      <span className="inv-mgr-caret" aria-hidden="true">
+        {on ? (sort.dir === 'asc' ? '▲' : '▼') : ''}
+      </span>
     </button>
   )
 }
 
 function EyeIcon({ off = false }: { off?: boolean }) {
   return (
-    <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor"
-         strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <svg
+      viewBox="0 0 24 24"
+      width="13"
+      height="13"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.7"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
       <path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6Z" />
       <circle cx="12" cy="12" r="2.6" />
       {off && <path d="m3 3 18 18" />}
@@ -148,10 +191,20 @@ function EyeIcon({ off = false }: { off?: boolean }) {
 }
 
 // ── Rows ──────────────────────────────────────────────────────────────────────
-interface Row { item: InvItem; depth: number }
+interface Row {
+  item: InvItem
+  depth: number
+}
 
 /** Flatten a container's subtree into rows, honouring collapse state and sort. */
-function rowsUnder(snapshot: InvSnapshot, parentId: string, depth: number, collapsed: Set<string>, visible: Set<string> | null, sort: InvSort): Row[] {
+function rowsUnder(
+  snapshot: InvSnapshot,
+  parentId: string,
+  depth: number,
+  collapsed: Set<string>,
+  visible: Set<string> | null,
+  sort: InvSort,
+): Row[] {
   const out: Row[] = []
   for (const child of sortItems(snapshot, childrenOf(snapshot, parentId), sort)) {
     if (visible && !visible.has(child.id)) continue
@@ -189,8 +242,10 @@ function matchingIds(snapshot: InvSnapshot, filter: string): Set<string> | null 
 type ItemView = 'table' | 'cards'
 
 interface ItemPrefs {
-  view: ItemView; setView: (v: ItemView) => void
-  sort: InvSort;  setSort: (s: InvSort) => void
+  view: ItemView
+  setView: (v: ItemView) => void
+  sort: InvSort
+  setSort: (s: InvSort) => void
 }
 
 /**
@@ -208,41 +263,62 @@ function useItemPrefs(): ItemPrefs {
 
   useEffect(() => {
     let live = true
-    window.dr?.settings?.getAll?.().then(all => {
-      if (!live) return
-      const savedView = all?.itemManagerView
-      if (savedView === 'table' || savedView === 'cards') setView(savedView)
-      const savedSort = all?.itemManagerSort
-      if (isInvSort(savedSort)) setSort(savedSort)
-    }).catch(() => { /* no stored preference — the defaults stand */ })
-    return () => { live = false }
+    window.dr?.settings
+      ?.getAll?.()
+      .then(all => {
+        if (!live) return
+        const savedView = all?.itemManagerView
+        if (savedView === 'table' || savedView === 'cards') setView(savedView)
+        const savedSort = all?.itemManagerSort
+        if (isInvSort(savedSort)) setSort(savedSort)
+      })
+      .catch(() => {
+        /* no stored preference — the defaults stand */
+      })
+    return () => {
+      live = false
+    }
   }, [])
 
   return {
     view,
-    setView: next => { setView(next); window.dr?.settings?.patch?.({ itemManagerView: next }) },
+    setView: next => {
+      setView(next)
+      window.dr?.settings?.patch?.({ itemManagerView: next })
+    },
     sort,
-    setSort: next => { setSort(next); window.dr?.settings?.patch?.({ itemManagerSort: next }) },
+    setSort: next => {
+      setSort(next)
+      window.dr?.settings?.patch?.({ itemManagerSort: next })
+    },
   }
 }
 
 // ── The view ──────────────────────────────────────────────────────────────────
-function ItemManagerBody({ detached, onDetach, onAttach, onClose }: {
-  detached: boolean; onDetach: () => void; onAttach: () => void; onClose: () => void
+function ItemManagerBody({
+  detached,
+  onDetach,
+  onAttach,
+  onClose,
+}: {
+  detached: boolean
+  onDetach: () => void
+  onAttach: () => void
+  onClose: () => void
 }) {
   const snapshot = useAtomValue(invSnapshotAtom)
-  const status   = useAtomValue(invStatusAtom)
-  const error    = useAtomValue(invErrorAtom)
-  const pending  = useAtomValue(invPendingAtom)
-  const room     = useAtomValue(roomAtom)
-  const refresh  = useSetAtom(refreshInventoryAtom)
+  const status = useAtomValue(invStatusAtom)
+  const error = useAtomValue(invErrorAtom)
+  const pending = useAtomValue(invPendingAtom)
+  const room = useAtomValue(roomAtom)
+  const refresh = useSetAtom(refreshInventoryAtom)
 
-  const [filter, setFilter]       = useState('')
+  const [filter, setFilter] = useState('')
   const [selectedId, setSelected] = useState<string | null>(null)
   const [collapsed, setCollapsed] = useState<Set<string>>(new Set())
-  const [hidden, setHidden]       = useState<Set<GroupId>>(new Set())
+  const [hidden, setHidden] = useState<Set<GroupId>>(new Set())
   const { view, setView, sort, setSort } = useItemPrefs()
-  const [sent, setSent]           = useState('')
+  const [sent, setSent] = useState('')
   const refreshTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
 
   // Load on first open; a tree from a previous session is worth nothing.
@@ -250,11 +326,16 @@ function ItemManagerBody({ detached, onDetach, onAttach, onClose }: {
     if (status === 'idle') refresh(false)
   }, [status, refresh])
 
-  useEffect(() => () => { if (refreshTimer.current) clearTimeout(refreshTimer.current) }, [])
+  useEffect(
+    () => () => {
+      if (refreshTimer.current) clearTimeout(refreshTimer.current)
+    },
+    [],
+  )
 
-  const visible  = useMemo(() => (snapshot ? matchingIds(snapshot, filter) : null), [snapshot, filter])
-  const carried  = useMemo(() => (snapshot ? containedWeights(snapshot) : new Map<string, number>()), [snapshot])
-  const selected = selectedId && snapshot ? snapshot.items.get(selectedId) ?? null : null
+  const visible = useMemo(() => (snapshot ? matchingIds(snapshot, filter) : null), [snapshot, filter])
+  const carried = useMemo(() => (snapshot ? containedWeights(snapshot) : new Map<string, number>()), [snapshot])
+  const selected = selectedId && snapshot ? (snapshot.items.get(selectedId) ?? null) : null
 
   // The snapshot is a photograph taken in one room. Items on the ground belong to
   // that room, so once the character walks away it is describing somewhere else.
@@ -271,12 +352,13 @@ function ItemManagerBody({ detached, onDetach, onAttach, onClose }: {
     refreshTimer.current = setTimeout(() => refresh(true), 700)
   }
 
-  const toggle = (id: string): void => setCollapsed(prev => {
-    const next = new Set(prev)
-    if (next.has(id)) next.delete(id)
-    else next.add(id)
-    return next
-  })
+  const toggle = (id: string): void =>
+    setCollapsed(prev => {
+      const next = new Set(prev)
+      if (next.has(id)) next.delete(id)
+      else next.add(id)
+      return next
+    })
 
   // Every non-empty group, hidden or not — the toggles need counts for the ones
   // currently switched off, so hiding is applied at render, not here.
@@ -296,35 +378,41 @@ function ItemManagerBody({ detached, onDetach, onAttach, onClose }: {
     }).filter(g => g.rows.length > 0)
   }, [snapshot, visible, collapsed, sort])
 
-  const shown      = groups.filter(g => !hidden.has(g.id))
+  const shown = groups.filter(g => !hidden.has(g.id))
   const totalShown = shown.reduce((n, g) => n + g.rows.length, 0)
 
   // Picking a different key uses that key's natural direction — heaviest first, but
   // names A→Z; picking the current key again flips it. The select and the column
   // headers both come through here, so the two can never disagree.
-  const chooseSort = (key: InvSortKey): void => setSort(
-    key === sort.key ? { key, dir: sort.dir === 'asc' ? 'desc' : 'asc' } : { key, dir: NATURAL_DIR[key] },
-  )
+  const chooseSort = (key: InvSortKey): void =>
+    setSort(key === sort.key ? { key, dir: sort.dir === 'asc' ? 'desc' : 'asc' } : { key, dir: NATURAL_DIR[key] })
 
   const dirLabel =
-    sort.key === 'location' ? (sort.dir === 'asc' ? 'Game order' : 'Reversed')
-    : sort.key === 'name'   ? (sort.dir === 'asc' ? 'A → Z' : 'Z → A')
-    : sort.dir === 'asc'    ? 'Lowest first' : 'Highest first'
+    sort.key === 'location'
+      ? sort.dir === 'asc'
+        ? 'Game order'
+        : 'Reversed'
+      : sort.key === 'name'
+        ? sort.dir === 'asc'
+          ? 'A → Z'
+          : 'Z → A'
+        : sort.dir === 'asc'
+          ? 'Lowest first'
+          : 'Highest first'
 
-  const toggleGroup = (id: GroupId): void => setHidden(prev => {
-    const next = new Set(prev)
-    if (next.has(id)) next.delete(id)
-    else next.add(id)
-    return next
-  })
+  const toggleGroup = (id: GroupId): void =>
+    setHidden(prev => {
+      const next = new Set(prev)
+      if (next.has(id)) next.delete(id)
+      else next.add(id)
+      return next
+    })
 
   return (
     <div className="inv-mgr">
       <header className="inv-mgr-head">
         <span className="inv-mgr-title">Items</span>
-        {status === 'loading' && (
-          <span className="inv-mgr-status">Loading{pending > 1 ? ` — ${pending} branches` : ''}…</span>
-        )}
+        {status === 'loading' && <span className="inv-mgr-status">Loading{pending > 1 ? ` — ${pending} branches` : ''}…</span>}
         {status === 'ready' && snapshot && (
           <span className="inv-mgr-status">
             {snapshot.items.size} items{movedOn ? ' — taken in another room' : ''}
@@ -332,18 +420,27 @@ function ItemManagerBody({ detached, onDetach, onAttach, onClose }: {
         )}
         <div className="inv-mgr-spacer" />
         <Tooltip text="Re-read the inventory from the game">
-          <button className="inv-mgr-btn" onClick={() => refresh(true)} disabled={status === 'loading'}>Refresh</button>
+          <button className="inv-mgr-btn" onClick={() => refresh(true)} disabled={status === 'loading'}>
+            Refresh
+          </button>
         </Tooltip>
-        <PopoutButton className="inv-mgr-btn inv-mgr-icon-btn" popped={detached}
-                      label={detached ? 'Put it back in the main window' : 'Move this into its own window'}
-                      onClick={detached ? onAttach : onDetach} />
-        <button className="modal-close" onClick={onClose} aria-label="Close items">×</button>
+        <PopoutButton
+          className="inv-mgr-btn inv-mgr-icon-btn"
+          popped={detached}
+          label={detached ? 'Put it back in the main window' : 'Move this into its own window'}
+          onClick={detached ? onAttach : onDetach}
+        />
+        <button className="modal-close" onClick={onClose} aria-label="Close items">
+          ×
+        </button>
       </header>
 
       {error && (
         <div className="inv-mgr-error">
           <span>{error}</span>
-          <button className="inv-mgr-btn" onClick={() => refresh(false)}>Try again</button>
+          <button className="inv-mgr-btn" onClick={() => refresh(false)}>
+            Try again
+          </button>
         </div>
       )}
 
@@ -357,7 +454,9 @@ function ItemManagerBody({ detached, onDetach, onAttach, onClose }: {
         />
         {filter && <span className="inv-mgr-count">{totalShown} shown</span>}
         <div className="inv-mgr-sort">
-          <label className="inv-mgr-sort-label" htmlFor="inv-sort">Sort</label>
+          <label className="inv-mgr-sort-label" htmlFor="inv-sort">
+            Sort
+          </label>
           <select
             id="inv-sort"
             className="inv-mgr-sort-select"
@@ -365,14 +464,20 @@ function ItemManagerBody({ detached, onDetach, onAttach, onClose }: {
             data-tooltip={SORTS.find(s => s.key === sort.key)?.hint}
             onChange={e => chooseSort(e.target.value as InvSortKey)}
           >
-            {SORTS.map(s => <option key={s.key} value={s.key}>{s.label}</option>)}
+            {SORTS.map(s => (
+              <option key={s.key} value={s.key}>
+                {s.label}
+              </option>
+            ))}
           </select>
           <Tooltip text={`${dirLabel} — click to reverse`}>
             <button
               className="inv-mgr-sortdir"
               aria-label={`Sorted by ${sortLabel(sort.key).toLowerCase()}, ${dirLabel.toLowerCase()}. Reverse.`}
               onClick={() => chooseSort(sort.key)}
-            >{sort.dir === 'asc' ? '↑' : '↓'}</button>
+            >
+              {sort.dir === 'asc' ? '↑' : '↓'}
+            </button>
           </Tooltip>
         </div>
         <div className="inv-mgr-viewtoggle" role="group" aria-label="View">
@@ -382,7 +487,9 @@ function ItemManagerBody({ detached, onDetach, onAttach, onClose }: {
               className={'inv-mgr-viewbtn' + (view === mode ? ' inv-mgr-viewbtn-on' : '')}
               aria-pressed={view === mode}
               onClick={() => setView(mode)}
-            >{mode === 'table' ? 'List' : 'Cards'}</button>
+            >
+              {mode === 'table' ? 'List' : 'Cards'}
+            </button>
           ))}
         </div>
       </div>
@@ -410,12 +517,8 @@ function ItemManagerBody({ detached, onDetach, onAttach, onClose }: {
 
       <div className="inv-mgr-body">
         <div className="inv-mgr-tree">
-          {!snapshot && status !== 'loading' && (
-            <p className="panel-empty">Nothing loaded yet. Refresh to read your inventory.</p>
-          )}
-          {snapshot && groups.length === 0 && (
-            <p className="panel-empty">{filter ? 'Nothing matches that.' : 'No items.'}</p>
-          )}
+          {!snapshot && status !== 'loading' && <p className="panel-empty">Nothing loaded yet. Refresh to read your inventory.</p>}
+          {snapshot && groups.length === 0 && <p className="panel-empty">{filter ? 'Nothing matches that.' : 'No items.'}</p>}
           {snapshot && groups.length > 0 && shown.length === 0 && (
             <p className="panel-empty">Every location is hidden. Use the buttons above to bring one back.</p>
           )}
@@ -431,13 +534,7 @@ function ItemManagerBody({ detached, onDetach, onAttach, onClose }: {
                       </th>
                       {(['contents', 'weight', 'capacity'] as const).map(key => (
                         <th key={key} scope="col" className="inv-mgr-th-num" aria-sort={ariaSort(sort, key)}>
-                          <SortHeader
-                            sort={sort}
-                            sortKey={key}
-                            label={COLUMNS[key].label}
-                            hint={COLUMNS[key].hint}
-                            onSort={chooseSort}
-                          />
+                          <SortHeader sort={sort} sortKey={key} label={COLUMNS[key].label} hint={COLUMNS[key].hint} onSort={chooseSort} />
                         </th>
                       ))}
                     </tr>
@@ -445,8 +542,8 @@ function ItemManagerBody({ detached, onDetach, onAttach, onClose }: {
                   <tbody>
                     {group.rows.map(({ item, depth }) => {
                       const container = isContainer(item)
-                      const kids      = container ? childrenOf(snapshot!, item.id).length : 0
-                      const inside    = carried.get(item.id) ?? 0
+                      const kids = container ? childrenOf(snapshot!, item.id).length : 0
+                      const inside = carried.get(item.id) ?? 0
                       return (
                         <tr
                           key={item.id}
@@ -458,9 +555,16 @@ function ItemManagerBody({ detached, onDetach, onAttach, onClose }: {
                               <button
                                 className="inv-mgr-twist"
                                 aria-label={collapsed.has(item.id) ? 'Expand' : 'Collapse'}
-                                onClick={e => { e.stopPropagation(); toggle(item.id) }}
-                              >{collapsed.has(item.id) ? '▸' : '▾'}</button>
-                            ) : <span className="inv-mgr-twist-gap" />}
+                                onClick={e => {
+                                  e.stopPropagation()
+                                  toggle(item.id)
+                                }}
+                              >
+                                {collapsed.has(item.id) ? '▸' : '▾'}
+                              </button>
+                            ) : (
+                              <span className="inv-mgr-twist-gap" />
+                            )}
                             <span className="inv-mgr-name">{item.name}</span>
                             {isClosed(item) && <span className="inv-mgr-tag">closed</span>}
                             {item.locker && <span className="inv-mgr-tag">locker</span>}
@@ -501,18 +605,14 @@ function ItemManagerBody({ detached, onDetach, onAttach, onClose }: {
           ) : (
             <>
               <h3 className="inv-mgr-detail-name">{selected.name}</h3>
-              {selected.long && selected.long !== selected.name && (
-                <p className="inv-mgr-detail-long">{selected.long}</p>
-              )}
+              {selected.long && selected.long !== selected.name && <p className="inv-mgr-detail-long">{selected.long}</p>}
               <p className="inv-mgr-detail-where">{describeLocation(snapshot!, selected)}</p>
               <dl className="inv-mgr-facts">
                 <div>
                   <dt data-tooltip={COLUMNS.weight.hint}>{COLUMNS.weight.label}</dt>
                   <dd>
                     {weightOf(selected) ?? 'unknown'}
-                    {(carried.get(selected.id) ?? 0) > 0 && (
-                      <span className="inv-mgr-sub"> +{carried.get(selected.id)} inside</span>
-                    )}
+                    {(carried.get(selected.id) ?? 0) > 0 && <span className="inv-mgr-sub"> +{carried.get(selected.id)} inside</span>}
                   </dd>
                 </div>
                 {isContainer(selected) && (
@@ -529,25 +629,27 @@ function ItemManagerBody({ detached, onDetach, onAttach, onClose }: {
                 )}
               </dl>
               <p className="inv-mgr-units">
-                Weight and capacity are the game's own numbers, in units we haven't pinned down yet —
-                useful for comparing items, not yet for reading as pounds.
+                Weight and capacity are the game's own numbers, in units we haven't pinned down yet — useful for comparing items, not yet
+                for reading as pounds.
               </p>
 
               <div className="inv-mgr-actions">
                 {actionsFor(snapshot!, selected).map(action => (
                   <Tooltip key={action.id} text={action.disabled ?? action.command}>
-                    <button
-                      className="inv-mgr-btn"
-                      disabled={!!action.disabled}
-                      onClick={() => run(action.command)}
-                    >{action.label}</button>
+                    <button className="inv-mgr-btn" disabled={!!action.disabled} onClick={() => run(action.command)}>
+                      {action.label}
+                    </button>
                   </Tooltip>
                 ))}
               </div>
 
               <PutInPicker snapshot={snapshot!} item={selected} onRun={run} />
 
-              {sent && <p className="inv-mgr-sent">Sent <code>{sent}</code></p>}
+              {sent && (
+                <p className="inv-mgr-sent">
+                  Sent <code>{sent}</code>
+                </p>
+              )}
             </>
           )}
         </aside>
@@ -561,20 +663,27 @@ function ItemManagerBody({ detached, onDetach, onAttach, onClose }: {
  * carries its container's name instead — otherwise two identical rings in different
  * pouches would be indistinguishable.
  */
-function ItemCard({ snapshot, item, depth, carried, selected, onSelect }: {
-  snapshot: InvSnapshot; item: InvItem; depth: number; carried: number
-  selected: boolean; onSelect: () => void
+function ItemCard({
+  snapshot,
+  item,
+  depth,
+  carried,
+  selected,
+  onSelect,
+}: {
+  snapshot: InvSnapshot
+  item: InvItem
+  depth: number
+  carried: number
+  selected: boolean
+  onSelect: () => void
 }) {
   const container = isContainer(item)
-  const kids      = container ? childrenOf(snapshot, item.id).length : 0
-  const parent    = depth > 0 ? snapshot.items.get(item.parent) : undefined
+  const kids = container ? childrenOf(snapshot, item.id).length : 0
+  const parent = depth > 0 ? snapshot.items.get(item.parent) : undefined
 
   return (
-    <button
-      className={'inv-mgr-card' + (selected ? ' inv-mgr-card-on' : '')}
-      aria-pressed={selected}
-      onClick={onSelect}
-    >
+    <button className={'inv-mgr-card' + (selected ? ' inv-mgr-card-on' : '')} aria-pressed={selected} onClick={onSelect}>
       <span className="inv-mgr-card-name">{item.name}</span>
       {parent && <span className="inv-mgr-card-where">in {parent.name}</span>}
       <span className="inv-mgr-card-tags">
@@ -590,7 +699,10 @@ function ItemCard({ snapshot, item, depth, carried, selected, onSelect }: {
         )}
         <span className="inv-mgr-card-stat" data-tooltip={COLUMNS.weight.hint}>
           <span className="inv-mgr-card-stat-label">{COLUMNS.weight.label.toLowerCase()}:</span>
-          <b>{weightOf(item) ?? '—'}{carried > 0 ? `+${carried}` : ''}</b>
+          <b>
+            {weightOf(item) ?? '—'}
+            {carried > 0 ? `+${carried}` : ''}
+          </b>
         </span>
         {container && (
           <span className="inv-mgr-card-stat" data-tooltip={COLUMNS.capacity.hint}>
@@ -604,9 +716,7 @@ function ItemCard({ snapshot, item, depth, carried, selected, onSelect }: {
 }
 
 /** Destination picker for a single put. One command, chosen explicitly. */
-function PutInPicker({ snapshot, item, onRun }: {
-  snapshot: InvSnapshot; item: InvItem; onRun: (cmd: string) => void
-}) {
+function PutInPicker({ snapshot, item, onRun }: { snapshot: InvSnapshot; item: InvItem; onRun: (cmd: string) => void }) {
   const [target, setTarget] = useState('')
   const options = useMemo(() => destinationsFor(snapshot, item), [snapshot, item])
   if (options.length === 0) return null
@@ -614,26 +724,23 @@ function PutInPicker({ snapshot, item, onRun }: {
   const chosen = options.find(o => o.id === target)
   return (
     <div className="inv-mgr-put">
-      <label className="inv-mgr-put-label" htmlFor="inv-put-target">Put in</label>
-      <select
-        id="inv-put-target"
-        className="inv-mgr-put-select"
-        value={target}
-        onChange={e => setTarget(e.target.value)}
-      >
+      <label className="inv-mgr-put-label" htmlFor="inv-put-target">
+        Put in
+      </label>
+      <select id="inv-put-target" className="inv-mgr-put-select" value={target} onChange={e => setTarget(e.target.value)}>
         <option value="">Choose a container…</option>
-        {options.map(o => <option key={o.id} value={o.id}>{o.name}</option>)}
+        {options.map(o => (
+          <option key={o.id} value={o.id}>
+            {o.name}
+          </option>
+        ))}
       </select>
       <Tooltip text={chosen ? putIn(item, chosen) : 'Choose a container first'}>
-        <button
-          className="inv-mgr-btn"
-          disabled={!chosen}
-          onClick={() => chosen && onRun(putIn(item, chosen))}
-        >Put</button>
+        <button className="inv-mgr-btn" disabled={!chosen} onClick={() => chosen && onRun(putIn(item, chosen))}>
+          Put
+        </button>
       </Tooltip>
-      <p className="inv-mgr-put-note">
-        One command — the game may want the item in hand first.
-      </p>
+      <p className="inv-mgr-put-note">One command — the game may want the item in hand first.</p>
     </div>
   )
 }
@@ -648,12 +755,7 @@ export function ItemManager({ onClose }: { onClose: () => void }) {
   useEscapeKey(onClose, !detached)
 
   const body = (
-    <ItemManagerBody
-      detached={detached}
-      onDetach={() => setDetached(true)}
-      onAttach={() => setDetached(false)}
-      onClose={onClose}
-    />
+    <ItemManagerBody detached={detached} onDetach={() => setDetached(true)} onAttach={() => setDetached(false)} onClose={onClose} />
   )
 
   if (detached) return host ? createPortal(body, host) : null
@@ -662,7 +764,9 @@ export function ItemManager({ onClose }: { onClose: () => void }) {
     <div
       className="inv-mgr-backdrop"
       role="presentation"
-      onClick={e => { if (e.target === e.currentTarget) onClose() }}
+      onClick={e => {
+        if (e.target === e.currentTarget) onClose()
+      }}
     >
       <div className="inv-mgr-modal">{body}</div>
     </div>,
