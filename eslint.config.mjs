@@ -12,6 +12,7 @@ import globals from 'globals'
 import tseslint from 'typescript-eslint'
 import reactHooks from 'eslint-plugin-react-hooks'
 import jsxA11y from 'eslint-plugin-jsx-a11y'
+import eslintComments from '@eslint-community/eslint-plugin-eslint-comments'
 
 export default tseslint.config(
   { ignores: ['dist/**', 'out/**', 'docs/**', 'build/**', 'src/renderer/public/**'] },
@@ -21,6 +22,8 @@ export default tseslint.config(
 
   {
     files: ['**/*.{ts,tsx}'],
+    // A disable that no longer suppresses anything is a stale excuse; drop it.
+    linterOptions: { reportUnusedDisableDirectives: 'error' },
     languageOptions: {
       ecmaVersion: 2022,
       sourceType: 'module',
@@ -29,9 +32,14 @@ export default tseslint.config(
       // a `window` reference in main/, but nothing here has needed that yet.
       globals: { ...globals.browser, ...globals.node },
     },
-    plugins: { 'react-hooks': reactHooks, 'jsx-a11y': jsxA11y },
+    plugins: { 'react-hooks': reactHooks, 'jsx-a11y': jsxA11y, '@eslint-community/eslint-comments': eslintComments },
     rules: {
       ...reactHooks.configs.recommended.rules,
+      // A missing effect dependency is a stale value waiting to happen. Where leaving
+      // one out is the point (mount-only, read through a ref), say why in the disable.
+      'react-hooks/exhaustive-deps': 'error',
+      // Every eslint-disable carries its reason: `// eslint-disable-line rule -- why`.
+      '@eslint-community/eslint-comments/require-description': 'error',
       // Accessibility: clickable things must be reachable and usable by keyboard and
       // announced as what they are. The recommended set, as errors.
       ...jsxA11y.flatConfigs.recommended.rules,

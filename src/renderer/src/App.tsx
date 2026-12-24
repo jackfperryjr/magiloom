@@ -268,7 +268,7 @@ function AppInner() {
     // freshly-deployed server can take several seconds to accept the socket.
     const timer = window.setTimeout(() => settle(), 10000)
     return () => { window.clearTimeout(timer) }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- runs once at start-up: which character to resume is decided a single time
   }, [])
 
   if (resuming) return <ResumeSplash />

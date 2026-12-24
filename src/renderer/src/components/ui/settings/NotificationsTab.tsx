@@ -3,6 +3,7 @@ import type { NotifSettings, NotifRule, PushSettings } from '../Notifications'
 import { alertMatches } from '../../../lib/rules'
 import { RuleTester, RegexWarning, NoMatch } from '../RuleTester'
 import { SettingRow, Toggle } from './Field'
+import { useFlash } from '../../../hooks/useFlash'
 import { loadCaptures, clearCaptures } from '../../../lib/promptCaptures'
 
 // Settings → Notifications: alerts, TTS, push, and user-defined custom alert rules.
@@ -172,7 +173,7 @@ export function NotificationsTab({
                 <Toggle checked={!!r.tts} size="sm" label="Speak"
                   onChange={v => patchRule(r.id, { tts: v })} />
               </span>
-              <button className="hl-btn-icon hl-btn-delete" data-tooltip="Delete"
+              <button className="hl-btn-icon hl-btn-delete" aria-label="Delete alert" data-tooltip="Delete"
                 onClick={() => setNotifRules(list => list.filter(x => x.id !== r.id))}>×</button>
               <RegexWarning pattern={r.pattern} isRegex={r.isRegex} />
             </div>
@@ -274,14 +275,14 @@ function ActionPromptSection({ actionPrompts, setActionPrompts }: {
     window.dr.actionPrompts?.caps().then(c => setDiscordOk(!!c?.discord)).catch(() => {})
   }, [])
   const [captures, setCaptures] = useState(() => loadCaptures().length)
-  const [copied,   setCopied]   = useState(false)
+  const [copied,   flashCopied] = useFlash(false, 1500)
   useEffect(() => {
     window.dr.settings.getAll().then(s => setIgnored((s.actionPromptIgnores ?? []).length))
   }, [])
 
   const copy = () => {
     navigator.clipboard.writeText(JSON.stringify(loadCaptures(), null, 2))
-      .then(() => { setCopied(true); window.setTimeout(() => setCopied(false), 1500) })
+      .then(() => flashCopied(true))
       .catch(() => {})
   }
 

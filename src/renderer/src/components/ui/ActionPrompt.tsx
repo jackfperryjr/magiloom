@@ -166,7 +166,7 @@ export function ActionPromptCenter({ status }: { status: ConnectionStatus }) {
       document.title = flip ? '⚠ Reply needed' : base
     }, REPEAT_CHIME_MS)
     return () => { window.clearInterval(id); document.title = base }
-  }, [prompt?.key, prompt?.level]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [prompt?.key, prompt?.level]) // eslint-disable-line react-hooks/exhaustive-deps -- restart the alarm for a new prompt or level, not for each repeat of the same one
 
   const close = useCallback(() => setPrompt(null), [])
 

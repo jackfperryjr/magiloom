@@ -78,6 +78,9 @@ export function CommandInput({ onSend, onEcho, functionKeys = {}, status, leadin
   const [micMsg,    setMicMsg]    = useState('')
   const recRef = useRef<DictationHandle | null>(null)
   const onRef  = useRef(false)
+  const restartRef = useRef(0)
+  // Leaving the game screen turns the mic off rather than leaving it listening.
+  useEffect(() => () => { onRef.current = false; window.clearTimeout(restartRef.current); recRef.current?.stop() }, [])
   const micOn  = sttAvailable()
   const gameVerbs    = useAtomValue(verbsAtom)
   const verbsWithInfo = useAtomValue(verbsWithInfoAtom)
@@ -174,13 +177,24 @@ export function CommandInput({ onSend, onEcho, functionKeys = {}, status, leadin
       },
       // The recognizer stops itself after long silence — restart (briefly delayed to
       // avoid a hot loop) while still toggled on.
-      onEnd: () => { recRef.current = null; if (onRef.current) setTimeout(startMic, 300); else { setListening(false); inputRef.current?.focus() } },
+      // Checked again when the restart fires: turning the mic off in that gap must stick.
+      onEnd: () => {
+        recRef.current = null
+        if (onRef.current) restartRef.current = window.setTimeout(() => { if (onRef.current) startMic() }, 300)
+        else { setListening(false); inputRef.current?.focus() }
+      },
     })
     if (recRef.current) setListening(true)
   }
   const toggleMic = () => {
     if (!micOn) { setMicMsg('Speech recognition unavailable in this build'); return }
-    if (onRef.current) { onRef.current = false; recRef.current?.stop() }
+    if (onRef.current) {
+      onRef.current = false
+      // Off during the restart gap: no recognizer is running to report the end, so
+      // settle the button here.
+      if (!recRef.current) { window.clearTimeout(restartRef.current); setListening(false) }
+      recRef.current?.stop()
+    }
     else startMic()
   }
 
@@ -243,6 +257,8 @@ export function CommandInput({ onSend, onEcho, functionKeys = {}, status, leadin
         <button
           type="button"
           className={'command-mic ' + (listening ? 'mic-on' : 'mic-off')}
+          aria-label="Dictate a command"
+          aria-pressed={listening}
           data-tooltip={listening ? 'Listening — click to turn off' : micMsg || 'Click to speak commands'}
           onClick={toggleMic}
         >

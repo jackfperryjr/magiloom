@@ -159,6 +159,9 @@ export function useAutomapper() {
     if (walkTimer.current  !== null) { clearTimeout(walkTimer.current);  walkTimer.current  = null }
     if (stuckTimer.current !== null) { clearTimeout(stuckTimer.current); stuckTimer.current = null }
   }, [])
+  // A disconnect already stops a walk (below); so must the game screen going away,
+  // or a pending step sends its move to whichever character is signed in next.
+  useEffect(() => () => { routeRef.current = null; clearWalkTimers() }, [clearWalkTimers])
 
   const stopWalk = useCallback((reason?: string) => {
     if (!routeRef.current) return
@@ -423,7 +426,7 @@ export function useAutomapper() {
     pendingMoveRef.current = null; rawMoveRef.current = null; clearGameMove()
     if (routeRef.current) onWalkArrival(next.id)
   // Only re-run when a prompt arrives; all inputs are read from refs.
-  }, [promptCount])  // eslint-disable-line react-hooks/exhaustive-deps
+  }, [promptCount])  // eslint-disable-line react-hooks/exhaustive-deps -- one step per prompt; every input is read from a ref
 
   return { provideSend, walkTo, stopWalk }
 }

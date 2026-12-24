@@ -109,7 +109,7 @@ export function LoginFlow({ onEnterGame, onViewSession, onCancel, currentChar, o
       if (a) setMagiAccount(a)
       else if (requireAcct) { api.signOut(); setMagiAccount(null); setScreen('magiloom-account') }
     })
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- validates the stored token once, when the login screen opens
   }, [])
 
   // After signing in/out, the socket re-buckets to the account (or device); pull the

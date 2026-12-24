@@ -26,7 +26,8 @@ export function ClassToggleStrip({ names, states, onToggle }: {
             key={n}
             className={'class-pill' + (on ? ' on' : '')}
             onClick={() => onToggle(n)}
-            title={on ? `Disable “${n}”` : `Enable “${n}”`}
+            aria-pressed={on}
+            data-tooltip={on ? `Disable “${n}”` : `Enable “${n}”`}
           >
             <span className="class-pill-dot" />
             {n}

@@ -3,7 +3,7 @@ import { expandAlias, type Alias } from '../../../lib/automation'
 import { ClassToggleStrip, distinctClasses } from '../ClassToggleStrip'
 import { RuleTester, NoMatch } from '../RuleTester'
 import { Toggle } from './Field'
-import { uid } from './util'
+import { uid, type VarRow } from './util'
 
 // Settings → Aliases: first-word command aliases (with %-args) + user variables.
 export function AliasesTab({
@@ -11,8 +11,8 @@ export function AliasesTab({
 }: {
   aliases:     Alias[]
   setAliases:  Dispatch<SetStateAction<Alias[]>>
-  vars:        { name: string; value: string }[]
-  setVars:     Dispatch<SetStateAction<{ name: string; value: string }[]>>
+  vars:        VarRow[]
+  setVars:     Dispatch<SetStateAction<VarRow[]>>
   classes:     Record<string, boolean>
   toggleClass: (name: string) => void
   importGenie: () => void
@@ -63,7 +63,7 @@ export function AliasesTab({
               spellCheck={false}
               onChange={e => setAliases(list => list.map(x => x.id === a.id ? { ...x, class: e.target.value.trim() || undefined } : x))}
             />
-            <button className="hl-btn-icon hl-btn-delete" data-tooltip="Delete"
+            <button className="hl-btn-icon hl-btn-delete" aria-label="Delete alias" data-tooltip="Delete"
               onClick={() => setAliases(list => list.filter(x => x.id !== a.id))}>×</button>
           </div>
         ))}
@@ -102,7 +102,7 @@ export function AliasesTab({
           <p className="hl-empty-msg">No variables yet. Add one below, or set them live with <code>#var name value</code>.</p>
         )}
         {vars.map((v, i) => (
-          <div key={i} className="rule-row">
+          <div key={v.id} className="rule-row">
             <span className="rule-arrow">%</span>
             <input
               className="settings-input settings-input-mono rule-key"
@@ -119,12 +119,12 @@ export function AliasesTab({
               spellCheck={false}
               onChange={e => setVars(list => list.map((x, j) => j === i ? { ...x, value: e.target.value } : x))}
             />
-            <button className="hl-btn-icon hl-btn-delete" data-tooltip="Delete"
+            <button className="hl-btn-icon hl-btn-delete" aria-label="Delete variable" data-tooltip="Delete"
               onClick={() => setVars(list => list.filter((_, j) => j !== i))}>×</button>
           </div>
         ))}
         <button className="hl-add-btn"
-          onClick={() => setVars(list => [...list, { name: '', value: '' }])}>
+          onClick={() => setVars(list => [...list, { id: uid(), name: '', value: '' }])}>
           + Add variable
         </button>
       </div>

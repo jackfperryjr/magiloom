@@ -300,7 +300,7 @@ export function HighlightsModal({ onClose, charName = '' }: { onClose: () => voi
       <div className="modal-box modal-highlights">
         <div className="modal-header">
           <span className="modal-title">Highlights</span>
-          <button className="modal-close" onClick={onClose}>×</button>
+          <button className="modal-close" aria-label="Close" onClick={onClose}>×</button>
         </div>
         <div className="hl-body">
           {charName && (

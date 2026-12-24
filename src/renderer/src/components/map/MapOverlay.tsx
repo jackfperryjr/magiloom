@@ -332,7 +332,7 @@ export function MapFull({ onWalkTo, onStopWalk }: {
                 )}
                 <div className="map-ctx-colors">
                   {NODE_COLORS.map(c => (
-                    <button key={c || 'none'} className="map-ctx-swatch" data-tooltip={c || 'default (plain)'}
+                    <button key={c || 'none'} className="map-ctx-swatch" aria-label={`Colour: ${c || 'default (plain)'}`} data-tooltip={c || 'default (plain)'}
                             style={{ background: c || 'var(--panel-border, #444)' }}
                             onClick={() => patchNode(ctx.id, { color: c || 'none' })} />
                   ))}

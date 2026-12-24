@@ -49,7 +49,7 @@ export function useSessionSnapshot(charName: string, resumed: boolean): void {
     // "you also see" line is the one thing LOOK does refresh — the room's name,
     // description and exits it won't, which is why they had to be restored.
     if (took) window.dr.game.send('look')
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- restores once per character; room/exp/hands are read to fill holes, not to re-run
   }, [charName, resumed])
 
   // Latest state, so the debounce and the unload listener can both write it

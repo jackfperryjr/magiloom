@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { SettingRow, Toggle } from './settings/Field'
+import { useFlash } from '../../hooks/useFlash'
 import { profileSyncWorkflow, SYNC_SECRET_NAME, SYNC_WORKFLOW_PATH } from '../../lib/profileSyncWorkflow'
 
 // Settings → Lich → GitHub sync. Opt-in (off by default): while on, a workflow in
@@ -21,7 +22,7 @@ export function GitHubSyncSettings() {
   const api = window.dr.profileSync
   const [st, setSt]         = useState<ProfileSyncStatus | null>(null)
   const [token, setToken]   = useState('')       // only right after minting; never persisted
-  const [copied, setCopied] = useState('')
+  const [copied, flashCopied] = useFlash('', 2000)
   const [showSetup, setShowSetup] = useState(false)
   const [confirmRotate, setConfirmRotate] = useState(false)
   const [error, setError]   = useState('')
@@ -46,7 +47,7 @@ export function GitHubSyncSettings() {
     try { await fn() } catch (e) { setError(String(e).replace(/^Error:\s*/, '')) }
   }
   const copy = async (what: string, text: string) => {
-    try { await navigator.clipboard.writeText(text); setCopied(what); window.setTimeout(() => setCopied(''), 2000) }
+    try { await navigator.clipboard.writeText(text); flashCopied(what) }
     catch { setError('Couldn’t copy — select the text and copy it by hand.') }
   }
   const mint = () => run(async () => {
@@ -89,7 +90,7 @@ export function GitHubSyncSettings() {
                 <span className="gh-sync-token">
                   <span className="gh-sync-warn">The current token stops working.</span>
                   <button className="lf-mini lf-danger" onClick={() => void mint()}>Replace</button>
-                  <button className="lf-mini" onClick={() => setConfirmRotate(false)}>×</button>
+                  <button className="lf-mini" aria-label="Keep the current token" data-tooltip="Keep the current token" onClick={() => setConfirmRotate(false)}>×</button>
                 </span>
               ) : (
                 <span className="gh-sync-token">

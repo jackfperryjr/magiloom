@@ -233,14 +233,14 @@ export function LoginArt(): React.JSX.Element | null {
           whole block is dropped from a production bundle. */}
       {import.meta.env.DEV && (
         <div className="login-art-dev">
-          <button onClick={() => cycle(-1)} title="Previous scene">‹</button>
+          <button onClick={() => cycle(-1)} aria-label="Previous scene" data-tooltip="Previous scene">‹</button>
           <span className="login-art-dev-name">
             {label ? label.name : '…'}
             <em>{pinned === null ? 'calendar' : `${SCENES.findIndex(s => s.index === pinned) + 1}/${SCENES.length}`}</em>
           </span>
-          <button onClick={() => cycle(1)} title="Next scene">›</button>
+          <button onClick={() => cycle(1)} aria-label="Next scene" data-tooltip="Next scene">›</button>
           <button onClick={() => setPinned(null)} disabled={pinned === null}
-            title="Back to the calendar pick">auto</button>
+            data-tooltip="Back to the calendar pick">auto</button>
         </div>
       )}
     </>

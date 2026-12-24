@@ -15,7 +15,7 @@ const APP_VERSION = typeof __APP_VERSION__ !== 'undefined' ? __APP_VERSION__ : '
 // and re-exposes it as the same `window.dr` API the Electron preload provides, so
 // the React renderer runs unchanged against the remote server.
 
-type AnyFn = (...args: any[]) => void   // eslint-disable-line @typescript-eslint/no-explicit-any
+type AnyFn = (...args: any[]) => void   // eslint-disable-line @typescript-eslint/no-explicit-any -- event listeners of every channel share one table
 
 class Transport {
   private ws: WebSocket | null = null

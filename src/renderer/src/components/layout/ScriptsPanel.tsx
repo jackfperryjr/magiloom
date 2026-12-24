@@ -124,7 +124,7 @@ export function ScriptsPanel({ send, echo, connected, charName }: {
       <div className="lich-panel-status">
         <span>{activeCount === 0 ? 'Nothing running' : `${activeCount} active`}</span>
         {activeCount > 0 && <button className="script-stopall" onClick={stopAll}>Stop all</button>}
-        <button className="script-refresh" onClick={pollLich} data-tooltip="Ask Lich what's running">⟳</button>
+        <button className="script-refresh" onClick={pollLich} aria-label="Refresh the script list" data-tooltip="Ask Lich what's running">⟳</button>
       </div>
 
       {running.map(r => (
@@ -132,7 +132,7 @@ export function ScriptsPanel({ send, echo, connected, charName }: {
           <span className="script-badge script-badge-cmd">.cmd</span>
           <span className="script-name">{r.name}</span>
           <span className="script-state">{scriptStateLabel(r.state)}</span>
-          <button className="script-stop-btn" onClick={() => window.dr.script.stop(r.id)} data-tooltip="Stop">■</button>
+          <button className="script-stop-btn" onClick={() => window.dr.script.stop(r.id)} aria-label={`Stop ${r.name}`} data-tooltip="Stop">■</button>
         </div>
       ))}
 
@@ -144,6 +144,7 @@ export function ScriptsPanel({ send, echo, connected, charName }: {
           <button
             className="script-stop-btn"
             onClick={() => killLich(`;kill ${s.name}`)}
+            aria-label={`Stop ${s.name}`}
             data-tooltip={`;kill ${s.name}`}
           >■</button>
         </div>

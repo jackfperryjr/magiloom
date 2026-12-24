@@ -36,7 +36,7 @@ export function ColResize({ onDrag }: { onDrag: (dx: number) => void }) {
   // A focusable separator is the WAI-ARIA window-splitter widget; jsx-a11y counts
   // every separator as static, so its two rules don't apply here.
   return (
-    // eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions, jsx-a11y/no-noninteractive-tabindex
+    // eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions, jsx-a11y/no-noninteractive-tabindex -- a focusable separator is the WAI-ARIA window splitter
     <div className="col-resize-handle" role="separator" aria-orientation="vertical" tabIndex={0} onMouseDown={onMouseDown} onKeyDown={onKeyDown}
       aria-label="Resize the side panels" />
   )

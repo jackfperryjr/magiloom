@@ -4,6 +4,7 @@ import { CodeEditor } from './CodeEditor'
 import { PopoutButton } from './PopoutButton'
 import { useScriptPopout } from './ScriptPopouts'
 import { useIsMobile } from '../../hooks/useIsMobile'
+import { useFlash } from '../../hooks/useFlash'
 import { onActivateKey } from '../../lib/a11y'
 
 // Editor for the user's native Genie/Wizard `.cmd` scripts, embedded in
@@ -23,7 +24,7 @@ export function CmdFilesEditor() {
   const [saved, setSaved]       = useState('')    // what's on disk, for handing a file to a pop-out
   const [dirty, setDirty]       = useState(false)
   const [error, setError]       = useState('')
-  const [status, setStatus]     = useState('')
+  const [status, flash]  = useFlash('', 2500)
   const [creating, setCreating] = useState(false)
   const [newName, setNewName]   = useState('')
   const [confirmDelete, setConfirmDelete] = useState<string | null>(null)
@@ -32,7 +33,6 @@ export function CmdFilesEditor() {
   const isMobile = useIsMobile()
   const out      = selected !== null && pop.isOut(selected)
 
-  const flash = (m: string) => { setStatus(m); window.setTimeout(() => setStatus(''), 2500) }
 
   const refresh = useCallback(async () => {
     try { setFiles(await window.dr.script.list()) }
@@ -63,7 +63,7 @@ export function CmdFilesEditor() {
   useEffect(() => {
     if (wasOut.current && !out && selected && !dirty) void open(selected)
     wasOut.current = out
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- fires on the pop-out coming back only; `selected`/`dirty` are read as of that moment
   }, [out])
 
   const save = async () => {
@@ -123,8 +123,8 @@ export function CmdFilesEditor() {
                 <input autoFocus className="lf-new-input" placeholder="script.cmd" value={newName}
                   onChange={e => setNewName(e.target.value)}
                   onKeyDown={e => { if (e.key === 'Enter') void createNew(); if (e.key === 'Escape') setCreating(false) }} />
-                <button className="lf-mini" onClick={() => void createNew()}>✓</button>
-                <button className="lf-mini" onClick={() => setCreating(false)}>×</button>
+                <button className="lf-mini" aria-label="Create" data-tooltip="Create" onClick={() => void createNew()}>✓</button>
+                <button className="lf-mini" aria-label="Cancel" data-tooltip="Cancel" onClick={() => setCreating(false)}>×</button>
               </div>
             )}
             {files.length === 0 && !creating && <div className="lf-none">— none —</div>}
@@ -135,7 +135,7 @@ export function CmdFilesEditor() {
                 {confirmDelete === name ? (
                   <span className="lf-confirm">
                     <button className="lf-mini lf-danger" onClick={() => void remove(name)}>Delete</button>
-                    <button className="lf-mini" onClick={() => setConfirmDelete(null)}>×</button>
+                    <button className="lf-mini" aria-label="Keep it" data-tooltip="Keep it" onClick={() => setConfirmDelete(null)}>×</button>
                   </span>
                 ) : (
                   <Tooltip text="Delete"><button className="lf-mini" onClick={() => setConfirmDelete(name)}>🗑</button></Tooltip>

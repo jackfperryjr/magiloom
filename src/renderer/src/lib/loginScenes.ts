@@ -63,7 +63,7 @@ interface GroundFeatures {
  * leaves the closure it is seeded in, so a dozen throwaway interfaces would be
  * ceremony rather than safety.
  */
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- per-scene scratch state; see above
 type Scratch = any
 
 /** One of the three moons, with its cached surface features. */
