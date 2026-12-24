@@ -18,7 +18,7 @@ export default defineConfig({
   },
   test: {
     environment: 'jsdom',
-    include: ['src/renderer/src/**/*.test.tsx'],
+    include: ['src/renderer/src/**/*.test.tsx', 'src/renderer/src/test/**/*.test.ts'],
     setupFiles: ['src/renderer/src/test/setup.ts'],
     css: false,
     restoreMocks: true,

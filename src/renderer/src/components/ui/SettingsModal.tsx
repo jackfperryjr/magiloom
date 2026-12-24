@@ -16,6 +16,7 @@ import type { QuickAction } from '../../lib/quickActions'
 import { parseGenieConfig, mergeAliases, mergeTriggers, mergeVars } from '../../lib/genieImport'
 import { toggleClassState } from './ClassToggleStrip'
 import { AppearanceTab } from './settings/AppearanceTab'
+import { varRows, type VarRow } from './settings/util'
 import { AmbientTab, DEFAULT_SOUND, type SoundPrefs } from './settings/AmbientTab'
 import { NotificationsTab } from './settings/NotificationsTab'
 import { HotkeysTab } from './settings/HotkeysTab'
@@ -107,7 +108,7 @@ export function SettingsModal({ charName = '', onClose }: SettingsModalProps) {
   const [aliases,         setAliases]         = useState<Alias[]>([])
   const [triggers,        setTriggers]        = useState<Trigger[]>([])
   const [classes,         setClasses]         = useState<Record<string, boolean>>({})
-  const [vars,            setVars]            = useState<{ name: string; value: string }[]>([])
+  const [vars,            setVars]            = useState<VarRow[]>([])
   const [importMsg,       setImportMsg]       = useState('')
   const [notif,           setNotif]           = useState<NotifSettings>(DEFAULT_NOTIF)
   const [push,            setPush]            = useState<PushSettings>(DEFAULT_PUSH)
@@ -238,7 +239,7 @@ export function SettingsModal({ charName = '', onClose }: SettingsModalProps) {
     const v = mergeVars(Object.fromEntries(vars.map(x => [x.name, x.value])), parsed.vars)
     setAliases(a.merged)
     setTriggers(t.merged)
-    setVars(Object.entries(v.merged).map(([name, value]) => ({ name, value })))
+    setVars(varRows(v.merged))
     const unsupported = Object.values(parsed.skipped).reduce((n, c) => n + c, 0)
     const kinds = Object.keys(parsed.skipped).sort().map(k => `#${k}`).join(', ')
     setImportMsg(
@@ -302,7 +303,7 @@ export function SettingsModal({ charName = '', onClose }: SettingsModalProps) {
       setAliases(c.aliases || [])
       setTriggers(c.triggers || [])
       setClasses(c.classes || {})
-      setVars(Object.entries(c.vars || {}).map(([name, value]) => ({ name, value })))
+      setVars(varRows(c.vars || {}))
       setLogging(!!c.logging)
     })
   }, [charName])
@@ -370,7 +371,7 @@ export function SettingsModal({ charName = '', onClose }: SettingsModalProps) {
             </button>
           )}
           <span className="modal-title">{showMenu ? 'Settings' : tabLabel}</span>
-          <button className="modal-close" onClick={handleCancel}>×</button>
+          <button className="modal-close" aria-label="Close" onClick={handleCancel}>×</button>
         </div>
 
         <div className="settings-layout">

@@ -117,7 +117,7 @@ export function LogFilesViewer({ charName = '', logging, setLogging }: LogFilesV
                 {confirmDelete === f.name ? (
                   <span className="lf-confirm">
                     <button className="lf-mini lf-danger" onClick={() => void remove(f.name)}>Delete</button>
-                    <button className="lf-mini" onClick={() => setConfirmDelete(null)}>×</button>
+                    <button className="lf-mini" aria-label="Keep it" data-tooltip="Keep it" onClick={() => setConfirmDelete(null)}>×</button>
                   </span>
                 ) : <>
                   <Tooltip text="Download"><button className="lf-mini" onClick={() => void download(f.name)}>↓</button></Tooltip>

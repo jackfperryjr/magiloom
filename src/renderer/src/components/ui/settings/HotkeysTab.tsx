@@ -54,7 +54,7 @@ export function HotkeysTab({
             />
             {/* What actually goes out — the prefix is added for you, so it's worth showing. */}
             <code className="quick-preview">{quickActionCommand(a) || '—'}</code>
-            <button className="hl-btn-icon hl-btn-delete" data-tooltip="Delete"
+            <button className="hl-btn-icon hl-btn-delete" aria-label="Delete quick action" data-tooltip="Delete"
               onClick={() => setQuickActions(list => list.filter(x => x.id !== a.id))}>×</button>
           </div>
         ))}

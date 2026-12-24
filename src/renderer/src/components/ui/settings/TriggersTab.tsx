@@ -69,7 +69,7 @@ export function TriggersTab({
               spellCheck={false}
               onChange={e => setTriggers(list => list.map(x => x.id === t.id ? { ...x, class: e.target.value.trim() || undefined } : x))}
             />
-            <button className="hl-btn-icon hl-btn-delete" data-tooltip="Delete"
+            <button className="hl-btn-icon hl-btn-delete" aria-label="Delete trigger" data-tooltip="Delete"
               onClick={() => setTriggers(list => list.filter(x => x.id !== t.id))}>×</button>
             <RegexWarning pattern={t.pattern} isRegex={t.isRegex} />
           </div>

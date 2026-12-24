@@ -30,12 +30,15 @@ import { onActivateKey } from '../../lib/a11y'
 // The actual scrollable box is the parent .panel-content-scroll (which has the
 // real height cap); this wrapper itself can't be height-constrained via a %
 // height since its parent's height is intrinsic, so we scroll the parent instead.
-function ScrollPanel({ children, deps }: { children: React.ReactNode; deps: unknown[] }) {
+// Follows the tail only when a line is added (`count` changes). It used to take an
+// array of deps, which is a new array every render, so any re-render (the clock
+// tick) yanked a reader who'd scrolled up back to the bottom.
+function ScrollPanel({ children, count }: { children: React.ReactNode; count: number }) {
   const ref = useRef<HTMLDivElement>(null)
   useEffect(() => {
     const el = ref.current?.parentElement
     if (el) el.scrollTop = el.scrollHeight
-  }, [deps])  // eslint-disable-line react-hooks/exhaustive-deps
+  }, [count])
   return <div ref={ref}>{children}</div>
 }
 
@@ -372,7 +375,7 @@ export function CombatPanel() {
   const lines = useAtomValue(combatLinesAtom)
   if (lines.length === 0) return <EmptyState art="combat">No combat yet</EmptyState>
   return (
-    <ScrollPanel deps={[lines.length]}>
+    <ScrollPanel count={lines.length}>
       {lines.map((l: OutputLine) => (
         <div key={l.id} className="combat-line">
           <span className="panel-line-time">{convTime(l.timestamp)}</span>
@@ -388,7 +391,7 @@ export function AtmoPanel() {
   const lines = useAtomValue(atmoLinesAtom)
   if (lines.length === 0) return <EmptyState art="atmo">No atmospheric messages yet</EmptyState>
   return (
-    <ScrollPanel deps={[lines.length]}>
+    <ScrollPanel count={lines.length}>
       {lines.map((l: OutputLine) => (
         <div key={l.id} className="atmo-line">
           <span className="panel-line-time">{convTime(l.timestamp)}</span>
@@ -513,7 +516,7 @@ export function ConversationPanel() {
 
   if (lines.length === 0) return <EmptyState art="conversation">No conversation yet</EmptyState>
   return (
-    <ScrollPanel deps={[lines.length]}>
+    <ScrollPanel count={lines.length}>
       {groups.map(group => {
         // Lines with no detected speaker render as plain system text.
         if (!group.speaker) {
@@ -579,7 +582,7 @@ export function ThoughtsPanel() {
   const lines = useAtomValue(thoughtLinesAtom)
   if (lines.length === 0) return <EmptyState art="thoughts">No thoughts yet</EmptyState>
   return (
-    <ScrollPanel deps={[lines.length]}>
+    <ScrollPanel count={lines.length}>
       {lines.map((l: OutputLine) => {
         const t = parseThought(l)
         return (
@@ -761,9 +764,7 @@ export function WealthPanel() {
     if (!wealth) refresh()
     const id = window.setInterval(refresh, WEALTH_POLL_MS)
     return () => window.clearInterval(id)
-    // `wealth` deliberately left out: the seed is for an empty panel, and re-running
-    // on every report would restart the interval each time one lands.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- `wealth` only seeds an empty panel; re-running on every report would restart the poll each time one lands
   }, [ready])
 
   if (!wealth) {
@@ -855,7 +856,7 @@ export function DeathsPanel() {
   const lines = useAtomValue(deathsAtom)
   if (lines.length === 0) return <EmptyState art="deaths">No deaths recorded</EmptyState>
   return (
-    <ScrollPanel deps={[lines.length]}>
+    <ScrollPanel count={lines.length}>
       {lines.map((l: OutputLine) => (
         <div key={l.id} className="death-line">
           <span className="panel-line-time">{convTime(l.timestamp)}</span>
@@ -871,7 +872,7 @@ export function ConnectionsPanel() {
   const lines = useAtomValue(logonLinesAtom)
   if (lines.length === 0) return <EmptyState art="logons">No logons or logoffs yet</EmptyState>
   return (
-    <ScrollPanel deps={[lines.length]}>
+    <ScrollPanel count={lines.length}>
       {lines.map(l => (
         <div key={l.id} className={'conn-line conn-' + l.kind}>
           <span className="panel-line-time">{convTime(l.timestamp)}</span>

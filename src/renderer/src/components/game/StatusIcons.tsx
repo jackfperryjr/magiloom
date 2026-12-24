@@ -190,7 +190,7 @@ export function PostureSprite({ size = 32 }: { size?: number }) {
     prevPosture.current = posture
     if (posture === 'standing') play([...SEQ[from]].reverse(), 90, REST.standing)
     else                        play(SEQ[posture], 90, REST[posture])
-  }, [posture])
+  }, [posture])  // eslint-disable-line react-hooks/exhaustive-deps -- play() touches refs and state setters only, so any render's copy does the same thing
 
   // Room change while upright → walk. Skip the very first room (empty → name on
   // connect) so we don't "walk" just from logging in.
@@ -199,7 +199,7 @@ export function PostureSprite({ size = 32 }: { size?: number }) {
     const hadRoom = !!prevRoom.current
     prevRoom.current = room.name
     if (hadRoom && room.name && posture === 'standing') walk()
-  }, [room.name, posture])
+  }, [room.name, posture])  // eslint-disable-line react-hooks/exhaustive-deps -- walk() touches refs and state setters only, so any render's copy does the same thing
 
   // Idle → Loomy raises the lantern (standing only), in lockstep with the avatar's
   // yellow status dot: this reacts to the SAME shared idle signal instead of a private
@@ -223,7 +223,7 @@ export function PostureSprite({ size = 32 }: { size?: number }) {
       clearLantern(); setLantern(null)
       if (posture === 'standing') setFrame(REST.standing)
     }
-  }, [idle, posture])   // eslint-disable-line react-hooks/exhaustive-deps
+  }, [idle, posture])
 
   useEffect(() => () => { clearSeq(); clearWalk(); clearWave(); clearLantern() }, [])
 

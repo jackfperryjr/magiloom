@@ -2,6 +2,7 @@ import { useAtom, useSetAtom } from 'jotai'
 import { useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useDetachedWindow } from '../../hooks/useDetachedWindow'
+import { useFlash } from '../../hooks/useFlash'
 import {
   scriptPopoutsAtom, scriptPopoutKey, SCRIPT_FILES,
   type ScriptKind, type ScriptPopout,
@@ -64,7 +65,7 @@ function ScriptWindow({ entry }: { entry: ScriptPopout }) {
   const files = SCRIPT_FILES[entry.kind]
   const label = files.label(entry.path)
   const dirty = entry.content !== entry.saved
-  const [status, setStatus]           = useState('')
+  const [status, flashStatus]        = useFlash('', 2500)
   const [error, setError]             = useState('')
   const [confirmClose, setConfirmClose] = useState(false)
 
@@ -79,8 +80,7 @@ function ScriptWindow({ entry }: { entry: ScriptPopout }) {
     try {
       await files.write(entry.path, content)
       update({ saved: content })
-      setError(''); setStatus('Saved')
-      window.setTimeout(() => setStatus(''), 2500)
+      setError(''); flashStatus('Saved')
     } catch (e) { setError(String(e)) }
   }
 

@@ -23,7 +23,7 @@ export function BroadcastModal({ charName, onClose }: { charName: string; onClos
             <span className="modal-title">Broadcast</span>
             <span className="broadcast-modal-sub">Send commands across your open windows</span>
           </div>
-          <button className="modal-close" onClick={onClose}>×</button>
+          <button className="modal-close" aria-label="Close" onClick={onClose}>×</button>
         </div>
 
         <div className="broadcast-modal-body">

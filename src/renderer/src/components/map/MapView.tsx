@@ -99,7 +99,7 @@ export function MapView({
       lastFollow.current = followKey
       centerOn(currentNode)
     }
-  }, [followKey, size.w, size.h])  // eslint-disable-line react-hooks/exhaustive-deps
+  }, [followKey, size.w, size.h])  // eslint-disable-line react-hooks/exhaustive-deps -- recentre on a room change or resize only, not on every pan/zoom that recreates centerOn
 
   // Center on an externally-focused node (e.g. a search result).
   const lastFocus = useRef<string | null>(null)
@@ -108,7 +108,7 @@ export function MapView({
       lastFocus.current = focusId
       centerOn(nodeById(focusId))
     }
-  }, [focusId])  // eslint-disable-line react-hooks/exhaustive-deps
+  }, [focusId])  // eslint-disable-line react-hooks/exhaustive-deps -- recentre when a new result is focused, not whenever the map redraws
 
   const levelNodes = useMemo(
     () => zone ? Object.values(zone.nodes).filter(n => n.z === level) : [],
@@ -330,14 +330,14 @@ export function MapView({
         {zone && <span className="map-zone-name" data-tooltip={zone.name}>{zone.name}</span>}
         {levels.length > 1 && (
           <span className="map-level">
-            <button className="map-tb-btn" data-tooltip="Level up" onClick={() => setLevel(l => l + 1)}>▲</button>
+            <button className="map-tb-btn" aria-label="Level up" data-tooltip="Level up" onClick={() => setLevel(l => l + 1)}>▲</button>
             <span className="map-level-num" data-tooltip="Current level">{level}</span>
-            <button className="map-tb-btn" data-tooltip="Level down" onClick={() => setLevel(l => l - 1)}>▼</button>
+            <button className="map-tb-btn" aria-label="Level down" data-tooltip="Level down" onClick={() => setLevel(l => l - 1)}>▼</button>
           </span>
         )}
-        <button className="map-tb-btn" data-tooltip="Zoom out" onClick={() => zoomBy(1 / ZOOM_STEP)}>−</button>
-        <button className="map-tb-btn" data-tooltip="Zoom in" onClick={() => zoomBy(ZOOM_STEP)}>+</button>
-        <button className="map-tb-btn" data-tooltip="Center on me" onClick={() => centerOn(currentNode)} disabled={!currentNode}>◎</button>
+        <button className="map-tb-btn" aria-label="Zoom out" data-tooltip="Zoom out" onClick={() => zoomBy(1 / ZOOM_STEP)}>−</button>
+        <button className="map-tb-btn" aria-label="Zoom in" data-tooltip="Zoom in" onClick={() => zoomBy(ZOOM_STEP)}>+</button>
+        <button className="map-tb-btn" aria-label="Center on me" data-tooltip="Center on me" onClick={() => centerOn(currentNode)} disabled={!currentNode}>◎</button>
       </div>
     </div>
   )

@@ -40,6 +40,13 @@ function readImageFile(file: File): Promise<string> {
 export interface AvatarCropHandle { export: () => { url: string; crop: AvatarCrop } }
 const PREVIEW = 240  // matches .avatar-cropper-frame / .avatar-modal-preview img
 
+// Keep the image covering the circle — no gaps at the edges.
+function clampOffset(o: { x: number; y: number }, dispW: number, dispH: number): { x: number; y: number } {
+  const maxX = Math.max(0, (dispW - PREVIEW) / 2)
+  const maxY = Math.max(0, (dispH - PREVIEW) / 2)
+  return { x: Math.min(maxX, Math.max(-maxX, o.x)), y: Math.min(maxY, Math.max(-maxY, o.y)) }
+}
+
 const AvatarCropper = forwardRef<AvatarCropHandle, { src: string }>(({ src }, ref) => {
   const imgRef = useRef<HTMLImageElement>(null)
   const [nat,  setNat]  = useState<{ w: number; h: number } | null>(null)
@@ -52,13 +59,8 @@ const AvatarCropper = forwardRef<AvatarCropHandle, { src: string }>(({ src }, re
   const dispW = nat ? nat.w * scale : PREVIEW
   const dispH = nat ? nat.h * scale : PREVIEW
 
-  // Keep the image covering the circle — no gaps at the edges.
-  const clamp = (o: { x: number; y: number }) => {
-    const maxX = Math.max(0, (dispW - PREVIEW) / 2)
-    const maxY = Math.max(0, (dispH - PREVIEW) / 2)
-    return { x: Math.min(maxX, Math.max(-maxX, o.x)), y: Math.min(maxY, Math.max(-maxY, o.y)) }
-  }
-  useEffect(() => { setOff(o => clamp(o)) }, [zoom, nat])  // eslint-disable-line react-hooks/exhaustive-deps
+  const clamp = (o: { x: number; y: number }) => clampOffset(o, dispW, dispH)
+  useEffect(() => { setOff(o => clampOffset(o, dispW, dispH)) }, [dispW, dispH])
 
   const onDown = (e: React.PointerEvent) => {
     e.currentTarget.setPointerCapture(e.pointerId)
@@ -566,7 +568,7 @@ export function CharacterBar({
           <div className="avatar-modal">
             <div className="avatar-modal-header">
               <span className="modal-title">{charName || 'Avatar'}</span>
-              <button className="modal-close" onClick={closeAvatar}>×</button>
+              <button className="modal-close" aria-label="Close" onClick={closeAvatar}>×</button>
             </div>
             {cropSrc
               ? <AvatarCropper ref={cropperRef} src={cropSrc} />

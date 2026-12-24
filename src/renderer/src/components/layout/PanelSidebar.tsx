@@ -788,7 +788,7 @@ export function PanelSidebar({ renderPanel, renderPopout, getClearFn, sidebarWid
           <div className="panel-mobile-sheet">
             <div className="panel-mobile-head">
               <span className="panel-title">{mobileCfg.label}</span>
-              <button className="modal-close" onClick={() => setMobilePanel(null)}>×</button>
+              <button className="modal-close" aria-label="Close" onClick={() => setMobilePanel(null)}>×</button>
             </div>
             <div className="panel-mobile-body">{renderPanel(mobileCfg.id)}</div>
           </div>

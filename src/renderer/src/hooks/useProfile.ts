@@ -23,12 +23,13 @@ export function useProfile(name: string, active: boolean): ProfileInfo | null {
   const have = Boolean(profiles[key])
 
   useEffect(() => {
-    if (!active || status !== 'connected' || !key || have || inFlight.current.has(key)) return
-    inFlight.current.add(key)
+    const flight = inFlight.current   // the same Set for the hook's life
+    if (!active || status !== 'connected' || !key || have || flight.has(key)) return
+    flight.add(key)
     begin(name)
     window.dr.game.send(`profile ${name}`)
-    const t = window.setTimeout(() => { end(); inFlight.current.delete(key) }, 900)
-    return () => { window.clearTimeout(t); end(); inFlight.current.delete(key) }
+    const t = window.setTimeout(() => { end(); flight.delete(key) }, 900)
+    return () => { window.clearTimeout(t); end(); flight.delete(key) }
   }, [active, status, key, name, have, begin, end])
 
   return profiles[key] ?? null

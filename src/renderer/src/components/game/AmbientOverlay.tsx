@@ -79,9 +79,12 @@ const WeatherParticles = memo(function WeatherParticles() {
   const w = useAtomValue(weatherAtom)
   const { shown: render, hidden } = useFadeMount(w.kind === 'clear' ? null : w, FADE_MS)
 
+  // Keyed on kind and level, not the weather object: a fresh report of the same
+  // weather mustn't reseed (and visibly jump) every particle.
+  const fieldKind = render?.kind, fieldLevel = render?.level
   const particles = useMemo(
-    () => (render ? buildParticles(render.kind as 'rain' | 'snow' | 'dust', render.level) : []),
-    [render?.kind, render?.level],
+    () => (fieldKind && fieldLevel !== undefined ? buildParticles(fieldKind as 'rain' | 'snow' | 'dust', fieldLevel) : []),
+    [fieldKind, fieldLevel],
   )
   if (!render) return null
 

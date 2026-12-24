@@ -131,7 +131,13 @@ export function GameLayout({ charName, accountName, watching, resumed, loginOpen
   useEffect(() => {
     if (status !== 'connected' || verbSwept.current) return
     verbSwept.current = true
+    // The sweep takes a few seconds. If the connection drops or the character
+    // changes partway, stop sending: the rest would land on whatever session is
+    // live by then. An unfinished sweep runs again on the next connect.
+    let cancelled = false
+    const timers: number[] = []
     window.dr.settings.getAll().then(s => {
+      if (cancelled) return
       // Reuse the cache only if it's the newer raw format (marks "(info)" verbs);
       // an older stripped cache re-sweeps to upgrade.
       const cached = s.verbs ?? []
@@ -139,13 +145,21 @@ export function GameLayout({ charName, accountName, watching, resumed, loginOpen
       beginVerbCapture()
       const letters = 'abcdefghijklmnopqrstuvwxyz'.split('')
       const settle  = 1200  // let the session settle before spamming commands
-      letters.forEach((l, i) => window.setTimeout(() => send(`verb list ${l}`), settle + i * 150))
-      window.setTimeout(() => {
+      letters.forEach((l, i) => timers.push(window.setTimeout(() => send(`verb list ${l}`), settle + i * 150)))
+      timers.push(window.setTimeout(() => {
+        timers.length = 0
         endVerbCapture()
         // Only cache a healthy sweep; a stunted one retries on the next connect.
         if (verbsRef.current.length > 50) window.dr.settings.patch({ verbs: verbsRef.current })
-      }, settle + letters.length * 150 + 2500)
+      }, settle + letters.length * 150 + 2500))
     })
+    return () => {
+      cancelled = true
+      if (timers.length === 0) return
+      timers.forEach(t => window.clearTimeout(t))
+      endVerbCapture()
+      verbSwept.current = false
+    }
   }, [status, send, setVerbs])
   const echoCommand      = useSetAtom(echoCommandAtom)
   const beginSilentExp   = useSetAtom(beginSilentExpAtom)
@@ -291,7 +305,7 @@ export function GameLayout({ charName, accountName, watching, resumed, loginOpen
       }
     })
     window.dr.lich.detectPath().then(() => {})
-  }, [])
+  }, [setAppearance, setAvatars, setAvatarCrops, setInjuryMode, setBodyTextMode])   // setters: stable, so this still runs once
 
   // Per-character function keys + highlights (fall back to globals). Reloads on
   // character switch so each character keeps its own set.
@@ -356,7 +370,7 @@ export function GameLayout({ charName, accountName, watching, resumed, loginOpen
     }
     window.addEventListener('settings:saved', onSaved)
     return () => window.removeEventListener('settings:saved', onSaved)
-  }, [charName])
+  }, [charName, setClassStates])
 
   const handleHighlightsClose = () => {
     setShowHighlights(false)
@@ -417,7 +431,7 @@ export function GameLayout({ charName, accountName, watching, resumed, loginOpen
         <div className="game-col">
           {/* Clicking the output puts the caret back in the command line, a mouse
               shortcut for what a keyboard user already has (focus stays there). */}
-          {/* eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-noninteractive-element-interactions */}
+          {/* eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-noninteractive-element-interactions -- mouse shortcut; keyboard focus never leaves the command line */}
           <main className="game-output-wrap" onClick={() => {
             if (window.getSelection()?.toString()) return
             document.querySelector<HTMLInputElement>('.command-input')?.focus()

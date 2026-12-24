@@ -130,6 +130,6 @@ export function useAutoReconnect(charName: string, accountName: string, blocked:
     })()
     // Keyed on the drop alone: a new one supersedes the run in flight (runRef), and
     // charName/accountName are read as of the drop they belong to.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- keyed on the drop alone (see above)
   }, [drop?.seq])
 }

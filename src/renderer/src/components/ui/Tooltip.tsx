@@ -1,10 +1,34 @@
-import { useState, useRef, useCallback } from 'react'
+import { useState, useRef, useCallback, useEffect, cloneElement, isValidElement } from 'react'
 import { createPortal } from 'react-dom'
 
 type PosType = 'br' | 'bl' | 'ar' | 'al' | 'left'
 
 // Hover-intent delay before a tooltip appears.
 const HOVER_DELAY = 120
+
+/** Whether rendered children carry words a screen reader can announce. A glyph
+ *  (×, ↻, 🗑) or an icon component doesn't. Components count as no text: the
+ *  ones wrapped here are icons, avatars and the like. */
+export function hasReadableText(node: React.ReactNode): boolean {
+  if (typeof node === 'string' || typeof node === 'number') return /[\p{L}\p{N}]/u.test(String(node))
+  if (Array.isArray(node)) return node.some(hasReadableText)
+  if (isValidElement(node)) {
+    if (typeof node.type !== 'string') return false
+    const props = node.props as { children?: React.ReactNode; 'aria-hidden'?: unknown }
+    return !props['aria-hidden'] && hasReadableText(props.children)
+  }
+  return false
+}
+
+/** An icon-only control takes the tooltip as its accessible name: the tip is only
+ *  shown on hover, so without this a screen reader announces just "button". */
+function named(child: React.ReactElement, text: string): React.ReactElement {
+  if (typeof child.type !== 'string') return child
+  const props = child.props as Record<string, unknown> & { children?: React.ReactNode }
+  const control = child.type === 'button' || child.type === 'a' || typeof props.role === 'string'
+  if (!control || props['aria-label'] || props['aria-labelledby'] || hasReadableText(props.children)) return child
+  return cloneElement(child, { 'aria-label': text } as Record<string, unknown>)
+}
 
 export function Tooltip({ children, text, placement = 'auto' }: {
   children: React.ReactElement
@@ -14,6 +38,7 @@ export function Tooltip({ children, text, placement = 'auto' }: {
   const [pos, setPos] = useState<{ x: number; y: number } | null>(null)
   const [box, setBox] = useState<DOMRect | null>(null)   // anchor rect for 'left' mode
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
+  useEffect(() => () => { if (timer.current) clearTimeout(timer.current) }, [])
   // The document the anchor lives in. Usually ours, but a panel popped out into its
   // own window (useDetachedWindow) renders into another one, and a tip portalled
   // into the main window's body would appear over there instead.
@@ -59,7 +84,7 @@ export function Tooltip({ children, text, placement = 'auto' }: {
     return (
       <>
         <span style={{ display: 'contents' }} onMouseEnter={showLeft} onMouseLeave={hideLeft}>
-          {children}
+          {named(children, text)}
         </span>
         {box && createPortal(
           <div className="tooltip-custom" data-pos="left" style={style}>{text}</div>,
@@ -87,7 +112,7 @@ export function Tooltip({ children, text, placement = 'auto' }: {
   return (
     <>
       <span style={{ display: 'contents' }} onMouseEnter={show} onMouseMove={move} onMouseLeave={hide}>
-        {children}
+        {named(children, text)}
       </span>
       {pos && createPortal(
         <div className="tooltip-custom" data-pos={posType} style={style}>{text}</div>,
