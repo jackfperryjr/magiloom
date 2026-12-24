@@ -5,7 +5,7 @@ import { combine, fmtDuration, fmtRanks, type Analysis } from '../lib/logAnalysi
 const bar = (value: number, max: number): React.CSSProperties =>
   ({ ['--pct' as string]: max > 0 ? Math.round((value / max) * 100) : 0 })
 
-export function Results({ list }: { list: Analysis[] }): JSX.Element {
+export function Results({ list }: { list: Analysis[] }): React.JSX.Element {
   const c = combine(list)
 
   const topSkill = c.skills[0]?.ranksGained ?? 0

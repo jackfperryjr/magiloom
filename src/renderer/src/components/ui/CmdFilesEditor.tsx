@@ -105,7 +105,7 @@ export function CmdFilesEditor() {
   return (
     <div className="lf-embed">
       <div className="lf-embed-head">
-        <span className="settings-label" style={{ margin: 0 }}>Script files</span>
+        <span className="settings-label">Script files</span>
         {status && <span className="lf-status">{status}</span>}
       </div>
       <div className="lf-body lf-body-embed lf-body-code">
@@ -155,7 +155,7 @@ export function CmdFilesEditor() {
               <span className="lf-editor-name">{selected}.cmd{dirty ? ' •' : ''}</span>
               <span className="lf-editor-actions">
                 {!isMobile && <PopoutButton className="lf-mini" label="Edit in its own window" onClick={popOut} />}
-                <button className="login-btn" style={{ width: 'auto', padding: '5px 14px' }} disabled={!dirty} onClick={() => void save()}>Save</button>
+                <button className="login-btn login-btn-compact" disabled={!dirty} onClick={() => void save()}>Save</button>
               </span>
             </div>
             <CodeEditor path={selected + '.cmd'} value={content} onChange={v => { setContent(v); setDirty(true) }} onSave={() => void save()} />
@@ -163,7 +163,7 @@ export function CmdFilesEditor() {
         </div>
       </div>
       {error && <div className="lf-error">{error}</div>}
-      <input ref={fileInputRef} type="file" accept=".cmd" style={{ display: 'none' }} onChange={onUpload} />
+      <input ref={fileInputRef} type="file" accept=".cmd" hidden onChange={onUpload} />
     </div>
   )
 }

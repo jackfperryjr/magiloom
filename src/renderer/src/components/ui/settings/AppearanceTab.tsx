@@ -1,6 +1,7 @@
 import type { Dispatch, SetStateAction } from 'react'
 import { THEMES } from '../../../lib/themes'
 import { SettingRow } from './Field'
+import styles from './AppearanceTab.module.css'
 
 // Settings → Appearance: theme picker, layout density, display (font).
 // Game-output logging used to live here as a global toggle; it's per character now
@@ -36,9 +37,9 @@ export function AppearanceTab({
               }}
               onClick={() => previewTheme(t.id)}
             >
-              <div style={{ display: 'flex', gap: 2, marginBottom: 5 }}>
+              <div className={styles.stripes}>
                 {['--health-color','--mana-color','--stamina-color','--accent','--color-roomname'].map(k => (
-                  <div key={k} style={{ flex:1, height:4, borderRadius:2, background: t.vars[k] }} />
+                  <div key={k} className={styles.stripe} style={{ background: t.vars[k] }} />
                 ))}
               </div>
               <span className="theme-swatch-name" style={{ color: t.vars['--color-roomname'] }}>
@@ -85,10 +86,10 @@ export function AppearanceTab({
         </SettingRow>
         <SettingRow label="Font size">
           <input
+            className="settings-range"
             type="range" min={10} max={18} value={fontSize}
             aria-label="Font size"
             onChange={e => setFontSize(Number(e.target.value))}
-            style={{ width: 120 }}
           />
           <span className="setting-readout">{fontSize}px</span>
         </SettingRow>

@@ -132,3 +132,4 @@
   padding: 0 3px; line-height: 1;
 }
 .panel-collapse-btn:hover { color: var(--accent); }
+.panel-hide-btn { opacity: 0.5; }

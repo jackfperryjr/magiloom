@@ -132,7 +132,7 @@ function OrphanDialog({ entry }: { entry: ScriptPopout }) {
             The window for <span className="script-pop-name">{label}</span> was closed before
             its changes were saved.
           </p>
-          {error && <div className="lf-error" style={{ padding: 0 }}>{error}</div>}
+          {error && <div className="lf-error lf-error-inline">{error}</div>}
         </div>
         <div className="modal-footer">
           <button className="login-btn-secondary" onClick={remove}>Discard</button>

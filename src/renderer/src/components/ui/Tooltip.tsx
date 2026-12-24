@@ -1,5 +1,6 @@
 import { useState, useRef, useCallback, useEffect, cloneElement, isValidElement } from 'react'
 import { createPortal } from 'react-dom'
+import s from './Tooltip.module.css'
 
 type PosType = 'br' | 'bl' | 'ar' | 'al' | 'left'
 
@@ -83,7 +84,7 @@ export function Tooltip({ children, text, placement = 'auto' }: {
     } : {}
     return (
       <>
-        <span style={{ display: 'contents' }} onMouseEnter={showLeft} onMouseLeave={hideLeft}>
+        <span className={s.anchor} onMouseEnter={showLeft} onMouseLeave={hideLeft}>
           {named(children, text)}
         </span>
         {box && createPortal(
@@ -111,7 +112,7 @@ export function Tooltip({ children, text, placement = 'auto' }: {
 
   return (
     <>
-      <span style={{ display: 'contents' }} onMouseEnter={show} onMouseMove={move} onMouseLeave={hide}>
+      <span className={s.anchor} onMouseEnter={show} onMouseMove={move} onMouseLeave={hide}>
         {named(children, text)}
       </span>
       {pos && createPortal(

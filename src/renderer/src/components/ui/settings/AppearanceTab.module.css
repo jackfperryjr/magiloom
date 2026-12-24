@@ -1,0 +1,4 @@
+/* The colour stripe across the top of each theme swatch; each stripe's colour comes
+   from the theme it previews, inline. */
+.stripes { display: flex; gap: 2px; margin-bottom: 5px; }
+.stripe { flex: 1; height: 4px; border-radius: 2px; }

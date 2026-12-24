@@ -36,7 +36,7 @@ export function AccountSignInModal({ onClose, onSignedIn }: {
           <span className="modal-title">{mode === 'signup' ? 'Create account' : 'Sign in to Magiloom'}</span>
           <button className="modal-close" aria-label="Close" onClick={onClose}>×</button>
         </div>
-        <p className="login-hint" style={{ marginTop: 0 }}>
+        <p className="login-hint login-hint-lead">
           Sync your settings and Lich setups across your devices.
         </p>
         <div className="login-fields">

@@ -316,7 +316,7 @@ function PatientEmpty() {
   const submit = () => { if (trimmed) touch(trimmed) }
   return (
     <div className="body-patient-empty">
-      <p className="panel-empty" style={{ margin: '4px 0 10px' }}>
+      <p className="panel-empty body-panel-empty">
         Enter a patient and <b>Touch</b> to read their wounds. Empath-only; the diagnostic link expires.
       </p>
       <div className="body-patient-load">

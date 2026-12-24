@@ -75,7 +75,7 @@ export function LogFilesViewer({ charName = '', logging, setLogging }: LogFilesV
   return (
     <div className="lf-embed">
       <div className="lf-embed-head">
-        <span className="settings-label" style={{ margin: 0 }}>Logs</span>
+        <span className="settings-label">Logs</span>
         {files.length > 0 && slug && (
           <span className="lf-log-filter">
             <span>Only {charName}</span>
@@ -133,14 +133,14 @@ export function LogFilesViewer({ charName = '', logging, setLogging }: LogFilesV
             <div className="lf-editor-bar">
               <span className="lf-editor-name">{selected}</span>
               <button
-                className="login-btn" style={{ width: 'auto', padding: '5px 14px' }}
+                className="login-btn login-btn-compact"
                 onClick={() => void download(selected)}
               >
                 Download
               </button>
             </div>
             {truncated && (
-              <div className="settings-hint" style={{ marginTop: 0 }}>
+              <div className="settings-hint settings-hint-lead">
                 Showing the end of a large log — download for the whole file.
               </div>
             )}

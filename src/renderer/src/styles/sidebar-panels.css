@@ -351,6 +351,9 @@
 /* Panel manager popup */
 .panel-manager-backdrop { position: fixed; inset: 0; z-index: 99; }
 .panel-manager-popup {
+  position: fixed;   /* right/top placed inline, once measured */
+  max-height: calc(100dvh - 16px);
+  overflow-y: auto;
   background: var(--bg-panel);
   border:none;
   border-radius: 8px;

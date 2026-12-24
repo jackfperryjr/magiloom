@@ -71,7 +71,7 @@ export function LichLogsViewer() {
   return (
     <div className="lf-embed">
       <div className="lf-embed-head">
-        <span className="settings-label" style={{ margin: 0 }}>Lich session logs</span>
+        <span className="settings-label">Lich session logs</span>
         {files.length > 0 && (
           <span className="lf-log-filter">
             <span>Raw stream only</span>
@@ -80,7 +80,7 @@ export function LichLogsViewer() {
         )}
       </div>
 
-      <div className="settings-hint" style={{ marginTop: 0 }}>
+      <div className="settings-hint settings-hint-lead">
         Lich writes one of these every time it reconnects, so they build up fast. The
         raw <code>.xml</code> is the fullest record of a session — nothing has been
         flattened out of it. Older logs are removed automatically; download anything
@@ -124,14 +124,14 @@ export function LichLogsViewer() {
             <div className="lf-editor-bar">
               <span className="lf-editor-name">{selected}</span>
               <button
-                className="login-btn" style={{ width: 'auto', padding: '5px 14px' }}
+                className="login-btn login-btn-compact"
                 onClick={() => void download(selected)}
               >
                 Download
               </button>
             </div>
             {truncated && (
-              <div className="settings-hint" style={{ marginTop: 0 }}>
+              <div className="settings-hint settings-hint-lead">
                 Showing the end of a large log — download for the whole file.
               </div>
             )}

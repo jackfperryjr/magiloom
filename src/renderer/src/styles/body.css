@@ -117,6 +117,9 @@
   border-radius: 12px; padding: 2px 9px 2px 5px; color: var(--text-muted);
   font-family: var(--font-ui); font-size: 11px;
 }
+.body-chip { cursor: default; }
+.body-chip-clickable { cursor: pointer; }
+.body-panel-empty { margin: 4px 0 10px; }
 .body-chip-dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; border: 1px solid var(--border); }
 .body-chip-label { line-height: 1; }
 .body-chip-rank { line-height: 1; font-weight: 700; color: var(--text-bright); }

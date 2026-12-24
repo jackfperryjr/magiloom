@@ -339,7 +339,7 @@ export function HighlightsModal({ onClose, charName = '' }: { onClose: () => voi
         </div>
         <div className="modal-footer">
           <button className="login-btn-secondary" onClick={onClose}>Cancel</button>
-          <button className="login-btn" style={{ minWidth: 80 }} onClick={handleSave}>Save</button>
+          <button className="login-btn login-btn-save" onClick={handleSave}>Save</button>
         </div>
       </div>
     </div>

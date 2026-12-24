@@ -831,3 +831,5 @@ button.login-account-forget {
   border: 0; background: none; color: inherit; font-family: inherit; cursor: pointer;
 }
 .login-account-forget:focus-visible { opacity: 1; outline: 2px solid var(--accent); }
+
+.login-hint-lead { margin-top: 0; }
