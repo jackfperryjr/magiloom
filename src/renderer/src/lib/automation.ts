@@ -51,7 +51,7 @@ function subMatch(template: string, m: RegExpExecArray): string {
 export function substituteVars(text: string, vars: Record<string, string>): string {
   if (!vars || !text.includes('%')) return text
   return text.replace(/%([A-Za-z_][A-Za-z0-9_]*)/g, (m, name: string) =>
-    Object.prototype.hasOwnProperty.call(vars, name) ? vars[name] : m,
+    Object.prototype.hasOwnProperty.call(vars, name) ? (vars[name] ?? m) : m,
   )
 }
 

@@ -62,8 +62,8 @@ export function Circles(): React.JSX.Element {
   const guild = detected ?? (picked || null)
   const at = useMemo(() => (guild ? highestCircleMet(guild, ranks) : 0), [guild, ranks])
 
-  const first = guild ? CIRCLE_REQS[guild].firstCircle : 2
-  const last = guild ? CIRCLE_REQS[guild].lastCircle : 300
+  const first = guild ? CIRCLE_REQS[guild]!.firstCircle : 2
+  const last = guild ? CIRCLE_REQS[guild]!.lastCircle : 300
   const goal = Math.min(Math.max(target ?? at + 1, first), last)
   const check = guild ? checkCircle(guild, goal, ranks) : null
   const projected = guild ? isProjectedCircle(guild, goal) : false
@@ -253,7 +253,7 @@ export function Circles(): React.JSX.Element {
 
             {projected && (
               <p className="note warn">
-                Nothing above circle {CIRCLE_REQS[guild].scrapedThrough} is published. These numbers continue your guild's own per-circle
+                Nothing above circle {CIRCLE_REQS[guild]!.scrapedThrough} is published. These numbers continue your guild's own per-circle
                 step, which has held exactly steady since circle 151 — a projection, not a source. Check <span className="mono">GUILD</span>{' '}
                 in game before planning against them.
               </p>

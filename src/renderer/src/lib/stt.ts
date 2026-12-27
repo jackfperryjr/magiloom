@@ -59,7 +59,7 @@ export function startDictation(opts: {
     let interim = '',
       finalText = ''
     for (let i = ev.resultIndex; i < ev.results.length; i++) {
-      const r = ev.results[i]
+      const r = ev.results[i]!
       if (r.isFinal) finalText += r[0].transcript
       else interim += r[0].transcript
     }

@@ -26,8 +26,12 @@ function check(name: string, cond: boolean, detail = ''): void {
 const eq = (name: string, got: unknown, want: unknown): void =>
   check(name, got === want, `got ${JSON.stringify(got)}, want ${JSON.stringify(want)}`)
 
-const weather = (kind: WeatherState['kind'], severity: number): WeatherState =>
-  ({ kind, severity, level: Math.min(4, Math.ceil(severity / 2.25)), region: 'standard' }) as WeatherState
+const weather = (kind: WeatherState['kind'], severity: number): WeatherState => ({
+  kind,
+  severity,
+  level: Math.min(4, Math.ceil(severity / 2.25)),
+  region: 'standard',
+})
 
 const CLEAR = weather('clear', 0)
 

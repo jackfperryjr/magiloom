@@ -303,8 +303,8 @@ export function parseSlot(label: string): ParsedSlot {
   const trimmed = label.trim()
   const m = POSITIONAL_RE.exec(trimmed)
   if (m) {
-    const skillset = m[2][0].toUpperCase() + m[2].slice(1).toLowerCase()
-    return { label, position: +m[1], skillset }
+    const skillset = m[2]![0]!.toUpperCase() + m[2]!.slice(1).toLowerCase()
+    return { label, position: +m[1]!, skillset }
   }
   const bestOf = SLOT_BEST_OF[trimmed]
   if (bestOf) return { label, bestOf }
@@ -368,7 +368,7 @@ export function reqsFor(guild: string, circle: number): { slots: string[]; value
   const g: GuildCircleReqs | undefined = CIRCLE_REQS[guild]
   if (!g) return null
   if (circle < g.firstCircle || circle > g.lastCircle) return null
-  return { slots: g.slots, values: g.table[circle - g.firstCircle] }
+  return { slots: g.slots, values: g.table[circle - g.firstCircle]! }
 }
 
 /**
@@ -406,7 +406,7 @@ export function checkCircle(guild: string, circle: number, ranks: Map<string, nu
   }
 
   const slots: SlotResult[] = parsed.map((p, i) => {
-    const needed = req.values[i]
+    const needed = req.values[i]!
     let skill: string | null = null
     let have = 0
     let tied: string[] = []
@@ -470,7 +470,7 @@ export function checkCircle(guild: string, circle: number, ranks: Map<string, nu
 export function circleForSlot(guild: string, slotIndex: number, rank: number): number {
   const g = CIRCLE_REQS[guild]
   if (!g) return 0
-  const at = (c: number): number => g.table[c - g.firstCircle][slotIndex]
+  const at = (c: number): number => g.table[c - g.firstCircle]![slotIndex]!
 
   if (rank < at(g.firstCircle)) return g.firstCircle - 1
   let lo = g.firstCircle,

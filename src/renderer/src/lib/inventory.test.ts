@@ -68,8 +68,8 @@ function textOf(raw: string): string[] {
 
 function snapshotOf(...raws: string[]): InvSnapshot {
   const asm = new InvAssembler()
-  let state = asm.take(envelopes(raws[0])[0])
-  for (const raw of raws.slice(1)) state = asm.take(envelopes(raw)[0])
+  let state = asm.take(envelopes(raws[0]!)[0]!)
+  for (const raw of raws.slice(1)) state = asm.take(envelopes(raw)[0]!)
   if (state.status !== 'ready') throw new Error(`expected ready, got ${JSON.stringify(state)}`)
   return state.snapshot
 }
@@ -362,38 +362,38 @@ resetParser()
 
   resetParser()
   const asm = new InvAssembler()
-  const first = asm.take(envelopes(head)[0])
+  const first = asm.take(envelopes(head)[0]!)
   eq('a continuation keeps the walk open', first.status, 'collecting')
   eq('… and reports the cursor to request', first.status === 'collecting' ? first.pending[0]?.root : '', '10')
   eq('drain hands out the cursor', asm.drain(4).length, 1)
   eq('… and does not hand it out twice', asm.drain(4).length, 0)
 
-  const second = asm.take(envelopes(tail)[0])
+  const second = asm.take(envelopes(tail)[0]!)
   eq('the last envelope completes the walk', second.status, 'ready')
   eq('items from both envelopes are merged', second.status === 'ready' ? second.snapshot.items.size : 0, 2)
 
   resetParser()
   const dup = new InvAssembler()
-  dup.take(envelopes(head)[0])
-  const repeat = dup.take(envelopes(head.replace("id='a'", "id='c'"))[0])
+  dup.take(envelopes(head)[0]!)
+  const repeat = dup.take(envelopes(head.replace("id='a'", "id='c'"))[0]!)
   check('a repeated cursor fails the walk', repeat.status === 'failed')
 
   resetParser()
   const wrongRoom = new InvAssembler()
-  wrongRoom.take(envelopes(head)[0])
-  const moved = wrongRoom.take(envelopes(tail.replace("room='84105'", "room='99999'"))[0])
+  wrongRoom.take(envelopes(head)[0]!)
+  const moved = wrongRoom.take(envelopes(tail.replace("room='84105'", "room='99999'"))[0]!)
   check('an envelope from another room fails the walk', moved.status === 'failed')
 
   resetParser()
   const orphan = new InvAssembler()
   const orphaned = orphan.take(
-    envelopes("<inventoryManager id='d' room='84105'>" + `<i id='20' loc='in,999' name="a,,coin" weight='1'/>` + '</inventoryManager>')[0],
+    envelopes("<inventoryManager id='d' room='84105'>" + `<i id='20' loc='in,999' name="a,,coin" weight='1'/>` + '</inventoryManager>')[0]!,
   )
   check('a child before its parent fails the walk', orphaned.status === 'failed')
 
   resetParser()
   const stale = new InvAssembler()
-  eq('a stale envelope reports stale', stale.take(envelopes("<inventoryManager id='e' room='84105' state='stale'/>")[0]).status, 'stale')
+  eq('a stale envelope reports stale', stale.take(envelopes("<inventoryManager id='e' room='84105' state='stale'/>")[0]!).status, 'stale')
 }
 
 // ── Report ────────────────────────────────────────────────────────────────────

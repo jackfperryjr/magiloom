@@ -261,7 +261,7 @@ const midnightLog = buildLog([
   ['00:03:00', 'The sun is still down.'],
 ])
 const mid = parseLogFile('refia-2026-07-09.log', midnightLog)
-eq('midnight: 5 minutes apart, not 23h back', mid.lines[1].at - mid.lines[0].at, 5 * 60_000)
+eq('midnight: 5 minutes apart, not 23h back', mid.lines[1]!.at - mid.lines[0]!.at, 5 * 60_000)
 
 // ── 9. Combining logs across characters ────────────────────────────────────────
 const logA = analyze(parseLogFile('refia-2026-07-09.log', expLog))

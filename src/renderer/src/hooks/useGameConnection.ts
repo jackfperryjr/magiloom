@@ -81,7 +81,7 @@ export function useGameConnection(charName = '', loginOpen = false) {
   }, [injuryMode])
   // Push this window's receive opt-in down to the main-process bus.
   useEffect(() => {
-    window.dr.broadcast.setReceive(receive)
+    void window.dr.broadcast.setReceive(receive)
   }, [receive])
 
   // Toggle a Genie-style class on/off and persist it for this character.
@@ -92,7 +92,7 @@ export function useGameConnection(charName = '', loginOpen = false) {
       const next = action === 'toggle' ? !isOn : action === 'on'
       const map = { ...prev, [name]: next }
       setClassStates(map)
-      if (charName) window.dr.settings.patchChar(charName, { classes: map })
+      if (charName) void window.dr.settings.patchChar(charName, { classes: map })
     },
     [charName, setClassStates],
   )
@@ -104,7 +104,7 @@ export function useGameConnection(charName = '', loginOpen = false) {
       const arg = rest.trim()
       const persist = (map: Record<string, string>) => {
         varsRef.current = map
-        if (charName) window.dr.settings.patchChar(charName, { vars: map })
+        if (charName) void window.dr.settings.patchChar(charName, { vars: map })
       }
       if (unset) {
         const name = arg.split(/\s+/)[0]
@@ -143,11 +143,11 @@ export function useGameConnection(charName = '', loginOpen = false) {
   useEffect(() => {
     const load = () =>
       window.dr.settings.getChar(charName).then(c => {
-        aliasesRef.current = (c.aliases ?? []) as Alias[]
-        triggersRef.current = (c.triggers ?? []) as Trigger[]
-        varsRef.current = (c.vars ?? {}) as Record<string, string>
+        aliasesRef.current = c.aliases ?? []
+        triggersRef.current = c.triggers ?? []
+        varsRef.current = c.vars ?? {}
       })
-    load()
+    void load()
     window.addEventListener('settings:saved', load)
     return () => window.removeEventListener('settings:saved', load)
   }, [charName])
@@ -172,14 +172,14 @@ export function useGameConnection(charName = '', loginOpen = false) {
       // Never reaches the game.
       const cm = cmd.trim().match(/^#class\s+(\S+)\s*(on|off|toggle)?$/i)
       if (cm) {
-        applyClassCommand(cm[1].toLowerCase(), (cm[2]?.toLowerCase() as 'on' | 'off' | 'toggle') ?? 'toggle')
+        applyClassCommand(cm[1]!.toLowerCase(), (cm[2]?.toLowerCase() as 'on' | 'off' | 'toggle') ?? 'toggle')
         return
       }
 
       // Client-side variables: `#var [name [value]]`, `#unvar name`. Never sent.
       const vm = cmd.trim().match(/^#(unvar|var)\b\s*(.*)$/i)
       if (vm) {
-        applyVarCommand(vm[2], vm[1].toLowerCase() === 'unvar')
+        applyVarCommand(vm[2]!, vm[1]!.toLowerCase() === 'unvar')
         return
       }
 
@@ -188,11 +188,11 @@ export function useGameConnection(charName = '', loginOpen = false) {
       const t = line.trimStart()
       if (t.startsWith('.')) {
         const [name, ...args] = t.slice(1).trim().split(/\s+/)
-        if (name === 'kill' || name === 'stop') window.dr.script.stop()
-        else if (name) window.dr.script.run(name, args)
+        if (name === 'kill' || name === 'stop') void window.dr.script.stop()
+        else if (name) void window.dr.script.run(name, args)
         return
       }
-      window.dr.game.send(line)
+      void window.dr.game.send(line)
     },
     [applyClassCommand, applyVarCommand],
   )
@@ -212,12 +212,12 @@ export function useGameConnection(charName = '', loginOpen = false) {
         const all = t.startsWith('//') // '//' = include this window
         const body = t.replace(/^\/+\s*/, '')
         if (!body) return
-        window.dr.broadcast.send(body)
+        void window.dr.broadcast.send(body)
         if (all) runLocal(body)
         return
       }
       runLocal(cmd)
-      if (linkRef.current) window.dr.broadcast.send(cmd)
+      if (linkRef.current) void window.dr.broadcast.send(cmd)
     },
     [runLocal],
   )
@@ -270,7 +270,7 @@ export function useGameConnection(charName = '', loginOpen = false) {
       liveRef.current = true
       userDropRef.current = false
       // main/server record the login's Lich choice here on every connect.
-      window.dr.settings.getAll().then(s => {
+      void window.dr.settings.getAll().then(s => {
         viaLichRef.current = !!s.connectWithLich
       })
     }
@@ -299,7 +299,7 @@ export function useGameConnection(charName = '', loginOpen = false) {
 
     // When GameLayout mounts, we may have already connected (the connected
     // event fired before this hook ran). Ask for current status immediately.
-    window.dr.game.getStatus().then((s: string) => {
+    void window.dr.game.getStatus().then((s: string) => {
       if (s === 'connected') {
         wentLive()
         setStatus('connected')

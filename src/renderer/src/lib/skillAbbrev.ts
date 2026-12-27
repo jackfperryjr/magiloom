@@ -55,7 +55,7 @@ function prefixMatches(abbr: string, skill: string): boolean {
   const a = abbr.split(' ')
   const s = norm(skill).split(' ')
   if (a.length !== s.length) return false
-  return a.every((w, i) => s[i].startsWith(w))
+  return a.every((w, i) => s[i]!.startsWith(w))
 }
 
 /** How specific a prefix match is — total abbreviation characters matched. Used to
@@ -84,7 +84,7 @@ export function resolveSkillAbbrev(abbr: string): string | null {
   // meant one of Light Armor / Light Edged / …), so require at least two characters.
   if (specificity(key) >= 2) {
     const byPrefix = ALL_SKILLS.filter(s => prefixMatches(key, s))
-    if (byPrefix.length === 1) return byPrefix[0]
+    if (byPrefix.length === 1) return byPrefix[0]!
     if (byPrefix.length > 1) return null // genuinely ambiguous
   }
 
@@ -92,7 +92,7 @@ export function resolveSkillAbbrev(abbr: string): string | null {
   // abbreviation that failed the prefix test is not going to be initials.
   if (!key.includes(' ')) {
     const byInitials = INITIALS.get(key)
-    if (byInitials?.length === 1) return byInitials[0]
+    if (byInitials?.length === 1) return byInitials[0]!
   }
 
   return null

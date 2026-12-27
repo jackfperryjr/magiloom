@@ -56,7 +56,7 @@ export function Planner(): React.JSX.Element {
   function applyPaste(): void {
     const stats = parseStats(paste)
     if (Object.keys(stats).length) {
-      const next = { ...current, ...stats } as StatBlock
+      const next = { ...current, ...stats }
       setCurrent(next)
       // Seed targets from current so the table starts at "no change" rather than at
       // zero, which would read as a huge negative plan.

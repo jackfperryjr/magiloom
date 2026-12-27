@@ -138,14 +138,14 @@ async function loadPanelLayout(name: string): Promise<{ panels: PanelConfig[]; h
   try {
     const c = await window.dr.settings.getChar(name)
     let panels = c.panels as PanelConfig[] | undefined
-    let heights = c.panelHeights as Record<string, number> | undefined
+    let heights = c.panelHeights
 
     // One-time migration from the old localStorage keys.
     if (!panels) {
       const legacy = readLegacy<PanelConfig[]>(panelsKey(name))
       if (legacy) {
         panels = legacy
-        window.dr.settings.patchChar(name, { panels: legacy })
+        void window.dr.settings.patchChar(name, { panels: legacy })
         try {
           localStorage.removeItem(panelsKey(name))
         } catch {
@@ -157,7 +157,7 @@ async function loadPanelLayout(name: string): Promise<{ panels: PanelConfig[]; h
       const legacy = readLegacy<Record<string, number>>(heightsKey(name))
       if (legacy) {
         heights = legacy
-        window.dr.settings.patchChar(name, { panelHeights: legacy })
+        void window.dr.settings.patchChar(name, { panelHeights: legacy })
         try {
           localStorage.removeItem(heightsKey(name))
         } catch {
@@ -172,11 +172,11 @@ async function loadPanelLayout(name: string): Promise<{ panels: PanelConfig[]; h
 }
 
 function savePanels(name: string, panels: PanelConfig[]) {
-  window.dr.settings.patchChar(name, { panels })
+  void window.dr.settings.patchChar(name, { panels })
 }
 
 function saveHeights(name: string, heights: Record<string, number>) {
-  window.dr.settings.patchChar(name, { panelHeights: heights })
+  void window.dr.settings.patchChar(name, { panelHeights: heights })
 }
 
 // ── Drag-to-reorder ────────────────────────────────────────────────────────────
@@ -525,6 +525,7 @@ function PanelRail({
     }
     const io = new IntersectionObserver(
       ([entry]) => {
+        if (!entry) return
         convVisibleRef.current = entry.isIntersecting
         if (entry.isIntersecting) setConvUnread(false)
       },
@@ -716,7 +717,7 @@ export function PanelSidebar({
     charRef.current = charName
     loadedRef.current = false
     let cancelled = false
-    loadPanelLayout(charName).then(({ panels, heights }) => {
+    void loadPanelLayout(charName).then(({ panels, heights }) => {
       if (cancelled) return
       setPanels(panels)
       setHeights(heights)
@@ -780,7 +781,7 @@ export function PanelSidebar({
       const i = prev.findIndex(p => p.id === from)
       if (i < 0 || from === to) return prev
       const next = prev.slice()
-      const [moved] = next.splice(i, 1)
+      const moved = next.splice(i, 1)[0]!
       // Re-find the target AFTER the removal: its index shifts by one whenever the
       // dragged panel was above it.
       const at = next.findIndex(p => p.id === to)
@@ -916,7 +917,7 @@ export function PanelSidebar({
                   onResizeTop={
                     i > 0
                       ? delta => {
-                          const prevId = visible[i - 1].id
+                          const prevId = visible[i - 1]!.id
                           setHeights(prev => ({
                             ...prev,
                             [prevId]: Math.max(48, (prev[prevId] ?? 220) + delta),

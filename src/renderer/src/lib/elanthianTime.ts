@@ -229,12 +229,12 @@ export function computeSky(now: number, correctionMin = 0): SkyState {
 
   return {
     season: seasonOf(dayOfYear),
-    anlasName: ANLAEN[anlasIndex],
+    anlasName: ANLAEN[anlasIndex]!,
     anlasIndex,
     roisan,
     minutesIntoDay,
     phase,
-    segment: SEGMENTS[segmentAt(minutesIntoDay, sunrise, sunset, dayLength)],
+    segment: SEGMENTS[segmentAt(minutesIntoDay, sunrise, sunset, dayLength)]!,
     isDay: daylight > 0,
     daylight,
     dayProgress: (minutesIntoDay - sunrise) / (sunset - sunrise),
@@ -243,12 +243,12 @@ export function computeSky(now: number, correctionMin = 0): SkyState {
     dayLength,
     dayOfYear,
     monthIndex,
-    monthName: MONTHS[monthIndex],
+    monthName: MONTHS[monthIndex]!,
     dayOfMonth,
     weekIndex,
-    weekName: WEEKS[weekIndex],
+    weekName: WEEKS[weekIndex]!,
     year,
-    yearName: YEAR_NAMES[year % YEAR_NAMES.length],
+    yearName: YEAR_NAMES[year % YEAR_NAMES.length]!,
   }
 }
 
@@ -312,7 +312,7 @@ let _pendingDate: { dayOfYear: number; year?: number } | null = null
 export function correctionFromTimeLine(text: string, now = Date.now(), correctionMin = 0): number | null {
   const sm = text.match(SEASON_RE)
   if (sm) {
-    _pendingSeason = normSeason(sm[1])
+    _pendingSeason = normSeason(sm[1]!)
     return null
   }
 
@@ -321,12 +321,12 @@ export function correctionFromTimeLine(text: string, now = Date.now(), correctio
   if (dm && /\bday\b/i.test(text)) {
     const mi = MONTHS.findIndex(m => text.includes(m) || text.includes(m.replace(/\s+the\b.*$/i, '')))
     if (mi >= 0) {
-      const dayOfMonth = parseInt(dm[1], 10)
+      const dayOfMonth = parseInt(dm[1]!, 10)
       if (dayOfMonth >= 1 && dayOfMonth <= DAYS_PER_MONTH) {
         const ym = text.match(YEAR_RE)
         _pendingDate = {
           dayOfYear: mi * DAYS_PER_MONTH + (dayOfMonth - 1),
-          year: ym ? parseInt(ym[1], 10) : undefined,
+          year: ym ? parseInt(ym[1]!, 10) : undefined,
         }
       }
       return null
@@ -335,10 +335,10 @@ export function correctionFromTimeLine(text: string, now = Date.now(), correctio
 
   const am = text.match(ANLAS_RE)
   if (!am) return null
-  const idx = ANLAEN.findIndex(n => n.toLowerCase() === am[3].trim().toLowerCase().replace(/’/g, "'"))
+  const idx = ANLAEN.findIndex(n => n.toLowerCase() === am[3]!.trim().toLowerCase().replace(/’/g, "'"))
   if (idx < 0) return null
 
-  const roisaen = am[1] ? parseInt(am[1], 10) * (am[2].toLowerCase() === 'before' ? -1 : 1) : 0
+  const roisaen = am[1] ? parseInt(am[1], 10) * (am[2]!.toLowerCase() === 'before' ? -1 : 1) : 0
   const observedMinutesIntoDay = mod(idx * ROISAEN_PER_ANLAS + roisaen, MINUTES_PER_DAY)
 
   const model = computeSky(now, correctionMin)

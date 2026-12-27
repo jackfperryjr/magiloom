@@ -88,7 +88,7 @@ export class HoldingsReader {
   command(text: string): void {
     const m = VAULT_CMD_RE.exec(text.trim())
     if (!m) return
-    this.nextVault = m[1].toLowerCase() === 'fam' ? 'family' : 'vault'
+    this.nextVault = m[1]!.toLowerCase() === 'fam' ? 'family' : 'vault'
     this.vaultPrompts = 4
   }
 
@@ -110,14 +110,14 @@ export class HoldingsReader {
 
     const row = listLineKind(line)
     if (this.kind === 'inv' && row === 'inv') {
-      const link = line.links![0]
+      const link = line.links![0]!
       const nest = INV_CMD_RE.exec(link.cmd)?.[1]
       this.rows.push({ name: link.text, indent: nest ? nest.split(' in ').length - 1 : 0 })
     } else if (this.kind !== 'inv' && row === 'vault') {
       // "          (10) a rockwood bo staff" — the number is the vault's own index and
       // shifts as things are taken out; the indent is the nesting.
       const m = /^(\s+)\(\d+\)\s+(.+?)\s*$/.exec(line.text)
-      if (m) this.rows.push({ name: m[2], indent: m[1].length })
+      if (m) this.rows.push({ name: m[2]!, indent: m[1]!.length })
     }
   }
 

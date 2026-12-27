@@ -59,7 +59,7 @@ export function listLineKind(line: ListLine): ListKind | null {
  */
 export function listRowText(kind: ListKind, line: ListLine): string {
   if (kind === 'vault') return line.text.replace(/\s+$/, '')
-  const link = line.links![0]
+  const link = line.links![0]!
   const depth = invDepth(link.cmd)
   return depth === 0 ? `  ${link.text}` : `${' '.repeat(2 + 3 * depth)}-${link.text}`
 }

@@ -301,7 +301,7 @@ const eq = (name: string, got: unknown, want: unknown): void =>
     const idx = c.lines.length - 1
     check(`capture ${n + 1}: seen as a response`, isSolicited(c.lines, idx, v))
     const t = new PromptTracker()
-    const surfaced = c.at.filter(at => t.observe(c.lines[idx].text, at, false, isSolicited(c.lines, idx, v))).length
+    const surfaced = c.at.filter(at => t.observe(c.lines[idx]!.text, at, false, isSolicited(c.lines, idx, v))).length
     check(`capture ${n + 1}: never surfaces, even speeding up`, surfaced === 0)
   }
 

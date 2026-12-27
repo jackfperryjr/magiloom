@@ -208,7 +208,7 @@ export const TALE_BAND = 0.3
 /** The tales that can be on screen at this hour: day-only ones never at night. */
 export function talesFor(night: boolean): SceneIndex[] {
   return TALES.filter(i => {
-    const l = SCENES[i].light
+    const l = SCENES[i]!.light
     return l === 'any' || (l === 'night') === night
   })
 }
@@ -236,7 +236,7 @@ export function dailyRoll(date: Date): number {
 
 /** Swap a scene that cannot be on screen at this hour for the plain sky. */
 function forHour(sceneIndex: number, night: boolean): number {
-  const meta = SCENES[sceneIndex]
+  const meta = SCENES[sceneIndex]!
   if (night && meta.light === 'day') return SCENE.clearNight
   if (!night && meta.light === 'night') return SCENE.clearDay
   return sceneIndex
@@ -267,7 +267,7 @@ export function pickScene(date: Date, roll: number, opts: PickOptions = {}): Sce
 
   if (roll < WILDCARD) {
     const pool = SEASON_WILDCARDS[season]
-    const pick = pool[Math.min(pool.length - 1, Math.floor((roll / WILDCARD) * pool.length))]
+    const pick = pool[Math.min(pool.length - 1, Math.floor((roll / WILDCARD) * pool.length))]! // every season has wildcards
     const swapped = forHour(pick, night)
     return swapped === pick
       ? { scene: swapped, why: `${season} wildcard`, rule: 'random' }
@@ -278,7 +278,8 @@ export function pickScene(date: Date, roll: number, opts: PickOptions = {}): Sce
     // Chosen among the tales that suit the hour, so there's nothing to swap after.
     const pool = talesFor(night)
     const pick = pool[Math.min(pool.length - 1, Math.floor(((roll - WILDCARD) / TALE_BAND) * pool.length))]
-    return { scene: pick, why: 'Loomy tale', rule: 'random' }
+    // No tale suits this hour: fall through to the season's own scene.
+    if (pick !== undefined) return { scene: pick, why: 'Loomy tale', rule: 'random' }
   }
 
   const seasonScene = SEASON_SCENE[season]

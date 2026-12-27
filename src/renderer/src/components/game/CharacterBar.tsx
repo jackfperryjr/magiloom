@@ -214,7 +214,8 @@ function useThemeMode(charName: string): ThemeToggle {
   const dual = isDualTheme(appearance.theme)
   const mode: ThemeMode = dual ? appearance.themeMode : 'dark'
   const toggle = () => {
-    const next = { ...appearance, themeMode: (mode === 'light' ? 'dark' : 'light') as ThemeMode }
+    const nextMode: ThemeMode = mode === 'light' ? 'dark' : 'light'
+    const next = { ...appearance, themeMode: nextMode }
     setAppearance(next)
     applyAppearance(next)
     if (charName) saveCharAppearance(charName, next)
@@ -477,7 +478,7 @@ export function CharacterBar({
   const [magiAccount, setMagiAccount] = useState<MagiloomAccount | null>(null)
   const [showSignIn, setShowSignIn] = useState(false)
   useEffect(() => {
-    if (window.dr.account?.isSignedIn()) window.dr.account.current().then(a => setMagiAccount(a))
+    if (window.dr.account?.isSignedIn()) void window.dr.account.current().then(a => setMagiAccount(a))
   }, [])
   const onSignOut = () => {
     window.dr.account?.signOut()
@@ -540,8 +541,8 @@ export function CharacterBar({
   const [svcEnabled, setSvcEnabled] = useState(false)
   const [share, setShare] = useState(false)
   useEffect(() => {
-    window.dr.avatar.enabled().then(setSvcEnabled)
-    window.dr.settings.getAll().then(s => setShare(!!s.avatarShare))
+    void window.dr.avatar.enabled().then(setSvcEnabled)
+    void window.dr.settings.getAll().then(s => setShare(!!s.avatarShare))
   }, [])
 
   // Keep the shared copy in sync on login: if this character has a local avatar and

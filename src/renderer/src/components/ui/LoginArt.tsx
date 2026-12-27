@@ -140,8 +140,8 @@ export function LoginArt(): React.JSX.Element | null {
     let live = true
 
     const idx = pinned ?? choose(prefs)
-    const src = SCENE_ART[idx] ?? SCENE_ART[SCENE.clearNight]
-    preload(src).then(() => {
+    const src = SCENE_ART[idx] ?? clearnight
+    void preload(src).then(() => {
       if (!live) return
       // Alternate layers so the dev cycler crossfades instead of cutting.
       const target = 1 - sideRef.current
@@ -244,7 +244,7 @@ export function LoginArt(): React.JSX.Element | null {
   const cycle = (step: number): void => {
     const order = SCENES.map(s => s.index)
     const at = order.indexOf((pinned ?? shown ?? order[0]) as (typeof order)[number])
-    setPinned(order[(at + step + order.length) % order.length])
+    setPinned(order[(at + step + order.length) % order.length]!)
   }
   const label = SCENES.find(s => s.index === shown)
 

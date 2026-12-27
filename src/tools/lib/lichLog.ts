@@ -69,7 +69,7 @@ export function looksLikeLichText(content: string): boolean {
 /** Character name from a path like `DR-Refia/2026/07/…`, or '' when there's no path. */
 export function charFromPath(path: string): string {
   const m = CHAR_DIR_RE.exec(path)
-  return m ? m[1].toLowerCase() : ''
+  return m ? m[1]!.toLowerCase() : ''
 }
 
 /** Session start from the filename, else the header line, else 0. */
@@ -123,7 +123,7 @@ export function parseLichXml(fileName: string, content: string, path = ''): Lich
   let last = base
   let m: RegExpExecArray | null
   while ((m = PROMPT_RE.exec(content)) !== null) {
-    const at = +m[2] * 1000
+    const at = +m[2]! * 1000
     // Output is stamped with the prompt that ENDS it — that's when it finished.
     flush(content.slice(pos, m.index), at)
     pos = m.index

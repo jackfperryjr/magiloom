@@ -59,7 +59,7 @@ export function crestKey(guild: string | undefined | null): GuildKey | null {
 /** Guild name from an INFO line ("Name: Penello Highwind   Race: Human   Guild: Bard"). */
 export function guildFromInfoLine(text: string): string | null {
   const m = text.match(/^\s*Name:.*?\bGuild:\s*([A-Za-z][A-Za-z ]*?)\s*$/)
-  return m ? m[1] : null
+  return m ? m[1]! : null
 }
 
 /** What happened when the dead indicator changed: the card to show, if any. */

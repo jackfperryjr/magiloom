@@ -3,7 +3,7 @@ import {
   type BodyPart,
   type Injuries,
   type PartInjury,
-  WOUND_COLOR,
+  woundColor,
   SCAR_COLOR,
   describePart,
   PART_LABEL,
@@ -22,7 +22,7 @@ import {
 // Left/right are the CHARACTER's own (mirrored, as if you're facing them). The
 // tooltips name each location explicitly so there's never any ambiguity.
 
-const REGION_FILL = (pi?: PartInjury): string => (pi && pi.wound > 0 ? WOUND_COLOR[pi.wound] : 'var(--body-base)')
+const REGION_FILL = (pi?: PartInjury): string => (pi && pi.wound > 0 ? woundColor(pi.wound) : 'var(--body-base)')
 
 // Marker anchor (centroid-ish) for each on-figure location — where the scar
 // diamond and the severity numeral sit.
@@ -181,8 +181,8 @@ export function BodyFigure({
     // Big round head.
     head: <circle cx="60" cy="44" r="37" fill={REGION_FILL(injuries.head)} />,
     // Simple dot eyes, low on the face.
-    leftEye: <circle cx="49" cy="48" r="4" fill={injuries.leftEye?.wound ? WOUND_COLOR[injuries.leftEye.wound] : 'var(--body-eye)'} />,
-    rightEye: <circle cx="71" cy="48" r="4" fill={injuries.rightEye?.wound ? WOUND_COLOR[injuries.rightEye.wound] : 'var(--body-eye)'} />,
+    leftEye: <circle cx="49" cy="48" r="4" fill={injuries.leftEye?.wound ? woundColor(injuries.leftEye.wound) : 'var(--body-eye)'} />,
+    rightEye: <circle cx="71" cy="48" r="4" fill={injuries.rightEye?.wound ? woundColor(injuries.rightEye.wound) : 'var(--body-eye)'} />,
     back: null, // rendered as a chip
     nsys: null, // rendered as a chip
   }
@@ -268,7 +268,7 @@ function BodyChip({
   onClick?: (part: BodyPart) => void
   tip?: (part: BodyPart, pi?: PartInjury) => string
 }) {
-  const color = pi && pi.wound > 0 ? WOUND_COLOR[pi.wound] : 'var(--body-base)'
+  const color = pi && pi.wound > 0 ? woundColor(pi.wound) : 'var(--body-base)'
   const rank = pi?.wound || pi?.scar || 0
   const clickable = Boolean(onClick) && rank > 0
   return (

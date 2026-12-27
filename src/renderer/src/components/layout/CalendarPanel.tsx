@@ -18,7 +18,7 @@ import {
 
 // Painted backdrops, `<set>-<light>.jpg` (see lib/skyArt.ts). Any painting that's
 // missing falls back to the drawn gradient, so the set can grow a file at a time.
-const ART = import.meta.glob('../../assets/calendar-art/*.jpg', { eager: true, import: 'default' }) as Record<string, string>
+const ART = import.meta.glob<string>('../../assets/calendar-art/*.jpg', { eager: true, import: 'default' })
 const artUrl = (set: ArtSet, light: ArtLight): string | undefined => ART[`../../assets/calendar-art/${set}-${light}.jpg`]
 
 // Calendar panel: the Elanthian date and time of day, the sun on its arc, and the
@@ -157,7 +157,7 @@ export function CalendarPanel() {
     const el = stageRef.current
     if (!el || !el.closest('.panel-window')) return
     // The window the panel is portalled into, so its own ResizeObserver sees it.
-    const RO = (el.ownerDocument.defaultView as (Window & typeof globalThis) | null)?.ResizeObserver ?? ResizeObserver
+    const RO = el.ownerDocument.defaultView?.ResizeObserver ?? ResizeObserver
     const ro = new RO(() => {
       const r = el.getBoundingClientRect()
       setView(fillViewBox(r.width, r.height))

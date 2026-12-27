@@ -19,7 +19,7 @@ describe('HighlightsModal', () => {
     await userEvent.type(screen.getByPlaceholderText('text or /regex/'), 'Refia')
     await userEvent.click(screen.getByRole('button', { name: 'Save' }))
     expect(dr('settings.patch')).toHaveBeenCalledTimes(1)
-    const saved = dr('settings.patch').mock.calls[0][0] as { highlights: { pattern: string }[] }
+    const saved = dr('settings.patch').mock.calls[0]![0] as { highlights: { pattern: string }[] }
     expect(saved.highlights.map(h => h.pattern)).toEqual(['Refia'])
     expect(onClose).toHaveBeenCalled()
   })
@@ -41,10 +41,10 @@ describe('HighlightsModal', () => {
     // The swatches live in the row's options; open them.
     await userEvent.click(screen.getByRole('button', { name: 'Options' }))
     const groups = screen.getAllByRole('radiogroup')
-    const first = groups[0]
+    const first = groups[0]!
     const radios = Array.from(first.querySelectorAll<HTMLElement>('[role="radio"]'))
     expect(radios[0]).toHaveAttribute('aria-checked', 'true') // "None" is the current value
-    radios[1].focus()
+    radios[1]!.focus()
     await userEvent.keyboard('{Enter}')
     expect(radios[1]).toHaveAttribute('aria-checked', 'true')
   })

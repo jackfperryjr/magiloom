@@ -6,7 +6,7 @@ import { type SavedAccount } from './types'
 import { Back } from './Shell'
 
 // The account half of the login: saved DR accounts, the sign-in form, the
-// Magiloom account (web), and watching a running session.
+// Magiloom account (web), and connecting to a live session.
 
 // ─── Screen 1: Saved accounts ─────────────────────────────────────────────────
 export function SyncBadge({
@@ -120,7 +120,7 @@ export function CredentialsScreen({
   useEffect(() => {
     if (!initialAccount) return
     setAccount(initialAccount)
-    window.dr.auth.getPassword(initialAccount).then(p => {
+    void window.dr.auth.getPassword(initialAccount).then(p => {
       if (p) setPassword(p)
     })
   }, [initialAccount])
@@ -249,8 +249,8 @@ export function MagiloomAccountScreen({
   )
 }
 
-// ─── Watch a running session (paid) ───────────────────────────────────────────
-// Attach to another of the account's live sessions and mirror its stream — e.g.
+// ─── Connect to a live session (paid) ─────────────────────────────────────────
+// Attach to another of the account's live sessions and play it from here — e.g.
 // check on a character running on your desktop from your phone.
 export function WatchSelectScreen({ onWatch, onBack }: { onWatch: (s: WatchSession) => void; onBack: () => void }) {
   const [sessions, setSessions] = useState<WatchSession[] | null>(null)
@@ -263,10 +263,10 @@ export function WatchSelectScreen({ onWatch, onBack }: { onWatch: (s: WatchSessi
   }, [])
   return (
     <>
-      <div className="login-screen-title">Watch a session</div>
-      <p className="login-hint login-hint-lead">Attach to a character already running on your account.</p>
+      <div className="login-screen-title">Connect to a session</div>
+      <p className="login-hint login-hint-lead">Pick up a character already running on your account and play it from here.</p>
       {sessions === null && !error && <p className="login-hint">Loading…</p>}
-      {sessions && sessions.length === 0 && <p className="login-hint">No running sessions to watch.</p>}
+      {sessions && sessions.length === 0 && <p className="login-hint">No other sessions are running.</p>}
       <div className="login-accounts-list">
         {sessions?.map(s => (
           <button key={s.conn} className="login-account-btn" onClick={() => onWatch(s)}>

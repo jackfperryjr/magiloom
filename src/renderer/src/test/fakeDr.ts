@@ -62,7 +62,7 @@ function node(given: Tree, path: string): Tree {
 
 function merge(a: Tree, b: Tree): Tree {
   const out: Tree = { ...a }
-  for (const [k, v] of Object.entries(b)) out[k] = isPlain(v) && isPlain(a[k]) ? merge(a[k] as Tree, v) : v
+  for (const [k, v] of Object.entries(b)) out[k] = isPlain(v) && isPlain(a[k]) ? merge(a[k], v) : v
   return out
 }
 
@@ -74,7 +74,7 @@ export function installDr(overrides: Tree = {}): void {
 /** The recorded mock at a path, e.g. dr('settings.patch'). */
 export function dr(path: string): Mock {
   const [ns, ...rest] = path.split('.')
-  let v: unknown = (window as unknown as { dr: Tree }).dr[ns]
+  let v: unknown = (window as unknown as { dr: Tree }).dr[ns!]
   for (const k of rest) v = (v as Tree)[k]
   return v as Mock
 }

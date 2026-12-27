@@ -37,11 +37,11 @@ const LINE_RE = /^(.+?)\s+\((?:(\d+)\s+roisae?n|(Fading)|(Indefinite|OM)|(\d+)%)
 export function parseActiveSpellLine(text: string, inSnapshot: boolean): ActiveSpell | null {
   const m = LINE_RE.exec(text.trim())
   if (!m) return null
-  const name = m[1].trim()
+  const name = m[1]!.trim()
   const base = { name, roisaen: 0, percent: 0, expires: 0 }
   if (m[2] !== undefined) return { ...base, kind: 'timed', roisaen: parseInt(m[2], 10) }
   if (m[3] !== undefined) return { ...base, kind: 'fading' }
   if (!inSnapshot) return null
   if (m[4] !== undefined) return { ...base, kind: 'indefinite' }
-  return { ...base, kind: 'percent', percent: Math.min(100, parseInt(m[5], 10)) }
+  return { ...base, kind: 'percent', percent: Math.min(100, parseInt(m[5]!, 10)) }
 }

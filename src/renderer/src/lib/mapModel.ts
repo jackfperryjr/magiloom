@@ -154,7 +154,7 @@ export function classifyMove(cmd: string): { dir: string; move: string } | null 
 
   // "go <dir>" / "move <dir>" where the target is a real direction.
   const goDir = low.match(/^(?:go|move|head)\s+(\w+)$/)
-  if (goDir && DIR_ALIAS[goDir[1]]) return { dir: DIR_ALIAS[goDir[1]], move: DIR_ALIAS[goDir[1]] }
+  if (goDir && DIR_ALIAS[goDir[1]!]) return { dir: DIR_ALIAS[goDir[1]!]!, move: DIR_ALIAS[goDir[1]!]! }
 
   // Non-cardinal travel verbs: these change rooms but have no compass bearing, so
   // dir = 'special' and the full command is preserved as the literal move. Kept
@@ -180,7 +180,7 @@ export function classifyMove(cmd: string): { dir: string; move: string } | null 
 // "(**)" and untagged titles fall back to them.
 export function parseRoomUid(title: string): string | null {
   const m = title.match(/\((\d{2,})\)\s*$/)
-  return m ? m[1] : null
+  return m ? m[1]! : null
 }
 
 // The title without its trailing "(id)"/"(**)" tag — used for display, zone
@@ -251,7 +251,7 @@ export function roomSignature(title: string, description: string, exits: string[
 export function deriveZone(title: string): { id: string; name: string } {
   const m = title.match(/^\[([^\],]+)/)
   if (m) {
-    const name = m[1].trim()
+    const name = m[1]!.trim()
     return { id: zoneId(name), name }
   }
   return { id: 'wilds', name: 'The Wilds' }

@@ -103,7 +103,7 @@ eq(
   ]
   const baselines = { Athletics: 305, Tactics: 1580.48 }
   eq('gains sum across skills', ranksLabelish(ranksGained(skills, baselines)), '1.18')
-  eq('no baseline, no contribution', ranksGained([skills[2]], baselines), 0)
+  eq('no baseline, no contribution', ranksGained([skills[2]!], baselines), 0)
   eq('nothing gained yet', ranksGained([{ name: 'Athletics', rank: 305, pct: 0 }], baselines), 0)
 }
 // A skill can read LOWER than its baseline — field experience decays back to
@@ -128,8 +128,8 @@ eq('decay never goes negative', ranksGained([{ name: 'Athletics', rank: 305, pct
     '       Astrology:    450  0% mind lock    (34/34)     Lunar Magic:   1432 13% clear          (0/34)',
   ).map(r => ({ name: r.name, mind: r.frac, mindWord: r.mind }))
   eq('the report line parses', `${astrology?.name}, ${lunar?.name}`, 'Astrology, Lunar Magic')
-  check('ranked-up and mind locked is listed', hasFieldExp(astrology))
-  check('mid-rank and clear is not', !hasFieldExp(lunar))
+  check('ranked-up and mind locked is listed', hasFieldExp(astrology!))
+  check('mid-rank and clear is not', !hasFieldExp(lunar!))
 }
 
 /** The panel rounds for display; do the same here so float noise can't fail the test. */

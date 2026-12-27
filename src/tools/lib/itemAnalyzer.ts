@@ -98,11 +98,12 @@ export function parseInventory(text: string): InvLine[] {
 
     let count = 1
     const n = s.match(/^(\w+)\s/)
-    if (n && NUMBER_WORDS[n[1].toLowerCase()] && !/^one\b/i.test(s)) count = NUMBER_WORDS[n[1].toLowerCase()]
+    const word = n ? NUMBER_WORDS[n[1]!.toLowerCase()] : undefined
+    if (word && !/^one\b/i.test(s)) count = word
     s = s.replace(/\s+/g, ' ')
 
-    while (stack.length && stack[stack.length - 1].indent >= indent) stack.pop()
-    out.push({ text: s, place, container: stack.length ? stack[stack.length - 1].text : null, count })
+    while (stack.length && stack[stack.length - 1]!.indent >= indent) stack.pop()
+    out.push({ text: s, place, container: stack.length ? stack[stack.length - 1]!.text : null, count })
     stack.push({ indent, text: s })
   }
   return out
@@ -180,12 +181,13 @@ function tierOf(listings: Listing[]): Tier {
 /** The Elanthian year in an event name — "Drathrok's Duskruin 452" → 452. */
 const yearOf = (e: MtxEvent): number => +(e.name.match(/\b(\d{3})\b/)?.[1] ?? 0)
 
+// Callers pass an index bucket, which is never empty.
 function pickBest(listings: Listing[]): Listing {
   // Prefer something with a SimuCoin estimate, most recent event first: what it costs
   // now beats what it cost in 419. Otherwise the highest-signal kind, then percentile.
   const priced = listings.filter(l => l.scLo != null)
-  if (priced.length) return priced.sort((a, b) => yearOf(b.event) - yearOf(a.event) || b.scHi! - a.scHi!)[0]
-  return [...listings].sort((a, b) => KIND_RANK[b.kind] - KIND_RANK[a.kind] || (b.pct ?? -1) - (a.pct ?? -1))[0]
+  if (priced.length) return priced.sort((a, b) => yearOf(b.event) - yearOf(a.event) || b.scHi! - a.scHi!)[0]!
+  return [...listings].sort((a, b) => KIND_RANK[b.kind] - KIND_RANK[a.kind] || (b.pct ?? -1) - (a.pct ?? -1))[0]!
 }
 
 export interface MtxIndex {
@@ -196,7 +198,7 @@ export interface MtxIndex {
 export function buildIndex(rows: MtxRow[], events: MtxEvent[]): MtxIndex {
   const exact = new Map<string, Listing[]>()
   for (const [name, kind, ev, source, price, pct, note] of rows) {
-    const event = events[ev]
+    const event = events[ev]!
     const rated = price != null && event.scLo != null && (kind === 'shop' || kind === 'bundle')
     const l: Listing = {
       name,
@@ -206,8 +208,8 @@ export function buildIndex(rows: MtxRow[], events: MtxEvent[]): MtxIndex {
       price,
       pct,
       note,
-      scLo: rated ? Math.round(price! * event.scLo!) : null,
-      scHi: rated ? Math.round(price! * event.scHi!) : null,
+      scLo: rated ? Math.round(price * event.scLo!) : null,
+      scHi: rated ? Math.round(price * event.scHi!) : null,
     }
     const key = normalize(name)
     if (!exact.has(key)) exact.set(key, [])
@@ -288,7 +290,7 @@ export function usdRange(l: Listing, count = 1): string | null {
   return lo === hi ? usd(lo) : `${usd(lo)}–${usd(hi)}`
 }
 
-const csvCell = (v: unknown): string => {
+const csvCell = (v: string | number | null | undefined): string => {
   const s = v == null ? '' : String(v)
   return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s
 }

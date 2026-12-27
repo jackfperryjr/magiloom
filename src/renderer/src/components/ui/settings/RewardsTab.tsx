@@ -37,11 +37,11 @@ function instantIn(hhmm: string, tz: string, now = Date.now()): number {
         .map(p => [p.type, Number(p.value)]),
     )
   const d = parts(now)
-  let guess = Date.UTC(d.year!, d.month! - 1, d.day!, hh, mm)
+  let guess = Date.UTC(d.year!, d.month! - 1, d.day, hh, mm)
   // Two passes settle the zone's offset (and its DST change, if today has one).
   for (let i = 0; i < 2; i++) {
     const p = parts(guess)
-    guess -= Date.UTC(p.year!, p.month! - 1, p.day!, p.hour!, p.minute!) - Date.UTC(d.year!, d.month! - 1, d.day!, hh, mm)
+    guess -= Date.UTC(p.year!, p.month! - 1, p.day, p.hour, p.minute) - Date.UTC(d.year!, d.month! - 1, d.day, hh, mm)
   }
   return guess
 }

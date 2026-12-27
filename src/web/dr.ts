@@ -104,7 +104,7 @@ class Transport {
     }
     set.add(cb)
     return () => {
-      set!.delete(cb)
+      set.delete(cb)
     }
   }
 
@@ -147,7 +147,7 @@ function pickTextFile(filters?: { name: string; extensions: string[] }[]): Promi
       const file = input.files?.[0]
       if (!file) return resolve(null)
       const reader = new FileReader()
-      reader.onload = () => resolve({ path: file.name, content: String(reader.result ?? '') })
+      reader.onload = () => resolve({ path: file.name, content: typeof reader.result === 'string' ? reader.result : '' })
       reader.onerror = () => resolve(null)
       reader.readAsText(file)
     }

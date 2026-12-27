@@ -16,9 +16,9 @@ function eq<T>(name: string, got: T, want: T): void {
 // How much of each light ends up on screen for a stack (top layer over bottom).
 function mix([bottom, top]: [ArtLayer, ArtLayer]): Record<string, number> {
   const out: Record<string, number> = { day: 0, twilight: 0, night: 0 }
-  out[bottom.light] += bottom.opacity * (1 - top.opacity)
-  out[top.light] += top.opacity
-  for (const k of Object.keys(out)) out[k] = Math.round(out[k] * 1000) / 1000
+  out[bottom.light] = (out[bottom.light] ?? 0) + bottom.opacity * (1 - top.opacity)
+  out[top.light] = (out[top.light] ?? 0) + top.opacity
+  for (const k of Object.keys(out)) out[k] = Math.round(out[k]! * 1000) / 1000
   return out
 }
 
@@ -33,7 +33,7 @@ eq('three quarters is dusk into day', mix(skyArtLayers(0.75, false)), { day: 0.5
 {
   const below = mix(skyArtLayers(0.4999, false)),
     above = mix(skyArtLayers(0.5001, false))
-  eq('continuous through the twilight seam', Math.abs(below.twilight - above.twilight) < 0.002, true)
+  eq('continuous through the twilight seam', Math.abs(below.twilight! - above.twilight!) < 0.002, true)
 }
 
 // ── Out-of-range daylight is clamped, not extrapolated ───────────────────────
@@ -72,7 +72,7 @@ eq('the season follows the calendar', skyArtSet('default', 'spring', 'winter'), 
   const covers = (v: Box, q: Box): boolean =>
     q.x <= v.x + 1e-6 && q.y <= v.y + 1e-6 && q.x + q.w >= v.x + v.w - 1e-6 && q.y + q.h >= v.y + v.h - 1e-6
   const horizonAt = (q: Box): number => q.y + q.h * ((ART_HORIZON - p.y) / p.h)
-  for (const [w, h] of [
+  for (const [w, h] of <[number, number][]>[
     [1200, 300],
     [600, 900],
     [800, 416],

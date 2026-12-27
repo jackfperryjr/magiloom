@@ -21,7 +21,8 @@ const eq = (name: string, got: unknown, want: unknown): void =>
 
 /** Feed a block (header first) and return the report plus the first line it rejected. */
 function read(lines: string[]): { report: WealthReport; stoppedAt: string | null } {
-  const [head, ...rest] = lines
+  const head = lines[0]!,
+    rest = lines.slice(1)
   check(`header recognised: ${head}`, WealthReader.isHeader(head))
   const r = new WealthReader()
   for (const l of rest) if (!r.feed(l)) return { report: r.report, stoppedAt: l }

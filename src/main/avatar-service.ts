@@ -86,7 +86,8 @@ export async function publishAvatar(settings: SettingsStore, charName: string, d
 
   const m = /^data:([^;]+);base64,(.+)$/.exec(dataUrl)
   if (!m) return { ok: false, error: 'Unsupported image.' }
-  const [, type, b64] = m
+  const type = m[1]!,
+    b64 = m[2]!
   const key = normName(charName)
   try {
     const res = await fetch(`${FN_BASE}/avatar/${encodeURIComponent(key)}`, {

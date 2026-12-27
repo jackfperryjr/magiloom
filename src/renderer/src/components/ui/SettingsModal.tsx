@@ -292,10 +292,10 @@ export function SettingsModal({ charName = '', onClose }: SettingsModalProps) {
   }
 
   useEffect(() => {
-    window.dr.app.getVersion().then(setVersion)
-    window.dr.script.defaultDir().then(setDefaultScriptDir)
+    void window.dr.app.getVersion().then(setVersion)
+    void window.dr.script.defaultDir().then(setDefaultScriptDir)
     // Appearance is per-character (in settings.json); everything else is global.
-    loadCharAppearance(charName).then(a => {
+    void loadCharAppearance(charName).then(a => {
       setFontSize(a.fontSize)
       setFontFamily(a.fontFamily)
       setTheme(a.theme)
@@ -303,7 +303,7 @@ export function SettingsModal({ charName = '', onClose }: SettingsModalProps) {
       setOriginal({ theme: a.theme, mode: a.themeMode })
       setDensity(a.density)
     })
-    window.dr.settings.getAll().then(s => {
+    void window.dr.settings.getAll().then(s => {
       setLichPath(s.lichPath || '')
       setScriptDir(s.scriptDir || '')
       setOutputBufferSize(s.outputBufferSize || 5000)
@@ -338,7 +338,7 @@ export function SettingsModal({ charName = '', onClose }: SettingsModalProps) {
       setAutoReconnect(s.autoReconnect !== false)
     })
     // Hotkeys / quick actions / aliases / triggers are per-character (fall back to globals).
-    window.dr.settings.getChar(charName).then(c => {
+    void window.dr.settings.getChar(charName).then(c => {
       setFunctionKeys(c.functionKeys || {})
       setQuickActions(c.quickActions || [])
       setAliases(c.aliases || [])

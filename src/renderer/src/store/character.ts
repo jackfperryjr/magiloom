@@ -64,12 +64,12 @@ let _injuryPendingTimer = 0
 export const setInjuryModeAtom = atom(null, (get, set, mode: number) => {
   if (mode === get(injuryModeAtom)) return
   set(injuryModeAtom, mode)
-  window.dr?.settings?.patch?.({ injuryMode: mode })
+  void window.dr?.settings?.patch?.({ injuryMode: mode })
   // The previous view's snapshot describes a different layer/kind, so drop it
   // rather than show stale wounds under the new heading until the reply lands.
   set(bodyInjuriesAtom, {})
   if (get(connectionStatusAtom) !== 'connected') return
-  window.dr.game.send(injuryModeCommand(mode))
+  void window.dr.game.send(injuryModeCommand(mode))
   set(injuryPendingAtom, true)
   // Give up waiting eventually: with nothing to report the game sends nothing,
   // and an empty view is then the honest answer.
@@ -81,7 +81,7 @@ export const setInjuryModeAtom = atom(null, (get, set, mode: number) => {
 export const bodyTextModeAtom = atom<boolean>(false)
 export const setBodyTextModeAtom = atom(null, (_get, set, on: boolean) => {
   set(bodyTextModeAtom, on)
-  window.dr?.settings?.patch?.({ bodyTextMode: on })
+  void window.dr?.settings?.patch?.({ bodyTextMode: on })
 })
 
 // Whose body an injuries window describes. The plain `injuries` window is the

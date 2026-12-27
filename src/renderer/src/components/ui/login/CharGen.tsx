@@ -11,8 +11,8 @@ import { Back } from './Shell'
 /** Visible text of one generator line: Wizard control codes and tags removed. */
 function cleanGenLine(line: string): string {
   let text = line
-    .split('\x1c')[0]
-    .split('\x1b')[0] // Wizard control codes (\x1c GSx…) end the visible text
+    .split('\x1c')[0]!
+    .split('\x1b')[0]! // Wizard control codes (\x1c GSx…) end the visible text
     .replace(/\r/g, '')
   // Strip tags until none are left, so a removal can't splice a new tag together.
   for (let prev = ''; prev !== text;) {
@@ -67,7 +67,7 @@ const GEN_PROMPTS: { test: RegExp; options: GenOption[] }[] = [
 /** The generator's current screen: what it has written since the player's last answer. */
 function genScreen(lines: string[]): string[] {
   let from = lines.length
-  while (from > 0 && !lines[from - 1].startsWith('> ')) from--
+  while (from > 0 && !lines[from - 1]!.startsWith('> ')) from--
   return lines.slice(from).slice(-60)
 }
 
@@ -100,11 +100,11 @@ function genOptions(lines: string[]): GenOption[] {
   const out = new Map<string, GenOption>()
   for (const raw of screen) {
     const links = [...raw.matchAll(/<d\s+cmd=['"]([^'"]+)['"][^>]*>([^<]+)<\/d>/gi)]
-    for (const m of links) out.set(m[1].trim().toUpperCase(), { cmd: m[1].trim(), label: m[2].trim() })
+    for (const m of links) out.set(m[1]!.trim().toUpperCase(), { cmd: m[1]!.trim(), label: m[2]!.trim() })
     if (links.length) continue
     for (const m of cleanGenLine(raw).matchAll(/(\d+)\)\s+(.+?)(?=\s{2,}\d+\)|\s*$)/g)) {
       const cmd = `CHOOSE ${m[1]}`
-      out.set(cmd, { cmd, label: m[2].trim() })
+      out.set(cmd, { cmd, label: m[2]!.trim() })
     }
   }
   const text = screen.map(cleanGenLine).join(' ')
@@ -180,7 +180,7 @@ export function CharGenScreen({
         if (!nudgedRef.current && chunk.includes('\x1cGSB')) {
           nudgedRef.current = true
           nudge = setTimeout(() => {
-            if (seenRef.current === seen) api.send('')
+            if (seenRef.current === seen) void api.send('')
           }, 600)
         }
         // Reassemble across chunk boundaries — the generator does not align its
@@ -197,7 +197,7 @@ export function CharGenScreen({
         settle()
       }),
     ]
-    api.start().then(r => {
+    void api.start().then(r => {
       if (!r.ok) {
         setError(r.error)
         setEnded(true)
@@ -207,7 +207,7 @@ export function CharGenScreen({
       clearTimeout(nudge)
       clearTimeout(quiet)
       unsubs.forEach(fn => fn())
-      api.stop()
+      void api.stop()
     }
   }, [])
 
@@ -221,7 +221,7 @@ export function CharGenScreen({
     if (ended || !cmd.trim()) return
     pendingRef.current = cmd.trim().toUpperCase() === GEN_FINISH ? genFinalName(lines) : null
     setLines(prev => [...prev, `> ${cmd}`].slice(-400))
-    window.dr.chargen?.send(cmd)
+    void window.dr.chargen?.send(cmd)
   }
 
   const options = ended ? [] : genOptions(lines)

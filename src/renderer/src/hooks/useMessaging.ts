@@ -54,7 +54,7 @@ export function useMessaging(charName: string, connected: boolean): void {
   useEffect(() => {
     if (!messagingAvailable) return
     const unsubs = [
-      window.dr.msg.onReceived(m => ingest(m as MagiloomMessage)),
+      window.dr.msg.onReceived(m => ingest(m)),
       window.dr.contacts.onPresence(({ name, online }) =>
         setContacts(prev => prev.map(c => (key(c.name) === key(name) ? { ...c, online } : c))),
       ),

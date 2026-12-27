@@ -73,7 +73,7 @@ const expChunk = (skill: string, abbr: string, rank: number, pct: number) =>
   for (let cut = 0; cut <= whole.length; cut++) {
     const x = new StreamEventExtractor()
     const all = [...x.feed(whole.slice(0, cut), 1), ...x.feed(whole.slice(cut), 2)]
-    const ok = all.length === 1 && all[0].e === 'exp' && all[0].skill === 'Light Edged' && all[0].rank === 38 && all[0].pct === 22
+    const ok = all.length === 1 && all[0]!.e === 'exp' && all[0]!.skill === 'Light Edged' && all[0]!.rank === 38 && all[0]!.pct === 22
     if (!ok) bad.push(cut)
   }
   check(

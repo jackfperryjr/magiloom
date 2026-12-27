@@ -114,7 +114,7 @@ for (const row of WEATHER_TABLE) {
 // Pick the row that best fits where we are. Season and region agreement are what
 // matter; an 'any' row is a valid but weaker match than an exact one.
 function bestRow(rows: WeatherRow[], season: Season | undefined, region: WeatherRegion): WeatherRow {
-  let best = rows[0]
+  let best = rows[0]! // INDEX only holds non-empty buckets
   let bestScore = -1
   for (const row of rows) {
     let score = 0

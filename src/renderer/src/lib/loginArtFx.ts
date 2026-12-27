@@ -90,7 +90,7 @@ function rain(): Fx {
     draw(ctx, w, h, _t, dt) {
       ctx.lineCap = 'round'
       for (let i = 0; i < ps.length; i++) {
-        const p = ps[i]
+        const p = ps[i]!
         p.y += p.v * dt
         p.x += p.v * SLANT * dt
         if (p.y - p.len > h) {
@@ -145,7 +145,7 @@ function snow(opts: { per: number; warm?: boolean } = { per: 7000 }): Fx {
     },
     draw(ctx, w, h, t, dt) {
       for (let i = 0; i < ps.length; i++) {
-        const p = ps[i]
+        const p = ps[i]!
         p.y += p.v * dt
         if (p.y - p.r > h) {
           ps[i] = spawn(w, h, true)
@@ -202,7 +202,7 @@ function embers(): Fx {
     draw(ctx, w, h, t, dt) {
       ctx.globalCompositeOperation = 'lighter'
       for (let i = 0; i < ps.length; i++) {
-        const p = ps[i]
+        const p = ps[i]!
         p.life += dt
         if (p.life > p.max || p.y < -4) {
           ps[i] = spawn(w, h, false)
@@ -264,7 +264,7 @@ function petals(): Fx {
     },
     draw(ctx, w, h, t, dt) {
       for (let i = 0; i < ps.length; i++) {
-        const p = ps[i]
+        const p = ps[i]!
         p.y += p.v * dt
         p.rot += p.vr * dt
         if (p.y - p.r > h * 0.94) {
@@ -324,7 +324,7 @@ function birds(): Fx {
       ctx.lineCap = 'round'
       ctx.lineJoin = 'round'
       for (let i = 0; i < ps.length; i++) {
-        const p = ps[i]
+        const p = ps[i]!
         p.x += p.v * dt
         if (p.x - p.s > w * 1.08) {
           ps[i] = spawn(w, h, true)
@@ -499,7 +499,7 @@ function fog(): Fx {
     },
     draw(ctx, w, h, t, dt) {
       for (let i = 0; i < ps.length; i++) {
-        const p = ps[i]
+        const p = ps[i]!
         p.x += p.v * dt
         // Recycle each band into the layer it came from — the fast ones are the
         // ground layer, and respawning them high would drain it.
@@ -573,7 +573,7 @@ function fireworks(): Fx {
   let walk = Math.random()
 
   const burst = (x: number, y: number, h: number, age = 0): void => {
-    const hue = HUES[(Math.random() * HUES.length) | 0]
+    const hue = HUES[(Math.random() * HUES.length) | 0]!
     const n = 46 + ((Math.random() * 38) | 0)
     const speed = h * rand(0.17, 0.34)
     flashes.push({ x, y, life: age, max: 0.34, r: h * rand(0.05, 0.09), hue })
@@ -641,7 +641,7 @@ function fireworks(): Fx {
       }
 
       for (let i = shells.length - 1; i >= 0; i--) {
-        const s = shells[i]
+        const s = shells[i]!
         s.x += s.vx * dt
         s.y += s.vy * dt
         s.vy += h * 0.16 * dt
@@ -667,7 +667,7 @@ function fireworks(): Fx {
       // The blink at the moment a shell opens. Short, and the single biggest part
       // of reading as "bright" — the sparks alone never look like an explosion.
       for (let i = flashes.length - 1; i >= 0; i--) {
-        const f = flashes[i]
+        const f = flashes[i]!
         f.life += dt
         if (f.life > f.max) {
           flashes.splice(i, 1)
@@ -687,7 +687,7 @@ function fireworks(): Fx {
       }
 
       for (let i = sparks.length - 1; i >= 0; i--) {
-        const p = sparks[i]
+        const p = sparks[i]!
         p.life += dt
         if (p.life > p.max) {
           sparks.splice(i, 1)

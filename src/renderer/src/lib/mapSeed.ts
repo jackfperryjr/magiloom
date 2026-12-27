@@ -63,7 +63,7 @@ export function applyBakedLayouts(db: MapDB, layouts: BakedLayouts, roomsVersion
     return { ok: false, reason: `baked against rooms v${layouts.roomsVersion}, have v${roomsVersion}` }
   }
   const index = new Map<string, MapNode>()
-  for (const z of Object.values(db.zones)) for (const id in z.nodes) index.set(id, z.nodes[id])
+  for (const z of Object.values(db.zones)) for (const id in z.nodes) index.set(id, z.nodes[id]!)
   for (const area of Object.values(layouts.areas)) {
     for (const [id, x, y, z] of area.pos) {
       const n = index.get(id)
@@ -90,7 +90,7 @@ export function mergeSeed(recorded: MapDB, seed: MapDB): SeedResult {
   for (const z of Object.values(recorded.zones)) {
     for (const id in z.nodes) {
       haveId.add(id)
-      const u = z.nodes[id].uid
+      const u = z.nodes[id]!.uid
       if (u && !haveUid.has(u)) haveUid.set(u, id)
     }
   }
@@ -109,12 +109,13 @@ export function mergeSeed(recorded: MapDB, seed: MapDB): SeedResult {
   const remap = new Map<string, string>()
 
   for (const sz of Object.values(seed.zones)) {
-    const target: Zone = out.zones[sz.id]
-      ? { ...out.zones[sz.id], nodes: { ...out.zones[sz.id].nodes }, arcs: [...out.zones[sz.id].arcs] }
+    const have = out.zones[sz.id]
+    const target: Zone = have
+      ? { ...have, nodes: { ...have.nodes }, arcs: [...have.arcs] }
       : { id: sz.id, name: sz.name, nodes: {}, arcs: [] }
 
     for (const id in sz.nodes) {
-      const n = sz.nodes[id]
+      const n = sz.nodes[id]!
       if (haveId.has(id)) {
         skipped++
         continue
@@ -140,7 +141,7 @@ export function mergeSeed(recorded: MapDB, seed: MapDB): SeedResult {
     return kept.has(to) || haveId.has(to) ? to : null
   }
   for (const sz of Object.values(seed.zones)) {
-    const target = out.zones[sz.id]
+    const target = out.zones[sz.id]!
     const seen = new Set(target.arcs.map(a => `${a.from}>${a.to}`))
     for (const a of sz.arcs) {
       const from = resolve(a.from),
@@ -180,7 +181,7 @@ export function recordedZone(zone: Zone): Zone {
   const nodes: Record<string, MapNode> = {}
   const dropped = new Set<string>()
   for (const id in zone.nodes) {
-    const n = zone.nodes[id]
+    const n = zone.nodes[id]!
     if (n.seed && !isAnnotated(n)) dropped.add(id)
     else nodes[id] = n
   }

@@ -153,10 +153,10 @@ export function PostureSprite({ size = 32 }: { size?: number }) {
     clearWalk()
     if (waveLoop.current != null) return
     let i = 0
-    setFrame(WAVE_FRAMES[0])
+    setFrame(WAVE_FRAMES[0]!)
     waveLoop.current = window.setInterval(() => {
       i = (i + 1) % WAVE_FRAMES.length
-      setFrame(WAVE_FRAMES[i])
+      setFrame(WAVE_FRAMES[i]!)
     }, WAVE_STEP_MS)
   }
 
@@ -179,10 +179,10 @@ export function PostureSprite({ size = 32 }: { size?: number }) {
     if (walkLoop.current == null) {
       const cycle = SEQ.standing
       let i = 0
-      setFrame(cycle[0])
+      setFrame(cycle[0]!)
       walkLoop.current = window.setInterval(() => {
         i = (i + 1) % cycle.length
-        setFrame(cycle[i])
+        setFrame(cycle[i]!)
       }, WALK_STEP_MS)
     }
     if (walkStop.current != null) clearTimeout(walkStop.current)

@@ -97,7 +97,7 @@ export function playPing(freq: number, peak = 0.16) {
   try {
     _audioCtx ??= new (window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext)()
     const ctx = _audioCtx
-    if (ctx.state === 'suspended') ctx.resume()
+    if (ctx.state === 'suspended') void ctx.resume()
     const now = ctx.currentTime
     const osc = ctx.createOscillator()
     const gain = ctx.createGain()
@@ -175,7 +175,7 @@ export function NotificationCenter({ charName, status }: { charName: string; sta
         if (s.notifications) setCfg({ ...DEFAULT_NOTIF, ...s.notifications })
         setRules(s.notifRules ?? [])
       })
-    load()
+    void load()
     window.addEventListener('settings:saved', load)
     return () => window.removeEventListener('settings:saved', load)
   }, [])
@@ -228,7 +228,7 @@ export function NotificationCenter({ charName, status }: { charName: string; sta
   const lastConvId = useRef<number | null>(null)
   useEffect(() => {
     if (lastConvId.current === null) {
-      lastConvId.current = conv.length ? conv[conv.length - 1].id : -1
+      lastConvId.current = conv.length ? conv[conv.length - 1]!.id : -1
       return
     }
     for (const l of conv) {
@@ -251,7 +251,7 @@ export function NotificationCenter({ charName, status }: { charName: string; sta
   const lastOutId = useRef<number | null>(null)
   useEffect(() => {
     if (lastOutId.current === null) {
-      lastOutId.current = output.length ? output[output.length - 1].id : -1
+      lastOutId.current = output.length ? output[output.length - 1]!.id : -1
       return
     }
     for (const l of output) {

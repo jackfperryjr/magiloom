@@ -70,8 +70,8 @@ const LINE_RE = /^\[(\d{2}):(\d{2}):(\d{2})\]\s?(.*)$/
  */
 export function parseLogFile(name: string, content: string): ParsedLog {
   const m = LOG_NAME.exec(name.trim())
-  const char = m ? m[1].toLowerCase() : 'unknown'
-  const day = m ? m[2] : ''
+  const char = m ? m[1]!.toLowerCase() : 'unknown'
+  const day = m ? m[2]! : ''
 
   // No day in the filename → anchor to the epoch so intervals stay meaningful even
   // though absolute dates don't.
@@ -85,7 +85,7 @@ export function parseLogFile(name: string, content: string): ParsedLog {
   for (const raw of content.split(/\r?\n/)) {
     const lm = LINE_RE.exec(raw)
     if (!lm) continue
-    const sec = +lm[1] * 3600 + +lm[2] * 60 + +lm[3]
+    const sec = +lm[1]! * 3600 + +lm[2]! * 60 + +lm[3]!
     // Clock went backwards → the session crossed midnight. (A file is one calendar
     // day by name, but a session started at 23:58 keeps writing past 00:00.)
     if (prevSec >= 0 && sec < prevSec - 60) dayOffset += DAY_MS
@@ -128,16 +128,16 @@ const EXP_ABBREV_RE = /^[A-Za-z][A-Za-z' ]{0,15}$/
 export function readExpFragments(lines: RawLine[]): ExpSample[] {
   const out: ExpSample[] = []
   for (let i = 1; i < lines.length; i++) {
-    const nm = EXP_FRAGMENT_RE.exec(lines[i].text)
+    const nm = EXP_FRAGMENT_RE.exec(lines[i]!.text)
     if (!nm) continue
-    const prev = lines[i - 1]
-    if (prev.at !== lines[i].at) continue
+    const prev = lines[i - 1]!
+    if (prev.at !== lines[i]!.at) continue
     if (!EXP_ABBREV_RE.test(prev.text)) continue
     const skill = resolveSkillAbbrev(prev.text)
     if (!skill) continue // ambiguous — better absent than wrong
-    const rank = +nm[1],
-      pct = +nm[2]
-    out.push({ at: lines[i].at, skill, rank, pct, value: rank + pct / 100, via: 'tick' })
+    const rank = +nm[1]!,
+      pct = +nm[2]!
+    out.push({ at: lines[i]!.at, skill, rank, pct, value: rank + pct / 100, via: 'tick' })
   }
   return out
 }
@@ -215,8 +215,8 @@ export function skillProgress(samples: ExpSample[]): SkillProgress[] {
   const out: SkillProgress[] = []
   for (const [skill, arr] of by) {
     arr.sort((a, b) => a.at - b.at)
-    const first = arr[0],
-      last = arr[arr.length - 1]
+    const first = arr[0]!,
+      last = arr[arr.length - 1]!
     // Guard against a rank that appears to go backwards (a stale report interleaved
     // with ticks); clamp at zero rather than reporting negative progress.
     const gained = Math.max(0, last.value - first.value)
@@ -312,7 +312,7 @@ export function roomStats(lines: RawLine[], idleMs = DEFAULT_IDLE_MS, events?: S
   for (let i = 0; i < lines.length; i++) {
     // Credit the gap BEFORE this line to the room we were standing in.
     if (i > 0 && cur) {
-      const gap = lines[i].at - lines[i - 1].at
+      const gap = lines[i]!.at - lines[i - 1]!.at
       if (gap <= idleMs) cur.msSpent += gap
     }
     const name = titles.get(i)
@@ -337,7 +337,7 @@ function roomTitlesFromEvents(lines: RawLine[], events: StreamEvent[]): Map<numb
 
   let i = 0
   for (const ev of rooms) {
-    while (i < lines.length - 1 && lines[i].at < ev.t) i++
+    while (i < lines.length - 1 && lines[i]!.at < ev.t) i++
     // Two rooms landing on one line (a fast run through) would otherwise overwrite
     // each other; keep the first and let the next take the following line.
     let at = i
@@ -357,13 +357,13 @@ function roomTitlesFromText(lines: RawLine[]): Map<number, string> {
   const candidates: { i: number; name: string }[] = []
 
   for (let i = 0; i < lines.length; i++) {
-    const m = ROOM_CANDIDATE_RE.exec(lines[i].text)
+    const m = ROOM_CANDIDATE_RE.exec(lines[i]!.text)
     if (!m) continue
-    const name = m[1].trim()
+    const name = m[1]!.trim()
     if (looksLikeNoise(name)) continue
     candidates.push({ i, name })
     for (let j = i + 1; j < Math.min(i + 1 + CORROBORATION_WINDOW, lines.length); j++) {
-      if (CORROBORATION_RE.test(lines[j].text)) {
+      if (CORROBORATION_RE.test(lines[j]!.text)) {
         confirmed.add(name)
         break
       }
@@ -437,7 +437,7 @@ export function heuristicCounts(lines: RawLine[]): HeuristicCounts {
     for (const re of PATTERNS.coins) {
       const m = re.exec(t)
       if (m) {
-        coins += +m[1].replace(/,/g, '') || 0
+        coins += +m[1]!.replace(/,/g, '') || 0
         break
       }
     }
@@ -530,8 +530,8 @@ export function analyze(log: ParsedLog, opts: AnalyzeOptions = {}): Analysis {
     }
   }
 
-  const start = lines[0].at
-  const end = lines[lines.length - 1].at
+  const start = lines[0]!.at
+  const end = lines[lines.length - 1]!.at
 
   // Split on idle gaps; active time is the sum of the resulting spans. A span of
   // zero length (one isolated line surrounded by silence) contributes nothing and is
@@ -539,9 +539,9 @@ export function analyze(log: ParsedLog, opts: AnalyzeOptions = {}): Analysis {
   const spans: Span[] = []
   let spanStart = start
   for (let i = 1; i < lines.length; i++) {
-    if (lines[i].at - lines[i - 1].at > idleMs) {
-      spans.push({ start: spanStart, end: lines[i - 1].at })
-      spanStart = lines[i].at
+    if (lines[i]!.at - lines[i - 1]!.at > idleMs) {
+      spans.push({ start: spanStart, end: lines[i - 1]!.at })
+      spanStart = lines[i]!.at
     }
   }
   spans.push({ start: spanStart, end })

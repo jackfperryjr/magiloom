@@ -56,7 +56,7 @@ export async function loadCharAppearance(name: string): Promise<CharAppearance> 
     // One-time migration from the old localStorage key.
     const legacy = readLegacyAppearance(name)
     if (legacy) {
-      window.dr.settings.patchChar(name, { appearance: legacy })
+      void window.dr.settings.patchChar(name, { appearance: legacy })
       try {
         localStorage.removeItem(LEGACY_KEY(name))
       } catch {
@@ -71,7 +71,7 @@ export async function loadCharAppearance(name: string): Promise<CharAppearance> 
 }
 
 export function saveCharAppearance(name: string, next: CharAppearance): void {
-  window.dr.settings.patchChar(name, { appearance: next })
+  void window.dr.settings.patchChar(name, { appearance: next })
 }
 
 // Apply an appearance to the document.

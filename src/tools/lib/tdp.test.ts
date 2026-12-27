@@ -44,7 +44,7 @@ function eq<T>(name: string, actual: T, expected: T): void {
 // ── Racial table integrity ─────────────────────────────────────────────────────
 check('races: table is non-empty', RACES.length >= 11, `got ${RACES.length}`)
 check('races: every race balances to zero', racialSumsAreBalanced())
-eq('races: Human is the neutral baseline', Object.keys(RACIAL_MODIFIERS.Human).length, 0)
+eq('races: Human is the neutral baseline', Object.keys(RACIAL_MODIFIERS.Human!).length, 0)
 eq("races: Gor'Tog Strength is -3", modifierFor("Gor'Tog", 'Strength'), -3)
 eq('races: unknown race yields no modifier', modifierFor('Nonexistent', 'Strength'), 0)
 eq('races: unlisted stat yields no modifier', modifierFor('Kaldar', 'Stamina'), 0)

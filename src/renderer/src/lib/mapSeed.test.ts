@@ -83,7 +83,7 @@ const arcsOf = (d: MapDB): string[] => (d.zones['z']?.arcs ?? []).map(a => `${a.
   const r = mergeSeed(recorded, db([{ ...node('a'), title: '[Town, DATASET]' }]))
   eq('skips a room already recorded', r.skipped, 1)
   eq('adds nothing', r.added, 0)
-  eq('recorded content preserved', r.db.zones['z'].nodes['a'].title, '[Town, RECORDED]')
+  eq('recorded content preserved', r.db.zones['z']!.nodes['a']!.title, '[Town, RECORDED]')
 }
 {
   // Different id, same uid: the player walked it and its description drifted from
@@ -139,22 +139,22 @@ function baked(over: Partial<BakedLayouts> = {}): BakedLayouts {
   const d = db([node('a')])
   const res = applyBakedLayouts(d, baked(), 'v1')
   eq('matching bake applies', res.ok, true)
-  eq('x placed', d.zones['z'].nodes['a'].x, 7)
-  eq('y placed', d.zones['z'].nodes['a'].y, 9)
-  eq('z placed', d.zones['z'].nodes['a'].z, 2)
+  eq('x placed', d.zones['z']!.nodes['a']!.x, 7)
+  eq('y placed', d.zones['z']!.nodes['a']!.y, 9)
+  eq('z placed', d.zones['z']!.nodes['a']!.z, 2)
 }
 {
   const d = db([node('a')])
   const res = applyBakedLayouts(d, baked({ roomsVersion: 'OLD' }), 'v1')
   eq('stale rooms version rejected', res.ok, false)
-  eq('coordinates untouched', d.zones['z'].nodes['a'].x, 0)
+  eq('coordinates untouched', d.zones['z']!.nodes['a']!.x, 0)
   check('reason explains the mismatch', /rooms v/.test(res.reason ?? ''), res.reason ?? '')
 }
 {
   const d = db([node('a')])
   const res = applyBakedLayouts(d, baked({ layoutVersion: LAYOUT_VERSION + 1 }), 'v1')
   eq('stale layout version rejected', res.ok, false)
-  eq('coordinates untouched on layout bump', d.zones['z'].nodes['a'].x, 0)
+  eq('coordinates untouched on layout bump', d.zones['z']!.nodes['a']!.x, 0)
 }
 {
   // Positions for rooms that aren't in this graph are ignored, not an error.
@@ -167,12 +167,12 @@ function baked(over: Partial<BakedLayouts> = {}): BakedLayouts {
     'v1',
   )
   eq('unknown room in bake tolerated', res.ok, true)
-  eq('known room left at origin', d.zones['z'].nodes['a'].x, 0)
+  eq('known room left at origin', d.zones['z']!.nodes['a']!.x, 0)
 }
 
 // ── 5. Shipped rooms stay out of the player's store ──────────────────────────
 const shipped = (id: string, uid?: string): MapNode => ({ ...node(id, uid), seed: true })
-const zoneOf = (d: MapDB): Zone => d.zones['z']
+const zoneOf = (d: MapDB): Zone => d.zones['z']!
 const idsOf = (z: Zone): string => Object.keys(z.nodes).sort().join(',')
 const linksOf = (z: Zone): string =>
   z.arcs
@@ -257,9 +257,9 @@ const linksOf = (z: Zone): string =>
 
   const seeded = await seedFromDataset(emptyDb())
   eq('dataset rooms seeded', seeded.added, 2)
-  const zid = Object.keys(seeded.db.zones)[0]
-  const live = seeded.db.zones[zid]
-  eq('region carried onto the node', Object.values(live.nodes)[0].region, 'Zoluren')
+  const zid = Object.keys(seeded.db.zones)[0]!
+  const live = seeded.db.zones[zid]!
+  eq('region carried onto the node', Object.values(live.nodes)[0]!.region, 'Zoluren')
   check(
     'forage carried onto the node',
     Object.values(live.nodes).some(n => n.forage?.[0] === 'rock'),
@@ -278,16 +278,16 @@ const linksOf = (z: Zone): string =>
 
   // What the store would actually hold for this zone after the player walked one
   // room of it — and what another window then hands us back.
-  const walked = Object.keys(live.nodes)[0]
+  const walked = Object.keys(live.nodes)[0]!
   const asStored = recordedZone({
     ...live,
-    nodes: { ...live.nodes, [walked]: { ...live.nodes[walked], seed: undefined } },
+    nodes: { ...live.nodes, [walked]: { ...live.nodes[walked]!, seed: undefined } },
   })
   eq('store holds only the walked room', Object.keys(asStored.nodes).join(','), walked)
 
   const back = reseedZone(asStored)
   eq('shipped rooms restored on the way back in', Object.keys(back.nodes).length, 2)
-  check('the walked room stays the recorded one', back.nodes[walked].seed === undefined)
+  check('the walked room stays the recorded one', back.nodes[walked]!.seed === undefined)
   check(
     'shipped neighbour is still flagged',
     Object.values(back.nodes)
@@ -315,7 +315,7 @@ const linksOf = (z: Zone): string =>
   const recorded = db([walked, ownRoom])
   check(
     'a walked-through area carries no seed flags',
-    Object.values(recorded.zones['z'].nodes).every(n => n.seed === undefined),
+    Object.values(recorded.zones['z']!.nodes).every(n => n.seed === undefined),
   )
 
   // Clearing = drop the zone, then re-merge the dataset.
@@ -324,14 +324,14 @@ const linksOf = (z: Zone): string =>
   const after = mergeSeed(cleared, seed)
 
   eq('the shipped room comes back after clearing', nodesOf(after.db).join(','), 'walked')
-  check('and is marked as shipped again', after.db.zones['z'].nodes['walked'].seed === true)
-  eq('the room the player found themselves is gone', after.db.zones['z'].nodes['own'], undefined)
+  check('and is marked as shipped again', after.db.zones['z']!.nodes['walked']!.seed === true)
+  eq('the room the player found themselves is gone', after.db.zones['z']!.nodes['own'], undefined)
 
   // The guarantee the old (correct) approach relies on: re-seeding restores a room
   // the player had recorded, because it is no longer in the recorded map to win.
   const stillRecorded = mergeSeed(db([walked]), seed)
   eq('a room still recorded is NOT replaced by the dataset copy', stillRecorded.added, 0)
-  check('the recorded copy keeps its own state', stillRecorded.db.zones['z'].nodes['walked'].seed === undefined)
+  check('the recorded copy keeps its own state', stillRecorded.db.zones['z']!.nodes['walked']!.seed === undefined)
 }
 
 // ── Report ───────────────────────────────────────────────────────────────────

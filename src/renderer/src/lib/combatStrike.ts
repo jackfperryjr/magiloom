@@ -112,7 +112,7 @@ export function strikeIntensity(text: string): number {
   let best = 0
   LANDS_RE.lastIndex = 0
   for (let m = LANDS_RE.exec(text); m; m = LANDS_RE.exec(text)) {
-    const tier = TIERS[m[1].toLowerCase()] ?? UNKNOWN_TIER
+    const tier = TIERS[m[1]!.toLowerCase()] ?? UNKNOWN_TIER
     if (tier > best) best = tier
   }
   return best

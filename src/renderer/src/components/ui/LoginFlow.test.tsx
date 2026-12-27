@@ -49,7 +49,7 @@ describe('LoginFlow', () => {
     setup({ accounts: [{ name: 'ACCT1', lastCharacter: 'Refia' }, { name: 'ACCT2' }] })
     await userEvent.click(await screen.findByRole('button', { name: 'Other accounts' }))
     expect(screen.getByText('Your accounts')).toBeInTheDocument()
-    await userEvent.click(screen.getAllByRole('button', { name: 'Forget saved password' })[0])
+    await userEvent.click(screen.getAllByRole('button', { name: 'Forget saved password' })[0]!)
     expect(dr('auth.forgetPassword')).toHaveBeenCalledWith('ACCT1')
     expect(screen.getByText('Your accounts')).toBeInTheDocument() // still on the list
   })

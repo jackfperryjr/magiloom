@@ -184,9 +184,9 @@ function createWindow(): void {
     return { action: 'deny' }
   })
   if (process.env['ELECTRON_RENDERER_URL']) {
-    mainWindow.loadURL(process.env['ELECTRON_RENDERER_URL'])
+    void mainWindow.loadURL(process.env['ELECTRON_RENDERER_URL'])
   } else {
-    mainWindow.loadFile(join(__dirname, '../renderer/index.html'))
+    void mainWindow.loadFile(join(__dirname, '../renderer/index.html'))
   }
   mainWindow.webContents.on('before-input-event', (_e, input) => {
     if (input.type === 'keyDown' && input.key === 'F12') mainWindow?.webContents.toggleDevTools()
@@ -207,11 +207,11 @@ function createWindow(): void {
         click: async () => {
           if (!win) return
           const m = /^data:([^;]+);base64,(.+)$/.exec(url)
-          const ext = (m ? m[1].split('/')[1] : 'png').replace('jpeg', 'jpg')
+          const ext = (m ? (m[1]!.split('/')[1] ?? 'png') : 'png').replace('jpeg', 'jpg')
           const res = await dialog.showSaveDialog(win, { defaultPath: `magiloom-image.${ext}` })
           if (res.canceled || !res.filePath) return
           try {
-            const bytes = m ? Buffer.from(m[2], 'base64') : Buffer.from(await (await fetch(url)).arrayBuffer())
+            const bytes = m ? Buffer.from(m[2]!, 'base64') : Buffer.from(await (await fetch(url)).arrayBuffer())
             writeFileSync(res.filePath, bytes)
           } catch (err) {
             lichLog('[image] save failed: ' + String(err))
@@ -233,7 +233,7 @@ function createWindow(): void {
   })
 }
 
-app.whenReady().then(() => {
+void app.whenReady().then(() => {
   Menu.setApplicationMenu(null) // hide default menu bar
   createWindow()
   setupIpcHandlers()
@@ -291,10 +291,10 @@ function setupUpdater(): void {
   // testing. The updater is silent in-app — only 'available'/'ready' surface, via the
   // update indicator (updater:available / updater:ready), not the game output.
   const UPDATE_POLL_INTERVAL = app.isPackaged ? 30 * 60 * 1000 : 10 * 1000
-  autoUpdater.checkForUpdates()
+  void autoUpdater.checkForUpdates()
   setInterval(() => {
     polledSinceLaunch = true
-    autoUpdater.checkForUpdates()
+    void autoUpdater.checkForUpdates()
   }, UPDATE_POLL_INTERVAL)
 }
 
@@ -324,7 +324,7 @@ function setupIpcHandlers(): void {
   ipcMain.handle('window:close', () => mainWindow?.close())
   ipcMain.handle('window:is-maximized', () => mainWindow?.isMaximized() ?? false)
   ipcMain.handle('updater:check', () => {
-    if (app.isPackaged) autoUpdater.checkForUpdates()
+    if (app.isPackaged) void autoUpdater.checkForUpdates()
   })
   ipcMain.handle('updater:install', async () => {
     const updateWin = new BrowserWindow({
@@ -697,9 +697,10 @@ function setupIpcHandlers(): void {
       const charMatch = /<app[^>]+char=["']([^"']+)["']/.exec(r)
       if (charMatch) {
         lichReadyDetected = true
-        currentCharName = charMatch[1]
-        applyLoggingFor(charMatch[1]) // per-character log file + flag
-        cmdEngine.setContext({ charname: charMatch[1] }) // $charname for .cmd scripts
+        const charName = charMatch[1]!
+        currentCharName = charName
+        applyLoggingFor(charName) // per-character log file + flag
+        cmdEngine.setContext({ charname: charName }) // $charname for .cmd scripts
         lichLog('[lich] Character data received -- Lich ready')
         mainWindow?.webContents.send('lich:status', 'ready')
       }

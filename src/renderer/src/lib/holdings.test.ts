@@ -18,7 +18,7 @@
 import { mkdtempSync, rmSync } from 'fs'
 import { tmpdir } from 'os'
 import { join } from 'path'
-import { parseLine, resetParser, type GameEvent } from './sge-parser'
+import { parseLine, resetParser } from './sge-parser'
 import {
   HoldingsReader,
   holdingsView,
@@ -40,13 +40,12 @@ function check(name: string, cond: boolean, detail = ''): void {
 const eq = (name: string, got: unknown, want: unknown): void =>
   check(name, JSON.stringify(got) === JSON.stringify(want), `got ${JSON.stringify(got)}, wanted ${JSON.stringify(want)}`)
 
-type TextEvent = Extract<GameEvent, { type: 'text' }>
 /** Run raw stream lines through the parser into a reader, as the store does. */
 function read(reader: HoldingsReader, raw: string[]): HoldingsCapture | null {
   let got: HoldingsCapture | null = null
   for (const r of raw) {
     for (const e of parseLine(r)) {
-      if (e.type === 'text') reader.line(e as TextEvent)
+      if (e.type === 'text') reader.line(e)
       if (e.type === 'prompt') got = reader.prompt() ?? got
     }
   }
@@ -172,27 +171,27 @@ const VAULT = [
 
     // A second instance on the same directory is what a second desktop window is.
     const other = new HoldingsStore(dir).get()
-    const acct = other.accounts['jackp']
+    const acct = other.accounts['jackp']!
     eq('accounts are keyed without regard to case', Object.keys(other.accounts), ['jackp'])
     eq('both characters are there', Object.keys(acct.characters).sort(), ['penello', 'refia'])
     eq(
       'a second report adds to a character rather than replacing it',
-      [acct.characters['refia'].inv?.items[0].name, acct.characters['refia'].vault?.items[0].name],
+      [acct.characters['refia']!.inv?.items[0]!.name, acct.characters['refia']!.vault?.items[0]!.name],
       ['a cloak', 'a ring'],
     )
-    eq('the family vault belongs to the account', acct.family?.items[0].name, 'a chest')
+    eq('the family vault belongs to the account', acct.family?.items[0]!.name, 'a chest')
     eq('and records who looked', acct.family?.by, 'Refia')
-    check('a snapshot is stamped with a time', (acct.characters['refia'].inv?.at ?? 0) > 0)
+    check('a snapshot is stamped with a time', (acct.characters['refia']!.inv?.at ?? 0) > 0)
 
     // Re-running a report replaces that report and only that one.
     store.put({ account: 'JACKP', character: 'Refia', kind: 'inv', items: [{ name: 'a hat', depth: 0 }] })
-    const again = store.get().accounts['jackp'].characters['refia']
+    const again = store.get().accounts['jackp']!.characters['refia']!
     eq(
       'a re-run replaces the old list',
       again.inv?.items.map(i => i.name),
       ['a hat'],
     )
-    eq('and leaves the other report alone', again.vault?.items[0].name, 'a ring')
+    eq('and leaves the other report alone', again.vault?.items[0]!.name, 'a ring')
 
     // A character seen before its account was known moves to it once it is.
     store.put({ account: '', character: 'Charleah', kind: 'inv', items: [{ name: 'a lute', depth: 0 }] })
@@ -200,7 +199,7 @@ const VAULT = [
     store.put({ account: 'OTHER', character: 'Charleah', kind: 'inv', items: [{ name: 'a lute', depth: 0 }] })
     check(
       'and the orphan is dropped once the account is known',
-      !store.get().accounts[''] && !!store.get().accounts['other'].characters['charleah'],
+      !store.get().accounts[''] && !!store.get().accounts['other']!.characters['charleah'],
     )
 
     // What arrives is not trusted.
@@ -210,7 +209,7 @@ const VAULT = [
       kind: 'inv',
       items: [{ name: '  a wand  ', depth: 2.4 }, { name: '', depth: 0 }, { name: 'x', depth: -3 }, null, 'junk'] as never,
     })
-    eq('items are cleaned on the way in', store.get().accounts['jackp'].characters['refia'].inv?.items, [
+    eq('items are cleaned on the way in', store.get().accounts['jackp']!.characters['refia']!.inv?.items, [
       { name: 'a wand', depth: 2 },
       { name: 'x', depth: 0 },
     ])
@@ -224,9 +223,9 @@ const VAULT = [
 
     // Forgetting.
     store.remove('jackp', 'Penello')
-    eq('a character can be forgotten', Object.keys(store.get().accounts['jackp'].characters), ['refia'])
+    eq('a character can be forgotten', Object.keys(store.get().accounts['jackp']!.characters), ['refia'])
     store.remove('JACKP')
-    check('and a family vault', store.get().accounts['jackp'].family === undefined)
+    check('and a family vault', store.get().accounts['jackp']!.family === undefined)
     store.remove('other', 'charleah')
     check('an account left empty goes with it', store.get().accounts['other'] === undefined)
 
@@ -265,20 +264,20 @@ const VAULT = [
   )
   eq(
     'the character being played leads its account',
-    view[0].characters.map(c => c.name),
+    view[0]!.characters.map(c => c.name),
     ['Refia', 'Penello'],
   )
   eq(
     'a character with no reports is left out',
-    view[0].characters.some(c => c.name === 'Ghost'),
+    view[0]!.characters.some(c => c.name === 'Ghost'),
     false,
   )
   eq(
     'sections in a fixed order',
-    view[0].characters[0].sections.map(s => s.label),
+    view[0]!.characters[0]!.sections.map(s => s.label),
     ['On person', 'Vault'],
   )
-  eq('the family vault hangs off the account', view[0].family?.label, 'Family vault')
+  eq('the family vault hangs off the account', view[0]!.family?.label, 'Family vault')
   eq(
     'the played character’s account comes first',
     holdingsView(doc, 'Anna').map(a => a.name),
@@ -302,8 +301,8 @@ const VAULT = [
     searchSnapshot(bag, 'steel mask').map(m => m.item.name),
     ['a steel dragon-skull mask'],
   )
-  eq('search: says which containers it is in', searchSnapshot(bag, 'mask')[0].within, ['a rugged brown backpack', 'a nondescript jacket'])
-  eq('search: a top-level item is in nothing', searchSnapshot(bag, 'ring')[0].within, [])
+  eq('search: says which containers it is in', searchSnapshot(bag, 'mask')[0]!.within, ['a rugged brown backpack', 'a nondescript jacket'])
+  eq('search: a top-level item is in nothing', searchSnapshot(bag, 'ring')[0]!.within, [])
   eq('search: nothing typed, nothing found', searchSnapshot(bag, '  ').length, 0)
 
   const now = 10 * 24 * 3600_000

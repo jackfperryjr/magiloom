@@ -31,7 +31,7 @@ const LEGACY: Record<string, PageId> = {
 
 function currentPage(): PageId {
   const [id, ...query] = location.hash.replace(/^#\/?/, '').split('?')
-  const moved = LEGACY[id]
+  const moved = id ? LEGACY[id] : undefined
   if (moved) {
     // replaceState doesn't fire hashchange and doesn't add a history entry.
     history.replaceState(null, '', `#/${[moved, ...query].join('?')}`)

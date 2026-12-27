@@ -118,9 +118,10 @@ export function MapFull({ onWalkTo, onStopWalk }: { onWalkTo: (id: string) => vo
     if (!zid) return
     setDb(prev => {
       const z = prev.zones[zid]
-      if (!z) return prev
-      const z2: Zone = { ...z, nodes: { ...z.nodes, [nodeId]: { ...z.nodes[nodeId], ...patch } } }
-      persist(z2)
+      const node = z?.nodes[nodeId]
+      if (!z || !node) return prev
+      const z2: Zone = { ...z, nodes: { ...z.nodes, [nodeId]: { ...node, ...patch } } }
+      void persist(z2)
       return { ...prev, zones: { ...prev.zones, [zid]: z2 } }
     })
   }
@@ -134,7 +135,7 @@ export function MapFull({ onWalkTo, onStopWalk }: { onWalkTo: (id: string) => vo
       const nodes = { ...z.nodes }
       delete nodes[nodeId]
       const z2: Zone = { ...z, nodes, arcs: z.arcs.filter(a => a.from !== nodeId && a.to !== nodeId) }
-      persist(z2)
+      void persist(z2)
       return { ...prev, zones: { ...prev.zones, [zid]: z2 } }
     })
   }
@@ -338,9 +339,9 @@ export function MapFull({ onWalkTo, onStopWalk }: { onWalkTo: (id: string) => vo
               <div className="map-ctx-title">{node?.title || 'Room'}</div>
               {editing ? (
                 (() => {
-                  const hasValue = edit!.field === 'tag' ? !!node?.tag : !!node?.note
+                  const hasValue = edit.field === 'tag' ? !!node?.tag : !!node?.note
                   const removeField = () => {
-                    patchNode(edit!.id, edit!.field === 'tag' ? { tag: undefined } : { note: undefined })
+                    patchNode(edit.id, edit.field === 'tag' ? { tag: undefined } : { note: undefined })
                     setEdit(null)
                     setCtx(null)
                   }
@@ -349,9 +350,9 @@ export function MapFull({ onWalkTo, onStopWalk }: { onWalkTo: (id: string) => vo
                       <input
                         autoFocus
                         className="map-ctx-input"
-                        placeholder={edit!.field === 'tag' ? 'Label — shown in the legend (first 3 chars on the node)' : 'Note'}
-                        value={edit!.value}
-                        onChange={e => setEdit({ ...edit!, value: e.target.value })}
+                        placeholder={edit.field === 'tag' ? 'Label — shown in the legend (first 3 chars on the node)' : 'Note'}
+                        value={edit.value}
+                        onChange={e => setEdit({ ...edit, value: e.target.value })}
                         onKeyDown={e => {
                           if (e.key === 'Enter') commitEdit()
                           if (e.key === 'Escape') {

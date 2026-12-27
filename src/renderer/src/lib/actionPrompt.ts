@@ -80,22 +80,22 @@ const CAPS_TOKEN_MIN = 3
 function quotedCommand(text: string): string | null {
   const m = text.match(QUOTED_RE)
   if (!m) return null
-  const phrase = m[2].trim()
+  const phrase = m[2]!.trim()
   if (!phrase) return null
-  return /^say$/i.test(m[1]) ? `say ${phrase}` : phrase
+  return /^say$/i.test(m[1]!) ? `say ${phrase}` : phrase
 }
 
 function capsCommand(text: string, context: string): string | null {
   const m = text.match(CAPS_CUE_RE)
   if (!m || m.index === undefined) return null
   // A lone two-letter word ("I", "OK") isn't a command.
-  const words = m[2].split(' ')
-  if (words[0].length < CAPS_TOKEN_MIN && words.length === 1) return null
-  let cmd = m[2].toLowerCase()
+  const words = m[2]!.split(' ')
+  if (words[0]!.length < CAPS_TOKEN_MIN && words.length === 1) return null
+  let cmd = m[2]!.toLowerCase()
   // "…you should SWAT it": the object is in lower case, after the capitals.
   const after = text.slice(m.index + m[0].length).match(/^\s+(it|him|her|them)\b/i)
-  if (after) cmd += ' ' + (subjectNoun(text, m.index) ?? subjectNoun(context) ?? after[1].toLowerCase())
-  return /^say$/i.test(m[1]) ? `say ${cmd}` : cmd
+  if (after) cmd += ' ' + (subjectNoun(text, m.index) ?? subjectNoun(context) ?? after[1]!.toLowerCase())
+  return /^say$/i.test(m[1]!) ? `say ${cmd}` : cmd
 }
 
 // ── Suggestions and requests ─────────────────────────────────────────────────────
@@ -166,7 +166,7 @@ const SUBJECT_RE =
 function subjectNoun(text: string, before = text.length): string | null {
   const m = text.slice(0, before).match(SUBJECT_RE)
   if (!m) return null
-  const head = m[1].trim().split(/\s+/).pop() ?? ''
+  const head = m[1]!.trim().split(/\s+/).pop() ?? ''
   return head.replace(/'s$/, '').toLowerCase() || null
 }
 
@@ -177,11 +177,11 @@ const insideQuotes = (text: string, index: number): boolean => (text.slice(0, in
 function actionCommand(phrase: string, noun: string | null, speaker: string | null = null): string | null {
   phrase = phrase.replace(/\s+for (?:me|us)\b/i, '')
   while (FILLER_RE.test(phrase)) phrase = phrase.replace(FILLER_RE, '')
-  phrase = phrase.split(ACTION_END_RE)[0].trim()
+  phrase = phrase.split(ACTION_END_RE)[0]!.trim()
   while (TRAILING_RE.test(phrase)) phrase = phrase.replace(TRAILING_RE, '')
 
   let words = phrase.toLowerCase().split(/\s+/).filter(Boolean)
-  if (!words.length || NOT_AN_ACTION.has(words[0])) return null
+  if (!words.length || NOT_AN_ACTION.has(words[0]!)) return null
   words = words
     .filter(w => !DROP_WORDS.has(w))
     .map(w => (PRONOUNS.has(w) && noun ? noun : (w === 'me' || w === 'us') && speaker ? speaker : w === 'your' ? 'my' : w))
@@ -189,7 +189,7 @@ function actionCommand(phrase: string, noun: string | null, speaker: string | nu
   if (words[0] === 'say') {
     const to = words.lastIndexOf('to')
     if (to > 1 && to === words.length - 2) words.splice(to, 1)
-  } else if (words.length > 2 && /^(?:at|to|toward|towards)$/.test(words[1])) {
+  } else if (words.length > 2 && /^(?:at|to|toward|towards)$/.test(words[1]!)) {
     words.splice(1, 1)
   }
   if (words.length < 1 || words.length > MAX_ACTION_WORDS) return null
@@ -203,7 +203,7 @@ function phraseCommand(re: RegExp, text: string, context: string): string | null
   const m = text.match(re)
   if (!m || m.index === undefined || insideQuotes(text, m.index)) return null
   const noun = subjectNoun(text, m.index) ?? subjectNoun(context)
-  return actionCommand(m[1], noun, noun)
+  return actionCommand(m[1]!, noun, noun)
 }
 
 /** The reply a line asks for, or null when it doesn't ask for one. `context` is the
@@ -314,12 +314,12 @@ function directedSpeech(text: string, self: string): { quote: string; speaker: s
   const lead = text.slice(0, m.index)
   const before = lead.split(/[.!?]["”]?\s+/).pop() ?? ''
   const rest = text.slice(m.index + m[0].length)
-  const after = /^\s*[a-z]/.test(rest) ? rest.split(/[.!?]/)[0] : ''
+  const after = /^\s*[a-z]/.test(rest) ? (rest.split(/[.!?]/)[0] ?? '') : ''
   // Chanting is a spell being cast, not someone talking.
   if (/\b(?:chants?|intones?|incants?|invokes?)\b/i.test(before + ' ' + after)) return null
   const named = self.length >= 3 && new RegExp(`\\b${self}\\b`).test(`${before} ${m[1]} ${after}`)
   if (!named && !AT_YOU_RE.test(`${before} ${after}`)) return null
-  return { quote: m[1], speaker: subjectNoun(lead) ?? subjectNoun(after) }
+  return { quote: m[1]!, speaker: subjectNoun(lead) ?? subjectNoun(after) }
 }
 
 /** "Refia, jump for me!" → "jump"; "Wave to me!" → "wave rabbit". Null when the
@@ -333,7 +333,7 @@ function orderCommand(quote: string, self: string, speaker: string | null): stri
   const clause = sentence.replace(/[.!?]$/, '').trim()
   const words = clause.split(/\s+/).filter(Boolean)
   if (!words.length || words.length > MAX_ORDER_WORDS) return null
-  const first = words[0].toLowerCase().replace(/[^a-z']/g, '')
+  const first = words[0]!.toLowerCase().replace(/[^a-z']/g, '')
   if (!first || NOT_IMPERATIVE.has(first)) return null
   return actionCommand(clause, speaker, speaker)
 }
@@ -424,7 +424,8 @@ const SPEEDUP = 0.85
 /** The last three gaps between sightings each shrink by a real margin: it's speeding up. */
 export function isEscalating(times: number[]): boolean {
   if (times.length < ESCALATE_MIN_SEEN) return false
-  const [a, b, c, d] = times.slice(-4)
+  // Four entries: the length check above is at least ESCALATE_MIN_SEEN (4).
+  const [a, b, c, d] = times.slice(-4) as [number, number, number, number]
   const g1 = b - a,
     g2 = c - b,
     g3 = d - c
@@ -451,7 +452,7 @@ const ECHO_LOOKBACK = 60
  *  callers needn't copy their buffer. */
 export function isSolicited<T>(lines: readonly T[], index: number, view: (l: T) => BlockLine): boolean {
   for (let i = index - 1, n = 0; i >= 0 && n < ECHO_LOOKBACK; i--, n++) {
-    const l = view(lines[i])
+    const l = view(lines[i]!)
     if (l.separator) return false
     if (ECHO_PRESETS.has(l.preset ?? '') || SCRIPT_RE.test(l.text)) return true
   }
@@ -511,7 +512,7 @@ export class PromptTracker {
       command: s.command,
       seen: s.seen,
       level: urgent || s.seen >= 3 ? 3 : s.seen === 2 ? 2 : 1,
-      firstAt: s.times[0],
+      firstAt: s.times[0]!,
       lastAt: now,
       escalating,
       stillRepeating,
@@ -527,7 +528,7 @@ export class PromptTracker {
 
   private prune(now: number): void {
     for (const [k, s] of this.states) {
-      if (now - s.times[s.times.length - 1] > HISTORY_WINDOW_MS) this.states.delete(k)
+      if (now - s.times[s.times.length - 1]! > HISTORY_WINDOW_MS) this.states.delete(k)
     }
   }
 }

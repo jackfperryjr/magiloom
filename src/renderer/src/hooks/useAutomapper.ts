@@ -235,7 +235,7 @@ export function useAutomapper() {
       echo('[map] arrived.')
       return
     }
-    const move = route.moves[stepRef.current]
+    const move = route.moves[stepRef.current]! // in range: the arrival check above
     const wait = Math.max(0, rtRef.current - Date.now()) + STEP_BUFFER_MS
     if (walkTimer.current !== null) clearTimeout(walkTimer.current)
     walkTimer.current = window.setTimeout(() => {
@@ -535,7 +535,7 @@ const normEq = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toL
 function refreshNodeContent(db: MapDB, nodeId: string, obs: { exits: string[]; description: string }): MapDB {
   const zid = nodeZoneId(db, nodeId)
   if (!zid) return db
-  const zone = db.zones[zid]
+  const zone = db.zones[zid]!
   const n = zone.nodes[nodeId]
   if (!n) return db
   const descriptions =

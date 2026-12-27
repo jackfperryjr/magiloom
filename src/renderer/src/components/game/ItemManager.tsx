@@ -284,12 +284,12 @@ function useItemPrefs(): ItemPrefs {
     view,
     setView: next => {
       setView(next)
-      window.dr?.settings?.patch?.({ itemManagerView: next })
+      void window.dr?.settings?.patch?.({ itemManagerView: next })
     },
     sort,
     setSort: next => {
       setSort(next)
-      window.dr?.settings?.patch?.({ itemManagerSort: next })
+      void window.dr?.settings?.patch?.({ itemManagerSort: next })
     },
   }
 }
@@ -344,7 +344,7 @@ function ItemManagerBody({
   const movedOn = !!snapshot && !!room.uid && room.uid !== snapshot.room
 
   const run = (command: string): void => {
-    window.dr?.game?.send(command)
+    void window.dr?.game?.send(command)
     setSent(command)
     // Give the game a moment to apply it, then re-read rather than guessing what
     // changed — the server is the only honest source for where things ended up.
@@ -530,7 +530,7 @@ function ItemManagerBody({
                   <thead>
                     <tr>
                       <th scope="col" className="inv-mgr-th-name" aria-sort={ariaSort(sort, 'name')}>
-                        <SortHeader sort={sort} sortKey="name" label="Item" hint={SORTS[1].hint} onSort={chooseSort} />
+                        <SortHeader sort={sort} sortKey="name" label="Item" hint={SORTS[1]!.hint} onSort={chooseSort} />
                       </th>
                       {(['contents', 'weight', 'capacity'] as const).map(key => (
                         <th key={key} scope="col" className="inv-mgr-th-num" aria-sort={ariaSort(sort, key)}>

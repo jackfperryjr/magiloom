@@ -28,7 +28,7 @@ export function isNewer(latest: string, installed: string): boolean {
   const parts = (v: string) =>
     v
       .replace(/^v/i, '')
-      .split(/[-+]/)[0]
+      .split(/[-+]/)[0]!
       .split('.')
       .map(n => parseInt(n, 10) || 0)
   const a = parts(latest),

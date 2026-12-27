@@ -214,7 +214,7 @@ export function GameLayout({
     // live by then. An unfinished sweep runs again on the next connect.
     let cancelled = false
     const timers: number[] = []
-    window.dr.settings.getAll().then(s => {
+    void window.dr.settings.getAll().then(s => {
       if (cancelled) return
       // Reuse the cache only if it's the newer raw format (marks "(info)" verbs);
       // an older stripped cache re-sweeps to upgrade.
@@ -233,7 +233,7 @@ export function GameLayout({
             timers.length = 0
             endVerbCapture()
             // Only cache a healthy sweep; a stunted one retries on the next connect.
-            if (verbsRef.current.length > 50) window.dr.settings.patch({ verbs: verbsRef.current })
+            if (verbsRef.current.length > 50) void window.dr.settings.patch({ verbs: verbsRef.current })
           },
           settle + letters.length * 150 + 2500,
         ),
@@ -272,7 +272,7 @@ export function GameLayout({
   // gag/sub engine (the action gag/sub subset), so both stay in sync on every
   // load/save. Class gating for gag/sub is applied live in dispatch.
   const applyHighlightRules = useCallback((hls: Highlight[]) => {
-    setHighlights(hls as never[])
+    setHighlights(hls)
     setGagSubRules(
       hls
         .filter(h => h.action === 'gag' || h.action === 'sub')
@@ -378,7 +378,7 @@ export function GameLayout({
   const [weatherPoll, setWeatherPoll] = useState(true)
   useEffect(() => {
     const load = (): void => {
-      window.dr.settings.getAll().then(s => setWeatherPoll(s.ambientWeatherPoll !== false))
+      void window.dr.settings.getAll().then(s => setWeatherPoll(s.ambientWeatherPoll !== false))
     }
     load()
     window.addEventListener('settings:saved', load)
@@ -405,11 +405,11 @@ export function GameLayout({
   // highlights are per-character (loaded in the charName effect below); appearance
   // is per-character too and applied further down.
   useEffect(() => {
-    window.dr.settings.getAll().then(s => {
+    void window.dr.settings.getAll().then(s => {
       // Seed the last-used character's appearance before any character is active.
       // Only the atom is set here — AppInner is what applies it to the document.
       const lastChar = s.accounts?.find(a => a.name === s.lastAccount)?.lastCharacter
-      if (lastChar) loadCharAppearance(lastChar).then(a => setAppearance(a))
+      if (lastChar) void loadCharAppearance(lastChar).then(a => setAppearance(a))
       if (s.outputBufferSize) setOutputBuffer(s.outputBufferSize)
       if (s.avatars) setAvatars(s.avatars)
       if (s.avatarCrops) setAvatarCrops(s.avatarCrops)
@@ -420,16 +420,16 @@ export function GameLayout({
       // Seed the global default highlight set once; per-character loading reads it
       // as the fallback for characters that haven't customised their highlights.
       if (!s.highlights || s.highlights.length === 0) {
-        window.dr.settings.patch({ highlights: DEFAULT_HIGHLIGHTS as unknown[] })
+        void window.dr.settings.patch({ highlights: DEFAULT_HIGHLIGHTS })
       }
     })
-    window.dr.lich.detectPath().then(() => {})
+    void window.dr.lich.detectPath().then(() => {})
   }, [setAppearance, setAvatars, setAvatarCrops, setInjuryMode, setBodyTextMode]) // setters: stable, so this still runs once
 
   // Per-character function keys + highlights (fall back to globals). Reloads on
   // character switch so each character keeps its own set.
   useEffect(() => {
-    window.dr.settings.getChar(charName).then(c => {
+    void window.dr.settings.getChar(charName).then(c => {
       setFunctionKeys(c.functionKeys || {})
       applyHighlightRules((c.highlights && c.highlights.length > 0 ? c.highlights : DEFAULT_HIGHLIGHTS) as Highlight[])
       setClassStates(c.classes || {})
@@ -448,7 +448,7 @@ export function GameLayout({
   useEffect(() => {
     if (!charName) return
     let cancelled = false
-    loadCharAppearance(charName).then(a => {
+    void loadCharAppearance(charName).then(a => {
       if (!cancelled) setAppearance(a)
     })
     return () => {
@@ -487,7 +487,7 @@ export function GameLayout({
   // Reload this character's function keys whenever settings are saved mid-session
   useEffect(() => {
     const onSaved = () => {
-      window.dr.settings.getChar(charName).then(c => {
+      void window.dr.settings.getChar(charName).then(c => {
         setFunctionKeys(c.functionKeys || {})
         setClassStates(c.classes || {})
       })
@@ -498,7 +498,7 @@ export function GameLayout({
 
   const handleHighlightsClose = () => {
     setShowHighlights(false)
-    window.dr.settings.getChar(charName).then(c => {
+    void window.dr.settings.getChar(charName).then(c => {
       applyHighlightRules((c.highlights ?? []) as Highlight[])
       setClassStates(c.classes || {})
     })
