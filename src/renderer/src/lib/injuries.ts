@@ -54,7 +54,7 @@ export const INJURY_MODE_LABEL = [
 export const DEFAULT_INJURY_MODE = 2 // external, worse of wound/scar — the most informative default
 
 export const injuryLayer = (mode: number): InjuryLayer => (mode >= 3 ? 'internal' : 'external')
-export const injuryKind = (mode: number): InjuryKind => (['wound', 'scar', 'both'] as const)[mode % 3]
+export const injuryKind = (mode: number): InjuryKind => (['wound', 'scar', 'both'] as const)[mode % 3]!
 
 // Recombine a layer + kind back into a mode number (the two toggle rows).
 export const injuryMode = (layer: InjuryLayer, kind: InjuryKind): number =>
@@ -120,6 +120,8 @@ export const NSYS_WORD = ['none', 'lightheaded', 'dizzy', 'convulsing']
 
 // Wound-severity colors (level 0 = healthy base handled by the figure fill).
 export const WOUND_COLOR = ['', '#e0b84a', '#e07a2a', '#dd2222'] // 1 amber, 2 orange, 3 red
+/** The color for a wound level, clamped to the worst tier (a level past 3 still reads red). */
+export const woundColor = (level: number): string => WOUND_COLOR[Math.max(1, Math.min(level, WOUND_COLOR.length - 1))]!
 export const SCAR_COLOR = '#5f8fd4' // scars read as a cool blue tint
 
 // Normalize the many id spellings DR/clients use to our canonical BodyPart.
@@ -165,9 +167,9 @@ export interface ParsedInjuryName {
 export function parseInjuryName(name: string): ParsedInjuryName | null {
   const m = name.trim().match(/^(injury|wound|scar|nsys|nerves?)\s*(\d)$/i)
   if (!m) return null
-  const level = parseInt(m[2], 10)
+  const level = parseInt(m[2]!, 10)
   if (!level) return null // level 0 = healthy
-  const tok = m[1].toLowerCase()
+  const tok = m[1]!.toLowerCase()
   if (tok.startsWith('scar')) return { kind: 'scar', level }
   if (tok.startsWith('n')) return { kind: 'nsys', level }
   return { kind: 'wound', level }
@@ -199,7 +201,7 @@ export function injuriesFromImages(images: InjuryImage[]): Injuries {
 // The worst wound level present anywhere (drives the "N wounds" summary/severity).
 export function worstWound(inj: Injuries): number {
   let w = 0
-  for (const p of BODY_PARTS) if (inj[p]) w = Math.max(w, inj[p]!.wound)
+  for (const p of BODY_PARTS) if (inj[p]) w = Math.max(w, inj[p].wound)
   return w
 }
 
@@ -210,16 +212,19 @@ export function woundCount(inj: Injuries): number {
 }
 
 export function isHealthy(inj: Injuries): boolean {
-  return BODY_PARTS.every(p => !inj[p] || (inj[p]!.wound === 0 && inj[p]!.scar === 0))
+  return BODY_PARTS.every(p => !inj[p] || (inj[p].wound === 0 && inj[p].scar === 0))
 }
+
+// The word for a severity level, clamped to the worst one the list names.
+const tier = (words: readonly string[], level: number): string => words[Math.min(level, words.length - 1)]!
 
 // A short one-line description of a location's state, for tooltips.
 export function describePart(part: BodyPart, pi?: PartInjury): string {
   const label = PART_LABEL[part]
   if (!pi || (pi.wound === 0 && pi.scar === 0)) return `${label}: healthy`
   const bits: string[] = []
-  if (pi.wound > 0) bits.push(part === 'nsys' ? NSYS_WORD[pi.wound] : `${WOUND_WORD[pi.wound]} wound`)
-  if (pi.scar > 0) bits.push(SCAR_WORD[pi.scar])
+  if (pi.wound > 0) bits.push(part === 'nsys' ? tier(NSYS_WORD, pi.wound) : `${tier(WOUND_WORD, pi.wound)} wound`)
+  if (pi.scar > 0) bits.push(tier(SCAR_WORD, pi.scar))
   return `${label}: ${bits.join(', ')}`
 }
 

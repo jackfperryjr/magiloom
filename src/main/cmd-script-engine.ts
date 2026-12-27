@@ -587,9 +587,9 @@ export class CmdScriptEngine extends EventEmitter {
     const e = this.subst(s, expr).trim()
     const m = /^(.*?)\s*(==|=|!=|<>|>=|<=|>|<|\beq\b|\bne\b|\bcontains\b)\s*(.*)$/i.exec(e)
     if (!m) return !!e && e !== '0' && e.toLowerCase() !== 'false'
-    const a = m[1].trim(),
-      op = m[2].toLowerCase(),
-      b = m[3].trim()
+    const a = m[1]!.trim(),
+      op = m[2]!.toLowerCase(),
+      b = m[3]!.trim()
     const na = Number(a),
       nb = Number(b)
     const numeric = a !== '' && b !== '' && !Number.isNaN(na) && !Number.isNaN(nb)
@@ -622,7 +622,7 @@ export class CmdScriptEngine extends EventEmitter {
     if (!src) return null
     try {
       const m = /^\/(.*)\/([a-z]*)$/is.exec(src)
-      return m ? new RegExp(m[1], m[2] || 'i') : new RegExp(src, 'i')
+      return m ? new RegExp(m[1]!, m[2] || 'i') : new RegExp(src, 'i')
     } catch {
       return null
     }
@@ -656,7 +656,7 @@ export class CmdScriptEngine extends EventEmitter {
   }
 
   private emitStatus(s: RunState): void {
-    this.emit('status', { id: s.id, name: s.name, state: s.state } as ScriptStatus)
+    this.emit('status', { id: s.id, name: s.name, state: s.state })
   }
 }
 

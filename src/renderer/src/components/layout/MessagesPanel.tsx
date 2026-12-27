@@ -38,7 +38,7 @@ const key = (n: string): string => n.trim().toLowerCase()
 // Character names are capitalized (first letter up), as the game expects — matches
 // the Body panel's patient input. Applied as you type, so the display name stored in
 // requests/roster/threads is proper-cased regardless of how it was entered.
-const capitalize = (s: string): string => (s ? s[0].toUpperCase() + s.slice(1) : s)
+const capitalize = (s: string): string => (s ? s[0]!.toUpperCase() + s.slice(1) : s)
 
 const fmtTime = (ts: number): string => {
   const d = new Date(ts)
@@ -114,7 +114,7 @@ function ContactList({ onOpen }: { onOpen: (name: string) => void }) {
             setError('')
           }}
           onKeyDown={e => {
-            if (e.key === 'Enter') submitAdd()
+            if (e.key === 'Enter') void submitAdd()
           }}
         />
         <Tooltip text="Send contact request">
@@ -302,7 +302,7 @@ function Thread({ peer, onBack }: { peer: string; onBack: () => void }) {
           <EmptyState art="messages">No messages yet — say hello.</EmptyState>
         ) : (
           groups.map(g => (
-            <div key={g.msgs[0].id} className={'msg-group ' + (g.mine ? 'mine' : 'theirs')}>
+            <div key={g.msgs[0]!.id} className={'msg-group ' + (g.mine ? 'mine' : 'theirs')}>
               {!g.mine && <ContactAvatar name={peer} size={28} />}
               <div className="msg-group-bubbles">
                 {g.msgs.map(m => (
@@ -326,7 +326,7 @@ function Thread({ peer, onBack }: { peer: string; onBack: () => void }) {
             value={text}
             onChange={e => setText(e.target.value)}
             onKeyDown={e => {
-              if (e.key === 'Enter') send()
+              if (e.key === 'Enter') void send()
             }}
           />
           <Tooltip text="Send">

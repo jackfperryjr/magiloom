@@ -57,13 +57,13 @@ export function ScriptsPanel({
         setQuick(c.quickActions || [])
         setFkeys(c.functionKeys || {})
       })
-    load()
+    void load()
     window.addEventListener('settings:saved', load)
     return () => window.removeEventListener('settings:saved', load)
   }, [charName])
 
   useEffect(() => {
-    window.dr.script.running().then(setRunning)
+    void window.dr.script.running().then(setRunning)
     return window.dr.script.onStatus((s: ScriptStatus) => {
       setRunning(prev => {
         const rest = prev.filter(p => p.id !== s.id)
@@ -98,7 +98,7 @@ export function ScriptsPanel({
 
   const activeCount = running.length + lich.length
   const stopAll = () => {
-    window.dr.script.stop()
+    void window.dr.script.stop()
     if (lich.length > 0) killLich(';kill all')
   }
 

@@ -38,7 +38,7 @@ const at = (y: number, m: number, d: number, hr = 13): Date => {
   dt.setHours(hr)
   return dt
 }
-const nameOf = (i: number): string => SCENES[i].name
+const nameOf = (i: number): string => SCENES[i]!.name
 
 // ── Holidays ───────────────────────────────────────────────────────────────────
 {
@@ -127,7 +127,7 @@ const nameOf = (i: number): string => SCENES[i].name
     for (const roll of [first, second]) {
       const r = pickScene(d, roll, { holidays: false })
       // rule 'clock' means the pick was swapped for the hour, which is its own test.
-      if (r.rule === 'random' && !allowed[season].includes(nameOf(r.scene))) strays++
+      if (r.rule === 'random' && !allowed[season]!.includes(nameOf(r.scene))) strays++
     }
   }
   eq('no wildcard escapes its season', strays, 0)
@@ -222,7 +222,7 @@ const nameOf = (i: number): string => SCENES[i].name
 // The band just above the wildcard. Holidays still win, the season still owns most
 // days, and a tale is only ever one that suits the hour.
 {
-  const nameOf = (i: number): string => SCENES[i].name
+  const nameOf = (i: number): string => SCENES[i]!.name
   const mid = WILDCARD + TALE_BAND / 2
   const ordinary = (hr: number): Date => at(2026, 7, 10, hr) // no holiday near
   eq('a roll in the band is a tale', pickScene(ordinary(13), mid).why, 'Loomy tale')
@@ -232,12 +232,12 @@ const nameOf = (i: number): string => SCENES[i].name
 
   eq(
     'no day-only tale at night',
-    talesFor(true).every(i => SCENES[i].light !== 'day'),
+    talesFor(true).every(i => SCENES[i]!.light !== 'day'),
     true,
   )
   eq(
     'no night-only tale by day',
-    talesFor(false).every(i => SCENES[i].light !== 'night'),
+    talesFor(false).every(i => SCENES[i]!.light !== 'night'),
     true,
   )
 

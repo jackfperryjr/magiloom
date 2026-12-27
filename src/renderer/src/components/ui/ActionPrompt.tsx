@@ -86,7 +86,7 @@ export function ActionPromptCenter({ status }: { status: ConnectionStatus }) {
         ignoresRef.current = s.actionPromptIgnores ?? []
         trackerRef.current.setIgnores(ignoresRef.current)
       })
-    load()
+    void load()
     window.addEventListener('settings:saved', load)
     return () => window.removeEventListener('settings:saved', load)
   }, [])
@@ -113,13 +113,13 @@ export function ActionPromptCenter({ status }: { status: ConnectionStatus }) {
   useEffect(() => {
     if (server) return // the server watches (see above)
     if (lastIdRef.current === null) {
-      lastIdRef.current = output.length ? output[output.length - 1].id : -1
+      lastIdRef.current = output.length ? output[output.length - 1]!.id : -1
       return
     }
     const now = Date.now()
     const replay = replayedWithin(REPLAY_SKIP_MS, now)
     for (let i = 0; i < output.length; i++) {
-      const l = output[i]
+      const l = output[i]!
       if (l.id <= lastIdRef.current) continue
       lastIdRef.current = l.id
       if (replay || !enabledRef.current || !isCandidate(l)) continue
@@ -211,7 +211,7 @@ export function ActionPromptCenter({ status }: { status: ConnectionStatus }) {
       return
     }
     echoCommand(cmd)
-    window.dr.game.send(cmd)
+    void window.dr.game.send(cmd)
     trackerRef.current.markSent(p.key, Date.now())
     void server?.resolve(p.key, 'sent')
     settleCapture(p.text, 'sent', cmd)
@@ -233,7 +233,7 @@ export function ActionPromptCenter({ status }: { status: ConnectionStatus }) {
     const next = [...new Set([...ignoresRef.current, p.key])]
     ignoresRef.current = next
     trackerRef.current.setIgnores(next)
-    window.dr.settings.patch({ actionPromptIgnores: next })
+    void window.dr.settings.patch({ actionPromptIgnores: next })
     settleCapture(p.text, 'not-a-prompt')
     void server?.resolve(p.key, 'not-a-prompt')
     close()

@@ -18,7 +18,7 @@ export function WindowControls() {
 
   useEffect(() => {
     if (!HAS_WINDOW_CHROME) return
-    window.dr.window.isMaximized().then(setMaximized)
+    void window.dr.window.isMaximized().then(setMaximized)
     return window.dr.window.onMaximizeChange(setMaximized)
   }, [platform])
 

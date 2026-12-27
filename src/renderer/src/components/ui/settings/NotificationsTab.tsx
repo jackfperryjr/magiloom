@@ -318,7 +318,7 @@ function ActionPromptSection({
   const [captures, setCaptures] = useState(() => loadCaptures().length)
   const [copied, flashCopied] = useFlash(false, 1500)
   useEffect(() => {
-    window.dr.settings.getAll().then(s => setIgnored((s.actionPromptIgnores ?? []).length))
+    void window.dr.settings.getAll().then(s => setIgnored((s.actionPromptIgnores ?? []).length))
   }, [])
 
   const copy = () => {
@@ -368,7 +368,7 @@ function ActionPromptSection({
             className="login-btn-secondary rule-import-btn"
             disabled={ignored === 0}
             onClick={() => {
-              window.dr.settings.patch({ actionPromptIgnores: [] }).then(() => setIgnored(0))
+              void window.dr.settings.patch({ actionPromptIgnores: [] }).then(() => setIgnored(0))
             }}
           >
             Clear

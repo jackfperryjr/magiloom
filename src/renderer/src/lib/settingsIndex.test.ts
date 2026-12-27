@@ -86,7 +86,7 @@ const eq = (name: string, got: unknown, want: unknown): void =>
   // Two toggles are both called "Whispers"; the second word has to pick one.
   const push = searchSettings('push whispers', false)
   eq('every word must land', push.length, 1)
-  eq('so the section disambiguates', entryPath(push[0]), 'Notifications › Push notifications')
+  eq('so the section disambiguates', entryPath(push[0]!), 'Notifications › Push notifications')
   eq('alone, both are offered', titles('whispers').filter(t => t === 'Whispers').length, 2)
 
   // A tab name alone lists that tab.

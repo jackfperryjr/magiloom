@@ -181,7 +181,7 @@ export const appendDisconnectNoticeAtom = atom(null, (get, set, note?: string) =
       id: lineId++,
       text: '',
       styles: [],
-      stream: 'main' as StreamId,
+      stream: 'main',
       timestamp: Date.now(),
       divider: 'Disconnected',
       dividerNote: note,
@@ -321,8 +321,8 @@ function parseProfile(lines: string[]): ProfileInfo {
   for (const l of lines) {
     const m = l.match(PROFILE_LABEL_RE)
     if (!m) continue
-    const key = m[1].toLowerCase()
-    const val = m[2].trim()
+    const key = m[1]!.toLowerCase()
+    const val = m[2]!.trim()
     if (key === 'name') info.name = val
     else if (key === 'spouse') info.spouse = val
     else if (key === 'guild' || key === 'profession') info.guild = val
@@ -412,7 +412,7 @@ function flushProfile(get: Getter, set: Setter) {
       id: lineId++,
       text: _profileCardBuf.join('\n'),
       styles: [],
-      stream: 'main' as StreamId,
+      stream: 'main',
       timestamp: Date.now(),
       look: { name: _profileCardName, lines: _profileCardBuf, profile: true },
     }),
@@ -449,7 +449,7 @@ function parseVerbInfo(name: string, lines: string[]): VerbInfoEntry[] {
     if (first === name.toUpperCase()) {
       entries.push({ syntax: t, desc: '' })
     } else if (entries.length) {
-      const e = entries[entries.length - 1]
+      const e = entries[entries.length - 1]!
       e.desc = e.desc ? `${e.desc} ${t}` : t
     } else {
       entries.push({ syntax: '', desc: t })
@@ -578,7 +578,7 @@ export const echoCommandAtom = atom(null, (get, set, command: string) => {
   // cleared when the LOOK block flushes.
   const lookAt = command.trim().match(/^(?:look|l)(?:\s+at)?\s+([A-Za-z][\w'-]*)$/i)
   if (lookAt) {
-    const w = lookAt[1].toLowerCase()
+    const w = lookAt[1]!.toLowerCase()
     _pendingLookTarget = w.charAt(0).toUpperCase() + w.slice(1)
   }
   // Pre-open the exp batch on the command itself, not the first matching report
@@ -781,8 +781,8 @@ const MOVE_VERB_SKIP = new Set(['stand', 'sit', 'kneel', 'lie', 'lay', 'get'])
 const GAME_MOVE_RE = /^You\s+([a-z]+)\s+(north|south|east|west|northeast|northwest|southeast|southwest|up|down|out|in)\.?$/i
 function parseGameMove(text: string): string | null {
   const m = text.trim().match(GAME_MOVE_RE)
-  if (!m || MOVE_VERB_SKIP.has(m[1].toLowerCase())) return null
-  return m[2].toLowerCase()
+  if (!m || MOVE_VERB_SKIP.has(m[1]!.toLowerCase())) return null
+  return m[2]!.toLowerCase()
 }
 let _gameMove: { dir: string; move: string; ts: number } | null = null
 export function currentGameMove(): { dir: string; move: string; ts: number } | null {
@@ -851,7 +851,7 @@ export const dispatchGameEventAtom = atom(null, (get, set, event: GameEvent) => 
           const h = t.match(/^Verb information for verb "([^"]+)"/i)
           if (h) {
             _verbInfoStarted = true
-            _verbInfoHeader = h[1].toLowerCase()
+            _verbInfoHeader = h[1]!.toLowerCase()
             return
           }
         } else {
@@ -1013,7 +1013,7 @@ export const dispatchGameEventAtom = atom(null, (get, set, event: GameEvent) => 
         } else if (!_lookCapturing) {
           const m = PROFILE_START_RE.exec(event.text)
           if (m) {
-            _profileCardName = m[1]
+            _profileCardName = m[1]!
             _profileCardBuf = [event.text.trim()]
             return
           }
@@ -1305,7 +1305,7 @@ export const dispatchGameEventAtom = atom(null, (get, set, event: GameEvent) => 
     case 'expClear': {
       const exp = get(expAtom)
       const idx = exp.skills.findIndex(s => s.name === event.name)
-      if (idx >= 0 && hasFieldExp(exp.skills[idx])) {
+      if (idx >= 0 && hasFieldExp(exp.skills[idx]!)) {
         set(expAtom, { ...exp, skills: exp.skills.map((s, i) => (i === idx ? clearSkillExp(s) : s)) })
       }
       break
@@ -1517,7 +1517,7 @@ export const dispatchGameEventAtom = atom(null, (get, set, event: GameEvent) => 
         const blob = _lookBuf.join(' ')
         let rawName: string
         if (_lookSelf) {
-          rawName = selfLookName(_lookBuf[0], get(selfNameAtom))
+          rawName = selfLookName(_lookBuf[0]!, get(selfNameAtom))
         } else if (LOOK_HAZE_RE.test(blob)) {
           // Haze cosmetic: the LOOK carries no character name and the portrait
           // depicts a generic hazed figure, not a person — so key it to the LOOK
@@ -1541,7 +1541,7 @@ export const dispatchGameEventAtom = atom(null, (get, set, event: GameEvent) => 
             id: lineId++,
             text: _lookBuf.join('\n'),
             styles: [],
-            stream: 'main' as StreamId,
+            stream: 'main',
             timestamp: Date.now(),
             look: { name, lines: _lookBuf, self: _lookSelf },
           }),

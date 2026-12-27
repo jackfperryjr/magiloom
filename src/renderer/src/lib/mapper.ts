@@ -176,8 +176,8 @@ export function observeRoom(
 
   if (existing) {
     // Refresh mutable fields (exits change; description variants accumulate).
-    const z = cloneZone(db.zones[nodeZoneId(db, existing)!])
-    const n = z.nodes[existing]
+    const z = cloneZone(db.zones[nodeZoneId(db, existing)!]!)
+    const n = z.nodes[existing]!
     n.exits = obs.exits
     if (uid && !n.uid) n.uid = uid // backfill id onto a node first recorded without one
     // The player is standing in it, so it stops being merely shipped and becomes a
@@ -192,7 +192,7 @@ export function observeRoom(
 
   // New node. Place it next to the source room along the travelled direction, or
   // at the origin when this is the first room we've seen.
-  const zone = db.zones[zoneInfo.id] ? cloneZone(db.zones[zoneInfo.id]) : emptyZone(zoneInfo.id, zoneInfo.name)
+  const zone = db.zones[zoneInfo.id] ? cloneZone(db.zones[zoneInfo.id]!) : emptyZone(zoneInfo.id, zoneInfo.name)
 
   const sig = roomSignature(obs.title, obs.description, obs.exits)
   const id = uniqueId(db, makeNodeId(sig))
@@ -234,7 +234,7 @@ export function recordArc(db: MapDB, fromId: string, toId: string, dir: string, 
   if (fromId === toId) return db
   const zid = nodeZoneId(db, fromId)
   if (!zid) return db
-  const zone = cloneZone(db.zones[zid])
+  const zone = cloneZone(db.zones[zid]!)
 
   const has = (f: string, t: string, mv: string) => zone.arcs.some(a => a.from === f && a.to === t && a.move === mv)
   if (!has(fromId, toId, move)) zone.arcs.push({ from: fromId, to: toId, dir, move })
@@ -243,9 +243,9 @@ export function recordArc(db: MapDB, fromId: string, toId: string, dir: string, 
   const opp = DIR_OPPOSITE[dir]
   if (opp) {
     const back = nodeZoneId(out, toId)
-    const already = back && out.zones[back].arcs.some(a => a.from === toId && a.to === fromId)
+    const already = back && out.zones[back]!.arcs.some(a => a.from === toId && a.to === fromId)
     if (back && !already) {
-      const z2 = cloneZone(out.zones[back])
+      const z2 = cloneZone(out.zones[back]!)
       z2.arcs.push({ from: toId, to: fromId, dir: opp, move: opp })
       out = withZone(out, z2)
     }
@@ -295,7 +295,7 @@ export function relayoutZone(zone: Zone): Zone {
     gridAdj.set(a.from, list)
   }
 
-  const anchor = ids.slice().sort()[0]
+  const anchor = ids.slice().sort()[0]! // at least two ids: checked above
   place(anchor, 0, 0, 0)
   const queue = [anchor]
   while (queue.length) {
@@ -303,7 +303,7 @@ export function relayoutZone(zone: Zone): Zone {
     const cp = pos.get(cur)!
     for (const { to, dir } of gridAdj.get(cur) ?? []) {
       if (pos.has(to)) continue
-      const v = DIR_VECTORS[dir]
+      const v = DIR_VECTORS[dir]!
       place(to, cp.x + v.dx, cp.y + v.dy, cp.z + v.dz)
       queue.push(to)
     }
@@ -338,7 +338,10 @@ export function relayoutZone(zone: Zone): Zone {
   }
 
   const nodes = { ...zone.nodes }
-  for (const [id, p] of pos) nodes[id] = { ...nodes[id], x: p.x, y: p.y, z: p.z }
+  for (const [id, p] of pos) {
+    const n = nodes[id]
+    if (n) nodes[id] = { ...n, x: p.x, y: p.y, z: p.z }
+  }
   return { ...zone, nodes }
 }
 
@@ -436,7 +439,7 @@ export function portalPoints(zone: Zone, exits: AreaExit[], level: number): Port
   }
   const out: PortalPoint[] = []
   for (const [id, list] of byRoom) {
-    const n = zone.nodes[id]
+    const n = zone.nodes[id]!
     list.forEach((exit, i) => {
       const angle = -Math.PI / 4 + (i * Math.PI) / 4
       out.push({
@@ -506,7 +509,7 @@ export function areaLayout(db: MapDB, rootId: string | null, maxNodes = 600): Ar
   const zoneOf = new Map<string, string>()
   for (const z of Object.values(db.zones)) {
     for (const id in z.nodes) {
-      nodeIndex.set(id, z.nodes[id])
+      nodeIndex.set(id, z.nodes[id]!)
       zoneOf.set(id, z.id)
     }
   }
@@ -600,7 +603,7 @@ export function areaLayout(db: MapDB, rootId: string | null, maxNodes = 600): Ar
     const n = nodeIndex.get(id)
     if (n?.pin) place(id, n.pin.x, n.pin.y, n.z ?? 0)
   }
-  if (pos.size === 0) place([...area].sort()[0], 0, 0, 0)
+  if (pos.size === 0) place([...area].sort()[0]!, 0, 0, 0)
 
   /**
    * A room is placed by ONE of the moves that reach it, and that move decides where
@@ -643,7 +646,7 @@ export function areaLayout(db: MapDB, rootId: string | null, maxNodes = 600): Ar
   const offer = (from: string) => {
     for (const { to, dir } of areaNeighbours(adj, zoneOf, from).inside) {
       if (!area.has(to) || pos.has(to)) continue
-      frontier[rank(from, to, dir)].push({ from, to, dir })
+      frontier[rank(from, to, dir)]!.push({ from, to, dir })
     }
   }
   for (const id of [...pos.keys()]) offer(id)
@@ -651,7 +654,7 @@ export function areaLayout(db: MapDB, rootId: string | null, maxNodes = 600): Ar
   for (;;) {
     let job: { from: string; to: string; dir: string } | undefined
     for (const bucket of frontier) {
-      while (bucket.length && pos.has(bucket[0].to)) bucket.shift() // already placed
+      while (bucket.length && pos.has(bucket[0]!.to)) bucket.shift() // already placed
       if (bucket.length) {
         job = bucket.shift()
         break
@@ -661,7 +664,7 @@ export function areaLayout(db: MapDB, rootId: string | null, maxNodes = 600): Ar
     // Re-read: placing a sibling may have opened a line and moved the source.
     const cp = pos.get(job.from)!
     if (SNAP_DIRS.has(job.dir)) {
-      const v = DIR_VECTORS[job.dir]
+      const v = DIR_VECTORS[job.dir]!
       place(job.to, cp.x + v.dx, cp.y + v.dy, cp.z + v.dz, cp) // compass step → grid cell
     } else {
       // A hop we watched someone take without seeing which way they went. The room
@@ -803,7 +806,7 @@ export function areaLayout(db: MapDB, rootId: string | null, maxNodes = 600): Ar
 function areaName(db: MapDB, nodes: Record<string, MapNode>): string {
   const tally = new Map<string, number>()
   for (const id in nodes) {
-    const zn = db.zones[nodes[id].zoneId]?.name
+    const zn = db.zones[nodes[id]!.zoneId]?.name
     if (zn) tally.set(zn, (tally.get(zn) ?? 0) + 1)
   }
   let best = 'Map',
@@ -823,7 +826,7 @@ function areaName(db: MapDB, nodes: Record<string, MapNode>): string {
  */
 export function stripArea(title: string): string {
   const m = title.match(/^\[[^,\]]+,\s*(.+)\]$/)
-  if (m) return m[1].trim()
+  if (m) return m[1]!.trim()
   return title.replace(/^\[|\]$/g, '').trim()
 }
 
@@ -836,7 +839,7 @@ export function listAreas(db: MapDB): { id: string; name: string; rooms: number 
   const zoneOf = new Map<string, string>()
   for (const z of Object.values(db.zones)) {
     for (const id in z.nodes) {
-      nodeIndex.set(id, z.nodes[id])
+      nodeIndex.set(id, z.nodes[id]!)
       zoneOf.set(id, z.id)
     }
   }
@@ -871,7 +874,7 @@ export function listAreas(db: MapDB): { id: string; name: string; rooms: number 
       done.add(id)
       nodes[id] = nodeIndex.get(id)!
     }
-    out.push({ id: [...seen].sort()[0], name: areaName(db, nodes), rooms: seen.size })
+    out.push({ id: [...seen].sort()[0]!, name: areaName(db, nodes), rooms: seen.size })
   }
   return out.sort((a, b) => b.rooms - a.rooms || a.name.localeCompare(b.name))
 }
@@ -1008,7 +1011,7 @@ const canonExit = (s: string) => {
  */
 function inferMoves(db: MapDB): Map<string, string> {
   const nodes = new Map<string, MapNode>()
-  for (const z of Object.values(db.zones)) for (const id in z.nodes) nodes.set(id, z.nodes[id])
+  for (const z of Object.values(db.zones)) for (const id in z.nodes) nodes.set(id, z.nodes[id]!)
 
   const knownMove = (a: MapArc) => a.move || (a.dir && a.dir !== 'special' ? a.dir : '')
   const explained = new Map<string, Set<string>>()
@@ -1029,13 +1032,13 @@ function inferMoves(db: MapDB): Map<string, string> {
       if (knownMove(a)) continue
       const cands = spare(a.from)
       if (cands.length === 1) {
-        out.set(a.from + '|' + a.to, cands[0])
+        out.set(a.from + '|' + a.to, cands[0]!)
         continue
       }
       if (cands.length > 1) {
         const back = new Set(spare(a.to))
         const fits = cands.filter(c => DIR_OPPOSITE[c] && back.has(DIR_OPPOSITE[c]))
-        if (fits.length === 1) out.set(a.from + '|' + a.to, fits[0])
+        if (fits.length === 1) out.set(a.from + '|' + a.to, fits[0]!)
       }
     }
   }
@@ -1050,7 +1053,7 @@ function inferMoves(db: MapDB): Map<string, string> {
  */
 export function firstUnwalkableLink(db: MapDB, fromId: string, toId: string): string | null {
   const nodes = new Map<string, MapNode>()
-  for (const z of Object.values(db.zones)) for (const id in z.nodes) nodes.set(id, z.nodes[id])
+  for (const z of Object.values(db.zones)) for (const id in z.nodes) nodes.set(id, z.nodes[id]!)
   const walkable = buildAdjacency(db)
   const canWalk = (f: string, t: string) => (walkable.get(f) ?? []).some(e => e.to === t)
 
@@ -1073,8 +1076,8 @@ export function firstUnwalkableLink(db: MapDB, fromId: string, toId: string): st
       const path: string[] = []
       for (let n: string | undefined = toId; n; n = prev.get(n)) path.unshift(n)
       for (let i = 0; i + 1 < path.length; i++) {
-        if (!canWalk(path[i], path[i + 1])) {
-          return `${stripArea(nodes.get(path[i])!.title)} → ${stripArea(nodes.get(path[i + 1])!.title)}`
+        if (!canWalk(path[i]!, path[i + 1]!)) {
+          return `${stripArea(nodes.get(path[i]!)!.title)} → ${stripArea(nodes.get(path[i + 1]!)!.title)}`
         }
       }
       return null

@@ -67,7 +67,7 @@ export function classifyDrop(ctx: DropContext): Drop {
   if (ctx.loginOpen) return { cause: 'switch', note: 'Closed for a new login' }
   const quit = /^\s*(quit|exit)\s*$/i.exec(ctx.lastSent)
   if (quit && ctx.lastSentAgoMs <= QUIT_WINDOW_MS) {
-    return { cause: 'quit', note: `Logged out: ${quit[1].toUpperCase()} was sent` }
+    return { cause: 'quit', note: `Logged out: ${quit[1]!.toUpperCase()} was sent` }
   }
   if (ctx.linkReopenedAgoMs !== undefined && ctx.linkReopenedAgoMs <= LINK_WINDOW_MS) {
     return { cause: 'link', note: 'Session ended while the link to the Magiloom server was down' }

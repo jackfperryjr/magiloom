@@ -47,7 +47,7 @@ function nextRequestId(): string {
 }
 
 function send(cmd: string): void {
-  window.dr?.game?.send(cmd)
+  void window.dr?.game?.send(cmd)
 }
 
 function endWalk(): void {

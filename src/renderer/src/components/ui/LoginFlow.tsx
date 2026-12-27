@@ -83,7 +83,7 @@ export function LoginFlow({ onEnterGame, onViewSession, onCancel, currentChar, o
   const [connectBack, setConnectBack] = useState<Screen>('character-select')
 
   useEffect(() => {
-    Promise.all([window.dr.settings.getAll(), window.dr.lich.detectPath()]).then(([s, detected]) => {
+    void Promise.all([window.dr.settings.getAll(), window.dr.lich.detectPath()]).then(([s, detected]) => {
       setSavedAccounts(s.accounts ?? [])
       setBeacons(sortBeacons(s.loginPaths ?? []))
       // Land on the last-used account, prefilled (its saved password fills in
@@ -110,7 +110,7 @@ export function LoginFlow({ onEnterGame, onViewSession, onCancel, currentChar, o
   useEffect(() => {
     const api = window.dr.account
     if (!api?.isSignedIn()) return
-    api.current().then(a => {
+    void api.current().then(a => {
       if (a) setMagiAccount(a)
       else if (requireAcct) {
         api.signOut()
@@ -159,7 +159,7 @@ export function LoginFlow({ onEnterGame, onViewSession, onCancel, currentChar, o
             setScreen('watch-select')
           }}
         >
-          👁 Watch a running session
+          🔗 Connect to a live session
         </button>
       )}
     </>
@@ -170,7 +170,7 @@ export function LoginFlow({ onEnterGame, onViewSession, onCancel, currentChar, o
   const toggleLich = (on: boolean) => {
     setUseLich(on)
     useLichRef.current = on
-    window.dr.settings.patch({ connectWithLich: on })
+    void window.dr.settings.patch({ connectWithLich: on })
   }
 
   // Subscribed once; App passes a new callback every render.
@@ -464,7 +464,7 @@ export function LoginFlow({ onEnterGame, onViewSession, onCancel, currentChar, o
       setError(result.error)
       return
     }
-    window.dr.auth.savePassword(account, password)
+    void window.dr.auth.savePassword(account, password)
     setActiveAccount(account)
     setInstances(result.instances)
     await refreshSettings()
@@ -473,7 +473,7 @@ export function LoginFlow({ onEnterGame, onViewSession, onCancel, currentChar, o
     // only reason to stop here.)
     const drOnly = result.instances.filter(i => i.code.startsWith('DR'))
     if (drOnly.length === 1) {
-      await handleInstanceSelect(drOnly[0])
+      await handleInstanceSelect(drOnly[0]!)
     } else {
       setScreen('instance-select')
     }

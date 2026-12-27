@@ -152,8 +152,8 @@ export class LogStore {
         if (!st.isFile()) continue
         out.push({
           name,
-          char: m[1],
-          day: m[2],
+          char: m[1]!,
+          day: m[2]!,
           size: st.size,
           mtime: st.mtimeMs,
           events: existsSync(join(this.dir, eventName(name))),

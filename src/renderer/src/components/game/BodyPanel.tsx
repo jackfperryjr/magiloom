@@ -25,7 +25,7 @@ import {
   woundCount,
   worstWound,
   BODY_PARTS,
-  WOUND_COLOR,
+  woundColor,
   SCAR_COLOR,
   PART_LABEL,
   describePart,
@@ -42,7 +42,7 @@ import { BodyFigure } from './BodyFigure'
 import { Tooltip } from '../ui/Tooltip'
 
 // Character names are capitalized (first letter up), as the game expects.
-const capitalize = (s: string) => (s ? s[0].toUpperCase() + s.slice(1) : s)
+const capitalize = (s: string) => (s ? s[0]!.toUpperCase() + s.slice(1) : s)
 
 // Send `touch <Patient>` and arm the response capture, so the assessment fills
 // the Patient view. Used for the initial touch and the Refresh (link expires).
@@ -51,7 +51,7 @@ function useTouchPatient() {
   return (rawName: string) => {
     const name = capitalize(rawName.trim())
     if (!name) return
-    window.dr.game.send(`touch ${name}`)
+    void window.dr.game.send(`touch ${name}`)
     beginTouch(name)
   }
 }
@@ -128,7 +128,7 @@ function BodyText({
 }) {
   const tip = tooltipFor ?? describePart
   const rows = (pick: (pi: PartInjury) => number) =>
-    BODY_PARTS.map(p => ({ part: p, pi: injuries[p], rank: injuries[p] ? pick(injuries[p]!) : 0 })).filter(r => r.rank > 0)
+    BODY_PARTS.map(p => ({ part: p, pi: injuries[p], rank: injuries[p] ? pick(injuries[p]) : 0 })).filter(r => r.rank > 0)
 
   const wounds = rows(pi => pi.wound)
   const scars = rows(pi => pi.scar)
@@ -155,7 +155,7 @@ function BodyText({
 
   return (
     <div className="body-text">
-      {section('Wounds', wounds, r => WOUND_COLOR[r] || WOUND_COLOR[3])}
+      {section('Wounds', wounds, woundColor)}
       {section('Scars', scars, () => SCAR_COLOR)}
     </div>
   )
@@ -166,15 +166,15 @@ function BodyLegend() {
   return (
     <div className="body-legend">
       <span className="body-legend-item">
-        <span className="body-legend-dot" style={{ background: WOUND_COLOR[1] }} />
+        <span className="body-legend-dot" style={{ background: woundColor(1) }} />
         minor
       </span>
       <span className="body-legend-item">
-        <span className="body-legend-dot" style={{ background: WOUND_COLOR[2] }} />
+        <span className="body-legend-dot" style={{ background: woundColor(2) }} />
         moderate
       </span>
       <span className="body-legend-item">
-        <span className="body-legend-dot" style={{ background: WOUND_COLOR[3] }} />
+        <span className="body-legend-dot" style={{ background: woundColor(3) }} />
         severe
       </span>
       <span className="body-legend-item">
@@ -221,7 +221,7 @@ function usePatientTake(patient: PatientBody | null) {
       )
       return
     }
-    window.dr.game.send(cmd)
+    void window.dr.game.send(cmd)
     setFlash(`Sent “${cmd}”`)
   }
   const takeAll = () => {
@@ -231,7 +231,7 @@ function usePatientTake(patient: PatientBody | null) {
       return
     }
     const cmd = takeAllCommand(patient.name)
-    window.dr.game.send(cmd)
+    void window.dr.game.send(cmd)
     setFlash(`Sent “${cmd}”`)
   }
   return { flash, takePart, takeAll }
@@ -296,7 +296,7 @@ function BodyView({ large = false }: { large?: boolean }) {
   const name = isPatient ? patient!.name : self || 'You'
   // Mid-switch the figure is empty because we're waiting on the game, not
   // because the body is unhurt — say so rather than claiming "Unharmed".
-  const summary = !isPatient && pending && isHealthy(showing) ? `reading ${INJURY_MODE_LABEL[mode].toLowerCase()}…` : bodySummary(showing)
+  const summary = !isPatient && pending && isHealthy(showing) ? `reading ${INJURY_MODE_LABEL[mode]!.toLowerCase()}…` : bodySummary(showing)
   // Indicators describe our own character, so they'd be a lie over a patient.
   const conditions = isPatient ? [] : BODY_CONDITIONS.filter(c => indicators[c.id])
   const onPart = isPatient ? take.takePart : undefined

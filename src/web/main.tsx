@@ -13,7 +13,7 @@ setupPush()
 startUpdateChecks()
 setupWakeLock()
 
-import('../renderer/src/App').then(({ default: App }) => {
+void import('../renderer/src/App').then(({ default: App }) => {
   ReactDOM.createRoot(document.getElementById('root')!).render(
     <React.StrictMode>
       <App />

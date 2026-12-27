@@ -16,7 +16,7 @@ export function stripLeadingTitle(s: string): string {
   const words = s.trim().split(/\s+/)
   for (let n = Math.min(MAX_TITLE_WORDS, words.length - 1); n >= 1; n--) {
     const candidate = words.slice(0, n).join(' ').replace(/,$/, '').toLowerCase()
-    if (TITLE_SET.has(candidate) && /^[A-Z]/.test(words[n])) return words.slice(n).join(' ')
+    if (TITLE_SET.has(candidate) && /^[A-Z]/.test(words[n]!)) return words.slice(n).join(' ')
   }
   return s.trim()
 }

@@ -85,7 +85,8 @@ function parseInfoPairs(text: string): ParsedInfoPair[] {
   const heads: { label: string; at: number; from: number }[] = []
   let m: RegExpExecArray | null
   while ((m = INFO_HEAD_RE.exec(text)) !== null) {
-    const [, gap, label] = m
+    const gap = m[1]!,
+      label = m[2]!
     // "Word:" starts a new column when it opens the line, when it's one of INFO's own
     // field names, or when the game did leave a real gap. Otherwise it's a colon
     // inside a value and splitting there would break the value in half.
@@ -95,10 +96,10 @@ function parseInfoPairs(text: string): ParsedInfoPair[] {
 
   const pairs: ParsedInfoPair[] = []
   heads.forEach((h, i) => {
-    const raw = text.slice(h.from, i + 1 < heads.length ? heads[i + 1].at : text.length).trim()
+    const raw = text.slice(h.from, i + 1 < heads.length ? heads[i + 1]!.at : text.length).trim()
     if (!raw) return
     const b = INFO_BONUS_RE.exec(raw)
-    pairs.push(b ? { label: h.label, value: b[1], bonus: b[2] } : { label: h.label, value: raw })
+    pairs.push(b ? { label: h.label, value: b[1]!, bonus: b[2]! } : { label: h.label, value: raw })
   })
   return pairs
 }
@@ -246,7 +247,7 @@ function LookCard({ name, lines, self: ownLook, profile }: { name: string; lines
     // a physical description, so it never asks for a portrait.
     if (profile || status !== 'connected' || isSelf || custom || aiAvatars[key] !== undefined) return
     let cancelled = false
-    window.dr.portrait.generate(name, promptFromLook(lines)).then(url => {
+    void window.dr.portrait.generate(name, promptFromLook(lines)).then(url => {
       if (!cancelled) setAiAvatars(prev => ({ ...prev, [key]: url }))
     })
     return () => {
@@ -425,8 +426,8 @@ const GameLine = memo(function GameLine({ line, highlights }: { line: OutputLine
       // The Name/Gender header rows carry three short-labelled columns (one with a
       // long title in it); the attribute rows carry two with long labels. They get
       // different fixed column sets so each kind lines up with its own kind.
-      const head = INFO_HEAD_ROW_RE.test(pairs[0].label)
-      const attr = INFO_ATTR_ROW_RE.test(pairs[0].label)
+      const head = INFO_HEAD_ROW_RE.test(pairs[0]!.label)
+      const attr = INFO_ATTR_ROW_RE.test(pairs[0]!.label)
       return (
         <div
           className={'game-line info-data-line info-run' + cardCls + (head ? ' info-data-head' : '') + (attr ? ' info-data-attr' : '')}
@@ -522,7 +523,7 @@ const GameLine = memo(function GameLine({ line, highlights }: { line: OutputLine
     if (skills.length > 0) {
       return (
         <div className={'game-line exp-data-line' + cardCls} data-copy-text={line.text} data-copy-atomic="">
-          <ExpSkillHalf s={skills[0]} />
+          <ExpSkillHalf s={skills[0]!} />
           {skills[1] && (
             <>
               <div className="exp-data-sep" />

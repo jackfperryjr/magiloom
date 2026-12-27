@@ -59,9 +59,9 @@ function build(rooms: Record<string, string>, links: [string, string, string][],
 
 /** Laid-out cells, translated so `origin` sits at (0,0). */
 function cells(zone: Zone, origin: string): Record<string, [number, number]> {
-  const base = zone.nodes[origin]
+  const base = zone.nodes[origin]!
   const out: Record<string, [number, number]> = {}
-  for (const id in zone.nodes) out[id] = [zone.nodes[id].x - base.x, zone.nodes[id].y - base.y]
+  for (const id in zone.nodes) out[id] = [zone.nodes[id]!.x - base.x, zone.nodes[id]!.y - base.y]
   return out
 }
 
@@ -94,7 +94,7 @@ function cells(zone: Zone, origin: string): Record<string, [number, number]> {
     smit2: ['Smithy Lane', 2, 2],
   }
   const rooms: Record<string, string> = {}
-  for (const id in truth) rooms[id] = truth[id][0]
+  for (const id in truth) rooms[id] = truth[id]![0]
 
   const db = build(rooms, [
     ['clan0', 'clan1', 'east'],
@@ -121,8 +121,8 @@ function cells(zone: Zone, origin: string): Record<string, [number, number]> {
 
   let exact = 0
   for (const id in truth) {
-    const [, tx, ty] = truth[id]
-    if (got[id][0] === tx && got[id][1] === ty) exact++
+    const [, tx, ty] = truth[id]!
+    if (got[id]![0] === tx && got[id]![1] === ty) exact++
   }
   eq('block: every room lands in its true cell', exact, Object.keys(truth).length)
 
@@ -134,21 +134,21 @@ function cells(zone: Zone, origin: string): Record<string, [number, number]> {
     ['Crofton Walk', ['crof1', 'crof2']],
     ['Smithy Lane', ['smit1', 'smit2']],
   ] as [string, string[]][]) {
-    const xs = new Set(ids.map(i => got[i][0])),
-      ys = new Set(ids.map(i => got[i][1]))
-    check(`block: ${name} lays out straight`, xs.size === 1 || ys.size === 1, ids.map(i => `(${got[i]})`).join(' '))
+    const xs = new Set(ids.map(i => got[i]![0])),
+      ys = new Set(ids.map(i => got[i]![1]))
+    check(`block: ${name} lays out straight`, xs.size === 1 || ys.size === 1, ids.map(i => `(${got[i]?.join(',')})`).join(' '))
   }
 
   // …and the interior blocks sit inside them.
   const bound = ['clan0', 'clan1', 'clan2', 'clan3', 'asem1', 'asem2', 'asem3', 'via1', 'via2', 'via3']
-  const minX = Math.min(...bound.map(i => got[i][0])),
-    maxX = Math.max(...bound.map(i => got[i][0]))
-  const minY = Math.min(...bound.map(i => got[i][1])),
-    maxY = Math.max(...bound.map(i => got[i][1]))
+  const minX = Math.min(...bound.map(i => got[i]![0])),
+    maxX = Math.max(...bound.map(i => got[i]![0]))
+  const minY = Math.min(...bound.map(i => got[i]![1])),
+    maxY = Math.max(...bound.map(i => got[i]![1]))
   for (const i of ['crof1', 'crof2', 'smit1', 'smit2']) {
-    const [x, y] = got[i]
+    const [x, y] = got[i]!
     check(
-      `block: ${stripArea(zone.nodes[i].title)} sits inside its bounding streets`,
+      `block: ${stripArea(zone.nodes[i]!.title)} sits inside its bounding streets`,
       x > minX && x < maxX && y > minY && y <= maxY,
       `at (${x},${y})`,
     )
@@ -201,13 +201,13 @@ function cells(zone: Zone, origin: string): Record<string, [number, number]> {
   const { zone } = areaLayout(db, 'c0')
   const got = cells(zone, 'c0')
 
-  const north = Math.max(...['c0', 'c1', 'c2', 'c3'].map(i => got[i][1]))
-  const south = Math.min(...['lo1', 'lo2'].map(i => got[i][1]))
+  const north = Math.max(...['c0', 'c1', 'c2', 'c3'].map(i => got[i]![1]))
+  const south = Math.min(...['lo1', 'lo2'].map(i => got[i]![1]))
   check('expand: the block opened up for the streets inside it', south - north - 1 >= 2, `only ${south - north - 1} interior rows`)
   for (const i of ['cr1', 'cr2', 'sm1', 'sm2']) {
-    const [, y] = got[i]
+    const [, y] = got[i]!
     check(
-      `expand: ${stripArea(zone.nodes[i].title)} stays inside the block`,
+      `expand: ${stripArea(zone.nodes[i]!.title)} stays inside the block`,
       y > north && y < south,
       `at row ${y}, block is ${north}..${south}`,
     )
@@ -238,8 +238,8 @@ function cells(zone: Zone, origin: string): Record<string, [number, number]> {
   )
   const { zone } = areaLayout(db, 'a')
   const got = cells(zone, 'a')
-  eq('street: boulevard stays on one row', new Set(['a', 'b', 'c'].map(i => got[i][1])).size, 1)
-  eq('street: boulevard runs consecutively east', got.c[0] - got.a[0], 2)
+  eq('street: boulevard stays on one row', new Set(['a', 'b', 'c'].map(i => got[i]![1])).size, 1)
+  eq('street: boulevard runs consecutively east', got.c![0] - got.a![0], 2)
 }
 
 // ── A command-less link is placed by direction, not shoved east ───────────────
@@ -250,24 +250,24 @@ function cells(zone: Zone, origin: string): Record<string, [number, number]> {
 {
   // stored forwards: b --(no command)--> c, and b's only unexplained exit is north
   const db = build({ a: 'High Street', b: 'High Street', c: 'Back Alley' }, [['a', 'b', 'east']])
-  db.zones.z.nodes.b.exits = ['west', 'north'] // west is the link back to a
-  db.zones.z.arcs.push({ from: 'b', to: 'c', dir: 'special', move: '' })
+  db.zones.z!.nodes.b!.exits = ['west', 'north'] // west is the link back to a
+  db.zones.z!.arcs.push({ from: 'b', to: 'c', dir: 'special', move: '' })
   const got = cells(areaLayout(db, 'a').zone, 'b')
-  eq('unknown link: placed north, where the spare exit points', got.c.join(','), '0,-1')
+  eq('unknown link: placed north, where the spare exit points', got.c!.join(','), '0,-1')
 
   // stored backwards: the arc is recorded c --> b, so the inference lands on the far
   // end and has to be flipped to place c.
   const db2 = build({ a: 'High Street', b: 'High Street', c: 'Back Alley' }, [['a', 'b', 'east']])
-  db2.zones.z.nodes.c.exits = ['south']
-  db2.zones.z.arcs.push({ from: 'c', to: 'b', dir: 'special', move: '' })
+  db2.zones.z!.nodes.c!.exits = ['south']
+  db2.zones.z!.arcs.push({ from: 'c', to: 'b', dir: 'special', move: '' })
   const got2 = cells(areaLayout(db2, 'a').zone, 'b')
-  eq('unknown link: reverse-stored inference is flipped', got2.c.join(','), '0,-1')
+  eq('unknown link: reverse-stored inference is flipped', got2.c!.join(','), '0,-1')
 
   // nothing to infer from — the old fallback still applies rather than guessing wildly
   const db3 = build({ a: 'High Street', b: 'High Street', c: 'Back Alley' }, [['a', 'b', 'east']])
-  db3.zones.z.arcs.push({ from: 'b', to: 'c', dir: 'special', move: '' })
+  db3.zones.z!.arcs.push({ from: 'b', to: 'c', dir: 'special', move: '' })
   const got3 = cells(areaLayout(db3, 'a').zone, 'b')
-  eq('unknown link: falls back beside the room when nothing pins it', got3.c.join(','), '1,0')
+  eq('unknown link: falls back beside the room when nothing pins it', got3.c!.join(','), '1,0')
 }
 
 // ── Areas, exits and lettering ────────────────────────────────────────────────
@@ -297,8 +297,8 @@ function cells(zone: Zone, origin: string): Record<string, [number, number]> {
   const area = areaLayout(db, 's1')
   eq('area: the shop is not inlined on the street', Object.keys(area.zone.nodes).length, 2)
   eq('area: it becomes an exit instead', area.exits.length, 1)
-  eq('area: the exit keeps its command', area.exits[0].move, 'go door')
-  eq('area: the exit names its destination area', area.exits[0].area, "Barnom's Shop")
+  eq('area: the exit keeps its command', area.exits[0]!.move, 'go door')
+  eq('area: the exit names its destination area', area.exits[0]!.area, "Barnom's Shop")
   eq('area: the street is named after its own zone', area.name, 'The Crossing')
 
   const areas = listAreas(db)
@@ -328,7 +328,7 @@ function cells(zone: Zone, origin: string): Record<string, [number, number]> {
   const key = (z: Zone) =>
     Object.keys(z.nodes)
       .sort()
-      .map(i => `${i}:${z.nodes[i].x},${z.nodes[i].y}`)
+      .map(i => `${i}:${z.nodes[i]!.x},${z.nodes[i]!.y}`)
       .join('|')
   eq('layout: repeat calls agree', key(areaLayout(db, 'a').zone), key(areaLayout(db, 'a').zone))
   eq('layout: rooting elsewhere in the area agrees', key(areaLayout(db, 'a').zone), key(areaLayout(db, 'd').zone))
@@ -345,8 +345,8 @@ function cells(zone: Zone, origin: string): Record<string, [number, number]> {
 {
   const db = build({ a: 'Road', b: 'Road', c: 'Road' }, [['a', 'b', 'east']])
   // c is drawn as connected but the command was never captured (Lich moved us).
-  db.zones.z.nodes.c.exits = []
-  db.zones.z.arcs.push({ from: 'b', to: 'c', dir: 'special', move: '' })
+  db.zones.z!.nodes.c!.exits = []
+  db.zones.z!.arcs.push({ from: 'b', to: 'c', dir: 'special', move: '' })
 
   check('route: a walkable link routes', !!findRoute(db, 'a', 'b'))
   check('route: an uncommanded link does not', findRoute(db, 'a', 'c') === null)
@@ -356,7 +356,7 @@ function cells(zone: Zone, origin: string): Record<string, [number, number]> {
 
   // The same link becomes walkable once the command can be pinned down: 'b' has one
   // obvious exit nothing else explains, so it must be the way to 'c'.
-  db.zones.z.nodes.b.exits = ['west', 'north'] // west is the arc back to 'a'
+  db.zones.z!.nodes.b!.exits = ['west', 'north'] // west is the arc back to 'a'
   const r = findRoute(db, 'a', 'c')
   check('route: an unexplained obvious exit is inferred', !!r)
   eq('route: and it is the right one', r ? r.moves.join(',') : '', 'east,north')
@@ -372,8 +372,8 @@ function cells(zone: Zone, origin: string): Record<string, [number, number]> {
 {
   const db = build({ a: 'Road', b: 'Road' }, [['a', 'b', 'east']])
   // A room straight off the shipped dataset: never walked, so still flagged.
-  db.zones.z.nodes.b.seed = true
-  db.zones.z.nodes.b.exits = ['west']
+  db.zones.z!.nodes.b!.seed = true
+  db.zones.z!.nodes.b!.exits = ['west']
   const obs = { title: '[The Crossing, Road]', description: '', exits: ['west'], uid: 'b' }
 
   eq('locate: a known room is found by its DR room number', locateRoom(db, obs), 'b')
@@ -389,7 +389,7 @@ function cells(zone: Zone, origin: string): Record<string, [number, number]> {
 
   const unknown = { title: '[The Crossing, Alley]', description: 'dark', exits: [], uid: 'zz' }
   eq('locate: an unmapped room is null, not a new node', locateRoom(db, unknown), null)
-  eq('locate: …and the map still has two rooms', Object.keys(db.zones.z.nodes).length, 2)
+  eq('locate: …and the map still has two rooms', Object.keys(db.zones.z!.nodes).length, 2)
 }
 
 // ── Export must be a faithful backup ──────────────────────────────────────────
@@ -422,7 +422,7 @@ function cells(zone: Zone, origin: string): Record<string, [number, number]> {
     },
     arcs: [],
   }
-  db.zones.z.arcs.push({ from: 'b', to: 's1', dir: 'special', move: 'go door' })
+  db.zones.z!.arcs.push({ from: 'b', to: 's1', dir: 'special', move: 'go door' })
   db.zones.shop.arcs.push({ from: 's1', to: 'b', dir: 'special', move: '' })
   // a second zone whose rooms are titled for somewhere else entirely — this is what
   // used to collide with another zone's derived key
@@ -481,9 +481,9 @@ function cells(zone: Zone, origin: string): Record<string, [number, number]> {
   // and a non-compass move that reads like a direction stays non-compass
   {
     const db2 = build({ p: 'Lobby', q: 'Street' }, [])
-    db2.zones.z.arcs.push({ from: 'p', to: 'q', dir: 'special', move: 'out' })
+    db2.zones.z!.arcs.push({ from: 'p', to: 'q', dir: 'special', move: 'out' })
     const rt = parseGenieMap(exportGenieMap(Object.values(db2.zones)))
-    const arc = rt.zones[0].arcs[0]
+    const arc = rt.zones[0]!.arcs[0]!
     eq('export: "out" stays a non-compass link', arc.dir, 'special')
     eq('export: …and keeps its command', arc.move, 'out')
   }

@@ -352,7 +352,7 @@ export function parseLine(raw: string): GameEvent[] {
         .replace(/[\r\n]+/g, ' ')
         .replace(/  +/g, ' ')
         .trim()
-      if (alsoFlushMatch[2].trim()) {
+      if (alsoFlushMatch[2]!.trim()) {
         events.push(looksLikeNpcList(normalized) ? { type: 'roomObjs', objs: normalized } : { type: 'roomPlayers', players: normalized })
         events.push({ type: 'text', text: normalized, styles: [], stream: _stream })
       } else {
@@ -437,11 +437,11 @@ export function parseLine(raw: string): GameEvent[] {
     // Parse player movement messages to update room player list
     const arrivalMatch = text.match(/^(\w+) just arrived(?:\.|!)?$/i)
     if (arrivalMatch) {
-      events.push({ type: 'playerArrived', player: arrivalMatch[1] })
+      events.push({ type: 'playerArrived', player: arrivalMatch[1]! })
     }
     const departureMatch = text.match(/^(\w+) just (?:went|left|departed)(?:\s+\w+)?(?:\.|!)?$/i)
     if (departureMatch) {
-      events.push({ type: 'playerDeparted', player: departureMatch[1] })
+      events.push({ type: 'playerDeparted', player: departureMatch[1]! })
     }
 
     if (_inAlsoHere) {
@@ -473,7 +473,7 @@ export function parseLine(raw: string): GameEvent[] {
           .replace(/[\r\n]+/g, ' ')
           .replace(/  +/g, ' ')
           .trim()
-        if (alsoMatch[2].trim()) {
+        if (alsoMatch[2]!.trim()) {
           events.push(looksLikeNpcList(normalized) ? { type: 'roomObjs', objs: normalized } : { type: 'roomPlayers', players: normalized })
           events.push({ type: 'text', text: normalized, styles: [], stream: _stream })
         } else {
@@ -718,18 +718,18 @@ export function parseLine(raw: string): GameEvent[] {
             events.push({
               type: 'expSkill',
               name: _inExpSkill,
-              rank: num(sm[1]),
-              pct: parseInt(sm[2]),
+              rank: num(sm[1]!),
+              pct: parseInt(sm[2]!),
               mindWord: sm[3]?.trim(),
-              mind: sm[4],
+              mind: sm[4]!,
             })
           } else if (wm) {
             events.push({
               type: 'expSkill',
               name: _inExpSkill,
-              rank: num(wm[1]),
-              pct: parseInt(wm[2]),
-              mindWord: wm[3].trim(),
+              rank: num(wm[1]!),
+              pct: parseInt(wm[2]!),
+              mindWord: wm[3]!.trim(),
               mind: '',
             })
           } else if (!raw2) {
@@ -746,8 +746,8 @@ export function parseLine(raw: string): GameEvent[] {
             if (tdpM || favM) {
               events.push({
                 type: 'expMeta',
-                tdps: tdpM ? num(tdpM[1]) : undefined,
-                favors: favM ? num(favM[1]) : undefined,
+                tdps: tdpM ? num(tdpM[1]!) : undefined,
+                favors: favM ? num(favM[1]!) : undefined,
               })
             }
           }
@@ -1318,7 +1318,7 @@ function parseAttrs(tag: string): Record<string, string> {
       first = false
       continue
     }
-    out[m[1]] = m[2] ?? m[3] ?? ''
+    out[m[1]!] = m[2] ?? m[3] ?? ''
   }
   return out
 }

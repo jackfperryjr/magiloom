@@ -218,7 +218,7 @@ export function parseStats(text: string): Partial<StatBlock> {
     const re = new RegExp(`\\b${stat}\\b\\s*:?\\s*(\\d{1,3})\\b`, 'i')
     const m = re.exec(text)
     if (m) {
-      const v = +m[1]
+      const v = +m[1]!
       if (v > 0 && v < 1000) out[stat] = v
     }
   }
@@ -228,11 +228,11 @@ export function parseStats(text: string): Partial<StatBlock> {
 /** Pull a circle number out of pasted text ("Circle: 27"). */
 export function parseCircle(text: string): number | null {
   const m = /\bcircle\b\s*:?\s*(\d{1,3})\b/i.exec(text)
-  return m ? +m[1] : null
+  return m ? +m[1]! : null
 }
 
 /** Pull a current TDP balance out of pasted text ("TDPs: 3348"). */
 export function parseTdps(text: string): number | null {
   const m = /\bTDPs?\b\s*:?\s*([\d,]+)\b/i.exec(text)
-  return m ? +m[1].replace(/,/g, '') : null
+  return m ? +m[1]!.replace(/,/g, '') : null
 }

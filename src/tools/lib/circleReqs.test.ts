@@ -46,7 +46,7 @@ function eq<T>(name: string, actual: T, expected: T): void {
 // ── Data integrity ─────────────────────────────────────────────────────────────
 eq('all eleven guilds present', GUILDS.length, 11)
 for (const guild of GUILDS) {
-  const g = CIRCLE_REQS[guild]
+  const g = CIRCLE_REQS[guild]!
   check(`${guild}: reaches circle 300`, g.lastCircle === 300, `got ${g.lastCircle}`)
   check(`${guild}: scraped through circle 200`, g.scrapedThrough === 200, `got ${g.scrapedThrough}`)
   check(`${guild}: starts at circle 2`, g.firstCircle === 2, `got ${g.firstCircle}`)
@@ -60,19 +60,19 @@ for (const guild of GUILDS) {
     g.table.every(r => r.every(v => v >= 0)),
   )
   // Requirements never go DOWN as you circle — a decrease would mean a scrape error.
-  const monotonic = g.table.every((row, i) => i === 0 || row.every((v, j) => v >= g.table[i - 1][j]))
+  const monotonic = g.table.every((row, i) => i === 0 || row.every((v, j) => v >= g.table[i - 1]![j]!))
   check(`${guild}: requirements never decrease with circle`, monotonic)
 }
 
 // ── The load-bearing check: every positional slot is fillable ──────────────────
 for (const guild of GUILDS) {
-  const g = CIRCLE_REQS[guild]
+  const g = CIRCLE_REQS[guild]!
   const parsed = g.slots.map(parseSlot)
 
   // Named slots must name a skill we actually know about, or the alias table is stale.
   for (const p of parsed.filter(p => p.skill)) {
     const known = Object.values(SKILLSETS).some(list => list.some(s => s.toLowerCase() === p.skill!.toLowerCase()))
-    check(`${guild}: named slot "${p.label}" is a known skill`, known, p.skill!)
+    check(`${guild}: named slot "${p.label}" is a known skill`, known, p.skill)
   }
   // Best-of slots must offer candidates.
   for (const p of parsed.filter(p => p.bestOf)) {
@@ -126,7 +126,7 @@ for (const guild of GUILDS) {
   for (const live of ['Small Edged', 'Large Edged', 'Small Blunt', 'Large Blunt', 'Bow', 'Crossbow']) {
     check(
       `current: "${live}" is in the Weapon skillset`,
-      SKILLSETS.Weapon.some(s => s === live),
+      SKILLSETS.Weapon!.some(s => s === live),
     )
   }
   // The client's own exp-window taxonomy must agree, or the game panel groups a real
@@ -143,7 +143,7 @@ for (const guild of GUILDS) {
 // Every guild's primary magic skill must be a real Magic skill, since some tables
 // name it directly (Thief's "Inner Magic", Barbarian's "Inner Fire").
 for (const [guild, skill] of Object.entries(PRIMARY_MAGIC_BY_GUILD)) {
-  check(`primary magic: ${guild}'s ${skill} is a Magic skill`, SKILLSETS.Magic.includes(skill), skill)
+  check(`primary magic: ${guild}'s ${skill} is a Magic skill`, SKILLSETS.Magic!.includes(skill), skill)
   check(`primary magic: ${guild} has a requirement table`, CIRCLE_REQS[guild] !== undefined)
 }
 eq('primary magic: one entry per guild', Object.keys(PRIMARY_MAGIC_BY_GUILD).length, GUILDS.length)
@@ -203,8 +203,8 @@ check('slot: named has no position', parseSlot('Stealth').position === undefined
     if (skill) eq(`rename: ${guild} is identified by ${skill}`, guildFromSkills([skill]), guild)
   }
   // Obsolete guild-skill names must not be in any skillset under the old spelling.
-  check('rename: Scouting is not in the Survival skillset', !SKILLSETS.Survival.includes('Scouting'))
-  check('rename: Instinct IS in the Survival skillset', SKILLSETS.Survival.includes('Instinct'))
+  check('rename: Scouting is not in the Survival skillset', !SKILLSETS.Survival!.includes('Scouting'))
+  check('rename: Instinct IS in the Survival skillset', SKILLSETS.Survival!.includes('Instinct'))
   check(
     "rename: the client's exp groups list Instinct, not Scouting",
     EXP_GROUPS.flatMap(g => g.skills).includes('Instinct') && !EXP_GROUPS.flatMap(g => g.skills).includes('Scouting'),
@@ -253,7 +253,7 @@ eq('guild: one guild skill per guild', new Set(Object.values(GUILD_BY_SKILL)).si
 
   // A generously-trained character meets circle 2 easily.
   const strong = new Map<string, number>(
-    [...SKILLSETS.Weapon, ...SKILLSETS.Armor, ...SKILLSETS.Survival, ...SKILLSETS.Lore, ...SKILLSETS.Magic].map(s => [s, 500]),
+    [...SKILLSETS.Weapon!, ...SKILLSETS.Armor!, ...SKILLSETS.Survival!, ...SKILLSETS.Lore!, ...SKILLSETS.Magic!].map(s => [s, 500]),
   )
   const ok = checkCircle('Thief', 2, strong)!
   check('check: well-trained character is ready at circle 2', ok.ready)
@@ -288,7 +288,7 @@ eq('guild: one guild skill per guild', new Set(Object.values(GUILD_BY_SKILL)).si
       check(`mastery: ${m} never fills ${guild} Nth Weapon`, !nthPool(guild, 'Weapon').includes(m))
     }
     check(`mastery: Defending never fills ${guild} Nth Armor`, !nthPool(guild, 'Armor').includes('Defending'))
-    const primary = PRIMARY_MAGIC_BY_GUILD[guild]
+    const primary = PRIMARY_MAGIC_BY_GUILD[guild]!
     check(`mastery: ${primary} never fills ${guild} Nth Magic`, !nthPool(guild, 'Magic').includes(primary))
   }
   // Trader names no Parry requirement, so "named skills are excluded" never caught it.
@@ -388,7 +388,7 @@ eq('guild: one guild skill per guild', new Set(Object.values(GUILD_BY_SKILL)).si
 
 // ── Per-slot circle ────────────────────────────────────────────────────────────
 {
-  const g = CIRCLE_REQS.Thief
+  const g = CIRCLE_REQS.Thief!
   const weaponIdx = g.slots.indexOf('1st Weapon')
 
   // 1st Weapon is 3 x circle for Thief, so rank 90 is exactly circle 30.
@@ -400,13 +400,13 @@ eq('guild: one guild skill per guild', new Set(Object.values(GUILD_BY_SKILL)).si
   // The binary search must agree with a linear scan at every slot — this is the check
   // that would catch a non-monotonic column breaking the search.
   for (const guild of GUILDS) {
-    const gg = CIRCLE_REQS[guild]
+    const gg = CIRCLE_REQS[guild]!
     let mismatches = 0
     for (let slot = 0; slot < gg.slots.length; slot++) {
       for (const rank of [0, 1, 7, 50, 123, 400, 1500]) {
         let linear = gg.firstCircle - 1
         for (let c = gg.firstCircle; c <= gg.lastCircle; c++) {
-          if (gg.table[c - gg.firstCircle][slot] <= rank) linear = c
+          if (gg.table[c - gg.firstCircle]![slot]! <= rank) linear = c
           else break
         }
         if (circleForSlot(guild, slot, rank) !== linear) mismatches++
@@ -443,15 +443,15 @@ eq('checkCircle on unknown guild', checkCircle('Commoner', 2, new Map()), null)
 // matters is that they're flagged as projected AND that the step is the one the
 // published tail actually uses — a wrong step would read as real published data.
 for (const guild of GUILDS) {
-  const g = CIRCLE_REQS[guild]
+  const g = CIRCLE_REQS[guild]!
   check(`${guild}: circle 200 is published`, !isProjectedCircle(guild, 200))
   check(`${guild}: circle 201 is projected`, isProjectedCircle(guild, 201))
 
-  const idx = (c: number): number[] => g.table[c - g.firstCircle]
-  const step = idx(200).map((v, i) => v - idx(199)[i])
+  const idx = (c: number): number[] => g.table[c - g.firstCircle]!
+  const step = idx(200).map((v, i) => v - idx(199)[i]!)
   let drift = 0
   for (let c = 201; c <= g.lastCircle; c++) {
-    if (idx(c).some((v, i) => v - idx(c - 1)[i] !== step[i])) drift++
+    if (idx(c).some((v, i) => v - idx(c - 1)[i]! !== step[i])) drift++
   }
   eq(`${guild}: projection continues the published step`, drift, 0)
 }

@@ -120,7 +120,7 @@ function toHex(value: string, fallback: string): string {
   const m = v.match(/^rgba?\(\s*(\d+)[\s,]+(\d+)[\s,]+(\d+)(?:[\s,/]+([\d.]+))?\s*\)$/)
   if (!m) return fallback
   const h = (n: number): string => Math.round(n).toString(16).padStart(2, '0')
-  return '#' + h(+m[1]) + h(+m[2]) + h(+m[3]) + (m[4] !== undefined ? h(+m[4] * 255) : '')
+  return '#' + h(+m[1]!) + h(+m[2]!) + h(+m[3]!) + (m[4] !== undefined ? h(+m[4] * 255) : '')
 }
 
 function applyEditorTheme(): void {

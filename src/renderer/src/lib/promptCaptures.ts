@@ -46,8 +46,9 @@ export function addCapture(c: PromptCapture): void {
 export function settleCapture(text: string, outcome: CaptureOutcome, reply?: string): void {
   const list = loadCaptures()
   for (let i = list.length - 1; i >= 0; i--) {
-    if (list[i].text === text && !list[i].outcome) {
-      list[i] = { ...list[i], outcome, ...(reply && reply !== list[i].command ? { reply } : {}) }
+    const c = list[i]!
+    if (c.text === text && !c.outcome) {
+      list[i] = { ...c, outcome, ...(reply && reply !== c.command ? { reply } : {}) }
       save(list)
       return
     }

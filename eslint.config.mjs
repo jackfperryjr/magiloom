@@ -4,9 +4,9 @@
 // Scope is `src` only — that's what `npm run lint` passes and what CI checks. The
 // vite configs and scripts/ are build glue that already fails loudly when broken.
 //
-// Type-aware linting (projectService) is deliberately off: it needs a full program
-// per run, which turns a ~2s lint into a slow one, and `tsc --noEmit` already runs
-// as its own check and covers the type errors those rules would find.
+// A handful of type-aware rules run too (projectService, below): the ones that catch
+// what `tsc` can't, chiefly a promise nobody awaits or handles. They cost about two
+// seconds a run, which is why only those are on rather than the whole type-checked set.
 import js from '@eslint/js'
 import globals from 'globals'
 import tseslint from 'typescript-eslint'
@@ -59,6 +59,29 @@ export default tseslint.config(
         varsIgnorePattern: '^_',
         caughtErrorsIgnorePattern: '^_',
       }],
+    },
+  },
+
+  // Type-aware rules. Picked one by one rather than the whole recommended-type-checked
+  // set, which on this codebase is mostly noise about values from JSON and the bridge.
+  {
+    files: ['**/*.{ts,tsx}'],
+    languageOptions: { parserOptions: { projectService: true, tsconfigRootDir: import.meta.dirname } },
+    rules: {
+      // A promise nobody awaits fails silently. Fire-and-forget is fine, and common
+      // here (IPC sends, settings patches), but it's said out loud with `void`.
+      '@typescript-eslint/no-floating-promises': 'error',
+      // Only the checks that find real bugs: a promise used as a condition (always
+      // truthy) or spread. Async handlers passed where void is expected (onClick,
+      // addEventListener) are fine in React and the DOM, so those checks are off.
+      '@typescript-eslint/no-misused-promises': ['error', { checksVoidReturn: false }],
+      '@typescript-eslint/await-thenable': 'error',
+      '@typescript-eslint/only-throw-error': 'error',
+      '@typescript-eslint/prefer-promise-reject-errors': 'error',
+      // A `!` or `as` that changes nothing is a stale claim about a type; drop it.
+      '@typescript-eslint/no-unnecessary-type-assertion': 'error',
+      '@typescript-eslint/no-base-to-string': 'error',
+      '@typescript-eslint/restrict-template-expressions': 'error',
     },
   },
 

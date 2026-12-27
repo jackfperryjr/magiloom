@@ -59,7 +59,7 @@ const emptyCoins = (): Coins => ({ platinum: 0, gold: 0, silver: 0, bronze: 0, c
 export function parseCoins(text: string): Coins {
   const coins = emptyCoins()
   for (const m of text.matchAll(/(\d[\d,]*)\s+(platinum|gold|silver|bronze|copper)\b/gi)) {
-    coins[m[2].toLowerCase() as Denom] += parseInt(m[1].replace(/,/g, ''), 10)
+    coins[m[2]!.toLowerCase() as Denom] += parseInt(m[1]!.replace(/,/g, ''), 10)
   }
   return coins
 }
@@ -120,7 +120,7 @@ export class WealthReader {
         }
         const h = HOLDING_RE.exec(line)
         if (!h) return false
-        const coins = parseCoins(h[1])
+        const coins = parseCoins(h[1]!)
         const copper = h[3] ? parseInt(h[3].replace(/,/g, ''), 10) : coinsToCopper(coins)
         this.report.currencies[h[2] as Currency] = { coins, copper }
         return true
@@ -129,14 +129,14 @@ export class WealthReader {
         if (NO_DEBT_RE.test(line) || line.startsWith('[')) return true // the "pay it off" hint
         const o = OWE_RE.exec(line)
         if (!o) return false
-        const coins = parseCoins(o[1])
+        const coins = parseCoins(o[1]!)
         const copper = o[4] ? parseInt(o[4].replace(/,/g, ''), 10) : coinsToCopper(coins)
-        this.report.debt!.push({ to: o[3], currency: o[2] as Currency, coins, copper })
+        this.report.debt!.push({ to: o[3]!, currency: o[2] as Currency, coins, copper })
         return true
       }
       case 'purchases': {
         const c = CHARGES_RE.exec(line)
-        this.report.purchases!.push(c ? { name: c[1], charges: parseInt(c[2], 10) } : { name: line, charges: null })
+        this.report.purchases!.push(c ? { name: c[1]!, charges: parseInt(c[2]!, 10) } : { name: line, charges: null })
         return true
       }
     }

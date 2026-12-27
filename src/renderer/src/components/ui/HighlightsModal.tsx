@@ -252,7 +252,7 @@ export function HighlightsModal({ onClose, charName = '' }: { onClose: () => voi
   const [hasOwn, setHasOwn] = useState(false)
 
   useEffect(() => {
-    Promise.all([window.dr.settings.getChar(charName), window.dr.settings.getAll()]).then(([c, s]) => {
+    void Promise.all([window.dr.settings.getChar(charName), window.dr.settings.getAll()]).then(([c, s]) => {
       const sharedHl = (s.highlights ?? []) as Highlight[]
       const sharedCls = s.classes ?? {}
       setShare(charName ? c.shareHighlights : true)

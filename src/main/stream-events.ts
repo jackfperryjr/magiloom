@@ -185,8 +185,8 @@ export class StreamEventExtractor {
             t: now,
             e: 'exp',
             skill,
-            rank: +em[1],
-            pct: +em[2],
+            rank: +em[1]!,
+            pct: +em[2]!,
             mind: em[3]?.trim() || undefined,
             pool: em[4],
           })
@@ -199,8 +199,8 @@ export class StreamEventExtractor {
           out.push({
             t: now,
             e: 'tdp',
-            tdps: tm ? +tm[1] : undefined,
-            favors: fm ? +fm[1] : undefined,
+            tdps: tm ? +tm[1]! : undefined,
+            favors: fm ? +fm[1]! : undefined,
           })
         }
         return

@@ -36,7 +36,7 @@ export function parseCmd(source: string): ParsedCmd {
   const lines = source.split(/\r?\n/)
   for (let i = 0; i < lines.length; i++) {
     const lineNo = i + 1
-    const raw = lines[i].trim()
+    const raw = lines[i]!.trim()
 
     // Skip blanks and comments (# … ). Genie also treats `//` as a comment.
     if (!raw || raw.startsWith('#') || raw.startsWith('//')) continue
@@ -45,7 +45,7 @@ export function parseCmd(source: string): ParsedCmd {
     if (label) {
       // Labels point at the NEXT instruction to run. Duplicate labels: last wins,
       // matching Genie (goto lands on the most recent definition).
-      labels.set(label[1].toLowerCase(), instructions.length)
+      labels.set(label[1]!.toLowerCase(), instructions.length)
       continue
     }
 

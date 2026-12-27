@@ -131,7 +131,7 @@ function specialPortraitPrompt(lines: string[]): string | null {
 
   const conceal = text.match(CONCEAL_RE)
   if (conceal) {
-    const shroud = /cloak/i.test(conceal[1])
+    const shroud = /cloak/i.test(conceal[1]!)
       ? 'enveloped head to toe in a heavy dark hooded cloak'
       : 'wrapped head to toe in swirling dark shadows'
     const who = detectGender(text) ? `${detectGender(text)} figure` : 'figure'
@@ -145,10 +145,10 @@ function specialPortraitPrompt(lines: string[]): string | null {
 
   const haze = text.match(HAZE_RE)
   if (haze) {
-    const hazeDesc = haze[1].trim().toLowerCase() // "deep crimson", "shadowy black"
+    const hazeDesc = haze[1]!.trim().toLowerCase() // "deep crimson", "shadowy black"
     // Strip the cosmetic title so only the race remains ("Human", "Dark Elf").
-    const race = haze[2].replace(/\s+(?:Champion of Duskruin Arena|Celestial Aspect of\s+\w+)\s*$/i, '').trim() || 'person'
-    const traits = haze[3].trim() // "weathered skin and green eyes"
+    const race = haze[2]!.replace(/\s+(?:Champion of Duskruin Arena|Celestial Aspect of\s+\w+)\s*$/i, '').trim() || 'person'
+    const traits = haze[3]!.trim() // "weathered skin and green eyes"
     return (
       `Close-up bust portrait of a ${race} with ${traits}, seen through a ${hazeDesc} ` +
       `haze that suffuses the whole image and dominates the colour palette. ` +

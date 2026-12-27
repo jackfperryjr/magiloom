@@ -94,7 +94,7 @@ export function MapView({
     return () => ro.disconnect()
   }, [])
 
-  const nodeById = (id: string | null | undefined) => (id && zone ? zone.nodes[id] : null)
+  const nodeById = (id: string | null | undefined) => (id && zone ? (zone.nodes[id] ?? null) : null)
   const currentNode = nodeById(currentNodeId)
 
   const centerOn = (n: MapNode | null) => {
@@ -137,8 +137,8 @@ export function MapView({
       const key = a.from < a.to ? `${a.from}|${a.to}` : `${a.to}|${a.from}`
       if (seen.has(key)) continue
       seen.add(key)
-      const f = zone.nodes[a.from],
-        t = zone.nodes[a.to]
+      const f = zone.nodes[a.from]!,
+        t = zone.nodes[a.to]!
       const far = Math.max(Math.abs(f.x - t.x), Math.abs(f.y - t.y)) > 1
       out.push({ x1: f.x * GRID, y1: f.y * GRID, x2: t.x * GRID, y2: t.y * GRID, far })
     }
@@ -205,7 +205,7 @@ export function MapView({
   const onNodePointerDown = (e: React.PointerEvent, n: MapNode) => {
     if (e.button !== 0) return
     e.stopPropagation()
-    ;(e.currentTarget as Element).closest('svg')?.setPointerCapture(e.pointerId)
+    e.currentTarget.closest('svg')?.setPointerCapture(e.pointerId)
     nodeDrag.current = { id: n.id, px: e.clientX, py: e.clientY, ox: n.x, oy: n.y, moved: false }
   }
   const onPointerMove = (e: React.PointerEvent) => {
@@ -360,7 +360,7 @@ export function MapView({
 
       {hasNodes && (
         <div className="map-stats">
-          {Object.keys(zone!.nodes).length} rooms
+          {Object.keys(zone.nodes).length} rooms
           {exits?.length ? ` · ${exits.length} exits` : ''}
         </div>
       )}

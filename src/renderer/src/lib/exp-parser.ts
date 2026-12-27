@@ -19,7 +19,7 @@ export function parseExpSkills(text: string): ParsedExpSkill[] {
   const skills: ParsedExpSkill[] = []
   let m: RegExpExecArray | null
   while ((m = EXP_SKILL_RE.exec(text)) !== null) {
-    skills.push({ name: m[1].trim(), rank: m[2].replace(/,/g, ''), pct: m[3], mind: m[4]?.trim() ?? '', frac: m[5] })
+    skills.push({ name: m[1]!.trim(), rank: m[2]!.replace(/,/g, ''), pct: m[3]!, mind: m[4]?.trim() ?? '', frac: m[5]! })
   }
   return skills
 }
@@ -56,11 +56,11 @@ export function restedSeconds(raw: string): number {
   let secs = 0
   const hm = t.match(/(\d+)(?::(\d+))?\s*hour/)
   if (hm) {
-    secs += +hm[1] * 3600
+    secs += +hm[1]! * 3600
     if (hm[2]) return secs + +hm[2] * 60
   }
   const mm = t.match(/(\d+)\s*minute/)
-  if (mm) secs += +mm[1] * 60
+  if (mm) secs += +mm[1]! * 60
   return secs
 }
 
@@ -68,7 +68,7 @@ export function restedSeconds(raw: string): number {
 export function parseRestedExp(text: string): ParsedRestedExp | null {
   const m = text.match(REXP_RE)
   if (!m) return null
-  return { stored: restedSeconds(m[1]), usable: restedSeconds(m[2]), refresh: restedSeconds(m[3]) }
+  return { stored: restedSeconds(m[1]!), usable: restedSeconds(m[2]!), refresh: restedSeconds(m[3]!) }
 }
 
 // ── The report's other summary figures ───────────────────────────────────────
@@ -80,13 +80,13 @@ const OVERALL_MIND_RE = /Overall state of mind:\s*(.+?)\s*$/i
 /** Circle from a report line, or null. */
 export function parseCircle(text: string): number | null {
   const m = CIRCLE_RE.exec(text)
-  return m ? parseInt(m[1], 10) : null
+  return m ? parseInt(m[1]!, 10) : null
 }
 
 /** Overall mindstate word from a report line, or null. */
 export function parseOverallMind(text: string): string | null {
   const m = OVERALL_MIND_RE.exec(text)
-  return m ? m[1].trim() : null
+  return m ? m[1]!.trim() : null
 }
 
 // ── Sleep ────────────────────────────────────────────────────────────────────

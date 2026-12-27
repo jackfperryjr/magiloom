@@ -50,13 +50,13 @@ assert.deepEqual(
   lines.map(l => l.place),
   ['Carried', 'Carried', 'Carried', 'Home', 'Home', 'Home', 'Home', 'Vault', 'Vault', 'Vault'],
 )
-assert.equal(lines[1].text, 'an origami lightning bolt')
-assert.equal(lines[1].container, 'a pale kirmiko pocket with reinforced seams')
-assert.equal(lines[2].text, 'a black gem pouch')
-assert.equal(lines[4].text, 'an onyx chunk')
-assert.equal(lines[4].container, 'a dusty oak floor')
-assert.equal(lines[8].container, 'a branch-framed canvas backpack')
-assert.equal(lines[9].count, 2)
+assert.equal(lines[1]!.text, 'an origami lightning bolt')
+assert.equal(lines[1]!.container, 'a pale kirmiko pocket with reinforced seams')
+assert.equal(lines[2]!.text, 'a black gem pouch')
+assert.equal(lines[4]!.text, 'an onyx chunk')
+assert.equal(lines[4]!.container, 'a dusty oak floor')
+assert.equal(lines[8]!.container, 'a branch-framed canvas backpack')
+assert.equal(lines[9]!.count, 2)
 assert.ok(!lines.some(l => /platinum|Name:/.test(l.text)), 'stats and wealth lines are not items')
 
 // Hand-written lists: bullets without articles, trailing "(note)" dropped
@@ -93,7 +93,7 @@ assert.equal(parseInventory(PASTE).length, 10)
 const result = appraise(lines, index)
 const by = (t: string) => result.find(r => r.text.includes(t))!
 assert.equal(by('origami').tier, 'prize')
-assert.equal(result[0].tier, 'prize', 'auction items sort first')
+assert.equal(result[0]!.tier, 'prize', 'auction items sort first')
 
 const pocket = by('kirmiko pocket with')
 assert.equal(pocket.tier, 'shop')
@@ -113,14 +113,14 @@ assert.ok(deed.similarity! >= 0.5)
 assert.ok(!result.some(r => r.text.includes('gem pouch')), 'unlisted items are not reported')
 
 // bloodscrip carries a range
-const talon = appraise(parseInventory("  an agonite dragon's talon clutching a chakrel globe"), index)[0]
+const talon = appraise(parseInventory("  an agonite dragon's talon clutching a chakrel globe"), index)[0]!
 assert.equal(talon.best.scLo, 200)
 assert.equal(talon.best.scHi, 1000)
 
 // CSV: header plus one row per appraisal, quoted where needed
 const csv = toCsv(result).split('\r\n')
 assert.equal(csv.length, result.length + 1)
-assert.match(csv[0], /^Tier,Item,Count,Where/)
+assert.match(csv[0]!, /^Tier,Item,Count,Where/)
 assert.ok(csv.some(r => r.includes(',Carried; Home,')))
 assert.ok(
   csv.some(r => r.includes('"adds elemental flare, fire or ice"')),

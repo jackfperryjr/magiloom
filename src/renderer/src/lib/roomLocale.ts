@@ -866,7 +866,7 @@ export function scoreRoom(name: string, description = ''): [Scored, number][] {
 // This is the live fallback for rooms the shipped map has never heard of. Where a
 // baked locale exists it wins, because it had the graph to smooth against.
 export function classifyRoom(name: string, description = ''): RoomLocale {
-  const [best, score] = scoreRoom(name, description)[0]
+  const [best, score] = scoreRoom(name, description)[0]! // one entry per locale, never empty
   if (score < MIN_SCORE || best === 'wilds') return 'default'
   return best
 }

@@ -125,19 +125,19 @@ function feed(raw: string[]): TextEvent[] {
 {
   // LOOK IN a container: the same `get #id in #id` links, but in one sentence.
   const [lookIn] = feed(["In the backpack you see <d cmd='get #1 in #2'>a vial</d> and <d cmd='get #3 in #2'>a shirt</d>."])
-  eq('LOOK IN a container is not a list row', listLineKind(lookIn), null)
+  eq('LOOK IN a container is not a list row', listLineKind(lookIn!), null)
 
   // One item link, but inside a sentence.
   const [tap] = feed(["You tap <d cmd='get #1 in #2'>a vial of ithor potion</d> inside your backpack."])
-  eq('a sentence about one item is not a row', listLineKind(tap), null)
+  eq('a sentence about one item is not a row', listLineKind(tap!), null)
 
   // A numbered line outside a monospaced block.
   const [prose] = feed(['     (1)  is the first option, he says.'])
-  eq('a numbered line that is not monospaced is not a vault row', listLineKind(prose), null)
+  eq('a numbered line that is not monospaced is not a vault row', listLineKind(prose!), null)
 
   // A monospaced line that isn't numbered (an ASCII table, a map).
   const [table] = feed(['<output class="mono"/>', '     Name          Rank'])
-  eq('an unnumbered monospaced line is not a vault row', listLineKind(table), null)
+  eq('an unnumbered monospaced line is not a vault row', listLineKind(table!), null)
 }
 
 // ── Report ───────────────────────────────────────────────────────────────────

@@ -24,7 +24,7 @@ export function useProfile(name: string, active: boolean): ProfileInfo | null {
     if (!active || status !== 'connected' || !key || have || flight.has(key)) return
     flight.add(key)
     begin(name)
-    window.dr.game.send(`profile ${name}`)
+    void window.dr.game.send(`profile ${name}`)
     const t = window.setTimeout(() => {
       end()
       flight.delete(key)

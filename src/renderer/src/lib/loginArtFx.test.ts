@@ -56,9 +56,9 @@ function recorder(): Recorder {
       r.bad.push(`${where}: unparseable ${v}`)
       return
     }
-    const parts = m[1].split(',').map(s => Number(s.trim()))
+    const parts = m[1]!.split(',').map(s => Number(s.trim()))
     if (parts.some(n => !Number.isFinite(n))) r.bad.push(`${where}: ${v}`)
-    if (parts.length === 4 && (parts[3] < 0 || parts[3] > 1)) r.bad.push(`${where}: alpha ${parts[3]}`)
+    if (parts.length === 4 && (parts[3]! < 0 || parts[3]! > 1)) r.bad.push(`${where}: alpha ${parts[3]}`)
     for (const c of parts.slice(0, 3)) {
       if (c < 0 || c > 255) r.bad.push(`${where}: channel ${c}`)
     }
@@ -185,7 +185,7 @@ for (const [key, make] of Object.entries(SCENE_FX)) {
 // recycling a fixed pool, so give it a long run and watch the per-frame cost.
 {
   const r = recorder()
-  const fx = SCENE_FX.fireworks()
+  const fx = SCENE_FX.fireworks!()
   fx.seed(1440, 800)
   let t = 0,
     peak = 0
@@ -205,7 +205,7 @@ for (const [key, make] of Object.entries(SCENE_FX)) {
 // at coordinates from the previous size.
 {
   const r = recorder()
-  const fx = SCENE_FX.snowfall()
+  const fx = SCENE_FX.snowfall!()
   fx.seed(1440, 800)
   for (let i = 0; i < 30; i++) fx.draw(r.ctx, 1440, 800, i / 60, 1 / 60)
   fx.seed(600, 400)

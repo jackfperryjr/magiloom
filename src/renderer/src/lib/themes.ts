@@ -615,7 +615,7 @@ export function isDualTheme(id: string): boolean {
 }
 
 export function applyTheme(id: string, mode: ThemeMode = 'dark'): void {
-  const theme = THEMES.find(t => t.id === id) ?? THEMES[0]
+  const theme = THEMES.find(t => t.id === id) ?? THEMES[0]!
   // A saved mode of 'light' on a theme that has no light face is not an error — it's
   // what you get after switching from the dual theme to a single-face one — so it
   // falls back rather than blanking the palette.

@@ -564,7 +564,7 @@ export function ConversationPanel() {
         // Lines with no detected speaker render as plain system text.
         if (!group.speaker) {
           return (
-            <div key={group.lines[0].id} className="conv-msg conv-msg-plain">
+            <div key={group.lines[0]!.id} className="conv-msg conv-msg-plain">
               {group.lines.map(l => (
                 <div key={l.id} className="conv-msg-text">
                   {l.text}
@@ -579,7 +579,7 @@ export function ConversationPanel() {
         const verb = convVerb(group.preset, speaker === 'You')
         const label = verb && group.target ? `${verb} to ${group.target}` : verb
         return (
-          <div key={group.lines[0].id} className="conv-msg">
+          <div key={group.lines[0]!.id} className="conv-msg">
             <Tooltip text={`View ${speaker}`}>
               <button
                 type="button"
@@ -596,7 +596,7 @@ export function ConversationPanel() {
                   {speaker}
                 </span>
                 {label && <span className="conv-msg-verb">{label}</span>}
-                <span className="conv-msg-time">{convTime(group.lines[0].timestamp)}</span>
+                <span className="conv-msg-time">{convTime(group.lines[0]!.timestamp)}</span>
               </div>
               {group.lines.map(l => (
                 <div key={l.id} className="conv-msg-text">
@@ -633,7 +633,7 @@ interface ParsedThought {
 
 function parseThought(l: OutputLine): ParsedThought {
   const m = THOUGHT_RE.exec(l.text)
-  if (m) return { channel: m[1].trim(), sender: m[3], body: m[4].trim() }
+  if (m) return { channel: m[1]!.trim(), sender: m[3], body: m[4]!.trim() }
   return { sender: l.speaker, body: l.text }
 }
 
@@ -836,7 +836,7 @@ export function WealthPanel() {
 
   const refresh = (): void => {
     beginSilentInfo()
-    window.dr?.game?.send('info')
+    void window.dr?.game?.send('info')
   }
 
   useEffect(() => {

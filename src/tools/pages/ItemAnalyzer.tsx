@@ -97,7 +97,7 @@ export function ItemAnalyzer(): React.JSX.Element {
     })
 
   const onFile = (f: File | undefined) => {
-    if (f) f.text().then(setText)
+    if (f) void f.text().then(setText)
   }
 
   return (

@@ -138,7 +138,7 @@ export function datasetToDb(doc: Dataset): MapDB {
   for (const r of doc.rooms) {
     const fromId = nodeIdOf.get(r.id)
     if (!fromId) continue
-    const zone = zones[deriveZone(r.t).id]
+    const zone = zones[deriveZone(r.t).id]!
     for (const [to, move, dir] of r.x) {
       const toId = nodeIdOf.get(to)
       if (!toId || toId === fromId) continue

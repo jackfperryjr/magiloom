@@ -430,7 +430,7 @@ function useAmbientToggles() {
           death: s.ambientDeath !== false,
         }),
       )
-    load()
+    void load()
     window.addEventListener('settings:saved', load)
     return () => window.removeEventListener('settings:saved', load)
   }, [])

@@ -54,7 +54,7 @@ export function loginProgress(lines: readonly string[]): LoginProgress {
     const stage = stageOfLine(line)
     if (stage) furthest = Math.max(furthest, ORDER.indexOf(stage))
   }
-  const stage = ORDER[furthest]
+  const stage = ORDER[furthest]! // an index ORDER itself returned, or 0
   return { stage, ...STAGES[stage] }
 }
 

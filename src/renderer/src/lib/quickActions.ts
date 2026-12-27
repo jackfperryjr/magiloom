@@ -67,7 +67,7 @@ const SCRIPT_NAME = /^[A-Za-z0-9][\w.-]*$/
 export function parseLichList(text: string): LichScript[] | null {
   const m = LICH_PREFIX.exec(text)
   if (!m) return null
-  const payload = m[1]
+  const payload = m[1]!
   if (/^no active scripts\.?$/i.test(payload)) return []
 
   const out: LichScript[] = []

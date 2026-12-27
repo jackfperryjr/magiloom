@@ -467,7 +467,7 @@ function moons(): SceneDraw {
     }
 
     for (let j = 0; j < MOONS.length; j++) {
-      const m = MOONS[j]
+      const m = MOONS[j]!
       // Drift across the sky, wrapping well outside the frame so a moon never
       // pops in at the edge. Arc height follows the horizontal position.
       const span = 1.34,
@@ -1159,9 +1159,9 @@ function blossom(density: number): SceneDraw {
         const u2 = (j + 1) / N
         if (u2 < 0.34) continue // bare near the trunk
         if (j % 3) continue
-        cluster(ctx, pts[j].x, pts[j].y + h * 0.006, Math.max(2.2, h * 0.011 * (1.15 - u2 * 0.4)), u2 * 9)
+        cluster(ctx, pts[j]!.x, pts[j]!.y + h * 0.006, Math.max(2.2, h * 0.011 * (1.15 - u2 * 0.4)), u2 * 9)
       }
-      cluster(ctx, pts[N - 1].x, pts[N - 1].y, Math.max(2.4, h * 0.012), 1.7)
+      cluster(ctx, pts[N - 1]!.x, pts[N - 1]!.y, Math.max(2.4, h * 0.012), 1.7)
     }
     return pts
   }
@@ -1952,7 +1952,7 @@ function groundFeatures(key: string, w: number, h: number, cfg: GroundCfg): Grou
     const u = Math.max(0, Math.min(0.9999, x / w)) * N
     const i0 = Math.floor(u),
       f = u - i0
-    return prof[i0] * (1 - f) + prof[Math.min(N, i0 + 1)] * f
+    return prof[i0]! * (1 - f) + prof[Math.min(N, i0 + 1)]! * f
   }
   const pick = function (n: number, make: (px: number, py: number, r: () => number) => Scratch) {
     const out = []
@@ -2002,8 +2002,8 @@ function drawGround(ctx: Ctx, w: number, h: number, cfg: GroundCfg): void {
   ctx.fillStyle = cfg.fill
   ctx.beginPath()
   ctx.moveTo(0, h)
-  ctx.lineTo(0, f.prof[0])
-  for (let i = 1; i < f.prof.length; i++) ctx.lineTo(w * (i / (f.prof.length - 1)), f.prof[i])
+  ctx.lineTo(0, f.prof[0]!)
+  for (let i = 1; i < f.prof.length; i++) ctx.lineTo(w * (i / (f.prof.length - 1)), f.prof[i]!)
   ctx.lineTo(w, h)
   ctx.closePath()
   ctx.fill()
@@ -2014,20 +2014,20 @@ function drawGround(ctx: Ctx, w: number, h: number, cfg: GroundCfg): void {
     ctx.strokeStyle = cfg.edge
     ctx.lineWidth = Math.max(1, h * 0.004)
     ctx.beginPath()
-    ctx.moveTo(0, f.prof[0])
-    for (let j = 1; j < f.prof.length; j++) ctx.lineTo(w * (j / (f.prof.length - 1)), f.prof[j])
+    ctx.moveTo(0, f.prof[0]!)
+    for (let j = 1; j < f.prof.length; j++) ctx.lineTo(w * (j / (f.prof.length - 1)), f.prof[j]!)
     ctx.stroke()
   }
 
   for (let a = 0; a < f.stones.length; a++) {
-    const st = f.stones[a]
+    const st = f.stones[a]!
     ctx.fillStyle = 'rgba(0,0,0,' + st.a.toFixed(2) + ')'
     ctx.beginPath()
     ctx.ellipse(st.x, st.y, st.rx, st.ry, st.rot, 0, 6.2832)
     ctx.fill()
   }
   for (let b = 0; b < f.tufts.length; b++) {
-    const tu = f.tufts[b]
+    const tu = f.tufts[b]!
     ctx.strokeStyle = cfg.tuftColor || 'rgba(0,0,0,0.5)'
     ctx.lineWidth = Math.max(0.7, h * 0.0022)
     ctx.lineCap = 'round'
@@ -2041,14 +2041,14 @@ function drawGround(ctx: Ctx, w: number, h: number, cfg: GroundCfg): void {
     ctx.lineCap = 'butt'
   }
   for (let d = 0; d < f.litter.length; d++) {
-    const li = f.litter[d]
+    const li = f.litter[d]!
     ctx.fillStyle = li.warm > 0.5 ? 'rgba(196,120,58,' + li.a.toFixed(2) + ')' : 'rgba(150,86,44,' + li.a.toFixed(2) + ')'
     ctx.beginPath()
     ctx.ellipse(li.x, li.y, li.rx, li.rx * 0.45, li.rot, 0, 6.2832)
     ctx.fill()
   }
   for (let e = 0; e < f.specks.length; e++) {
-    const sp = f.specks[e]
+    const sp = f.specks[e]!
     ctx.fillStyle = (cfg.speckColor || 'rgba(255,255,255,') + sp.a.toFixed(2) + ')'
     ctx.beginPath()
     ctx.arc(sp.x, sp.y, sp.r, 0, 6.2832)
@@ -2062,9 +2062,9 @@ function drawGround(ctx: Ctx, w: number, h: number, cfg: GroundCfg): void {
 const LOOMY_BASE = { body: [232, 167, 44], shade: [201, 135, 28], hi: [247, 207, 106], line: [91, 58, 23] }
 
 function mix(rgb: number[], into: number[], t: number): string {
-  const r = Math.round(rgb[0] + (into[0] - rgb[0]) * t)
-  const g = Math.round(rgb[1] + (into[1] - rgb[1]) * t)
-  const b = Math.round(rgb[2] + (into[2] - rgb[2]) * t)
+  const r = Math.round(rgb[0]! + (into[0]! - rgb[0]!) * t)
+  const g = Math.round(rgb[1]! + (into[1]! - rgb[1]!) * t)
+  const b = Math.round(rgb[2]! + (into[2]! - rgb[2]!) * t)
   return 'rgb(' + r + ',' + g + ',' + b + ')'
 }
 

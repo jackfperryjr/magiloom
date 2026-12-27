@@ -28,7 +28,7 @@ describe('AliasesTab variables', () => {
 
     const third = screen.getByDisplayValue('charlie')
     await user.click(third)
-    await user.click(screen.getAllByRole('button', { name: 'Delete variable' })[0])
+    await user.click(screen.getAllByRole('button', { name: 'Delete variable' })[0]!)
 
     // The row that was being edited is the same element, still holding its own name.
     expect(screen.queryByDisplayValue('alpha')).toBeNull()
