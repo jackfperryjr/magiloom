@@ -41,6 +41,7 @@ jobs:
     needs: changes
     if: needs.changes.outputs.app == 'true'
     strategy:
+      fail-fast: false
       matrix:
         include:
           - os: windows-latest
@@ -51,11 +52,15 @@ jobs:
             arch_flag: "--x64 --arm64"
             artifact_name: dist-macos
             artifact_pattern: "dist/*.dmg"
+            optional: true
           - os: ubuntu-latest
             arch_flag: ""
             artifact_name: dist-linux
             artifact_pattern: "dist/*.AppImage"
     runs-on: ${{ matrix.os }}
+    # macOS is best effort (hosted mac runners are often starved): its result never
+    # turns the PR red, and nothing waits on it. Only `checks` is required to merge.
+    continue-on-error: ${{ matrix.optional == true }}
 
     steps:
       - uses: actions/checkout@v7
