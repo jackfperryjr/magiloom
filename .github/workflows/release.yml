@@ -191,19 +191,20 @@ jobs:
         if: steps.deploy2.outcome == 'failure'
         uses: actions/deploy-pages@v5
 
+  # Windows and Linux gate the release. macOS does NOT: hosted mac runners are
+  # often starved, and a mac leg that never got a machine used to skip the whole
+  # release (309-311 never published). It builds in `build-mac` below and attaches
+  # its installers to the release afterwards, whenever a runner turns up.
   build:
     needs: tag
     strategy:
+      fail-fast: false
       matrix:
         include:
           - os: windows-latest
             arch_flag: ""
             artifact_name: dist-windows
             artifact_pattern: "dist/*.exe"
-          - os: macos-latest
-            arch_flag: "--x64 --arm64"
-            artifact_name: dist-macos
-            artifact_pattern: "dist/*.dmg"
           - os: ubuntu-latest
             arch_flag: ""
             artifact_name: dist-linux
@@ -278,3 +279,36 @@ jobs:
             artifacts/*.blockmap
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  # Best effort, after the release is out. Mac users get the update when this lands
+  # (electron-updater reads latest-mac.yml off the release); if no runner ever
+  # picks it up, everyone else already has theirs.
+  build-mac:
+    needs: [tag, release]
+    runs-on: macos-latest
+    timeout-minutes: 45
+    continue-on-error: true
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Stamp version
+        run: npm version ${{ needs.tag.outputs.new_tag }} --no-git-tag-version
+
+      - name: Build and package
+        run: npx electron-vite build && npx electron-builder --x64 --arm64 --publish never
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: "false"
+
+      - name: Attach to the release
+        run: gh release upload "${{ needs.tag.outputs.new_tag }}" dist/*.dmg dist/*.yml dist/*.blockmap --clobber
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
