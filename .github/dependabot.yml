@@ -20,6 +20,20 @@ updates:
       # own PR, since those need real testing.
       minor-and-patch:
         update-types: [minor, patch]
+    ignore:
+      # Majors these can't take yet: typescript-eslint supports TypeScript <6.1 only,
+      # and eslint-plugin-react supports eslint up to 9.7 only. Revisit by hand once
+      # they catch up (set 320 closed #280, #285 and #290 for this).
+      - dependency-name: "typescript"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "eslint"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "@eslint/js"
+        update-types: ["version-update:semver-major"]
+      # Tracks the Node bundled in Electron, not the newest Node. Move it by hand
+      # together with an Electron major.
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
 
   - package-ecosystem: github-actions
     directory: /

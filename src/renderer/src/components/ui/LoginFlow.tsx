@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from 'react'
+import { useLatest } from '../../hooks/useLatest'
 import { MaintenanceBanner, useMaintenance } from './MaintenanceBanner'
 import {
   type GameCode,
@@ -123,6 +124,13 @@ export function LoginFlow({ onEnterGame, onViewSession, onCancel, currentChar, o
 
   // After signing in/out, the socket re-buckets to the account (or device); pull the
   // now-current saved DR accounts for this identity and return to the list.
+  const refreshSettings = async () => {
+    const s = await window.dr.settings.getAll()
+    setSavedAccounts(s.accounts ?? [])
+    setBeacons(sortBeacons(s.loginPaths ?? []))
+    return s
+  }
+
   const onMagiloomSignedIn = async (a: MagiloomAccount) => {
     setMagiAccount(a)
     await refreshSettings()
@@ -174,8 +182,17 @@ export function LoginFlow({ onEnterGame, onViewSession, onCancel, currentChar, o
   }
 
   // Subscribed once; App passes a new callback every render.
-  const onEnterGameRef = useRef(onEnterGame)
-  onEnterGameRef.current = onEnterGame
+  const onEnterGameRef = useLatest(onEnterGame)
+
+  // ── One session per DR account (web, paid) ────────────────────────────────
+  // Signing in a character on a DIFFERENT DR account from the live session on screen
+  // must not replace it — both accounts can be online at once. So before the first
+  // SGE call, move this device onto the session already holding that account, or a
+  // fresh one, and leave the other running (it stays in Running sessions). Same DR
+  // account → reuse the session in place: DR allows one character per account anyway,
+  // so the old one is going either way. Free/anonymous sessions aren't held once left,
+  // so they keep the old replace-in-place behaviour.
+  const routedFromRef = useRef<WatchSession | null>(null)
 
   // ── Backing out (in-game overlay) ──────────────────────────────────────────
   // Until a character is picked nothing has touched the running session, so this just
@@ -224,8 +241,7 @@ export function LoginFlow({ onEnterGame, onViewSession, onCancel, currentChar, o
     }
     onCancel(dropped)
   }
-  const cancelRef = useRef(cancel)
-  cancelRef.current = cancel
+  const cancelRef = useLatest(cancel)
   const canCancel = !!onCancel
   useEffect(() => {
     if (!canCancel) return
@@ -235,17 +251,8 @@ export function LoginFlow({ onEnterGame, onViewSession, onCancel, currentChar, o
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [canCancel])
+  }, [canCancel, cancelRef])
 
-  // ── One session per DR account (web, paid) ────────────────────────────────
-  // Signing in a character on a DIFFERENT DR account from the live session on screen
-  // must not replace it — both accounts can be online at once. So before the first
-  // SGE call, move this device onto the session already holding that account, or a
-  // fresh one, and leave the other running (it stays in Running sessions). Same DR
-  // account → reuse the session in place: DR allows one character per account anyway,
-  // so the old one is going either way. Free/anonymous sessions aren't held once left,
-  // so they keep the old replace-in-place behaviour.
-  const routedFromRef = useRef<WatchSession | null>(null)
   const routeForAccount = async (account: string) => {
     const api = window.dr.account
     if (!onRouteLogin || !api?.adopt || magiAccount?.tier !== 'paid') return
@@ -309,14 +316,7 @@ export function LoginFlow({ onEnterGame, onViewSession, onCancel, currentChar, o
       gone = true
       unsubs.forEach(fn => fn())
     }
-  }, [])
-
-  const refreshSettings = async () => {
-    const s = await window.dr.settings.getAll()
-    setSavedAccounts(s.accounts ?? [])
-    setBeacons(sortBeacons(s.loginPaths ?? []))
-    return s
-  }
+  }, [onEnterGameRef])
 
   // ── Beacons ────────────────────────────────────────────────────────────────
   // Light a beacon for the path just walked. One per account+server+character, so

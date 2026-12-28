@@ -41,7 +41,7 @@ export function CmdFilesEditor() {
     }
   }, [])
   useEffect(() => {
-    void refresh()
+    void refresh() // eslint-disable-line react-hooks/set-state-in-effect -- loads on mount; refresh sets state only after its await
   }, [refresh])
 
   const open = async (name: string) => {

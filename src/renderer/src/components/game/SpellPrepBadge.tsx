@@ -15,7 +15,7 @@ export const isPreparing = (name: string): boolean => !!name && name !== 'None'
 export function SpellPrepBadge() {
   const name = useAtomValue(activeSpellAtom)
   const readyAt = useAtomValue(castTimeAtom)
-  useAtomValue(tickAtom) // re-render every second so the countdown ticks
+  const now = useAtomValue(tickAtom) // Date.now(), refreshed every second so the countdown ticks
   const isMobile = useIsMobile()
   const [peek, setPeek] = useState(false)
 
@@ -25,12 +25,16 @@ export function SpellPrepBadge() {
     const t = setTimeout(() => setPeek(false), 2500)
     return () => clearTimeout(t)
   }, [peek])
-  useEffect(() => setPeek(false), [name])
+  const [peekFor, setPeekFor] = useState(name)
+  if (name !== peekFor) {
+    setPeekFor(name)
+    setPeek(false)
+  }
 
   if (!isPreparing(name)) return null
 
   const known = readyAt > 0 // castTime can trail the name by a line
-  const left = known ? Math.max(0, Math.ceil((readyAt - Date.now()) / 1000)) : 0
+  const left = known ? Math.max(0, Math.ceil((readyAt - now) / 1000)) : 0
   const ready = known && left === 0
 
   const status = !known ? '…' : ready ? '✓' : `${left}s`

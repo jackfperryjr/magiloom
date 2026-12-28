@@ -66,12 +66,14 @@ interface SessionInstance {
 
 function useSessionInstance(charName: string) {
   const [inst, setInst] = useState<SessionInstance | null>(null)
+  const [instFor, setInstFor] = useState(charName)
+  if (charName !== instFor) {
+    setInstFor(charName)
+    if (!charName.trim()) setInst(null)
+  }
   useEffect(() => {
     const name = charName.trim().toLowerCase()
-    if (!name) {
-      setInst(null)
-      return
-    }
+    if (!name) return
     let cancelled = false
     window.dr.settings
       .getAll()

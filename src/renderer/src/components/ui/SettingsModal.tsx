@@ -151,7 +151,7 @@ export function SettingsModal({ charName = '', onClose }: SettingsModalProps) {
     if (!jump || searching) return
     const root = contentRef.current
     const el = root && findSettingEl(root, jump)
-    setJump(null)
+    setJump(null) // eslint-disable-line react-hooks/set-state-in-effect -- a one-shot request, consumed once the tab it names has rendered
     if (!root || !el) return
     // Scrolled by hand rather than with scrollIntoView, which also scrolls every
     // clipped ancestor it can — and the modal sits inside several.

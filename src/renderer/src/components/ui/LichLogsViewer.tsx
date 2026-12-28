@@ -36,7 +36,7 @@ export function LichLogsViewer() {
     }
   }, [])
   useEffect(() => {
-    void refresh()
+    void refresh() // eslint-disable-line react-hooks/set-state-in-effect -- loads on mount; refresh sets state only after its await
   }, [refresh])
 
   // The flattened .log has no per-line timestamps, so nothing can be measured from

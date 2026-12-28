@@ -117,9 +117,13 @@ export function CredentialsScreen({
   // initialAccount arrives asynchronously on the landing screen (it's the saved
   // last-used account, read from settings after mount), so mirror it into the
   // field rather than only seeding useState.
+  const [seededFrom, setSeededFrom] = useState(initialAccount)
+  if (initialAccount !== seededFrom) {
+    setSeededFrom(initialAccount)
+    if (initialAccount) setAccount(initialAccount)
+  }
   useEffect(() => {
     if (!initialAccount) return
-    setAccount(initialAccount)
     void window.dr.auth.getPassword(initialAccount).then(p => {
       if (p) setPassword(p)
     })

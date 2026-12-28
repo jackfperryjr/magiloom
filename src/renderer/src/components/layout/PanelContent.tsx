@@ -335,12 +335,11 @@ function fmtDur(sec: number): string {
 export function SpellsPanel() {
   const spells = useAtomValue(activeSpellsAtom)
   const prepared = useAtomValue(activeSpellAtom)
-  useAtomValue(tickAtom) // re-render every second so the countdowns tick down
+  const now = useAtomValue(tickAtom) // Date.now(), refreshed every second so the countdowns tick down
 
   const preparing = prepared && prepared !== 'None' ? <div className="active-spell">Preparing: {prepared}</div> : null
   if (spells.length === 0) return preparing ?? <EmptyState art="spells">No active spells</EmptyState>
 
-  const now = Date.now()
   const secLeft = (s: { expires: number }) => Math.max(0, Math.ceil((s.expires - now) / 1000))
   // Bars are relative to the longest TIMED buff; untimed ones don't set the scale.
   const max = Math.max(...spells.filter(s => s.kind === 'timed').map(secLeft), 1)

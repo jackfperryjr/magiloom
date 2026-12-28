@@ -39,7 +39,7 @@ export function LogFilesViewer({ charName = '', logging, setLogging }: LogFilesV
     }
   }, [])
   useEffect(() => {
-    void refresh()
+    void refresh() // eslint-disable-line react-hooks/set-state-in-effect -- loads on mount; refresh sets state only after its await
   }, [refresh])
 
   // The log dir is shared by every character on this install/bucket, so default to

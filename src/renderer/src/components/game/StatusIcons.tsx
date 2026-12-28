@@ -255,7 +255,7 @@ export function PostureSprite({ size = 32 }: { size?: number }) {
     } else if (raised) {
       clearLantern()
       setLantern(null)
-      if (posture === 'standing') setFrame(REST.standing)
+      if (posture === 'standing') setFrame(REST.standing) // eslint-disable-line react-hooks/set-state-in-effect -- the rest frame lands with the timers it replaces
     }
   }, [idle, posture])
 

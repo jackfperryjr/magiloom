@@ -1,4 +1,5 @@
-import { useEffect, useRef } from 'react'
+import { useEffect } from 'react'
+import { useLatest } from './useLatest'
 
 // Escape closes the topmost open layer (dialog, popover, context menu) and only
 // that one: layers register in mount order and a single document listener hands
@@ -25,8 +26,7 @@ function onKey(e: KeyboardEvent): void {
 /** Calls `onEscape` when Escape is pressed while this is the topmost layer.
  *  `active` false leaves the stack (a menu that is mounted but closed). */
 export function useEscapeKey(onEscape: () => void, active = true): void {
-  const ref = useRef(onEscape)
-  ref.current = onEscape
+  const ref = useLatest(onEscape)
   useEffect(() => {
     if (!active) return
     if (stack.length === 0) document.addEventListener('keydown', onKey)
@@ -36,5 +36,5 @@ export function useEscapeKey(onEscape: () => void, active = true): void {
       if (i >= 0) stack.splice(i, 1)
       if (stack.length === 0) document.removeEventListener('keydown', onKey)
     }
-  }, [active])
+  }, [active, ref])
 }

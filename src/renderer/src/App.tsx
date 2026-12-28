@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from 'react'
+import { useLatest } from './hooks/useLatest'
 import { Provider, useSetAtom, useAtomValue } from 'jotai'
 import { WindowControls } from './components/game'
 import { LoginFlow } from './components/ui/LoginFlow'
@@ -219,8 +220,7 @@ function AppInner() {
   // start gets it as ?prompt=<conn>, a running app as a message). When that is another
   // device's session, watch it here: the server then offers its pending prompt to this
   // client, so the reply window opens on the device in hand. Waits out the resume.
-  const viewSessionRef = useRef(viewSession)
-  viewSessionRef.current = viewSession
+  const viewSessionRef = useLatest(viewSession)
   const [promptConn, setPromptConn] = useState<string | null>(() => {
     const params = new URLSearchParams(window.location.search)
     const conn = params.get('prompt')
@@ -263,7 +263,7 @@ function AppInner() {
     return () => {
       cancelled = true
     }
-  }, [promptConn, resuming])
+  }, [promptConn, resuming, viewSessionRef])
 
   // The character comes from the SERVER (game:get-char), never from the client's saved
   // lastCharacter: a reload can't be told which of several characters this conn is

@@ -37,8 +37,12 @@ export function DeathCard(): React.JSX.Element | null {
   useEffect(() => {
     armedAt.current = status === 'connected' ? Date.now() + ARM_MS : Infinity
     prev.current = null
-    if (status !== 'connected') setCard(null)
   }, [status])
+  const [cardStatus, setCardStatus] = useState(status)
+  if (status !== cardStatus) {
+    setCardStatus(status)
+    if (status !== 'connected') setCard(null)
+  }
 
   useEffect(() => {
     const was = prev.current

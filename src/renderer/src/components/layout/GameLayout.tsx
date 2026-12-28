@@ -309,6 +309,7 @@ export function GameLayout({
   }
 
   useEffect(() => {
+    setTick(Date.now()) // so the first second reads a real clock, not 0
     const id = window.setInterval(() => setTick(Date.now()), 1000)
     return () => window.clearInterval(id)
   }, [setTick])

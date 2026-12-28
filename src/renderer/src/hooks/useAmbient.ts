@@ -16,6 +16,7 @@
 // as a bug.
 
 import { useEffect, useRef, useState } from 'react'
+import { useLatest } from './useLatest'
 
 /**
  * Keep `next` mounted across its own fade-out.
@@ -33,9 +34,18 @@ export function useFadeMount<T>(next: T | null, fadeMs: number): { shown: T | nu
   const [shown, setShown] = useState<T | null>(next)
   const [hidden, setHidden] = useState(true) // start hidden so the first paint fades in
 
+  // Take a new value in during render rather than in the effect, so it is painted
+  // with this commit instead of one render late. Going null starts the fade-out; the
+  // effect unmounts once it has run.
+  const [prev, setPrev] = useState(next)
+  if (next !== prev) {
+    setPrev(next)
+    if (next !== null) setShown(next)
+    else setHidden(true)
+  }
+
   useEffect(() => {
     if (next !== null) {
-      setShown(next)
       let inner = 0
       const outer = requestAnimationFrame(() => {
         inner = requestAnimationFrame(() => setHidden(false))
@@ -45,7 +55,7 @@ export function useFadeMount<T>(next: T | null, fadeMs: number): { shown: T | nu
         cancelAnimationFrame(inner)
       }
     }
-    setHidden(true) // fade out, then unmount
+    // fading out (hidden was set above); unmount once it has run
     const t = window.setTimeout(() => setShown(null), fadeMs)
     return () => window.clearTimeout(t)
   }, [next, fadeMs])
@@ -70,10 +80,8 @@ export function useDwell<T>(value: T, ms: number, immediate?: (next: T, prev: T)
   // unchanged `value`, can never restart the timer — only a real change of `value`
   // should. Reading `settled` through a ref keeps it out of the effect's deps for the
   // same reason.
-  const urgent = useRef(immediate)
-  const current = useRef(settled)
-  urgent.current = immediate
-  current.current = settled
+  const urgent = useLatest(immediate)
+  const current = useLatest(settled)
 
   useEffect(() => {
     if (value === current.current) return
@@ -88,7 +96,7 @@ export function useDwell<T>(value: T, ms: number, immediate?: (next: T, prev: T)
     }
     const t = window.setTimeout(() => setSettled(value), ms)
     return () => window.clearTimeout(t)
-  }, [value, ms])
+  }, [value, ms, current, urgent])
 
   return settled
 }
