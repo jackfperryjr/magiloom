@@ -349,7 +349,7 @@ const VAULT = [
     'file: everything, nested, each list dated when it was taken',
     holdingsText(view, saved),
     [
-      'Lantern — Account inventory',
+      'L4NT3RN — Account inventory',
       'Saved 2026-10-10 14:32',
       '',
       '',

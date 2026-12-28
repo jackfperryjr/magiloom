@@ -26,7 +26,7 @@ export function Shell({
     <div className={'login-screen' + (notice ? ' has-notice' : '')}>
       <LoginArt />
       <div className={'login-card' + (wide ? ' login-card-wide' : '')}>
-        <img src="./icon.png" className="login-hero" alt="Lantern" />
+        <img src="./icon.png" className="login-hero" alt="L4NT3RN" />
         <div className="login-logo">LANTERN</div>
         {tabs}
         {/* The card is a fixed size, so screens never resize it as you switch

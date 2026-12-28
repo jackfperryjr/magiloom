@@ -7,8 +7,8 @@ import { readFileSync, readdirSync, statSync, existsSync, createReadStream } fro
 // the Electron preload, src/web/main.tsx installs a WebSocket-backed window.dr
 // (src/web/dr.ts) that talks to the headless server.
 //
-// Deploys into docs/app so the existing GitHub Pages workflow serves it at
-// magiloom.com/app/. Relative base keeps assets working under that subpath.
+// Deploys into docs/play so the existing GitHub Pages workflow serves it at
+// l4nt3rn.app/play/. Relative base keeps assets working under that subpath.
 
 // A per-build id: the deploy's commit sha (CI provides GITHUB_SHA), else a build-time
 // stamp so every local build differs (makes the update flow testable without a
@@ -77,7 +77,7 @@ export default defineConfig({
     },
   ],
   build: {
-    outDir: resolve(__dirname, 'docs/app'),
+    outDir: resolve(__dirname, 'docs/play'),
     emptyOutDir: true,
   },
   server: { port: 5180 },

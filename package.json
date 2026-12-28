@@ -1,7 +1,7 @@
 {
   "name": "magiloom",
   "version": "0.0.0",
-  "description": "Magiloom — A modern DragonRealms front-end",
+  "description": "L4NT3RN — A modern DragonRealms front-end",
   "main": "out/main/index.js",
   "scripts": {
     "dev": "electron-vite dev",
@@ -67,7 +67,7 @@
   },
   "build": {
     "appId": "com.magiloom.dragonrealms",
-    "productName": "Lantern",
+    "productName": "L4NT3RN",
     "icon": "resources/icon.png",
     "afterPack": "scripts/after-pack.js",
     "files": [
@@ -106,7 +106,7 @@
       "allowToChangeInstallationDirectory": false,
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,
-      "shortcutName": "Lantern"
+      "shortcutName": "L4NT3RN"
     },
     "dmg": {
       "artifactName": "${productName}-${arch}.${ext}"

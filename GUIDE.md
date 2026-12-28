@@ -1,15 +1,15 @@
 <p align="center">
-  <img src="resources/icon.png" width="96" height="96" alt="Lantern" />
+  <img src="resources/icon.png" width="96" height="96" alt="L4NT3RN" />
 </p>
 
-# Lantern — Player Guide
+# L4NT3RN — Player Guide
 
-Lantern is a DragonRealms game client with live vitals, room info, experience tracking, highlights, an automapper, and optional Lich scripting.
+L4NT3RN is a DragonRealms game client with live vitals, room info, experience tracking, highlights, an automapper, and optional Lich scripting.
 
 There are two ways to play, and they differ in one respect worth knowing up front:
 
-- **In your browser**, at [magiloom.com/app](https://magiloom.com/app). Nothing to install, works on a phone or tablet, and your setup follows you between devices. Your game session runs on the Magiloom server, so this needs a Magiloom account. Accounts are by invitation.
-- **As an installed app**, on Windows, Mac, or Linux. Connects straight to the DragonRealms servers and keeps everything on your own machine. No Magiloom account needed.
+- **In your browser**, at [l4nt3rn.app/play](https://l4nt3rn.app/play). Nothing to install, works on a phone or tablet, and your setup follows you between devices. Your game session runs on the L4NT3RN server, so this needs a L4NT3RN account. Accounts are by invitation.
+- **As an installed app**, on Windows, Mac, or Linux. Connects straight to the DragonRealms servers and keeps everything on your own machine. No L4NT3RN account needed.
 
 The client itself is the same either way — same panels, same highlights, same scripting.
 
@@ -18,7 +18,7 @@ The client itself is the same either way — same panels, same highlights, same 
 ## Table of Contents
 
 1. [Getting started](#getting-started)
-2. [Your Magiloom account](#your-magiloom-account)
+2. [Your L4NT3RN account](#your-l4nt3rn-account)
 3. [Logging in for the first time](#logging-in-for-the-first-time)
 4. [Logging in on future visits](#logging-in-on-future-visits)
 5. [The game window](#the-game-window)
@@ -36,7 +36,7 @@ The client itself is the same either way — same panels, same highlights, same 
 
 ### In your browser
 
-Go to [magiloom.com/app](https://magiloom.com/app) and sign in to your Magiloom account. If you don't have one yet, see [Your Magiloom account](#your-magiloom-account).
+Go to [l4nt3rn.app/play](https://l4nt3rn.app/play) and sign in to your L4NT3RN account. If you don't have one yet, see [Your L4NT3RN account](#your-l4nt3rn-account).
 
 On a phone or tablet you can add it to your home screen and it will behave like an installed app.
 
@@ -44,45 +44,45 @@ On a phone or tablet you can add it to your home screen and it will behave like 
 
 1. Go to the [Releases page](../../releases) on GitHub.
 2. Download the file for your system:
-   - **Windows:** `Lantern-Setup.exe`
-   - **Mac (Apple Silicon):** `Lantern-arm64.dmg`
-   - **Mac (Intel):** `Lantern-x64.dmg`
-   - **Linux:** `Lantern.AppImage`
+   - **Windows:** `L4NT3RN-Setup.exe`
+   - **Mac (Apple Silicon):** `L4NT3RN-arm64.dmg`
+   - **Mac (Intel):** `L4NT3RN-x64.dmg`
+   - **Linux:** `L4NT3RN.AppImage`
 3. Run the installer. On Windows, you may see a SmartScreen warning that says "Windows protected your PC." Click **More info**, then **Run anyway**. This happens because the app is not yet signed with a paid code-signing certificate — it is safe.
-4. Lantern will open automatically after installation.
+4. L4NT3RN will open automatically after installation.
 
 ---
 
-## Your Magiloom account
+## Your L4NT3RN account
 
-If you play in the browser at **magiloom.com/app**, you will need a Magiloom account.
+If you play in the browser at **l4nt3rn.app/play**, you will need a L4NT3RN account.
 
 **This is not the same as your DragonRealms account.** You have two:
 
 - Your **Simutronics account** — the one you use to log in to DragonRealms itself. Unchanged.
-- Your **Magiloom account** — an email and password, used only by Lantern.
+- Your **L4NT3RN account** — an email and password, used only by L4NT3RN.
 
 ### Why it is needed
 
-When you play in the browser, the game connection runs on the Magiloom server rather than on your computer. Your settings, character profiles, Lich scripts and logs live there too — so the server needs to know which of them are yours. The account is what makes that possible, and it is what lets you sign in on your phone and find your layout exactly as you left it on your desktop.
+When you play in the browser, the game connection runs on the L4NT3RN server rather than on your computer. Your settings, character profiles, Lich scripts and logs live there too — so the server needs to know which of them are yours. The account is what makes that possible, and it is what lets you sign in on your phone and find your layout exactly as you left it on your desktop.
 
-**The installed app does not use a Magiloom account.** It connects directly to Simutronics and stores everything on your own machine.
+**The installed app does not use a L4NT3RN account.** It connects directly to Simutronics and stores everything on your own machine.
 
 ### Getting one
 
-Magiloom accounts are **by invitation**.
+L4NT3RN accounts are **by invitation**.
 
-1. Open [magiloom.com/app](https://magiloom.com/app) and choose **Create account**.
+1. Open [l4nt3rn.app/play](https://l4nt3rn.app/play) and choose **Create account**.
 2. Enter your email, then choose **Request an invite** under the form. You can add a short note, such as your character's name or who sent you.
 3. Check back in a day or two. Once the request is approved, create the account with that email and a password of at least 8 characters.
 
 ### How long your logs are kept
 
-Lantern keeps two kinds of log: its own game-output logs, and the logs Lich writes when you play through it. In the browser both live on the Magiloom server, and both are removed after a while so one player's history cannot fill the disk for everyone.
+L4NT3RN keeps two kinds of log: its own game-output logs, and the logs Lich writes when you play through it. In the browser both live on the L4NT3RN server, and both are removed after a while so one player's history cannot fill the disk for everyone.
 
 By default each account keeps **3 days** of logs, up to **100 MB**, whichever limit is reached first. A heavy week of play can hit the size limit before the day limit — Lich writes a new log every time it reconnects, and a busy session runs to several megabytes.
 
-**You can read and download every log you still have.** Settings → **Lich** shows Lich's session logs; Settings → **Lantern Logs** shows Lantern's own. Both let you view a log, download it, or delete it. If you want to keep something, download it before it ages out.
+**You can read and download every log you still have.** Settings → **Lich** shows Lich's session logs; Settings → **L4NT3RN Logs** shows L4NT3RN's own. Both let you view a log, download it, or delete it. If you want to keep something, download it before it ages out.
 
 Settings → **Lich** also has **Export your Lich data**, which downloads a zip of everything that is yours — character profiles, your own scripts, Lich's per-character data, and its logs.
 
@@ -92,23 +92,23 @@ None of this applies to the installed app: those logs sit on your own machine an
 
 ## Logging in for the first time
 
-When you open Lantern for the first time, you will see the **Sign in** screen.
+When you open L4NT3RN for the first time, you will see the **Sign in** screen.
 
 1. Enter your **Simutronics account name** (the username you use on the Simutronics website or in other clients like StormFront or Wizard).
 2. Enter your **password**.
 3. Click **Sign in**.
 
-Lantern will connect to the Simutronics login servers. If you have access to multiple DragonRealms game instances (e.g. Prime, Platinum, The Fallen), you will be asked to **Choose server**. Select the one you want.
+L4NT3RN will connect to the Simutronics login servers. If you have access to multiple DragonRealms game instances (e.g. Prime, Platinum, The Fallen), you will be asked to **Choose server**. Select the one you want.
 
 Next, you will see the **Choose character** screen. Click your character's name to enter the game.
 
-Lantern saves your account name automatically so you don't have to type it every time.
+L4NT3RN saves your account name automatically so you don't have to type it every time.
 
 ---
 
 ## Logging in on future visits
 
-After your first login, Lantern shows a **Welcome back** screen listing your saved accounts. Click your account name to jump straight to the password screen. Your last-played character will be noted beside your name for reference.
+After your first login, L4NT3RN shows a **Welcome back** screen listing your saved accounts. Click your account name to jump straight to the password screen. Your last-played character will be noted beside your name for reference.
 
 - **+ Add account** — adds a new account to the list
 - **⚙ Settings** — opens the settings screen (see [Settings](#settings))
@@ -121,7 +121,7 @@ Once you are in the game, the window has three regions: a **title bar** across t
 
 ```
 ┌────────────────────────────────────────────────────────┐
-│  Lantern                                update  — ▢ ✕ │  title bar
+│  L4NT3RN                                update  — ▢ ✕ │  title bar
 ├─────────────────────────────────────┬──────────────────┤
 │  flags · RT · hands (R:/L:)         │  ⊞ Panels       │  top bar
 │  Health · Mana · Stamina · Spirit   │                  │  vitals
@@ -135,7 +135,7 @@ Once you are in the game, the window has three regions: a **title bar** across t
 └─────────────────────────────────────┴──────────────────┘
 ```
 
-**Title bar** — The Lantern name, an **update** button that appears when a new version is ready to install, and the window minimize / maximize / close controls.
+**Title bar** — The L4NT3RN name, an **update** button that appears when a new version is ready to install, and the window minimize / maximize / close controls.
 
 **Game column** (left), top to bottom:
 
@@ -181,7 +181,7 @@ Shows your current location: the room name, description, and clickable exits. Cl
 
 Shows the skills you have recently practiced, along with their rank and learning percentage. Type `exp` in the command bar to load or refresh the list.
 
-Columns: **Skill name** | **Rank** | **% toward next rank** | **Mind state** (e.g. *Perusing*, *Dabbling*, *Attentive*)
+Columns: **Skill name** | **Rank** | **% toward next rank** | **Mind state** (e.g. _Perusing_, _Dabbling_, _Attentive_)
 
 ---
 
@@ -223,7 +223,7 @@ A scrolling log of recent death announcements — when a character or creature i
 
 ## Avatars
 
-Lantern gives every character a small avatar that appears beside their speech in the [Conversation](#conversation) panel, so you can tell at a glance who is talking.
+L4NT3RN gives every character a small avatar that appears beside their speech in the [Conversation](#conversation) panel, so you can tell at a glance who is talking.
 
 ### Your avatar
 
@@ -233,7 +233,7 @@ Your own avatar is shown at the **bottom-left of the game window**, next to your
 - **Replace** it with a different picture later.
 - **Remove** it.
 
-If you don't set a picture, Lantern generates a **letter avatar** — your character's initial on a colored background derived from the name. Everyone sees the same avatar for the same name, so characters stay visually distinct even without custom pictures.
+If you don't set a picture, L4NT3RN generates a **letter avatar** — your character's initial on a colored background derived from the name. Everyone sees the same avatar for the same name, so characters stay visually distinct even without custom pictures.
 
 ### Seeing other players' avatars
 
@@ -241,14 +241,14 @@ Avatars appear automatically in the Conversation panel next to each person's spe
 
 ### Sharing your avatar with others
 
-By default your uploaded picture stays only on your own computer. To let other players see it beside your speech, open the avatar editor and tick **Share so other Lantern users see this avatar**.
+By default your uploaded picture stays only on your own computer. To let other players see it beside your speech, open the avatar editor and tick **Share so other L4NT3RN users see this avatar**.
 
 A few things to know:
 
 - Sharing is **per character and opt-in** — nothing is uploaded until you tick the box.
 - You can only publish an avatar for the character you are **currently signed in as**. The first character to claim a name keeps it.
 - Unticking the box (or removing your picture) takes it back down for everyone.
-- Shared images are **public** — anyone using Lantern can see the avatar tied to a character name. Don't upload anything you wouldn't want shared.
+- Shared images are **public** — anyone using L4NT3RN can see the avatar tied to a character name. Don't upload anything you wouldn't want shared.
 
 ---
 
@@ -311,7 +311,7 @@ Choose from several color themes for the game window. Themes change the backgrou
 
 ### Lich
 
-If you use Lich for scripting, set the path to your `lich.rbw` file here (see [Lich scripting](#lich-scripting)). Leave this blank if Lantern detects Lich automatically.
+If you use Lich for scripting, set the path to your `lich.rbw` file here (see [Lich scripting](#lich-scripting)). Leave this blank if L4NT3RN detects Lich automatically.
 
 Click **Save** to apply changes.
 
@@ -319,16 +319,16 @@ Click **Save** to apply changes.
 
 ## Lich scripting
 
-[Lich](https://github.com/elanthia-online/) is a third-party Ruby scripting engine for GemStone and DragonRealms. Lantern can launch Lich for you after you connect, so your scripts run alongside the game.
+[Lich](https://github.com/elanthia-online/) is a third-party Ruby scripting engine for GemStone and DragonRealms. L4NT3RN can launch Lich for you after you connect, so your scripts run alongside the game.
 
 ### Setup
 
 1. Install Ruby and Lich5 on your computer by following the instructions at the Lich Project website.
-2. Open Lantern's **⚙ Settings** and set the **Lich path** to the full path of your `lich.rbw` file (e.g. `C:\Ruby4Lich5\Lich5\lich.rbw`). If you installed Lich in the default location, Lantern may detect it automatically.
+2. Open L4NT3RN's **⚙ Settings** and set the **Lich path** to the full path of your `lich.rbw` file (e.g. `C:\Ruby4Lich5\Lich5\lich.rbw`). If you installed Lich in the default location, L4NT3RN may detect it automatically.
 
 ### Using Lich
 
-If you have set a **Lich path**, Lantern launches Lich automatically when you enter the game and routes the game connection through it, so your scripts run alongside the game. With no Lich path set, Lantern connects directly and runs as a standalone client.
+If you have set a **Lich path**, L4NT3RN launches Lich automatically when you enter the game and routes the game connection through it, so your scripts run alongside the game. With no Lich path set, L4NT3RN connects directly and runs as a standalone client.
 
 Add the **Lich** panel to your sidebar (via **⊞ Panels**) to watch it. A colored status dot shows its state:
 
@@ -339,7 +339,7 @@ Add the **Lich** panel to your sidebar (via **⊞ Panels**) to watch it. A color
 
 The panel also shows Lich's startup and script output, useful for diagnosing problems.
 
-If you do not use Lich, you can ignore this entirely — Lantern works fine without it.
+If you do not use Lich, you can ignore this entirely — L4NT3RN works fine without it.
 
 ---
 
@@ -364,6 +364,7 @@ Type `inv` in the command bar.
 Press **F12** to open the developer tools window, which may show error messages useful for troubleshooting.
 
 **Lich fails to start.**
+
 - Confirm the path to `lich.rbw` is correct in **⚙ Settings**.
 - Make sure Ruby is installed and working on your computer.
 - Add the **Lich** panel to your sidebar (via **⊞ Panels**) and read its output for error details.
@@ -373,4 +374,4 @@ From the Welcome back screen, click **+ Add account**. To remove a saved account
 
 ---
 
-*Lantern is an unofficial, community-made client. DragonRealms is a product of Simutronics Corp.*
+_L4NT3RN is an unofficial, community-made client. DragonRealms is a product of Simutronics Corp._

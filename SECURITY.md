@@ -10,16 +10,16 @@ Include what you found, how to reproduce it, and what an attacker could do with 
 
 ## Supported versions
 
-Only the latest release gets fixes. The desktop app updates itself, and the web app (magiloom.com/app) always serves the current build.
+Only the latest release gets fixes. The desktop app updates itself, and the web app (l4nt3rn.app/play) always serves the current build.
 
 ## Scope
 
 In scope:
 
-- **Lantern desktop app:** Windows, macOS, Linux.
-- **Lantern web app:** magiloom.com/app.
-- **magiloom.com:** the site and its tools.
-- **The Lantern server**, which has its own repository, [magiserver](https://github.com/jackfperryjr/magiserver). Report server issues there or here.
+- **L4NT3RN desktop app:** Windows, macOS, Linux.
+- **L4NT3RN web app:** l4nt3rn.app/play.
+- **l4nt3rn.app:** the site and its tools.
+- **The L4NT3RN server**, which has its own repository, [magiserver](https://github.com/jackfperryjr/magiserver). Report server issues there or here.
 
 Out of scope:
 

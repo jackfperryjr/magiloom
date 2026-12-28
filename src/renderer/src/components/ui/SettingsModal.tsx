@@ -584,8 +584,8 @@ export function SettingsModal({ charName = '', onClose }: SettingsModalProps) {
                     label="Script folder"
                     hint={
                       <>
-                        Lantern runs Genie/Wizard-style <code>.cmd</code> scripts from this folder — type <code>.name</code> in the command
-                        bar to run one (<code>.stop</code> halts all). If no folder is set, Lantern uses <code>{defaultScriptDir}</code>.
+                        L4NT3RN runs Genie/Wizard-style <code>.cmd</code> scripts from this folder — type <code>.name</code> in the command
+                        bar to run one (<code>.stop</code> halts all). If no folder is set, L4NT3RN uses <code>{defaultScriptDir}</code>.
                       </>
                     }
                   >
@@ -727,7 +727,7 @@ export function SettingsModal({ charName = '', onClose }: SettingsModalProps) {
 
               {tab === 'logs' && (
                 <div className="settings-section settings-section-wide">
-                  <div className="settings-section-label">Lantern Logs</div>
+                  <div className="settings-section-label">L4NT3RN Logs</div>
                   <LogFilesViewer charName={charName} logging={logging} setLogging={setLogging} />
                 </div>
               )}

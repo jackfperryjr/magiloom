@@ -13,14 +13,14 @@ self.addEventListener('fetch', () => { /* default network handling */ })
 // user's alert rule matches, even while this PWA is closed. `url` (game prompts)
 // names the session the prompt came from: ./?prompt=<conn>.
 self.addEventListener('push', (event) => {
-  let data = { title: 'Magiloom', body: '' }
+  let data = { title: 'L4NT3RN', body: '' }
   try { if (event.data) data = event.data.json() } catch { /* keep default */ }
   event.waitUntil((async () => {
     // Don't double-notify: if a window is focused, the in-app toast already
     // covers this (mentions/whispers/custom alerts all show live in the app).
     const clients = await self.clients.matchAll({ type: 'window', includeUncontrolled: true })
     if (clients.some((c) => c.focused || c.visibilityState === 'visible')) return
-    await self.registration.showNotification(data.title || 'Magiloom', {
+    await self.registration.showNotification(data.title || 'L4NT3RN', {
       body: data.body || '',
       tag: data.tag,
       data: { url: data.url || '' },

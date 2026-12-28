@@ -13,7 +13,7 @@ permissions:
 
 concurrency:
   group: pages
-  cancel-in-progress: false   # never cancel an in-progress Pages deploy
+  cancel-in-progress: false # never cancel an in-progress Pages deploy
 
 jobs:
   deploy:
@@ -24,7 +24,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          fetch-depth: 0   # need the tags to stamp the version
+          fetch-depth: 0 # need the tags to stamp the version
 
       - uses: actions/setup-node@v7
         with:
@@ -46,7 +46,7 @@ jobs:
           TAG=$(git tag -l "v*" --sort=-version:refname | head -1)
           if [ -n "$TAG" ]; then echo "Stamping web build as $TAG"; npm version "$TAG" --no-git-tag-version --allow-same-version; fi
 
-      # Builds the PWA into docs/app (git-ignored; produced fresh here). The server
+      # Builds the PWA into docs/play (git-ignored; produced fresh here). The server
       # URL defaults to the Railway host; the gateway token comes from a secret so
       # it isn't committed. Add it under Settings → Secrets → Actions.
       - name: Build web client
@@ -56,7 +56,7 @@ jobs:
           # Not a secret — a feature flag baked into the bundle. Must match the
           # server's MAGILOOM_REQUIRE_ACCOUNT so the mandatory sign-in gate lines up
           # with the server actually rejecting anonymous connections.
-          VITE_MAGILOOM_REQUIRE_ACCOUNT: "1"
+          VITE_MAGILOOM_REQUIRE_ACCOUNT: '1'
 
       - name: Setup Pages
         uses: actions/configure-pages@v6

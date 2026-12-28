@@ -4,8 +4,8 @@
 // the game client's whole runtime (per-tab vs persistent session policy, device
 // buckets, WebSocket URL building) and none of it applies to a static tools page.
 // What we DO share is the storage key — `magiloom-auth-token` is the same key the
-// web app writes on sign-in, and docs/app and docs/tools are the same origin, so
-// someone already signed in at magiloom.com/app arrives here signed in. That is the
+// web app writes on sign-in, and docs/play and docs/tools are the same origin, so
+// someone already signed in at l4nt3rn.app/play arrives here signed in. That is the
 // intended behaviour, not an accident: one sign-in for the whole site.
 
 const TOKEN_KEY = 'magiloom-auth-token'
@@ -78,9 +78,9 @@ async function post(path: string, body: unknown): Promise<AuthOk | AuthErr> {
 function unreachableMessage(): string {
   const devOrigin = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)
   return devOrigin
-    ? `Could not reach the Magiloom server at ${httpBase()}. If it's running, check that its ` +
+    ? `Could not reach the L4NT3RN server at ${httpBase()}. If it's running, check that its ` +
         `MAGILOOM_ALLOW_ORIGIN includes ${location.origin} — a blocked origin looks exactly like this.`
-    : 'Could not reach the Magiloom server.'
+    : 'Could not reach the L4NT3RN server.'
 }
 
 export async function login(email: string, password: string): Promise<AuthOk | AuthErr> {

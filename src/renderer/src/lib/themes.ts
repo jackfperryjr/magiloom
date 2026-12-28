@@ -71,8 +71,8 @@ export interface Theme {
 
 export const THEMES: Theme[] = [
   {
-    id: 'magiloom', // internal id kept stable (saved prefs + ragdoll sprite); display is "Lantern"
-    name: 'Lantern',
+    id: 'magiloom', // internal id kept stable (saved prefs + ragdoll sprite); display is "L4NT3RN"
+    name: 'L4NT3RN',
     vars: {
       '--bg-shell': '#1a1540',
       '--bg-panel': '#221c50',

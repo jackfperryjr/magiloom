@@ -1,11 +1,11 @@
 <p align="center">
-  <img src="resources/icon.png" width="128" height="128" alt="Lantern" />
+  <img src="resources/icon.png" width="128" height="128" alt="L4NT3RN" />
 </p>
 
-<h1 align="center">Lantern</h1>
+<h1 align="center">L4NT3RN</h1>
 
 <p align="center">
-  A modern, open-source client for <a href="https://www.play.net/dr/">DragonRealms</a>, by Magiloom
+  A modern, open-source client for <a href="https://www.play.net/dr/">DragonRealms</a>
 </p>
 
 <p align="center">
@@ -15,7 +15,7 @@
 </p>
 
 <p align="center">
-  <img src="resources/screenshot-game.png" alt="Lantern's game window: story output, vitals bar, and Room, Map and Experience panels" width="860" />
+  <img src="resources/screenshot-game.png" alt="L4NT3RN's game window: story output, vitals bar, and Room, Map and Experience panels" width="860" />
 </p>
 
 ---
@@ -40,17 +40,17 @@
 
 Grab the latest installer from the [Releases page](https://github.com/jackfperryjr/magiloom/releases/latest).
 
-| Platform | File |
-|----------|------|
-| Windows  | `Lantern-Setup.exe` |
-| macOS    | `Lantern-arm64.dmg` (Apple silicon) or `Lantern-x64.dmg` (Intel) |
-| Linux    | `Lantern.AppImage` |
+| Platform | File                                                             |
+| -------- | ---------------------------------------------------------------- |
+| Windows  | `L4NT3RN-Setup.exe`                                              |
+| macOS    | `L4NT3RN-arm64.dmg` (Apple silicon) or `L4NT3RN-x64.dmg` (Intel) |
+| Linux    | `L4NT3RN.AppImage`                                               |
 
 > **Windows note:** You may see a SmartScreen prompt on first launch. Click **More info → Run anyway**. This is expected for apps without a paid code-signing certificate.
 
 Then:
 
-1. Launch Lantern and sign in with your Simutronics account.
+1. Launch L4NT3RN and sign in with your Simutronics account.
 2. Pick your character.
 3. Play. Panels fill in as game data arrives.
 
@@ -60,9 +60,9 @@ For a full walkthrough, see the **[Player Guide](GUIDE.md)**.
 
 ## <img src="docs/loomy/loomy-1.png" alt="" height="30" align="top" /> In the Browser
 
-Lantern also runs as a web app at **[magiloom.com/app](https://magiloom.com/app)**, on desktop and mobile browsers, and installs to a phone's home screen. **Web accounts are by invitation**: you can ask for one from the **Create account** form.
+L4NT3RN also runs as a web app at **[l4nt3rn.app/play](https://l4nt3rn.app/play)**, on desktop and mobile browsers, and installs to a phone's home screen. **Web accounts are by invitation**: you can ask for one from the **Create account** form.
 
-The desktop app talks to DragonRealms directly. A browser can't open that kind of connection (or run Lich), so the web app goes through the Magiloom server instead:
+The desktop app talks to DragonRealms directly. A browser can't open that kind of connection (or run Lich), so the web app goes through the L4NT3RN server instead:
 
 ```mermaid
 flowchart LR
@@ -71,7 +71,7 @@ flowchart LR
         web["🌐 Web app<br/>(browser / phone)"]
     end
 
-    server["☁️ Magiloom server<br/><i>always-on butler</i>"]
+    server["☁️ L4NT3RN server<br/><i>always-on butler</i>"]
     vault[("🗄️ Storage vault<br/><i>never forgets</i>")]
     game["🐉 DragonRealms<br/>game servers"]
     friend["🌐 Another player"]
@@ -100,21 +100,21 @@ flowchart LR
 
 ## <img src="docs/loomy/loomy-3.png" alt="" height="30" align="top" /> Lich Scripting
 
-Lich is optional — Lantern works as a standalone client without it.
+Lich is optional — L4NT3RN works as a standalone client without it.
 
 1. Install Ruby and [Lich5](https://github.com/elanthia-online/lich-5) via the Ruby4Lich5 installer.
-2. In Lantern's **⚙ Settings**, set the **Lich path** to your `lich.rbw` (e.g. `C:\Ruby4Lich5\Lich5\lich.rbw`).
-3. Log in normally — Lantern handles authentication and launches Lich automatically.
+2. In L4NT3RN's **⚙ Settings**, set the **Lich path** to your `lich.rbw` (e.g. `C:\Ruby4Lich5\Lich5\lich.rbw`).
+3. Log in normally — L4NT3RN handles authentication and launches Lich automatically.
 
 Once connected with Lich active, `;commands` route through Lich's scripting engine.
 
-In the browser, Lich runs on the Magiloom server instead, in its own sandbox per account. Your setup files and your own `.lic` scripts can be kept in a GitHub repo and synced in on every push (**Settings → Lich → GitHub sync**).
+In the browser, Lich runs on the L4NT3RN server instead, in its own sandbox per account. Your setup files and your own `.lic` scripts can be kept in a GitHub repo and synced in on every push (**Settings → Lich → GitHub sync**).
 
 ---
 
 ## <img src="docs/loomy/loomy-1.png" alt="" height="30" align="top" /> Wizard Scripting
 
-Lantern also has its own **built-in script engine** for classic `.cmd` scripts — the same format used by the Wizard and Genie front-ends. Unlike Lich, this needs no Ruby and no extra setup: it runs right inside the app and works on any connection, direct or through Lich.
+L4NT3RN also has its own **built-in script engine** for classic `.cmd` scripts — the same format used by the Wizard and Genie front-ends. Unlike Lich, this needs no Ruby and no extra setup: it runs right inside the app and works on any connection, direct or through Lich.
 
 1. In **⚙ Settings → Scripts**, point the **Scripts folder** at a directory of your `.cmd` files.
 2. Open the **Scripts** panel from the sidebar to see, run, and stop them — or type a script by name in the command bar.
@@ -131,17 +131,17 @@ The engine aims for full **Genie compatibility**, so common commands like `put`,
 
 ## <img src="docs/loomy/loomy-4.png" alt="" height="30" align="top" /> Tech Stack
 
-| Layer | Technology |
-|-------|------------|
-| Shell | [Electron](https://www.electronjs.org/) 45 |
-| UI | [React](https://react.dev/) 18 + [Jotai](https://jotai.org/) |
-| Build | [electron-vite](https://electron-vite.org/) + [electron-builder](https://www.electron.build/) |
-| Protocol | Simutronics SGE / StormFront XML |
+| Layer    | Technology                                                                                    |
+| -------- | --------------------------------------------------------------------------------------------- |
+| Shell    | [Electron](https://www.electronjs.org/) 45                                                    |
+| UI       | [React](https://react.dev/) 18 + [Jotai](https://jotai.org/)                                  |
+| Build    | [electron-vite](https://electron-vite.org/) + [electron-builder](https://www.electron.build/) |
+| Protocol | Simutronics SGE / StormFront XML                                                              |
 
 The README screenshot is the real app fed an invented game session: `npm run screenshots` regenerates it.
 
 ---
 
 <p align="center">
-  Lantern is an unofficial community client &mdash; DragonRealms is a product of <a href="https://www.play.net">Simutronics Corp</a>.
+  L4NT3RN is an unofficial community client &mdash; DragonRealms is a product of <a href="https://www.play.net">Simutronics Corp</a>.
 </p>

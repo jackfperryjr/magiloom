@@ -31,7 +31,7 @@ export function AccountSignInModal({ onClose, onSignedIn }: { onClose: () => voi
     <div className="modal-overlay" role="presentation" onClick={e => e.target === e.currentTarget && onClose()}>
       <div className="avatar-modal account-modal">
         <div className="avatar-modal-header">
-          <span className="modal-title">{mode === 'signup' ? 'Create account' : 'Sign in to Magiloom'}</span>
+          <span className="modal-title">{mode === 'signup' ? 'Create account' : 'Sign in to L4NT3RN'}</span>
           <button className="modal-close" aria-label="Close" onClick={onClose}>
             ×
           </button>

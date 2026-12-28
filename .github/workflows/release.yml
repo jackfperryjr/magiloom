@@ -22,7 +22,7 @@ jobs:
   changes:
     runs-on: ubuntu-latest
     outputs:
-      app:  ${{ steps.classify.outputs.app }}
+      app: ${{ steps.classify.outputs.app }}
       site: ${{ steps.classify.outputs.site }}
     steps:
       - uses: actions/checkout@v7
@@ -30,8 +30,8 @@ jobs:
           fetch-depth: 0
       - id: classify
         env:
-          EVENT:  ${{ github.event_name }}
-          FORCE:  ${{ inputs.release }}
+          EVENT: ${{ github.event_name }}
+          FORCE: ${{ inputs.release }}
           BEFORE: ${{ github.event.before }}
         run: |
           if [ "$EVENT" = "workflow_dispatch" ]; then
@@ -123,12 +123,12 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          fetch-depth: 0   # the tags, for a site-only deploy's version stamp
+          fetch-depth: 0 # the tags, for a site-only deploy's version stamp
 
       - uses: actions/setup-node@v7
         with:
-          node-version: "24"
-          cache: "npm"
+          node-version: '24'
+          cache: 'npm'
 
       # Skip Electron's ~100MB binary — the web build doesn't need it.
       - name: Install dependencies
@@ -153,7 +153,7 @@ jobs:
           # Not a secret — a feature flag baked into the bundle. Must match the
           # server's MAGILOOM_REQUIRE_ACCOUNT so the mandatory sign-in gate lines up
           # with the server actually rejecting anonymous connections.
-          VITE_MAGILOOM_REQUIRE_ACCOUNT: "1"
+          VITE_MAGILOOM_REQUIRE_ACCOUNT: '1'
 
       - name: Setup Pages
         uses: actions/configure-pages@v6
@@ -202,13 +202,13 @@ jobs:
       matrix:
         include:
           - os: windows-latest
-            arch_flag: ""
+            arch_flag: ''
             artifact_name: dist-windows
-            artifact_pattern: "dist/*.exe"
+            artifact_pattern: 'dist/*.exe'
           - os: ubuntu-latest
-            arch_flag: ""
+            arch_flag: ''
             artifact_name: dist-linux
-            artifact_pattern: "dist/*.AppImage"
+            artifact_pattern: 'dist/*.AppImage'
     runs-on: ${{ matrix.os }}
 
     steps:
@@ -216,8 +216,8 @@ jobs:
 
       - uses: actions/setup-node@v7
         with:
-          node-version: "24"
-          cache: "npm"
+          node-version: '24'
+          cache: 'npm'
 
       - name: Install dependencies
         run: npm ci
@@ -232,7 +232,7 @@ jobs:
       - name: Build and package
         run: npx electron-vite build && npx electron-builder ${{ matrix.arch_flag }} --publish never
         env:
-          CSC_IDENTITY_AUTO_DISCOVERY: "false"
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
 
       - name: Upload build artifact
         uses: actions/upload-artifact@v7
@@ -267,7 +267,7 @@ jobs:
         uses: softprops/action-gh-release@v3
         with:
           tag_name: ${{ needs.tag.outputs.new_tag }}
-          name: Lantern ${{ needs.tag.outputs.new_tag }}
+          name: L4NT3RN ${{ needs.tag.outputs.new_tag }}
           draft: false
           prerelease: false
           generate_release_notes: true
@@ -294,8 +294,8 @@ jobs:
 
       - uses: actions/setup-node@v7
         with:
-          node-version: "24"
-          cache: "npm"
+          node-version: '24'
+          cache: 'npm'
 
       - name: Install dependencies
         run: npm ci
@@ -306,7 +306,7 @@ jobs:
       - name: Build and package
         run: npx electron-vite build && npx electron-builder --x64 --arm64 --publish never
         env:
-          CSC_IDENTITY_AUTO_DISCOVERY: "false"
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
 
       - name: Attach to the release
         run: gh release upload "${{ needs.tag.outputs.new_tag }}" dist/*.dmg dist/*.yml dist/*.blockmap --clobber

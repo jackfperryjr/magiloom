@@ -10,7 +10,7 @@ import { useEffect, useRef, useState } from 'react'
  *  - **A base URL.** The new document is `about:blank`, which has no base of its own,
  *    so every relative URL in what we clone would resolve against nothing. The web
  *    build ships its CSS as `<link href="./assets/…">` (relative, so the PWA works
- *    under /app/), which is exactly the case that breaks: the styles 404 and the
+ *    under /play/), which is exactly the case that breaks: the styles 404 and the
  *    window comes up blank. Writing a `<base>` first fixes every relative URL at
  *    once, and link hrefs are absolutised too so it holds either way.
  *  - **Styles.** Cloning every <style>/<link> covers both the dev build (Vite injects

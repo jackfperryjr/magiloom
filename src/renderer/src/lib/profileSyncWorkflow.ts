@@ -26,10 +26,10 @@ export function isSyncedPath(rel: string, managed: readonly string[]): boolean {
 
 export function profileSyncWorkflow(server: string, branch = 'main'): string {
   const origin = server.replace(/\/+$/, '')
-  return `# Pushes profiles/*.yaml and top-level *.lic scripts to Lantern whenever they
+  return `# Pushes profiles/*.yaml and top-level *.lic scripts to L4NT3RN whenever they
 # change on ${branch}.
 # Needs the repo secret ${SYNC_SECRET_NAME} (Lantern → Settings → Lich → GitHub sync).
-name: Sync Lich files to Lantern
+name: Sync Lich files to L4NT3RN
 
 on:
   push:
@@ -47,7 +47,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Push setups and scripts to Lantern
+      - name: Push setups and scripts to L4NT3RN
         env:
           ${SYNC_SECRET_NAME}: \${{ secrets.${SYNC_SECRET_NAME} }}
         run: |

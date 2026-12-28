@@ -25,7 +25,7 @@ export function SignIn({ onSignedIn }: { onSignedIn: (a: Account) => void }): Re
 
   return (
     <div className="card">
-      <h2>{mode === 'login' ? 'Sign in to see your logs' : 'Create a Magiloom account'}</h2>
+      <h2>{mode === 'login' ? 'Sign in to see your logs' : 'Create a L4NT3RN account'}</h2>
       <p className="lede">
         Your logs are private to your account. Signing in here is the same account you use in the web app — if you're already signed in
         there, this page will pick it up.

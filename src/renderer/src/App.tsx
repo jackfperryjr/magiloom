@@ -53,7 +53,7 @@ function AppInner() {
     startMemoryWatchdog({
       onWarn: heap =>
         appendSystemLineForMem(
-          `Lantern is using a lot of memory (${Math.round(heap)} MB). Refresh the page soon — your game session stays connected.`,
+          `L4NT3RN is using a lot of memory (${Math.round(heap)} MB). Refresh the page soon — your game session stays connected.`,
         ),
     })
   }, [appendSystemLineForMem])
@@ -369,7 +369,7 @@ function AppInner() {
 
 export default function App() {
   return (
-    <ErrorBoundary name="Lantern" variant="app">
+    <ErrorBoundary name="L4NT3RN" variant="app">
       <Provider>
         <AppInner />
       </Provider>

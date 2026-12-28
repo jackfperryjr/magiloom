@@ -269,7 +269,7 @@ async function fetchDataset(): Promise<{ rooms: string | null; layouts: string |
   if (api) return api()
 
   // Relative to the document, so this keeps working under a subpath deploy
-  // (the PWA is served from /app/), matching the build's relative `base`.
+  // (the PWA is served from /play/), matching the build's relative `base`.
   const get = async (name: string): Promise<string | null> => {
     try {
       const res = await fetch(new URL(`${WEB_DATA_BASE}/${name}`, document.baseURI).href)

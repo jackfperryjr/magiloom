@@ -7,7 +7,7 @@ dist-electron/
 out/
 # web/PWA build — produced fresh by CI for Pages, never committed.
 # (Inline comments aren't valid in .gitignore, so this must be on its own line.)
-docs/app/
+docs/play/
 
 # Consumed icon-set drop (source icons already deployed into docs/, public/, resources/)
 new_icon/
