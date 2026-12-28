@@ -254,7 +254,7 @@ export function Analyzer(): React.JSX.Element {
       <h1>Log Analyzer</h1>
       <p className="lede">
         Turn your play logs into something you can read: experience gained per skill, where your hours actually went, and what you fought.
-        Every character you play through Magiloom, in one place.
+        Every character you play through L4NT3RN, in one place.
       </p>
 
       {account === undefined && (
@@ -413,7 +413,7 @@ export function Analyzer(): React.JSX.Element {
             </label>
           </div>
           <p className="muted" style={{ margin: '12px 0 0', fontSize: '.85rem' }}>
-            Magiloom's own logs are in its data folder under <span className="mono">logs/</span>. Lich keeps its own too, under{' '}
+            L4NT3RN's own logs are in its data folder under <span className="mono">logs/</span>. Lich keeps its own too, under{' '}
             <span className="mono">Lich5/logs/DR-&lt;Character&gt;/</span> — drop the <span className="mono">.xml</span> files, which hold
             the full game stream and give exact results. Picking the whole folder also picks up which character each log belongs to. Nothing
             is uploaded either way.

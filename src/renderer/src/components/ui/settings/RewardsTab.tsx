@@ -7,7 +7,7 @@ import { SettingRow, Toggle } from './Field'
 // LIST and VAULT STANDARD so the account inventory stays current, then quits.
 //
 // The schedule lives on magiserver (src/rewards-cron.ts), per Magiloom account, so it
-// runs whether or not Lantern is open. Changes save as they're made, not with the
+// runs whether or not L4NT3RN is open. Changes save as they're made, not with the
 // modal's Save: they're the server's settings, not this window's.
 //
 // Desktop has no window.dr.rewards; the tab isn't offered there.
@@ -140,8 +140,8 @@ export function RewardsTab() {
           label="Claim daily rewards"
           hint={
             <>
-              Every day, Lantern’s server claims each ticked account’s subscription reward and logs each of its characters in for the daily
-              login reward. A character you’re playing through Lantern at the time is left alone. Runs whether or not Lantern is open.
+              Every day, L4NT3RN’s server claims each ticked account’s subscription reward and logs each of its characters in for the daily
+              login reward. A character you’re playing through L4NT3RN at the time is left alone. Runs whether or not L4NT3RN is open.
             </>
           }
         >
@@ -209,7 +209,7 @@ export function RewardsTab() {
         <div className="settings-section-label">Accounts</div>
         {saved.length === 0 && (
           <div className="rw-note">
-            No accounts can run yet. Sign in to an account once in Lantern and it appears here: the server logs in with the password saved
+            No accounts can run yet. Sign in to an account once in L4NT3RN and it appears here: the server logs in with the password saved
             when you signed in.
           </div>
         )}

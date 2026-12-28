@@ -127,7 +127,7 @@ function CrashFallback({ name, variant, onClose, error, onRetry }: Props & { err
   return (
     <div className={s.app} role="alert">
       <div className={s.appCard}>
-        <div className="modal-title">Lantern hit a problem</div>
+        <div className="modal-title">L4NT3RN hit a problem</div>
         <div className="settings-hint">Something on screen failed to draw. Reloading usually clears it.</div>
         <pre className={s.detail}>{error.message || error.name}</pre>
         <div className={s.actions}>

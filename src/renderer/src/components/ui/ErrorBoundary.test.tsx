@@ -69,11 +69,11 @@ describe('ErrorBoundary', () => {
     vi.spyOn(console, 'error').mockImplementation(() => {})
     explode = true
     render(
-      <ErrorBoundary name="Lantern" variant="app">
+      <ErrorBoundary name="L4NT3RN" variant="app">
         <Bomb />
       </ErrorBoundary>,
     )
-    expect(screen.getByText('Lantern hit a problem')).toBeInTheDocument()
+    expect(screen.getByText('L4NT3RN hit a problem')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Reload' })).toBeInTheDocument()
   })
 })

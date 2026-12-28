@@ -323,7 +323,7 @@ function HoldingsBody({
 export function HoldingsWindow({ charName, onClose }: { charName: string; onClose: () => void }) {
   const [detached, setDetached] = useState(false)
   const host = useDetachedWindow(detached, {
-    title: 'Lantern — Account inventory',
+    title: 'L4NT3RN — Account inventory',
     onClose: () => setDetached(false),
   })
 

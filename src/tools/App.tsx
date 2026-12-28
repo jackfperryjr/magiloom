@@ -52,7 +52,7 @@ export function App(): React.JSX.Element {
   // Keep the tab title honest — it's what a bookmark or a shared link shows.
   useEffect(() => {
     const label = PAGES.find(p => p.id === page)?.label ?? 'Tools'
-    document.title = `${label} — Magiloom Tools`
+    document.title = `${label} — L4NT3RN Tools`
   }, [page])
 
   const active = PAGES.find(p => p.id === page) ?? PAGES[0]
@@ -62,7 +62,7 @@ export function App(): React.JSX.Element {
       <nav className="topbar">
         <div className="topbar-inner">
           <a className="brand" href="../">
-            Magiloom
+            L4NT3RN
           </a>
           <div className="tabs">
             {PAGES.map(p => (
@@ -71,7 +71,7 @@ export function App(): React.JSX.Element {
               </a>
             ))}
           </div>
-          <a className="tab" href="../app/">
+          <a className="tab" href="../play/">
             Play →
           </a>
         </div>

@@ -39,7 +39,7 @@ export function GitHubSyncSettings() {
   if (!api || !st) return null
   if (!st.available) {
     return (
-      <SettingRow label="GitHub sync" hint="Sign in to a Magiloom account to sync your setup files from a GitHub repo." disabled>
+      <SettingRow label="GitHub sync" hint="Sign in to a L4NT3RN account to sync your setup files from a GitHub repo." disabled>
         <Toggle checked={false} onChange={() => {}} disabled label="GitHub sync" />
       </SettingRow>
     )
@@ -78,7 +78,7 @@ export function GitHubSyncSettings() {
         hint={
           <>
             Keep your <code>profiles/*-setup.yaml</code> files and your own <code>.lic</code> scripts in your own GitHub repo. Each push to
-            it overwrites the matching files here, and while this is on they’re read-only in Lantern. Files that aren’t in the repo are left
+            it overwrites the matching files here, and while this is on they’re read-only in L4NT3RN. Files that aren’t in the repo are left
             alone.
           </>
         }
@@ -155,7 +155,7 @@ export function GitHubSyncSettings() {
           </div>
           {token && (
             <div className="gh-sync-note">
-              Copy it now — Lantern won’t show it again. Add it to your repo as the Actions secret <code>{SYNC_SECRET_NAME}</code>.
+              Copy it now — L4NT3RN won’t show it again. Add it to your repo as the Actions secret <code>{SYNC_SECRET_NAME}</code>.
             </div>
           )}
 

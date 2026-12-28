@@ -201,7 +201,7 @@ export function MagiloomAccountScreen({
 
   return (
     <>
-      <div className="login-screen-title">{mode === 'signup' ? 'Create account' : 'Sign in to Magiloom'}</div>
+      <div className="login-screen-title">{mode === 'signup' ? 'Create account' : 'Sign in to L4NT3RN'}</div>
       <p className="login-hint login-hint-lead">
         {onBack ? 'Sync your settings and Lich setups across your devices.' : 'Sign in or create a free account to continue.'}
       </p>

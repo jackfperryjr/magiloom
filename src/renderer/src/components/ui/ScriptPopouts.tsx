@@ -70,7 +70,7 @@ function ScriptWindow({ entry }: { entry: ScriptPopout }) {
   const [confirmClose, setConfirmClose] = useState(false)
 
   const host = useDetachedWindow(true, {
-    title: `Lantern — ${label}`,
+    title: `L4NT3RN — ${label}`,
     features: 'popup=yes,width=920,height=760',
     onClose: closed,
   })

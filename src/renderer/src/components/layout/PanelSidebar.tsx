@@ -433,7 +433,7 @@ function PanelWindow({
   children: React.ReactNode
 }) {
   const host = useDetachedWindow(true, {
-    title: `Lantern — ${label}`,
+    title: `L4NT3RN — ${label}`,
     features: `popup=yes,width=${popout?.width ?? 440},height=${popout?.height ?? 620}`,
     onClose,
   })

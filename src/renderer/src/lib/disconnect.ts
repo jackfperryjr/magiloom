@@ -70,7 +70,7 @@ export function classifyDrop(ctx: DropContext): Drop {
     return { cause: 'quit', note: `Logged out: ${quit[1]!.toUpperCase()} was sent` }
   }
   if (ctx.linkReopenedAgoMs !== undefined && ctx.linkReopenedAgoMs <= LINK_WINDOW_MS) {
-    return { cause: 'link', note: 'Session ended while the link to the Magiloom server was down' }
+    return { cause: 'link', note: 'Session ended while the link to the L4NT3RN server was down' }
   }
   if (ctx.error) return { cause: 'error', note: 'Connection lost: ' + describeSocketError(ctx.error) }
   return { cause: 'remote', note: ctx.viaLich ? 'Closed by the game server or Lich' : 'Closed by the game server' }

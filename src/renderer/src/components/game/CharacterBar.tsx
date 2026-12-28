@@ -412,7 +412,7 @@ function CharacterMenu({
             {magiAccount ? (
               <div className="char-menu-account">
                 <div className="char-menu-account-info">
-                  <span className="char-menu-account-label">Magiloom</span>
+                  <span className="char-menu-account-label">L4NT3RN</span>
                   <span className="char-menu-account-email" data-tooltip={magiAccount.email}>
                     {magiAccount.email}
                   </span>
@@ -426,7 +426,7 @@ function CharacterMenu({
                 <span className="char-menu-cloud" aria-hidden>
                   ☁
                 </span>{' '}
-                Sign in to Magiloom
+                Sign in to L4NT3RN
               </button>
             )}
           </>

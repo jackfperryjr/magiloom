@@ -79,7 +79,7 @@ export function NotificationsTab({
         <div className="settings-section-label">Push notifications</div>
         <SettingRow
           label="Notify me when the app is closed"
-          hint="Sent by the Magiloom server to your phone or desktop even when the app is
+          hint="Sent by the L4NT3RN server to your phone or desktop even when the app is
                 closed — like a messaging app. Web app only; on mobile, use Add to Home
                 Screen and allow notifications first."
         >
@@ -277,7 +277,7 @@ function PushTestRow({ push, actionPrompts }: { push: PushSettings; actionPrompt
       ].filter(Boolean)
       setNote(
         `Sending in ${delay / 1000}s${where ? ` by ${where}` : ''}.` +
-          (onPhone() ? ' Lock your phone or switch apps now: an open window swallows the push.' : ' Keep Lantern closed on your phone.') +
+          (onPhone() ? ' Lock your phone or switch apps now: an open window swallows the push.' : ' Keep L4NT3RN closed on your phone.') +
           (problems.length ? ` Heads up: ${problems.join('; ')}.` : ''),
       )
     } catch {

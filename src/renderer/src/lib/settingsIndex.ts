@@ -33,7 +33,7 @@ export const TABS: { id: TabId; label: string }[] = [
   // Lantern's own game-output logs. Separate from the Lich tab because they are a
   // different set of files with a different owner — Lich writes its own, and mixing
   // the two under one heading is what made it unclear which was eating the disk.
-  { id: 'logs', label: 'Lantern Logs' },
+  { id: 'logs', label: 'L4NT3RN Logs' },
   // Server-side, per Magiloom account: web only (the modal drops it on desktop).
   { id: 'rewards', label: 'Daily rewards' },
 ]
@@ -164,8 +164,8 @@ export const SETTINGS_INDEX: SettingEntry[] = [
   { tab: 'rewards', section: 'Last run', keywords: 'run now results', only: 'web' },
 
   // ── Lantern Logs ──
-  { tab: 'logs', section: 'Lantern Logs', label: 'Log game output', keywords: 'logging record save transcript' },
-  { tab: 'logs', section: 'Lantern Logs', label: 'Logs', keywords: 'files browse download delete' },
+  { tab: 'logs', section: 'L4NT3RN Logs', label: 'Log game output', keywords: 'logging record save transcript' },
+  { tab: 'logs', section: 'L4NT3RN Logs', label: 'Logs', keywords: 'files browse download delete' },
 ]
 
 const TAB_LABEL = new Map(TABS.map(t => [t.id, t.label]))

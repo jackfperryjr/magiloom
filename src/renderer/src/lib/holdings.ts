@@ -239,7 +239,7 @@ export function stamp(at: number): string {
  * everything, or one character.
  */
 export function holdingsText(accounts: HoldingsAccountView[], now: number): string {
-  const out: string[] = ['Lantern — Account inventory', `Saved ${stamp(now)}`]
+  const out: string[] = ['L4NT3RN — Account inventory', `Saved ${stamp(now)}`]
   const section = (s: HoldingsSection, title = s.label): void => {
     const n = s.snapshot.items.length
     out.push('', `${title} — ${n} item${n === 1 ? '' : 's'}, as of ${stamp(s.snapshot.at)}`)

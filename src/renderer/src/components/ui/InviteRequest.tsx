@@ -38,7 +38,7 @@ export function InviteRequest({ email }: { email: string }) {
 
   return (
     <div className="invite-request">
-      <p className="login-hint login-hint-lead">Lantern is invite-only right now — only invited emails can create an account.</p>
+      <p className="login-hint login-hint-lead">L4NT3RN is invite-only right now — only invited emails can create an account.</p>
       {!open ? (
         <button className="login-btn-secondary" onClick={() => setOpen(true)}>
           Request an invite

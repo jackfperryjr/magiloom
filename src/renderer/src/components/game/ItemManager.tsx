@@ -749,7 +749,7 @@ function PutInPicker({ snapshot, item, onRun }: { snapshot: InvSnapshot; item: I
 export function ItemManager({ onClose }: { onClose: () => void }) {
   const [detached, setDetached] = useState(false)
   const host = useDetachedWindow(detached, {
-    title: 'Lantern — Items',
+    title: 'L4NT3RN — Items',
     onClose: () => setDetached(false),
   })
   useEscapeKey(onClose, !detached)

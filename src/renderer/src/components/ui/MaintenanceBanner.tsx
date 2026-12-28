@@ -166,7 +166,7 @@ export function MaintenanceBanner({ variant, m }: { variant: 'strip' | 'pill'; m
   const message =
     notice.phase === 'merging' ? (
       <>
-        {lich ? <>Updating Lich{versions}</> : <>Updating Lantern&rsquo;s server</>} now. It will restart within a few minutes and
+        {lich ? <>Updating Lich{versions}</> : <>Updating L4NT3RN&rsquo;s server</>} now. It will restart within a few minutes and
         you&rsquo;ll need to reconnect.
       </>
     ) : notice.phase === 'held' ? (
@@ -176,7 +176,7 @@ export function MaintenanceBanner({ variant, m }: { variant: 'strip' | 'pill'; m
       </>
     ) : (
       <>
-        {what}: Lantern&rsquo;s server restarts at <b>{fmtWhen(notice.at, now)}</b> (
+        {what}: L4NT3RN&rsquo;s server restarts at <b>{fmtWhen(notice.at, now)}</b> (
         <span className="maint-countdown">{fmtCountdown(left)}</span>). Game sessions will disconnect briefly.
       </>
     )

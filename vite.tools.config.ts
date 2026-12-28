@@ -2,7 +2,7 @@ import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import { resolve } from 'path'
 
-// Build for magiloom.com/tools — the companion tools that aren't the game client:
+// Build for l4nt3rn.app/tools — the companion tools that aren't the game client:
 // the Log Analyzer (account-gated), TDP Analyzer, Exp Analyzer and Item Cost Analyzer
 // (those three open to anyone, no sign-in, nothing stored).
 //
@@ -11,7 +11,7 @@ import { resolve } from 'path'
 // through Magiloom, and folding them into src/web would drag the whole game client —
 // WebSocket transport, service worker, push — into a page that needs none of it.
 // Deploys into docs/tools so the existing GitHub Pages workflow serves it alongside
-// docs/app, and a relative base keeps assets working under that subpath.
+// docs/play, and a relative base keeps assets working under that subpath.
 //
 // Routing is hash-based (#/log, #/tdp, #/exp, #/items) because Pages has no
 // rewrite rules — a real path would 404 on refresh.

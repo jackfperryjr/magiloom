@@ -57,7 +57,7 @@ export function BeaconsScreen({
     <>
       {beacons.length === 0 && (
         <p className="login-hint">
-          Sign in once and Lantern lights a beacon on the way — account, server, character and Lich. After that, one click follows it
+          Sign in once and L4NT3RN lights a beacon on the way — account, server, character and Lich. After that, one click follows it
           straight back into the game.
         </p>
       )}
