@@ -98,7 +98,7 @@
     "publish": {
       "provider": "github",
       "owner": "jackfperryjr",
-      "repo": "magiloom"
+      "repo": "l4nt3rn"
     },
     "nsis": {
       "artifactName": "${productName}-Setup.${ext}",

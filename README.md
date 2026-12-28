@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/github/v/release/jackfperryjr/magiloom?style=flat-square&color=6467dc&label=latest" alt="Latest Release" />
+  <img src="https://img.shields.io/github/v/release/jackfperryjr/l4nt3rn?style=flat-square&color=6467dc&label=latest" alt="Latest Release" />
   <img src="https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux%20%7C%20Web-6467dc?style=flat-square" alt="Platform" />
   <img src="https://img.shields.io/badge/built%20with-Electron%20%2B%20React-d07400?style=flat-square" alt="Built with Electron + React" />
 </p>
@@ -38,7 +38,7 @@
 
 ## <img src="docs/loomy/loomy-2.png" alt="" height="30" align="top" /> Download
 
-Grab the latest installer from the [Releases page](https://github.com/jackfperryjr/magiloom/releases/latest).
+Grab the latest installer from the [Releases page](https://github.com/jackfperryjr/l4nt3rn/releases/latest).
 
 | Platform | File                                                             |
 | -------- | ---------------------------------------------------------------- |
