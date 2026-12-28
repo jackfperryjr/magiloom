@@ -216,7 +216,7 @@ export function StatusBar({ updateSlot, charName = '' }: { updateSlot?: React.Re
       <Tooltip text="Guide">
         <button
           className="titlebar-help"
-          onClick={() => window.dr.app.openExternal('https://github.com/jackfperryjr/magiloom/blob/main/GUIDE.md')}
+          onClick={() => window.dr.app.openExternal('https://github.com/jackfperryjr/l4nt3rn/blob/main/GUIDE.md')}
         >
           <svg className="titlebar-help-icon" viewBox="0 0 20 20" aria-hidden="true">
             <mask id="titlebar-help-cutout">

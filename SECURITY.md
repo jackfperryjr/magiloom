@@ -4,7 +4,7 @@
 
 Please report security problems privately, not in a public issue:
 
-**[Report a vulnerability](https://github.com/jackfperryjr/magiloom/security/advisories/new)**. This uses GitHub's private reporting, so only the maintainer sees it.
+**[Report a vulnerability](https://github.com/jackfperryjr/l4nt3rn/security/advisories/new)**. This uses GitHub's private reporting, so only the maintainer sees it.
 
 Include what you found, how to reproduce it, and what an attacker could do with it. You'll get an acknowledgement within a few days. A fix ships as a normal release, and the advisory is published once users have it. Reporters are credited in the advisory unless they'd rather not be.
 
