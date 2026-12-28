@@ -138,9 +138,10 @@ export function setReplay(on: boolean): void {
   _replay = on
 }
 
-/** Full gateway URL: wss://host/ws?user=<device>&conn=<page>&token=<token>[&auth=…][&watch=…][&replay=1]. */
+/** Full gateway URL: wss://host/ws?user=<device>&conn=<page>&batch=1&token=<token>[&auth=…][&watch=…][&replay=1].
+ *  batch=1: this client understands game:dataBatch (the attach replay in one message). */
 export function wsUrl(): string {
-  const params = new URLSearchParams({ user: deviceId(), conn: connId() })
+  const params = new URLSearchParams({ user: deviceId(), conn: connId(), batch: '1' })
   const t = token()
   if (t) params.set('token', t)
   const a = authToken()

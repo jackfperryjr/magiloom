@@ -28,6 +28,7 @@ const TESTS = [
   'src/tools/lib/tdp.test.ts',
   'src/tools/lib/itemAnalyzer.test.ts',
   'src/renderer/src/lib/mapper.test.ts',
+  'src/web/events.test.ts',
   'src/renderer/src/lib/sge-parser.test.ts',
   'src/renderer/src/lib/skyArt.test.ts',
   'src/renderer/src/lib/roomLocale.test.ts',

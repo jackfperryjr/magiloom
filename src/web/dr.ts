@@ -2,6 +2,7 @@ import { wsUrl, setWatch, setReplay, connId, setConnId, requireAccount, httpBase
 import * as account from './auth'
 import { enablePush } from './push'
 import { webUpdater } from './updater'
+import { deliverEvent } from './events'
 
 // App version, baked in at build time from package.json (vite.web.config.ts) — the
 // same source the desktop ships. Avoids a manually-maintained server-side version var.
@@ -80,8 +81,7 @@ class Transport {
       if (msg.ok) p.resolve(msg.result)
       else p.reject(new Error(msg.error || 'request failed'))
     } else if (msg.t === 'event' && msg.channel) {
-      const set = this.listeners.get(msg.channel)
-      if (set) for (const cb of [...set]) cb(...(msg.args ?? []))
+      deliverEvent(this.listeners, msg.channel, msg.args ?? [])
     }
   }
 
