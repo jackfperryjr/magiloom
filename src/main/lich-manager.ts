@@ -332,6 +332,7 @@ export class LichConnection extends EventEmitter {
     }
     const s = new Socket()
     s.setEncoding('latin1')
+    s.setNoDelay(true) // game traffic, even on loopback: never hold a command back for Nagle
     s.on('connect', () => {
       this.socket = s
       this.emit('connected')
