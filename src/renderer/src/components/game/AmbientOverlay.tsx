@@ -1,4 +1,4 @@
-import { memo, useMemo, useState, useEffect, useRef } from 'react'
+import { memo, useMemo, useState, useEffect } from 'react'
 import { useAtomValue } from 'jotai'
 import {
   skyAtom,
@@ -378,9 +378,11 @@ function CombatHeat() {
   // Whether the last change was a spike or the decay, so the transition duration can
   // match the direction. Tracked against the previously PAINTED level rather than a
   // ref of `heat`, which would already be updated by the time the element mounts.
-  const prev = useRef(0)
-  const rising = level > prev.current
-  prev.current = level
+  // Re-derived whenever what's painted changes (level, or the fade flipping `hidden`),
+  // so a same-level repaint counts as not rising, as the old per-render compare did.
+  const [paint, setPaint] = useState({ level: 0, hidden, rising: false })
+  if (paint.level !== level || paint.hidden !== hidden) setPaint({ level, hidden, rising: level > paint.level })
+  const rising = paint.rising
 
   if (level <= 0) return null
   // Opacity straight off the heat — no floor. The old floor kept a rim lit at ~0.36

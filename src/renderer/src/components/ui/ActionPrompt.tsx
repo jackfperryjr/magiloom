@@ -108,6 +108,28 @@ export function ActionPromptCenter({ status }: { status: ConnectionStatus }) {
       })
   }, [status, server])
 
+  const surface = (ev: PromptEvent & { test?: boolean }): void => {
+    const open = promptRef.current
+    // A different prompt, or none open: start fresh with its reply. The same one
+    // coming back keeps whatever the player has typed into the box.
+    if (!open || open.key !== ev.key) {
+      setReply(ev.command)
+      openedAtRef.current = Date.now()
+    }
+    setPrompt(ev)
+    chime(ev.level)
+    if (!document.hasFocus()) {
+      try {
+        new Notification(
+          ev.urgent ? 'Urgent message: reply needed' : ev.stillRepeating ? 'The game is still asking' : 'The game is asking for a reply',
+          { body: ev.text, requireInteraction: ev.level >= 2, silent: true, tag: 'action-prompt' },
+        )
+      } catch {
+        /* not permitted */
+      }
+    }
+  }
+
   // Scan new main-output lines. The backlog present at mount is skipped.
   const lastIdRef = useRef<number | null>(null)
   useEffect(() => {
@@ -160,28 +182,6 @@ export function ActionPromptCenter({ status }: { status: ConnectionStatus }) {
       offClear()
     }
   }, [])
-
-  const surface = (ev: PromptEvent & { test?: boolean }): void => {
-    const open = promptRef.current
-    // A different prompt, or none open: start fresh with its reply. The same one
-    // coming back keeps whatever the player has typed into the box.
-    if (!open || open.key !== ev.key) {
-      setReply(ev.command)
-      openedAtRef.current = Date.now()
-    }
-    setPrompt(ev)
-    chime(ev.level)
-    if (!document.hasFocus()) {
-      try {
-        new Notification(
-          ev.urgent ? 'Urgent message: reply needed' : ev.stillRepeating ? 'The game is still asking' : 'The game is asking for a reply',
-          { body: ev.text, requireInteraction: ev.level >= 2, silent: true, tag: 'action-prompt' },
-        )
-      } catch {
-        /* not permitted */
-      }
-    }
-  }
 
   // Top level: chime on a loop and flash the tab title until it's answered.
   useEffect(() => {

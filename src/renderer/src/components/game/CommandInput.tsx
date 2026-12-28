@@ -136,7 +136,7 @@ export function CommandInput({
   leading?: React.ReactNode // mobile: the character avatar/menu, docked in the bar
 }) {
   const inputRef = useRef<HTMLInputElement>(null)
-  const historyRef = useRef<string[]>([])
+  const [history, setHistory] = useState<string[]>([])
   const histIdxRef = useRef(-1)
   const [value, setValue] = useState('')
   const [open, setOpen] = useState(false)
@@ -175,12 +175,10 @@ export function CommandInput({
     () => (gameVerbs.length ? Array.from(new Set([...COMMON_VERBS, ...gameVerbs])).sort() : COMMON_VERBS),
     [gameVerbs],
   )
-  const suggestions = useMemo(() => buildSuggestions(value, historyRef.current, functionKeys, allVerbs), [value, functionKeys, allVerbs])
+  const suggestions = useMemo(() => buildSuggestions(value, history, functionKeys, allVerbs), [value, history, functionKeys, allVerbs])
   const showSug = open && suggestions.length > 0
 
-  useEffect(() => {
-    if (sel >= suggestions.length) setSel(-1)
-  }, [suggestions.length, sel])
+  if (sel >= suggestions.length) setSel(-1) // the list shrank under the highlight
 
   // Fetch VERB INFO (debounced) for the highlighted suggestion when it's a known
   // single-word verb we haven't fetched yet — used for the detail popover. With
@@ -205,7 +203,7 @@ export function CommandInput({
     if (!val) return
     onEcho(val)
     onSend(val)
-    historyRef.current = [val, ...historyRef.current.slice(0, 99)]
+    setHistory(h => [val, ...h.slice(0, 99)])
     histIdxRef.current = -1
     setValue('')
     setOpen(false)
@@ -253,15 +251,15 @@ export function CommandInput({
     }
     if (e.key === 'ArrowUp') {
       e.preventDefault()
-      const next = Math.min(histIdxRef.current + 1, historyRef.current.length - 1)
+      const next = Math.min(histIdxRef.current + 1, history.length - 1)
       histIdxRef.current = next
-      setValue(historyRef.current[next] ?? '')
+      setValue(history[next] ?? '')
     }
     if (e.key === 'ArrowDown') {
       e.preventDefault()
       const next = Math.max(histIdxRef.current - 1, -1)
       histIdxRef.current = next
-      setValue(next === -1 ? '' : (historyRef.current[next] ?? ''))
+      setValue(next === -1 ? '' : (history[next] ?? ''))
     }
   }
 

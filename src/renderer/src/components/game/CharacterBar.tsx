@@ -76,9 +76,12 @@ const AvatarCropper = forwardRef<AvatarCropHandle, { src: string }>(({ src }, re
   const dispH = nat ? nat.h * scale : PREVIEW
 
   const clamp = (o: { x: number; y: number }) => clampOffset(o, dispW, dispH)
-  useEffect(() => {
+  // Re-clamp the pan when the displayed size changes (image loaded, zoomed out).
+  const [dims, setDims] = useState({ w: dispW, h: dispH })
+  if (dims.w !== dispW || dims.h !== dispH) {
+    setDims({ w: dispW, h: dispH })
     setOff(o => clampOffset(o, dispW, dispH))
-  }, [dispW, dispH])
+  }
 
   const onDown = (e: React.PointerEvent) => {
     e.currentTarget.setPointerCapture(e.pointerId)

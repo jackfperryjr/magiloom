@@ -31,14 +31,20 @@ import { parseLichLog, parseLichXml } from '../lib/lichLog'
  */
 export function Analyzer(): React.JSX.Element {
   // undefined = still checking, null = signed out.
-  const [account, setAccount] = useState<Account | null | undefined>(undefined)
+  const [account, setAccount] = useState<Account | null | undefined>(() => (authToken() ? undefined : null))
   const [files, setFiles] = useState<LogFileEntry[]>([])
   // Lich's own server-side logs, kept separate from Magiloom's: different directory,
   // different handle (a relative path, not a filename) and a different reader.
   const [lichFiles, setLich] = useState<LichLogEntry[]>([])
   const [pickedLich, setPickedLich] = useState<Set<string>>(new Set())
   const [picked, setPicked] = useState<Set<string>>(new Set())
-  const [local, setLocal] = useState<Analysis[]>([])
+  // #/log?sample loads the demo straight away, so the page can be linked to as
+  // a worked example ("here's what it tells you") rather than an empty form.
+  const [local, setLocal] = useState<Analysis[]>(() => {
+    if (!location.hash.includes('sample')) return []
+    const s = sampleLog()
+    return [analyze(parseLogFile(s.name, s.content))]
+  })
   const [remote, setRemote] = useState<Analysis[]>([])
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
@@ -46,26 +52,19 @@ export function Analyzer(): React.JSX.Element {
   const resultsRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
-    if (!authToken()) {
-      setAccount(null)
-      return
-    }
+    if (!authToken()) return // signed out: see account's initial state
     currentAccount()
       .then(a => setAccount(a))
       .catch(() => setAccount(null))
   }, [])
 
-  // #/log?sample loads the demo straight away, so the page can be linked to as
-  // a worked example ("here's what it tells you") rather than an empty form.
-  useEffect(() => {
-    if (!location.hash.includes('sample')) return
-    const s = sampleLog()
-    setLocal([analyze(parseLogFile(s.name, s.content))])
-  }, [])
-
+  const [errorFor, setErrorFor] = useState(account)
+  if (account !== errorFor) {
+    setErrorFor(account)
+    if (account) setError('')
+  }
   useEffect(() => {
     if (!account) return
-    setError('')
     listLogs()
       .then(({ files, lich }) => {
         setFiles(files)

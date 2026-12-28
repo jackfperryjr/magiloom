@@ -252,8 +252,12 @@ export function ConnectingScreen({
 
   // Restart the stall clock on every stage change, so the log surfaces only when
   // progress has actually stopped — not merely because a login was slow overall.
-  useEffect(() => {
+  const [stallStage, setStallStage] = useState(stage)
+  if (stage !== stallStage) {
+    setStallStage(stage)
     setStalled(false)
+  }
+  useEffect(() => {
     const timer = window.setTimeout(() => setStalled(true), STALL_MS)
     return () => window.clearTimeout(timer)
   }, [stage])

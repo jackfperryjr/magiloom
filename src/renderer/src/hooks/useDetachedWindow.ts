@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
+import { useLatest } from './useLatest'
 
 /**
  * Opens a real window and returns a container element inside it to portal into.
@@ -106,15 +107,13 @@ export function useDetachedWindow(
   const [host, setHost] = useState<HTMLElement | null>(null)
   // onClose is called from listeners that outlive their render; keep it current
   // without re-running the effect (which would close and reopen the window).
-  const onCloseRef = useRef(onClose)
-  onCloseRef.current = onClose
-  const nameRef = useRef('')
-  if (!nameRef.current) nameRef.current = `lantern-detached-${++windowSeq}`
+  const onCloseRef = useLatest(onClose)
+  const [name] = useState(() => `lantern-detached-${++windowSeq}`)
 
   useEffect(() => {
     if (!open) return
 
-    const child = window.open('about:blank', nameRef.current, features)
+    const child = window.open('about:blank', name, features)
     if (!child) {
       onCloseRef.current()
       return
@@ -165,7 +164,7 @@ export function useDetachedWindow(
       else styles.sync()
     }, 1000)
 
-    setHost(mount)
+    setHost(mount) // eslint-disable-line react-hooks/set-state-in-effect -- the host is a node in the window this effect just opened
 
     return () => {
       clearInterval(watch)
@@ -176,7 +175,7 @@ export function useDetachedWindow(
       setHost(null)
       if (!child.closed) child.close()
     }
-  }, [open, title, features])
+  }, [open, title, features, name, onCloseRef])
 
   return host
 }

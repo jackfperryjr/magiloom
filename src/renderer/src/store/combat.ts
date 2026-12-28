@@ -10,7 +10,7 @@ import type { Getter, Setter } from 'jotai'
 export const roundtimeAtom = atom<number>(0) // epoch-ms end time of current RT
 export const castTimeAtom = atom<number>(0) // epoch-ms when the prepared spell is ready (0 = unknown/none)
 
-export const tickAtom = atom<number>(0) // Updated every second for countdowns
+export const tickAtom = atom<number>(Date.now()) // Date.now(), updated every second for countdowns
 export const roundtimeSecondsAtom = atom(get => {
   get(tickAtom) // Depend on tick to re-evaluate every second
   return Math.max(0, Math.ceil((get(roundtimeAtom) - Date.now()) / 1000))

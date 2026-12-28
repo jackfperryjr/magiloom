@@ -541,8 +541,12 @@ function PanelRail({
     if (!isMobile) return
     const open = openPanel === 'conversation'
     convVisibleRef.current = open
-    if (open) setConvUnread(false)
   }, [isMobile, openPanel])
+  const [convSeen, setConvSeen] = useState({ isMobile, openPanel })
+  if (convSeen.isMobile !== isMobile || convSeen.openPanel !== openPanel) {
+    setConvSeen({ isMobile, openPanel })
+    if (isMobile && openPanel === 'conversation') setConvUnread(false)
+  }
 
   // A new conversation line while the panel is off-screen → show the dot.
   useEffect(() => {

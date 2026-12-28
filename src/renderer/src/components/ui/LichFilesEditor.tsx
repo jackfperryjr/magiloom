@@ -50,8 +50,21 @@ export function LichFilesEditor({ charName }: { charName?: string }) {
     }
   }, [])
   useEffect(() => {
-    void refresh()
+    void refresh() // eslint-disable-line react-hooks/set-state-in-effect -- loads on mount; refresh sets state only after its await
   }, [refresh])
+
+  const open = async (rel: string) => {
+    try {
+      const res = await window.dr.lich.readFile(rel)
+      setSelected(rel)
+      setContent(res.content)
+      setSaved(res.content)
+      setDirty(false)
+      setError('')
+    } catch (e) {
+      setError(String(e))
+    }
+  }
 
   // GitHub sync (web only): files the repo owns are read-only here. A push landing
   // (from the repo's workflow) refreshes the list and any clean open file.
@@ -76,19 +89,6 @@ export function LichFilesEditor({ charName }: { charName?: string }) {
   }, [refresh])
   const isSynced = (rel: string) => isSyncedPath(rel, managed)
   const locked = selected !== null && isSynced(selected)
-
-  const open = async (rel: string) => {
-    try {
-      const res = await window.dr.lich.readFile(rel)
-      setSelected(rel)
-      setContent(res.content)
-      setSaved(res.content)
-      setDirty(false)
-      setError('')
-    } catch (e) {
-      setError(String(e))
-    }
-  }
 
   // Same hand-over as CmdFilesEditor: the pop-out owns the file while it's out.
   const popOut = () => {

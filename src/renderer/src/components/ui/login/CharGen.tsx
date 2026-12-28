@@ -1,4 +1,5 @@
-import { useState, useEffect, useRef } from 'react'
+import { useState, useEffect, useLayoutEffect, useRef } from 'react'
+import { useLatest } from '../../../hooks/useLatest'
 import { Back } from './Shell'
 
 // ─── Character creation ───────────────────────────────────────────────────────
@@ -134,7 +135,7 @@ export function CharGenScreen({
 }) {
   const [lines, setLines] = useState<string[]>([])
   const [ended, setEnded] = useState(false)
-  const [error, setError] = useState('')
+  const [error, setError] = useState(() => (window.dr.chargen ? '' : "Character creation isn't available here."))
   const [input, setInput] = useState('')
   const tailRef = useRef('')
   const logRef = useRef<HTMLDivElement>(null)
@@ -148,16 +149,14 @@ export function CharGenScreen({
   // the socket listeners (registered once) the current values.
   const pendingRef = useRef<string | null>(null)
   const linesRef = useRef<string[]>([])
-  const onCreatedRef = useRef(onCreated)
-  linesRef.current = lines
-  onCreatedRef.current = onCreated
+  const onCreatedRef = useLatest(onCreated)
+  useLayoutEffect(() => {
+    linesRef.current = lines
+  })
 
   useEffect(() => {
     const api = window.dr.chargen
-    if (!api) {
-      setError("Character creation isn't available here.")
-      return
-    }
+    if (!api) return // error already set: see its initial state
     let nudge: ReturnType<typeof setTimeout> | undefined
     let quiet: ReturnType<typeof setTimeout> | undefined
     // Hand over to the game once the generator has answered the final Finish and
@@ -209,7 +208,7 @@ export function CharGenScreen({
       unsubs.forEach(fn => fn())
       void api.stop()
     }
-  }, [])
+  }, [onCreatedRef])
 
   // Follow the tail as the generator writes.
   useEffect(() => {
