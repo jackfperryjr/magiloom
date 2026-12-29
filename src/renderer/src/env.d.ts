@@ -124,6 +124,9 @@ interface AppSettings {
   // phone/tablet display won't dim or lock while you watch hands-off. Undefined =
   // on (the desktop app ignores it). See src/web/wakeLock.ts.
   keepScreenOn?: boolean
+  // Settings → General → Debug logging: diagnostic detail (automapper decisions)
+  // to the developer console. Undefined = off. See lib/debugLog.ts.
+  debugLogging?: boolean
   // Ambient visual layers over the game panel (see AmbientOverlay). Undefined = on.
   // Room tint colours the panel edges by locale; combat heat flares a red rim when
   // you take a hit and the strike flash an amber one when you land one; room effects

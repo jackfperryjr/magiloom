@@ -13,6 +13,7 @@ import { mapDbAtom, currentNodeIdAtom, autoRecordAtom, walkStateAtom, mapSeededA
 import { classifyMove, roomSignature, parseRoomUid, stripRoomTag, emptyDb, type MapDB, type Zone } from '../lib/mapModel'
 import { observeRoom, locateRoom, recordArc, nodeZoneId, findRoute, findNode, matchRoom, firstUnwalkableLink } from '../lib/mapper'
 import { seedFromDataset, recordedZone, reseedZone, hasSeed } from '../lib/mapSeed'
+import { debugLogging } from '../lib/debugLog'
 
 // A captured movement is only paired with the room change it caused if the change
 // lands within this window (a move + server round-trip). Beyond it, the room
@@ -31,15 +32,6 @@ const STEP_TIMEOUT_MS = 9000
 // wording) is exactly the case that used to leave a link recorded but unwalkable.
 const NON_MOVE =
   /^(?:l|look|exp|experience|inv|inventory|health|info|skills|stats|spells|prep|cast|attack|kill|say|whisper|tell|think|shout|yell|who|time|date|weather|ready|stow|get|put|drop|wear|remove|open|close|search|hide|stand|sit|kneel|lie|lay)\b/i
-
-// Temporary: log each mapping decision to the console to diagnose duplicate nodes.
-const MAP_DEBUG = (() => {
-  try {
-    return localStorage.getItem('magiloom-automap-debug') !== '0'
-  } catch {
-    return true
-  }
-})()
 
 /**
  * The automapper: folds each room the character enters (and the movement that got
@@ -133,7 +125,7 @@ export function useAutomapper() {
         // walked — the distinction the merge relies on to know what wins.
         if (seeded.added) setDb(seeded.db)
         setSeeded(hasSeed())
-        if (MAP_DEBUG) {
+        if (debugLogging()) {
           console.log(
             `[automap] seeded ${seeded.added} rooms (${seeded.skipped} already known), ` +
               `layouts ${seeded.baked ? 'baked' : `live${seeded.staleReason ? ` — ${seeded.staleReason}` : ''}`}`,
@@ -326,7 +318,7 @@ export function useAutomapper() {
     // nothing at all. Report the reason once when it changes — a prompt arrives every
     // few seconds, so logging each one would bury the transition that matters.
     const say = (reason: string) => {
-      if (!MAP_DEBUG || reason === lastSkipRef.current) return
+      if (!debugLogging() || reason === lastSkipRef.current) return
       lastSkipRef.current = reason
       console.log(`[automap] ${reason}`)
     }
@@ -393,7 +385,7 @@ export function useAutomapper() {
       rawMoveRef.current = null
       clearGameMove()
       lastSkipRef.current = ''
-      if (MAP_DEBUG) console.log(`[automap] refresh "${title}"${uid ? ' #' + uid : ''} (same room)`)
+      if (debugLogging()) console.log(`[automap] refresh "${title}"${uid ? ' #' + uid : ''} (same room)`)
       return
     }
 
@@ -423,7 +415,7 @@ export function useAutomapper() {
         clearGameMove()
         if (routeRef.current) onWalkArrival(anchor)
         lastSkipRef.current = ''
-        if (MAP_DEBUG) console.log(`[automap] no-move/no-id "${title}" -> anchored`)
+        if (debugLogging()) console.log(`[automap] no-move/no-id "${title}" -> anchored`)
         return
       }
       if (!prevId) {
@@ -477,7 +469,7 @@ export function useAutomapper() {
         else stopWalk('walk interrupted (unknown room).')
       }
       if (id) lastSkipRef.current = ''
-      if (MAP_DEBUG) {
+      if (debugLogging()) {
         console.log(
           id
             ? `[automap] locate "${title}"${uid ? ' #' + uid : ''} (auto-record off)`
@@ -489,7 +481,7 @@ export function useAutomapper() {
 
     const next = observeRoom(dbRef.current, obs, placeFrom)
     let out = next.db
-    if (MAP_DEBUG) {
+    if (debugLogging()) {
       const matched = !!findNode(dbRef.current, next.id)
       const total = Object.values(dbRef.current.zones).reduce((s, z) => s + Object.keys(z.nodes).length, 0)
       console.log(

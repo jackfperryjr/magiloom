@@ -65,6 +65,7 @@ export const SETTINGS_INDEX: SettingEntry[] = [
   { tab: 'general', section: 'Login screen', label: 'Login art', keywords: 'background picture painting sign-in' },
   { tab: 'general', section: 'Login screen', label: 'Scene', keywords: 'background picture season pin' },
   { tab: 'general', section: 'Login screen', label: 'Holiday scenes', keywords: 'yule hallows harvest fireworks' },
+  { tab: 'general', section: 'Troubleshooting', label: 'Debug logging', keywords: 'console devtools diagnostics automap map verbose' },
 
   // ── Appearance ──
   { tab: 'appearance', section: 'Theme', keywords: 'color colour palette skin dark light mode ' + THEMES.map(t => t.name).join(' ') },

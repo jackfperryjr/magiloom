@@ -73,6 +73,7 @@ import { loadCharAppearance } from '../../lib/charSettings'
 import { GlobalTooltip } from '../ui/GlobalTooltip'
 import { ScriptsPanel } from './ScriptsPanel'
 import { ColResize } from './ColResize'
+import { setDebugLogging } from '../../lib/debugLog'
 
 // The in-game screen: game output, side panels, character bar and command line,
 // with the dialogs opened from them.
@@ -412,6 +413,7 @@ export function GameLayout({
       const lastChar = s.accounts?.find(a => a.name === s.lastAccount)?.lastCharacter
       if (lastChar) void loadCharAppearance(lastChar).then(a => setAppearance(a))
       if (s.outputBufferSize) setOutputBuffer(s.outputBufferSize)
+      setDebugLogging(s.debugLogging === true)
       if (s.avatars) setAvatars(s.avatars)
       if (s.avatarCrops) setAvatarCrops(s.avatarCrops)
       // Body panel view prefs — seeded before connect so the injury request that

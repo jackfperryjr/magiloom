@@ -25,6 +25,8 @@ export function GeneralTab({
   setKeepScreenOn,
   loginArt,
   setLoginArt,
+  debugLog,
+  setDebugLog,
 }: {
   isWeb: boolean
   autoReconnect: boolean
@@ -35,6 +37,8 @@ export function GeneralTab({
   setKeepScreenOn: Dispatch<SetStateAction<boolean>>
   loginArt: LoginArtPrefs
   setLoginArt: Dispatch<SetStateAction<LoginArtPrefs>>
+  debugLog: boolean
+  setDebugLog: Dispatch<SetStateAction<boolean>>
 }): React.JSX.Element {
   return (
     <>
@@ -120,6 +124,18 @@ export function GeneralTab({
             label="Holiday scenes"
             onChange={v => setLoginArt(s => ({ ...s, holidays: v }))}
           />
+        </SettingRow>
+      </div>
+
+      {/* lib/debugLog.ts. Warnings and errors are logged regardless. */}
+      <div className="settings-section">
+        <div className="settings-section-label">Troubleshooting</div>
+        <SettingRow
+          label="Debug logging"
+          hint="Write diagnostic detail, like each automapper decision, to the developer
+                console. Leave it off unless you're tracking a problem down."
+        >
+          <Toggle checked={debugLog} onChange={setDebugLog} label="Debug logging" />
         </SettingRow>
       </div>
     </>
