@@ -28,6 +28,7 @@ import { GeneralTab, DEFAULT_LOGIN_ART, type LoginArtPrefs } from './settings/Ge
 import { useIsMobile } from '../../hooks/useIsMobile'
 import { TABS, searchSettings, entryTitle, entryPath, type TabId, type SettingEntry } from '../../lib/settingsIndex'
 import { useEscapeKey } from '../../hooks/useEscapeKey'
+import { setDebugLogging } from '../../lib/debugLog'
 
 interface SettingsModalProps {
   charName?: string
@@ -95,6 +96,7 @@ export function SettingsModal({ charName = '', onClose }: SettingsModalProps) {
   // on the user's own machine, where the server's pruner has no say.
   const [lichLogDays, setLichLogDays] = useState(7)
   const [autoReconnect, setAutoReconnect] = useState(true)
+  const [debugLog, setDebugLog] = useState(false)
   // Plan limits, so the retention control can't offer what the account can't have.
   const tierLimits = useTierLimits()
   const [exporting, setExporting] = useState(false)
@@ -336,6 +338,7 @@ export function SettingsModal({ charName = '', onClose }: SettingsModalProps) {
       setActionPrompts({ enabled: s.actionPrompts?.enabled !== false, discord: s.actionPrompts?.discord === true })
       setLichLogDays(s.lichLogRetentionDays ?? 7)
       setAutoReconnect(s.autoReconnect !== false)
+      setDebugLog(s.debugLogging === true)
     })
     // Hotkeys / quick actions / aliases / triggers are per-character (fall back to globals).
     void window.dr.settings.getChar(charName).then(c => {
@@ -385,6 +388,7 @@ export function SettingsModal({ charName = '', onClose }: SettingsModalProps) {
       notifRules,
       actionPrompts,
       autoReconnect,
+      debugLogging: debugLog,
       ...(isWeb ? { lichLogRetentionDays: lichLogDays } : {}),
     })
     const varsRecord = Object.fromEntries(vars.map(v => [v.name.trim(), v.value]).filter(([n]) => n) as [string, string][])
@@ -405,6 +409,7 @@ export function SettingsModal({ charName = '', onClose }: SettingsModalProps) {
     applyAppearance(appearance)
     setAppearance(appearance)
     setOutputBuffer(outputBufferSize)
+    setDebugLogging(debugLog)
     onClose()
   }
 
@@ -496,6 +501,8 @@ export function SettingsModal({ charName = '', onClose }: SettingsModalProps) {
                   setKeepScreenOn={setKeepScreenOn}
                   loginArt={loginArt}
                   setLoginArt={setLoginArt}
+                  debugLog={debugLog}
+                  setDebugLog={setDebugLog}
                 />
               )}
 
