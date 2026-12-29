@@ -48,19 +48,16 @@ jobs:
             arch_flag: ""
             artifact_name: dist-windows
             artifact_pattern: "dist/*.exe"
-          - os: macos-latest
-            arch_flag: "--x64 --arm64"
-            artifact_name: dist-macos
-            artifact_pattern: "dist/*.dmg"
-            optional: true
           - os: ubuntu-latest
             arch_flag: ""
             artifact_name: dist-linux
             artifact_pattern: "dist/*.AppImage"
+    # No macOS leg on PRs. Hosted mac arm64 runners are often unavailable ("not
+    # acquired by Runner of type hosted"), and a cancelled mac check, optional or
+    # not, made the 02:00 scheduled merge refuse the PR. Mac packaging is proven by
+    # release.yml's build-mac instead, and mac-backfill.yml retries it when no
+    # runner turned up.
     runs-on: ${{ matrix.os }}
-    # macOS is best effort (hosted mac runners are often starved): its result never
-    # turns the PR red, and nothing waits on it. Only `checks` is required to merge.
-    continue-on-error: ${{ matrix.optional == true }}
 
     steps:
       - uses: actions/checkout@v7
