@@ -263,7 +263,60 @@ jobs:
           path: artifacts/
           merge-multiple: true
 
+      # GitHub sometimes answers an asset upload with a 5xx (v1.6.0 lost its
+      # AppImage that way and the whole job failed). A retry finds the release
+      # already there, keeps what uploaded and sends the rest, so try up to
+      # three times, as the Pages deploy does.
       - name: Create GitHub Release
+        id: rel
+        continue-on-error: true
+        uses: softprops/action-gh-release@v3
+        with:
+          tag_name: ${{ needs.tag.outputs.new_tag }}
+          name: L4NT3RN ${{ needs.tag.outputs.new_tag }}
+          draft: false
+          prerelease: false
+          generate_release_notes: true
+          files: |
+            artifacts/*.exe
+            artifacts/*.dmg
+            artifacts/*.AppImage
+            artifacts/*.yml
+            artifacts/*.blockmap
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Wait before retrying the release
+        if: steps.rel.outcome == 'failure'
+        run: sleep 30
+
+      - name: Create GitHub Release (retry 1)
+        id: rel2
+        if: steps.rel.outcome == 'failure'
+        continue-on-error: true
+        uses: softprops/action-gh-release@v3
+        with:
+          tag_name: ${{ needs.tag.outputs.new_tag }}
+          name: L4NT3RN ${{ needs.tag.outputs.new_tag }}
+          draft: false
+          prerelease: false
+          generate_release_notes: true
+          files: |
+            artifacts/*.exe
+            artifacts/*.dmg
+            artifacts/*.AppImage
+            artifacts/*.yml
+            artifacts/*.blockmap
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Wait before the last attempt
+        if: steps.rel2.outcome == 'failure'
+        run: sleep 60
+
+      - name: Create GitHub Release (retry 2)
+        id: rel3
+        if: steps.rel2.outcome == 'failure'
         uses: softprops/action-gh-release@v3
         with:
           tag_name: ${{ needs.tag.outputs.new_tag }}
@@ -282,7 +335,8 @@ jobs:
 
   # Best effort, after the release is out. Mac users get the update when this lands
   # (electron-updater reads latest-mac.yml off the release); if no runner ever
-  # picks it up, everyone else already has theirs.
+  # picks it up, everyone else already has theirs, and mac-backfill.yml builds the
+  # missing installers on its next pass.
   build-mac:
     needs: [tag, release]
     runs-on: macos-latest

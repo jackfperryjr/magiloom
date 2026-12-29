@@ -1,0 +1,87 @@
+name: Mac Backfill
+
+# release.yml's build-mac attaches the macOS installers after a release, but only
+# when a hosted mac runner turns up; arm64 runners are often unavailable and the
+# job is cancelled ("not acquired by Runner of type hosted"). This retries it: every
+# few hours it looks at the latest release and, if it has no .dmg, builds that
+# release's tag on a mac runner and attaches the installers. A shortage then delays
+# Mac users by hours instead of skipping their update.
+#
+# Run it by hand to backfill a specific older release (tag input).
+on:
+  schedule:
+    - cron: '17 */4 * * *'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag to backfill (blank = latest release)
+        type: string
+        default: ''
+
+permissions:
+  contents: write
+
+# One at a time; a newer scheduled run waits for (rather than cancels) a build that
+# finally got a runner.
+concurrency:
+  group: mac-backfill
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.look.outputs.tag }}
+      need: ${{ steps.look.outputs.need }}
+    steps:
+      - id: look
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          INPUT_TAG: ${{ inputs.tag }}
+          MANUAL: ${{ github.event_name == 'workflow_dispatch' }}
+        run: |
+          if [ -n "$INPUT_TAG" ]; then TAG="$INPUT_TAG"
+          else TAG=$(gh release view -R "$REPO" --json tagName -q .tagName); fi
+          read -r DMGS PUBLISHED < <(gh release view "$TAG" -R "$REPO" \
+            --json assets,publishedAt -q '"\([.assets[].name|select(endswith(".dmg"))]|length) \(.publishedAt)"')
+          AGE=$(( $(date +%s) - $(date -d "$PUBLISHED" +%s) ))
+          NEED=false
+          if [ "$DMGS" -gt 0 ]; then echo "$TAG already has $DMGS .dmg file(s)"
+          # A fresh release's own build-mac may still be waiting for a runner; give
+          # it an hour before building the same thing twice. A manual run skips this.
+          elif [ "$MANUAL" != "true" ] && [ "$AGE" -lt 3600 ]; then echo "$TAG is ${AGE}s old; leaving it to release.yml"
+          else NEED=true; echo "$TAG has no macOS installers; building"; fi
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "need=$NEED" >> "$GITHUB_OUTPUT"
+
+  build-mac:
+    needs: check
+    if: needs.check.outputs.need == 'true'
+    runs-on: macos-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.check.outputs.tag }}
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Stamp version
+        run: npm version ${{ needs.check.outputs.tag }} --no-git-tag-version --allow-same-version
+
+      - name: Build and package
+        run: npx electron-vite build && npx electron-builder --x64 --arm64 --publish never
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+
+      - name: Attach to the release
+        run: gh release upload "${{ needs.check.outputs.tag }}" dist/*.dmg dist/*.yml dist/*.blockmap --clobber
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
