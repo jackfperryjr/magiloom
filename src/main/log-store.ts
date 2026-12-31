@@ -6,7 +6,7 @@ import { StreamEventExtractor, toJsonl, EVENT_FORMAT_VERSION, stripToLines } fro
 // Off by default (toggled in Settings). When on, appends the visible game text to a
 // per-character, per-day file in SHARED_DIR/logs/ (e.g. logs/refia-2026-07-09.log).
 // Lich already logs when it's the proxy; this covers direct connections / users who
-// want Magiloom's own log. Writes are best-effort (never throw into the game loop).
+// want L4NT3RN's own log. Writes are best-effort (never throw into the game loop).
 //
 // Alongside each text log we write a STRUCTURED SIDECAR, refia-2026-07-09.jsonl,
 // holding typed events (experience, room changes, TDP totals) pulled straight from

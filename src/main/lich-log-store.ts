@@ -2,7 +2,7 @@ import { join, sep } from 'path'
 import { existsSync, readdirSync, statSync, openSync, readSync, closeSync, unlinkSync } from 'fs'
 
 // ── Reading the Lich logs a session produced ────────────────────────────────────
-// Lich keeps its own logs, separate from Magiloom's, inside its home — on desktop
+// Lich keeps its own logs, separate from L4NT3RN's, inside its home — on desktop
 // that's the directory holding lich.rbw; on the server it's the user's isolated home
 // (magiserver/src/lich-home.ts). Either way the layout is per character and date:
 //
@@ -11,10 +11,10 @@ import { existsSync, readdirSync, statSync, openSync, readSync, closeSync, unlin
 //
 // The .xml is the best record of a session that exists anywhere: nothing has been
 // flattened out of it, so room names and full skill names survive, and `<prompt
-// time=…>` gives it a real clock. That makes it worth exposing alongside Magiloom's
+// time=…>` gives it a real clock. That makes it worth exposing alongside L4NT3RN's
 // own logs rather than leaving it stranded on disk.
 //
-// SAFETY. Magiloom's own log dir is flat, so a filename pattern was jail enough. This
+// SAFETY. L4NT3RN's own log dir is flat, so a filename pattern was jail enough. This
 // tree is nested, so the whole RELATIVE PATH is validated against one exact shape
 // instead — character directory, year, month, Lich's timestamped filename. Nothing
 // else is representable: no separators beyond the three, no traversal, no absolute

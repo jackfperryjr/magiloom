@@ -1,4 +1,4 @@
-// Magiloom PWA service worker. Provides installability and Web Push. It does NOT
+// L4NT3RN PWA service worker. Provides installability and Web Push. It does NOT
 // cache the app shell — the client needs a live WebSocket to be useful, so there's
 // no meaningful offline mode; keeping it cache-free avoids stale-bundle headaches.
 

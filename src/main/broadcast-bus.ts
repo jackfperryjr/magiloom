@@ -3,7 +3,7 @@ import { join } from 'path'
 import { mkdirSync, writeFileSync, readFileSync, readdirSync, unlinkSync, renameSync, statSync, watch } from 'fs'
 
 // ── Cross-process command bus (multi-boxing / "link") ──────────────────────────
-// Magiloom runs one OS process per character window (see claimInstanceDir in
+// L4NT3RN runs one OS process per character window (see claimInstanceDir in
 // index.ts), so windows can't share an in-process channel. To broadcast a command
 // to your other characters, a sender drops a small JSON message file into a shared
 // directory; every running instance watches that directory and runs new messages

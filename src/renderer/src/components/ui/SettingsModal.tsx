@@ -63,7 +63,7 @@ function findSettingEl(root: HTMLElement, e: SettingEntry): HTMLElement | null {
 
 export function SettingsModal({ charName = '', onClose }: SettingsModalProps) {
   const isWeb = window.dr.app.platform === 'web'
-  // Magiloom account sign-in/out now lives in the user menu (CharacterBar), not here.
+  // L4NT3RN account sign-in/out now lives in the user menu (CharacterBar), not here.
   // Daily rewards run on magiserver, so the tab only exists where there is one.
   const tabs = window.dr.rewards ? TABS : TABS.filter(t => t.id !== 'rewards')
   const [lichPath, setLichPath] = useState('')

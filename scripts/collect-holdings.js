@@ -10,7 +10,7 @@
 //   node scripts/collect-holdings.js                  # everyone
 //   node scripts/collect-holdings.js --only Refia,Penello
 //
-// It goes THROUGH the Magiloom server rather than straight to the game, for two
+// It goes THROUGH the L4NT3RN server rather than straight to the game, for two
 // reasons: the server already holds the game passwords you saved from the login
 // screen (so none are typed or stored here), and the account inventory lives there.
 // It is an ordinary client — it speaks the same WebSocket envelope the web app does
@@ -346,7 +346,7 @@ async function collect(client, lib, { account, password, instance, character, wa
 async function main() {
   const lib = loadLib()
 
-  // Sign in to the Magiloom account.
+  // Sign in to the L4NT3RN account.
   const email = process.env.MAGILOOM_EMAIL || (await ask('L4NT3RN email: '))
   const pass = process.env.MAGILOOM_PASSWORD || (await ask('L4NT3RN password: ', { hidden: true }))
   const res = await fetch(`${HTTP}/auth/login`, {

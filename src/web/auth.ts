@@ -1,6 +1,6 @@
 import { httpBase, authToken, setAuth } from './config'
 
-// ── Magiloom account client (dormant infrastructure) ────────────────────────────
+// ── L4NT3RN account client (dormant infrastructure) ────────────────────────────
 // Talks to the server's /auth/* endpoints (which only exist when the server has
 // MAGILOOM_ACCOUNTS_ENABLED=1) to register / sign in / resolve the current account
 // for the paid "watch mode" feature. Nothing in the UI calls this yet — it's the

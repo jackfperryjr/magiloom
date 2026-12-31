@@ -24,7 +24,7 @@ import {
  *
  * Open to everyone with no sign-in and nothing stored: the whole point is that a
  * player can paste their INFO output and get an answer, whether or not they use
- * Magiloom to play. Every number comes from the formulas in lib/tdp.ts, each of
+ * L4NT3RN to play. Every number comes from the formulas in lib/tdp.ts, each of
  * which is sourced and tested.
  */
 export function Planner(): React.JSX.Element {

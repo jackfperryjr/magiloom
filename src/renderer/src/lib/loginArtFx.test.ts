@@ -226,6 +226,7 @@ for (const [key, make] of Object.entries(SCENE_FX)) {
     'hallows',
     'yule',
     'fireworks',
+    'newYear',
     'clearNight',
     'road',
     'fishing',

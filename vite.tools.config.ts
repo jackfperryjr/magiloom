@@ -8,7 +8,7 @@ import { resolve } from 'path'
 //
 // Deliberately a THIRD bundle rather than routes inside the web app: the planner and
 // calculator should load for someone who has never signed in and may not even play
-// through Magiloom, and folding them into src/web would drag the whole game client —
+// through L4NT3RN, and folding them into src/web would drag the whole game client —
 // WebSocket transport, service worker, push — into a page that needs none of it.
 // Deploys into docs/tools so the existing GitHub Pages workflow serves it alongside
 // docs/play, and a relative base keeps assets working under that subpath.

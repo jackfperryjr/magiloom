@@ -1,4 +1,4 @@
-# Magiloom avatar service (Supabase)
+# L4NT3RN avatar service (Supabase)
 
 Stores per-character avatar images and serves them by name.
 

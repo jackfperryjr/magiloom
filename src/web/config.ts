@@ -25,7 +25,7 @@ function token(): string {
   return localStorage.getItem('magiloom-token') || env('VITE_MAGILOOM_TOKEN') || ''
 }
 
-// Whether a signed-in Magiloom account is required to use the app. Mirrors the
+// Whether a signed-in L4NT3RN account is required to use the app. Mirrors the
 // server's MAGILOOM_REQUIRE_ACCOUNT: set BOTH together — this flag makes the client
 // show a mandatory sign-in gate, the server flag enforces it (rejects anonymous
 // connections). localStorage override for quick local testing, else the build env.
@@ -95,7 +95,7 @@ export function setConnId(conn: string | null): void {
   store.setItem('magiloom-conn-id', id)
 }
 
-// Magiloom-account auth token + id, if the user has signed in. Kept separate from
+// L4NT3RN-account auth token + id, if the user has signed in. Kept separate from
 // the shared bearer `token()`. When present, the server keys this client's DATA
 // bucket (and, for paid, its live session) to the account instead of the device.
 export function authToken(): string {

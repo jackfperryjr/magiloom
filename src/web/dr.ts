@@ -381,7 +381,7 @@ export function installDr(): void {
         }
       },
     },
-    // Magiloom account (web only — desktop's preload has no `account`, so the UI
+    // L4NT3RN account (web only — desktop's preload has no `account`, so the UI
     // gates on its presence). Signing in/out re-buckets the connection on the server,
     // so we reconnect the socket and re-point the push subscription afterward.
     account: {

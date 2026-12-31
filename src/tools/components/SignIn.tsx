@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { login, register, type Account } from '../api'
 
 /**
- * Magiloom account sign-in. Only the log analyzer needs it — the planner and circle
+ * L4NT3RN account sign-in. Only the log analyzer needs it — the planner and circle
  * calculator are deliberately open — so this is a small inline card rather than a
  * gate wrapped around the whole site.
  */

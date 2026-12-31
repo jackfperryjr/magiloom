@@ -11,7 +11,7 @@ export type DropCause =
   | 'user' // Disconnect was chosen from the character menu
   | 'quit' // QUIT / EXIT was sent just before the game closed the session
   | 'switch' // the connect / switch-character overlay started a new login
-  | 'link' // web: the session was gone when the link to the Magiloom server came back
+  | 'link' // web: the session was gone when the link to the L4NT3RN server came back
   | 'error' // the socket failed (reset, timeout, …)
   | 'remote' // closed cleanly from the other end
 
@@ -25,7 +25,7 @@ export interface DropContext {
   lastSentAgoMs: number
   /** Socket error text, when the drop was reported as an error. */
   error?: string
-  /** Web: ms since the link to the Magiloom server was RE-opened; absent on desktop. */
+  /** Web: ms since the link to the L4NT3RN server was RE-opened; absent on desktop. */
   linkReopenedAgoMs?: number
   /** The session runs through Lich, so "the other end" may be Lich, not the game. */
   viaLich: boolean

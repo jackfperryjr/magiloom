@@ -71,7 +71,7 @@
 }
 
 /* ── Themed backdrops: game window + every modal / overlay ─────────────────────
-   The Default (Magiloom) starfield and the Ashfall grain extend to the
+   The Default (L4NT3RN) starfield and the Ashfall grain extend to the
    modals (settings, highlights, broadcast, avatar/user, panel manager, map) so a
    theme reads as one continuous world. Each surface paints its art on a ::before
    layer behind its content: the surface owns a stacking context (isolation) and the
@@ -82,7 +82,7 @@
 
    The shared surface list — keep the two ::before rules and the base rule in sync. */
 
-/* Default (Magiloom): darken only the game window so the stars pop; modals keep
+/* Default (L4NT3RN): darken only the game window so the stars pop; modals keep
    their panel colour and just gain the starfield overlay. */
 :root[data-theme='magiloom'] .game-output-wrap {
   background: #100b2b;

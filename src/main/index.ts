@@ -23,7 +23,7 @@ import { getAvatar, publishAvatar, deleteAvatar, isAvatarServiceEnabled } from '
 import { ensurePortrait } from './portrait-service'
 
 // ── Multi-instance isolation ──────────────────────────────────────────────────
-// Magiloom is meant to run several windows at once (e.g. one per DragonRealms
+// L4NT3RN is meant to run several windows at once (e.g. one per DragonRealms
 // character). They share ONE settings file (accounts, passwords, avatars) but
 // each gets its own Chromium session directory — otherwise every extra instance
 // collides on the same cache / localStorage and Chromium logs
@@ -208,7 +208,7 @@ function createWindow(): void {
           if (!win) return
           const m = /^data:([^;]+);base64,(.+)$/.exec(url)
           const ext = (m ? (m[1]!.split('/')[1] ?? 'png') : 'png').replace('jpeg', 'jpg')
-          const res = await dialog.showSaveDialog(win, { defaultPath: `magiloom-image.${ext}` })
+          const res = await dialog.showSaveDialog(win, { defaultPath: `l4nt3rn-image.${ext}` })
           if (res.canceled || !res.filePath) return
           try {
             const bytes = m ? Buffer.from(m[2]!, 'base64') : Buffer.from(await (await fetch(url)).arrayBuffer())
@@ -546,7 +546,7 @@ function setupIpcHandlers(): void {
   ipcMain.handle('lich:write-file', (_e, rel: string, content: string) => lichFiles.writeFile(requireLichDir(), rel, content))
   ipcMain.handle('lich:delete-file', (_e, rel: string) => lichFiles.deleteFile(requireLichDir(), rel))
 
-  // Lich's OWN session logs, a different set from Magiloom's own game-output logs.
+  // Lich's OWN session logs, a different set from L4NT3RN's own game-output logs.
   // The home is the directory holding lich.rbw — one level up from scripts/ — and
   // everything below is path-jailed in lich-log-store.ts.
   const lichHomeDir = (): string | null => {

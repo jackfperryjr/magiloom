@@ -34,7 +34,7 @@ export const TABS: { id: TabId; label: string }[] = [
   // different set of files with a different owner — Lich writes its own, and mixing
   // the two under one heading is what made it unclear which was eating the disk.
   { id: 'logs', label: 'L4NT3RN Logs' },
-  // Server-side, per Magiloom account: web only (the modal drops it on desktop).
+  // Server-side, per L4NT3RN account: web only (the modal drops it on desktop).
   { id: 'rewards', label: 'Daily rewards' },
 ]
 

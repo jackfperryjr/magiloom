@@ -14,7 +14,7 @@ import { join } from 'path'
 // carries the time it was taken so the viewer can say so.
 //
 // One JSON file. The same class backs the desktop app (one file for the machine) and
-// the server (one per Magiloom account, under that user's directory); a copy lives in
+// the server (one per L4NT3RN account, under that user's directory); a copy lives in
 // magiserver's src/lib, and the two should be kept identical.
 //
 // Every write re-reads the file first. On the server one instance is shared by all of

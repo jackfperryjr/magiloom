@@ -33,7 +33,7 @@ export function Analyzer(): React.JSX.Element {
   // undefined = still checking, null = signed out.
   const [account, setAccount] = useState<Account | null | undefined>(() => (authToken() ? undefined : null))
   const [files, setFiles] = useState<LogFileEntry[]>([])
-  // Lich's own server-side logs, kept separate from Magiloom's: different directory,
+  // Lich's own server-side logs, kept separate from L4NT3RN's: different directory,
   // different handle (a relative path, not a filename) and a different reader.
   const [lichFiles, setLich] = useState<LichLogEntry[]>([])
   const [pickedLich, setPickedLich] = useState<Set<string>>(new Set())
@@ -169,7 +169,7 @@ export function Analyzer(): React.JSX.Element {
   /**
    * Take dropped files, of which there are now three kinds and no reason to make
    * anyone care which:
-   *   • Magiloom `.log`, optionally paired with its `.jsonl` sidecar by name.
+   *   • L4NT3RN `.log`, optionally paired with its `.jsonl` sidecar by name.
    *   • Lich `.xml` — the raw stream, which needs no sidecar because nothing was
    *     flattened out of it in the first place.
    *   • Lich `.log` — the flattened one, which has no per-line timestamps and so

@@ -16,6 +16,8 @@ import yule from '../../assets/login-art/yule.jpg'
 // Empty sky: every burst on this scene is animated (see SCENE_FX.fireworks), so
 // the painting deliberately has none of its own.
 import fireworks from '../../assets/login-art/fireworks2.jpg'
+// The same painting in a party hat, so the bursts are animated here too.
+import newyear from '../../assets/login-art/newyear.jpg'
 import clearnight from '../../assets/login-art/clearnight.jpg'
 // Loomy's tales (see TALES in lib/loginScene.ts).
 import tavern from '../../assets/login-art/tavern.jpg'
@@ -76,6 +78,7 @@ const SCENE_ART: Record<number, string> = {
   [SCENE.dragon]: dragon,
   [SCENE.campfire]: campfire,
   [SCENE.ship]: ship,
+  [SCENE.newYear]: newyear,
 }
 
 interface Prefs {

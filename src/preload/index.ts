@@ -72,7 +72,7 @@ contextBridge.exposeInMainWorld('dr', {
     readFile: (rel: string) => ipcRenderer.invoke('lich:read-file', rel),
     writeFile: (rel: string, content: string) => ipcRenderer.invoke('lich:write-file', rel, content),
     deleteFile: (rel: string) => ipcRenderer.invoke('lich:delete-file', rel),
-    // Lich's own session logs — separate from Magiloom's own (see `logs` below).
+    // Lich's own session logs — separate from L4NT3RN's own (see `logs` below).
     listLogs: (xmlOnly?: boolean) => ipcRenderer.invoke('lich:list-logs', xmlOnly),
     readLog: (rel: string) => ipcRenderer.invoke('lich:read-log', rel),
     deleteLog: (rel: string) => ipcRenderer.invoke('lich:delete-log', rel),
@@ -229,7 +229,7 @@ contextBridge.exposeInMainWorld('dr', {
     },
   },
   broadcast: {
-    // Send a command to OTHER Magiloom windows (this window runs its own copy).
+    // Send a command to OTHER L4NT3RN windows (this window runs its own copy).
     send: (cmd: string) => ipcRenderer.invoke('broadcast:send', cmd),
     // Opt this window in/out of executing commands broadcast by other windows.
     setReceive: (on: boolean) => ipcRenderer.invoke('broadcast:set-receive', on),

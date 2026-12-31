@@ -51,6 +51,8 @@ export const SCENE = {
   dragon: 20,
   campfire: 21,
   ship: 22,
+  // Fireworks with a party hat: the hat is painted in, so New Year needs its own.
+  newYear: 23,
 } as const
 
 export type SceneIndex = (typeof SCENE)[keyof typeof SCENE]
@@ -92,6 +94,7 @@ export const SCENES: SceneMeta[] = [
   { index: SCENE.dragon, key: 'dragon', name: 'Dragon', tag: 'tale', light: 'any' },
   { index: SCENE.campfire, key: 'campfire', name: 'Campfire', tag: 'tale', light: 'night' },
   { index: SCENE.ship, key: 'ship', name: 'At Sea', tag: 'tale', light: 'day' },
+  { index: SCENE.newYear, key: 'newYear', name: 'New Year', tag: 'holiday', light: 'night' },
 ]
 
 /** Loomy's hat when a holiday scene is shown outside its own occasion. */
@@ -100,6 +103,7 @@ export const SCENE_HAT: Partial<Record<number, HatKind>> = {
   [SCENE.hallows]: 'witch',
   [SCENE.yule]: 'santa',
   [SCENE.fireworks]: 'sam',
+  [SCENE.newYear]: 'party',
 }
 
 export type PickRule = 'holiday' | 'season' | 'random' | 'clock' | 'pinned'
@@ -137,10 +141,10 @@ export function holidayFor(date: Date): Holiday | null {
     d = date.getDate()
   if (m === 11 && d >= 18 && d <= 26) return { scene: SCENE.yule, why: 'Yule', hat: 'santa' }
   if ((m === 11 && d >= 30) || (m === 0 && d <= 2)) {
-    return { scene: SCENE.fireworks, why: 'New Year', hat: 'party' }
+    return { scene: SCENE.newYear, why: 'New Year', hat: 'party' }
   }
   if (m === 9 && d >= 25) return { scene: SCENE.hallows, why: 'Hallows', hat: 'witch' }
-  // Independence Day reuses the fireworks; only the hat changes.
+  // Same fireworks as New Year, but its own painting: the hat is part of the picture.
   if (m === 6 && d >= 3 && d <= 5) return { scene: SCENE.fireworks, why: 'Fourth of July', hat: 'sam' }
   const thanks = nthWeekday(y, 10, 4, 4)
   if (m === 10 && d >= thanks - 2 && d <= thanks + 1) {

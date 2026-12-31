@@ -383,7 +383,7 @@ function CharacterMenu({
           </button>
         )}
         {onViewSession && sessions.length > 1 && (
-          // Every character running on this Magiloom account, our own included. Picking
+          // Every character running on this L4NT3RN account, our own included. Picking
           // one only changes which is on screen; none of them disconnects.
           <>
             <div className="char-menu-sep" />
@@ -406,7 +406,7 @@ function CharacterMenu({
             </div>
           </>
         )}
-        {/* Magiloom account (web only — desktop's preload has no `account` API).
+        {/* L4NT3RN account (web only — desktop's preload has no `account` API).
             Signing in/out here re-buckets the connection in place, so the DR session
             keeps running. Create-account lives inside the sign-in modal. */}
         {window.dr.account && (
@@ -475,7 +475,7 @@ export function CharacterBar({
 }) {
   const [menuOpen, setMenuOpen] = useState(false)
   const [showBroadcast, setShowBroadcast] = useState(false)
-  // Magiloom account (web only). Signing in/out from the menu re-buckets the
+  // L4NT3RN account (web only). Signing in/out from the menu re-buckets the
   // connection in place (the server re-keys this client's live session to the new
   // bucket), so it never forces a DR re-login.
   const [magiAccount, setMagiAccount] = useState<MagiloomAccount | null>(null)
@@ -753,7 +753,7 @@ export function CharacterBar({
             {svcEnabled && (
               <label className="avatar-modal-share">
                 <input type="checkbox" checked={share} onChange={onToggleShare} />
-                <span>Share so other MAGILOOM users see this avatar</span>
+                <span>Share so other L4NT3RN users see this avatar</span>
               </label>
             )}
           </div>

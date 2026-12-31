@@ -3,7 +3,7 @@ import { useInviteOnly } from '../../hooks/useInviteOnly'
 import { InviteRequest } from './InviteRequest'
 import { useEscapeKey } from '../../hooks/useEscapeKey'
 
-// Magiloom account sign-in / create, as a modal — the same form the login screen
+// L4NT3RN account sign-in / create, as a modal — the same form the login screen
 // uses (MagiloomAccountScreen), surfaced from the in-game user menu so you can sign
 // in without leaving the game. Create-account stays here (the mode toggle), per the
 // product decision. Web only: callers gate on `window.dr.account` before rendering.

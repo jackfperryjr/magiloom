@@ -63,7 +63,7 @@ const MAX_PENDING = 4096
  * closing bracket is therefore NOT at the end of the string, so trimming a trailing "]"
  * leaves the id and half the punctuation attached — room names read as
  * "Kaal Utewg, Old Growth] (4219310)" and the same room logged through Lich and
- * through Magiloom would count as two different places.
+ * through L4NT3RN would count as two different places.
  */
 function cleanRoomName(raw: string): string {
   return raw
