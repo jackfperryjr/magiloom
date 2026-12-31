@@ -445,7 +445,7 @@
 [data-theme='ff4'] .panel-rail-btn[data-panel]:hover {
   color: color-mix(in srgb, var(--rail-hue) 35%, #fff);
 }
-/* Login: "sync across devices" badge for the Magiloom account (web only). */
+/* Login: "sync across devices" badge for the L4NT3RN account (web only). */
 .login-sync-badge {
   display: flex;
   align-items: center;

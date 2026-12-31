@@ -6,7 +6,7 @@ import { SettingRow, Toggle } from './Field'
 // daily login reward, and — with "Take stock" on — runs LOOK IN MY PORTAL, INVENTORY
 // LIST and VAULT STANDARD so the account inventory stays current, then quits.
 //
-// The schedule lives on magiserver (src/rewards-cron.ts), per Magiloom account, so it
+// The schedule lives on magiserver (src/rewards-cron.ts), per L4NT3RN account, so it
 // runs whether or not L4NT3RN is open. Changes save as they're made, not with the
 // modal's Save: they're the server's settings, not this window's.
 //

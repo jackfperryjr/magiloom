@@ -64,7 +64,7 @@ check('detect: flattened Lich log recognised', looksLikeLichText(TEXT_FIXTURE))
 check('detect: flattened log is not XML', !looksLikeLichXml(TEXT_FIXTURE))
 
 const MAGILOOM_FIXTURE = '[12:00:00] You see a kobold.\n[12:00:01] Obvious paths: north.\n'
-check('detect: a Magiloom log is neither', !looksLikeLichXml(MAGILOOM_FIXTURE) && !looksLikeLichText(MAGILOOM_FIXTURE))
+check('detect: a L4NT3RN log is neither', !looksLikeLichXml(MAGILOOM_FIXTURE) && !looksLikeLichText(MAGILOOM_FIXTURE))
 eq('detect: and is reported as not-lich', parseLichLog('refia-2026-07-09.log', MAGILOOM_FIXTURE).kind, 'not-lich')
 eq('detect: the flattened log is reported as text', parseLichLog('2026-07-02_11-41-01.log', TEXT_FIXTURE).kind, 'text')
 

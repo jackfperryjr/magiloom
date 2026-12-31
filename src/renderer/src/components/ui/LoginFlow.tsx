@@ -47,7 +47,7 @@ function accountForChar(s: Awaited<ReturnType<typeof window.dr.settings.getAll>>
 // ─── Root controller ──────────────────────────────────────────────────────────
 export function LoginFlow({ onEnterGame, onViewSession, onCancel, currentChar, onOpenSettings, onRouteLogin, onReturnTo }: LoginFlowProps) {
   // Mandatory sign-in gate (web only; desktop has no `account` API). When the server
-  // requires an account and we're not signed in, open straight on the Magiloom
+  // requires an account and we're not signed in, open straight on the L4NT3RN
   // account screen with no way to skip it — every other screen needs a live WS the
   // server won't grant until we're authenticated.
   const requireAcct = !!window.dr.account?.required?.()
@@ -104,7 +104,7 @@ export function LoginFlow({ onEnterGame, onViewSession, onCancel, currentChar, o
     })
   }, [])
 
-  // Reflect an existing Magiloom sign-in (web only) in the sync badge. Also validates
+  // Reflect an existing L4NT3RN sign-in (web only) in the sync badge. Also validates
   // the stored token: when sign-in is required and the token turns out stale/expired
   // (current() resolves null), clear it and fall back to the mandatory gate — otherwise
   // isSignedIn() (presence-only) would let us past a token the server will reject.
@@ -515,7 +515,7 @@ export function LoginFlow({ onEnterGame, onViewSession, onCancel, currentChar, o
     if (inst) await lightBeacon(inst, char, activeAccount, useLichRef.current)
   }
 
-  // Ask again when the Magiloom sign-in changes: on web the server only answers
+  // Ask again when the L4NT3RN sign-in changes: on web the server only answers
   // admins, so signing in on this screen can reveal it. Older servers lack the
   // channel and reject, which just means no banner.
   useEffect(() => {

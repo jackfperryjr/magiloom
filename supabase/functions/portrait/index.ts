@@ -1,4 +1,4 @@
-// Magiloom LOOK-portrait service — Supabase Edge Function (the trusted server).
+// L4NT3RN LOOK-portrait service — Supabase Edge Function (the trusted server).
 //
 // Generates a character portrait from a client-supplied prompt via Google AI
 // Studio's Gemini image models ("Nano Banana"), and stores it once for everyone

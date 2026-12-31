@@ -6,7 +6,7 @@ import { type SavedAccount } from './types'
 import { Back } from './Shell'
 
 // The account half of the login: saved DR accounts, the sign-in form, the
-// Magiloom account (web), and connecting to a live session.
+// L4NT3RN account (web), and connecting to a live session.
 
 // ─── Screen 1: Saved accounts ─────────────────────────────────────────────────
 export function SyncBadge({
@@ -172,8 +172,8 @@ export function CredentialsScreen({
   )
 }
 
-// ─── Magiloom account (web only) ──────────────────────────────────────────────
-// A real Magiloom account (email + password), separate from the DragonRealms
+// ─── L4NT3RN account (web only) ──────────────────────────────────────────────
+// A real L4NT3RN account (email + password), separate from the DragonRealms
 // account. Signing in syncs your settings + Lich profiles/custom scripts across
 // devices — so you can upload a setup.yaml on your computer and use it on your
 // phone. (Intentionally says nothing about the paid tier yet.)

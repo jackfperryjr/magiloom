@@ -15,7 +15,7 @@ export interface NotifSettings {
   mention: boolean
   whisper: boolean
   disconnect: boolean
-  message: boolean // Magiloom character-to-character messages
+  message: boolean // L4NT3RN character-to-character messages
   ttsMention?: boolean // speak mentions aloud
   ttsWhisper?: boolean // speak whispers aloud
 }
@@ -40,7 +40,7 @@ export interface PushSettings {
   whisper: boolean
   speech: boolean // room "says"
   thought: boolean
-  message: boolean // Magiloom character-to-character messages
+  message: boolean // L4NT3RN character-to-character messages
   actionPrompt: boolean // game prompts asking for a reply (magiserver action-prompt-watch)
 }
 
@@ -271,7 +271,7 @@ export function NotificationCenter({ charName, status }: { charName: string; sta
     prevStatus.current = status
   }, [status, fire])
 
-  // Magiloom messages → 'message' notification (title = sender). Skips our own echo,
+  // L4NT3RN messages → 'message' notification (title = sender). Skips our own echo,
   // and skips when we're already looking at that thread with the window focused. Web
   // only (messagingAvailable); harmless no-op elsewhere. The open thread is tracked in
   // a ref so the subscription stays stable.

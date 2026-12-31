@@ -1,4 +1,4 @@
-// Magiloom account + log access for the tools site.
+// L4NT3RN account + log access for the tools site.
 //
 // Small and standalone rather than importing src/web/config.ts: that module carries
 // the game client's whole runtime (per-tab vs persistent session policy, device
@@ -15,7 +15,7 @@ function env(key: string): string {
   return (import.meta.env as Record<string, string | undefined>)[key] ?? ''
 }
 
-/** HTTP origin of the Magiloom server. Same default and override the app uses. */
+/** HTTP origin of the L4NT3RN server. Same default and override the app uses. */
 export function httpBase(): string {
   const base = localStorage.getItem('magiloom-server') || env('VITE_MAGILOOM_SERVER') || 'wss://magiserver.up.railway.app'
   return base.replace(/\/+$/, '').replace(/^ws(s?):\/\//, 'http$1://')

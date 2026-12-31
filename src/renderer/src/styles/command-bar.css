@@ -1088,7 +1088,7 @@
   color: var(--text-dim);
 }
 
-/* Magiloom account row (signed in): email on the left, a Sign out link on the right. */
+/* L4NT3RN account row (signed in): email on the left, a Sign out link on the right. */
 .char-menu-account {
   display: flex;
   align-items: center;

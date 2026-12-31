@@ -81,7 +81,7 @@ interface AppSettings {
     mention: boolean
     whisper: boolean
     disconnect: boolean
-    message: boolean // Magiloom character-to-character messages
+    message: boolean // L4NT3RN character-to-character messages
     ttsMention?: boolean
     ttsWhisper?: boolean
   }
@@ -114,7 +114,7 @@ interface AppSettings {
     whisper: boolean
     speech: boolean
     thought: boolean
-    message: boolean // Magiloom character-to-character messages
+    message: boolean // L4NT3RN character-to-character messages
     actionPrompt?: boolean // game prompts asking for a reply (unset = on)
   }
   // Legacy global logging flag — now per character (CharSettings.logging); kept
@@ -233,7 +233,7 @@ interface DrAPI {
     readFile: (rel: string) => Promise<{ path: string; content: string }>
     writeFile: (rel: string, content: string) => Promise<{ path: string }>
     deleteFile: (rel: string) => Promise<{ path: string }>
-    // Lich's OWN session logs, distinct from `logs` below (which is Magiloom's).
+    // Lich's OWN session logs, distinct from `logs` below (which is L4NT3RN's).
     // `xmlOnly` defaults false: the flattened .log is worth showing in the picker
     // even though only the .xml is worth analyzing.
     listLogs: (xmlOnly?: boolean) => Promise<LichLogEntry[]>
@@ -293,7 +293,7 @@ interface DrAPI {
     onConnected: (cb: () => void) => () => void
     onDisconnected: (cb: () => void) => () => void
     onError: (cb: (e: string) => void) => () => void
-    // Web only: when (epoch ms) the link to the Magiloom server last had to be
+    // Web only: when (epoch ms) the link to the L4NT3RN server last had to be
     // RE-opened, 0 if it never dropped. A game disconnect reported right after one
     // means the server lost the session, not that the game closed it.
     linkReopenedAt?: () => number
@@ -304,10 +304,10 @@ interface DrAPI {
     onIncoming: (cb: (cmd: string) => void) => () => void
   }
   // Account inventory — every character's last INVENTORY LIST / VAULT report. On the
-  // web it belongs to the signed-in Magiloom account and follows it everywhere; on
+  // web it belongs to the signed-in L4NT3RN account and follows it everywhere; on
   // the desktop there is no account, so it is one file for the machine.
   // GitHub → profiles/ + custom/ sync. Web only (the push lands on magiserver), so absent on
-  // the desktop; `available` is false when not signed in to a Magiloom account.
+  // the desktop; `available` is false when not signed in to a L4NT3RN account.
   profileSync?: {
     status: () => Promise<ProfileSyncStatus>
     setEnabled: (on: boolean) => Promise<ProfileSyncStatus>
@@ -353,7 +353,7 @@ interface DrAPI {
     export: (content: string, defaultName: string) => Promise<{ ok: boolean; path?: string; error?: string }>
     onZoneChanged: (cb: (zone: Zone) => void) => () => void
   }
-  // Magiloom character-to-character messaging (separate from in-game speech). The
+  // L4NT3RN character-to-character messaging (separate from in-game speech). The
   // actor is the authenticated character; the server rejects these until connected.
   // Available on the web client; on desktop the handlers are absent until it grows a
   // messaging transport (gate real use on `messagingAvailable`, store/messaging.ts).
@@ -375,7 +375,7 @@ interface DrAPI {
     onReceived: (cb: (m: MagiloomMessage) => void) => () => void
   }
   // Daily rewards — WEB CLIENT ONLY (magiserver rewards-cron.ts). The server claims
-  // login rewards and takes stock of inventory for this Magiloom account's saved DR
+  // login rewards and takes stock of inventory for this L4NT3RN account's saved DR
   // accounts at a chosen time. See components/ui/settings/RewardsTab.tsx.
   rewards?: {
     get: () => Promise<RewardsView>
@@ -392,7 +392,7 @@ interface DrAPI {
     onChanged?: (cb: () => void) => () => void
     setHold: (hold: boolean) => Promise<{ ok: boolean; error?: string; notice?: MaintenanceNotice | null }>
   }
-  // Magiloom account — WEB CLIENT ONLY (the Electron preload omits it). Gate any
+  // L4NT3RN account — WEB CLIENT ONLY (the Electron preload omits it). Gate any
   // usage on `window.dr.account` being present. Signing in syncs a user's settings,
   // Lich profiles/custom scripts and avatars across their devices.
   account?: {

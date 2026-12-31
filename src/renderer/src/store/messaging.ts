@@ -1,11 +1,11 @@
 import { atom } from 'jotai'
 import { selfNameAtom } from './game'
 
-// ── Magiloom messaging state (character-to-character) ────────────────────────────
+// ── L4NT3RN messaging state (character-to-character) ────────────────────────────
 // Global, app-level state so unread badges update while the Messages panel is closed
 // and threads persist across opening/closing it. Populated by useMessaging (which
 // loads the contact book and subscribes to the server's msg/contact events) and read
-// by MessagesPanel + the panel rail. This is a Magiloom side-channel, entirely
+// by MessagesPanel + the panel rail. This is a L4NT3RN side-channel, entirely
 // separate from in-game speech (the Conversation panel).
 
 // Messaging only works where the renderer has a live magiserver connection — the web

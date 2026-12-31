@@ -44,6 +44,8 @@ A pose per scene, since a painted mascot can hold one the canvas can't:
   hallows    arms up in front, hunched, mid-"boo" — trying to be spooky
   yule       cheering, both arms flung overhead, one foot off the ground
   fireworks  seen from behind, head tipped back, one arm waving
+  newyear    the fireworks painting with a party hat in place of the top hat
+             (an edit of that image, not a new prompt; Dec 30 to Jan 2)
 
 Three consequences of painting him in:
 

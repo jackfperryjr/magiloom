@@ -8,7 +8,7 @@ import { profileSyncWorkflow, SYNC_SECRET_NAME, SYNC_WORKFLOW_PATH } from '../..
 // magiserver on every merge, those files overwrite what's here (scripts land in
 // custom/), and LichFilesEditor shows them read-only. Web only —
 // window.dr.profileSync is absent on the desktop, and `available` is false when not
-// signed in to a Magiloom account (the token is minted per account).
+// signed in to a L4NT3RN account (the token is minted per account).
 
 function ago(ms: number): string {
   const s = Math.round((Date.now() - ms) / 1000)

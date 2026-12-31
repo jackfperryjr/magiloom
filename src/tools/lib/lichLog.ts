@@ -6,13 +6,13 @@
  * per session:
  *
  *   • `.xml` — the RAW game stream, tags and all. This is the good one, and it is
- *     strictly better than anything Magiloom writes: nothing has been flattened, so
+ *     strictly better than anything L4NT3RN writes: nothing has been flattened, so
  *     room names (an XML attribute) and full skill names (a tag id) are all still
  *     there. It feeds the same StreamEventExtractor the live sidecar uses.
  *   • `.log` — the same session flattened to readable text. Useful to a person,
  *     nearly useless to a tool: see the note on `looksLikeLichText` below.
  *
- * TIMING. Lich doesn't stamp each line the way Magiloom does, which at first looks
+ * TIMING. Lich doesn't stamp each line the way L4NT3RN does, which at first looks
  * fatal — active time, ranks/hour and time-per-room all hang off per-line timestamps.
  * The stream supplies it instead: `<prompt time="1783010459">` carries a real epoch
  * and arrives after every command. Each run of output is therefore stamped with the
@@ -52,7 +52,7 @@ const LICH_NAME_RE = /(\d{4})-(\d{2})-(\d{2})_(\d{2})-(\d{2})-(\d{2})\.(xml|log)
 const CHAR_DIR_RE = /(?:^|[\\/])(?:DR|GS)-([A-Za-z][A-Za-z'-]*)(?:[\\/]|$)/
 
 export function looksLikeLichXml(content: string): boolean {
-  // Tag-dense from the very start, unlike a Magiloom log where tags are long gone.
+  // Tag-dense from the very start, unlike a L4NT3RN log where tags are long gone.
   const head = content.slice(0, 4000)
   return /<(streamWindow|prompt|component|pushStream|compDef)\b/i.test(head)
 }
@@ -140,7 +140,7 @@ export function parseLichXml(fileName: string, content: string, path = ''): Lich
 
 /**
  * Classify and parse any dropped file that might be a Lich log. Returns 'not-lich'
- * when it isn't one, so the caller can fall back to the Magiloom format.
+ * when it isn't one, so the caller can fall back to the L4NT3RN format.
  */
 export function parseLichLog(fileName: string, content: string, path = ''): LichParsed {
   if (looksLikeLichXml(content)) return parseLichXml(fileName, content, path)

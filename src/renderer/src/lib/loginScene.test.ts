@@ -43,8 +43,9 @@ const nameOf = (i: number): string => SCENES[i]!.name
 // ── Holidays ───────────────────────────────────────────────────────────────────
 {
   eq('Yule', nameOf(pickScene(at(2026, 11, 25), 0.9).scene), 'Yule')
-  eq('New Year eve', nameOf(pickScene(at(2026, 11, 31), 0.9).scene), 'Fireworks')
-  eq('New Year day', nameOf(pickScene(at(2027, 0, 1), 0.9).scene), 'Fireworks')
+  eq('New Year starts Dec 30', nameOf(pickScene(at(2026, 11, 30), 0.9).scene), 'New Year')
+  eq('New Year eve', nameOf(pickScene(at(2026, 11, 31), 0.9).scene), 'New Year')
+  eq('New Year day', nameOf(pickScene(at(2027, 0, 1), 0.9).scene), 'New Year')
   eq('Hallows', nameOf(pickScene(at(2026, 9, 31), 0.9).scene), 'Hallows')
   eq('Fourth of July', nameOf(pickScene(at(2026, 6, 4), 0.9).scene), 'Fireworks')
   eq('Thanksgiving', nameOf(pickScene(at(2026, 10, 26), 0.9).scene), 'Harvest')
@@ -53,7 +54,7 @@ const nameOf = (i: number): string => SCENES[i]!.name
   eq('4th Thu Nov 2026', nthWeekday(2026, 10, 4, 4), 26)
   eq('4th Thu Nov 2027', nthWeekday(2027, 10, 4, 4), 25)
 
-  // Each occasion dresses Loomy for itself; Fireworks serves two.
+  // Each occasion dresses Loomy for itself.
   eq('Yule hat', pickScene(at(2026, 11, 25), 0.9).hat, 'santa')
   eq('Hallows hat', pickScene(at(2026, 9, 31), 0.9).hat, 'witch')
   eq('Harvest hat', pickScene(at(2026, 10, 26), 0.9).hat, 'pilgrim')
