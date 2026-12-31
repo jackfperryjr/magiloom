@@ -159,7 +159,7 @@ export function LoginFlow({ onEnterGame, onViewSession, onCancel, currentChar, o
         }}
         onSignOut={onMagiloomSignOut}
       />
-      {magiAccount?.tier === 'paid' && (
+      {magiAccount && (
         <button
           className="login-btn-secondary"
           onClick={() => {
@@ -255,7 +255,7 @@ export function LoginFlow({ onEnterGame, onViewSession, onCancel, currentChar, o
 
   const routeForAccount = async (account: string) => {
     const api = window.dr.account
-    if (!onRouteLogin || !api?.adopt || magiAccount?.tier !== 'paid') return
+    if (!onRouteLogin || !api?.adopt || !magiAccount) return
     try {
       const [list, s] = await Promise.all([api.sessions(), window.dr.settings.getAll()])
       const cur = list.find(x => x.current)

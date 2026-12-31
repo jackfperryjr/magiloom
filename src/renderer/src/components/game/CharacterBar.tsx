@@ -487,9 +487,10 @@ export function CharacterBar({
     window.dr.account?.signOut()
     setMagiAccount(null)
   }
-  // Other running sessions to switch to (paid, web): re-read each time the menu opens.
+  // Other running sessions to switch to (any signed-in account, web): re-read each
+  // time the menu opens. Watching joins a running session, so it costs the server nothing.
   const [sessions, setSessions] = useState<WatchSession[]>([])
-  const canWatch = magiAccount?.tier === 'paid'
+  const canWatch = !!magiAccount
   useEffect(() => {
     if (!menuOpen || !canWatch) return
     let stale = false
