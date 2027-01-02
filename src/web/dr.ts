@@ -3,6 +3,7 @@ import * as account from './auth'
 import { enablePush } from './push'
 import { webUpdater } from './updater'
 import { deliverEvent } from './events'
+import { openControl } from './control'
 
 // App version, baked in at build time from package.json (vite.web.config.ts) — the
 // same source the desktop ships. Avoids a manually-maintained server-side version var.
@@ -381,6 +382,8 @@ export function installDr(): void {
         }
       },
     },
+    // Mission control: every live character on the account, over its own socket.
+    control: { open: openControl },
     // L4NT3RN account (web only — desktop's preload has no `account`, so the UI
     // gates on its presence). Signing in/out re-buckets the connection on the server,
     // so we reconnect the socket and re-point the push subscription afterward.

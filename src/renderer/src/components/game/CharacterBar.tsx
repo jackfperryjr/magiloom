@@ -25,6 +25,7 @@ import {
   IconCog,
   IconPaintBrush,
   IconPanelInventory,
+  IconPanelConnections,
   IconPhoto,
   IconPower,
   IconBolt,
@@ -256,6 +257,7 @@ function CharacterMenu({
   onBroadcast,
   onHighlights,
   onHoldings,
+  onControl,
   onSettings,
   themeMode,
 }: {
@@ -283,6 +285,7 @@ function CharacterMenu({
   onBroadcast: () => void
   onHighlights: () => void
   onHoldings: () => void
+  onControl?: () => void
   onSettings: () => void
   themeMode: ThemeToggle
 }) {
@@ -353,6 +356,11 @@ function CharacterMenu({
         <button className="char-menu-item" onClick={run(onHoldings)}>
           <IconPanelInventory size={15} /> Account inventory
         </button>
+        {onControl && (
+          <button className="char-menu-item" onClick={run(onControl)}>
+            <IconPanelConnections size={15} /> Mission control
+          </button>
+        )}
         <div className="char-menu-sep" />
         {status === 'connected' && (
           <>
@@ -455,6 +463,7 @@ export function CharacterBar({
   onViewSession,
   onHighlights,
   onHoldings,
+  onControl,
   onSettings,
   onDisconnect,
   onConnect,
@@ -468,6 +477,8 @@ export function CharacterBar({
   onViewSession?: (s: WatchSession) => void
   onHighlights: () => void
   onHoldings: () => void
+  /** Absent where there is no mission control (the desktop app). */
+  onControl?: () => void
   onSettings: () => void
   onDisconnect: () => void
   onConnect: () => void
@@ -708,6 +719,7 @@ export function CharacterBar({
           onBroadcast={() => setShowBroadcast(true)}
           onHighlights={onHighlights}
           onHoldings={onHoldings}
+          onControl={magiAccount ? onControl : undefined}
           onSettings={onSettings}
           themeMode={themeMode}
         />

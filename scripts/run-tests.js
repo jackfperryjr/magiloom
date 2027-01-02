@@ -62,6 +62,7 @@ const TESTS = [
   'src/renderer/src/lib/outputCards.test.ts',
   'src/renderer/src/lib/holdings.test.ts',
   'src/renderer/src/lib/disconnect.test.ts',
+  'src/renderer/src/lib/missionControl.test.ts',
 ]
 
 fs.mkdirSync(CACHE, { recursive: true })

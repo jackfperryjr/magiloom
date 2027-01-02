@@ -1,0 +1,451 @@
+/* Mission control. Colours come from the theme variables only. */
+.page {
+  --warm: var(--amber, var(--color-bold));
+  height: 100dvh;
+  overflow-y: auto;
+  background: var(--bg-shell);
+  color: var(--text-main);
+  font-family: var(--font-ui);
+  font-size: 13px;
+  line-height: 1.4;
+  padding: max(24px, env(safe-area-inset-top)) max(28px, env(safe-area-inset-right)) max(32px, env(safe-area-inset-bottom))
+    max(28px, env(safe-area-inset-left));
+}
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 900;
+}
+.inner {
+  max-width: 1376px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.muted {
+  color: var(--text-muted);
+}
+.warnText {
+  color: var(--color-warning);
+}
+
+/* ── Header ── */
+.top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.title {
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--text-bright);
+}
+.topActions {
+  display: flex;
+  gap: 10px;
+}
+.button {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--bg-panel);
+  color: var(--text-main);
+  font: 500 14px var(--font-ui);
+  text-decoration: none;
+  cursor: pointer;
+}
+.button:hover {
+  color: var(--text-bright);
+  border-color: var(--accent);
+}
+.primary {
+  border-color: var(--accent);
+  color: var(--text-bright);
+}
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 48px 16px;
+  text-align: center;
+  font-size: 15px;
+}
+
+/* ── What needs you ── */
+.alert {
+  display: flex;
+  gap: 10px;
+  padding: 12px 14px;
+  border: 1px solid var(--color-warning);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--color-warning) 12%, transparent);
+  color: var(--text-bright);
+  font-size: 14px;
+}
+.alert svg {
+  flex: none;
+  margin-top: 1px;
+  color: var(--color-warning);
+}
+
+/* ── Cards ── */
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr));
+  gap: 18px;
+}
+.stale {
+  opacity: 0.55;
+}
+.card {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 16px;
+  border: 1px solid var(--border-soft);
+  border-radius: 14px;
+  background: var(--bg-panel);
+}
+.card.warn,
+.card.urgent {
+  border-color: var(--color-warning);
+}
+.head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  text-align: left;
+}
+.headButton {
+  padding: 0;
+  border: none;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.avatar,
+.avatarSmall {
+  flex: none;
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  border: 2px solid var(--border);
+}
+.avatarSmall {
+  width: 46px;
+  height: 46px;
+}
+.avatar.scripted,
+.avatarSmall.scripted {
+  border-color: var(--accent);
+}
+.avatar.hand,
+.avatarSmall.hand {
+  border-color: var(--warm);
+}
+.who {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+.name {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--text-bright);
+}
+.mode {
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--bg-input);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+.mode.scripted,
+.modeText.scripted {
+  color: var(--accent);
+}
+.mode.hand,
+.modeText.hand {
+  color: var(--warm);
+}
+.body {
+  display: flex;
+  flex-direction: column;
+  text-align: right;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+.timer {
+  min-height: 1.4em;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--warm);
+}
+.box {
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: var(--bg-input);
+}
+.label {
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+.doing {
+  margin-top: 2px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text-bright);
+}
+.detail {
+  color: var(--text-main);
+  overflow-wrap: anywhere;
+}
+
+/* ── Where ── */
+.place {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.placeText {
+  min-width: 0;
+}
+.room {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-bright);
+}
+.map {
+  flex: none;
+  border: 1px solid var(--border-soft);
+  border-radius: 8px;
+  background: var(--map-bg);
+}
+.mapLink {
+  stroke: var(--map-line);
+  stroke-width: 1.5;
+}
+.mapRoom {
+  fill: var(--map-room);
+  stroke: var(--map-line);
+}
+.mapHere {
+  fill: var(--color-bonus);
+}
+.mapPing {
+  fill: none;
+  stroke: var(--color-bonus);
+  stroke-width: 2;
+  transform-origin: center;
+  animation: ping 1.8s ease-out infinite;
+}
+@keyframes ping {
+  from {
+    transform: scale(1);
+    opacity: 0.9;
+  }
+  to {
+    transform: scale(2.4);
+    opacity: 0;
+  }
+}
+
+/* ── Bars ── */
+.bar {
+  display: block;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--bg-input);
+  overflow: hidden;
+}
+.fill,
+.fillLocked {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--accent);
+  transition: width 0.4s;
+}
+.fillLocked {
+  background: var(--warm);
+}
+.vitals {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 16px;
+}
+.vitalLabel {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 3px;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+.vitalValue {
+  color: var(--text-main);
+}
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.skill {
+  display: grid;
+  grid-template-columns: 116px minmax(0, 1fr) 48px;
+  align-items: center;
+  gap: 10px;
+}
+.skill > :last-child {
+  text-align: right;
+  font-size: 12px;
+}
+.skillName {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.skillBar {
+  height: 8px;
+  border-radius: 4px;
+}
+.locked {
+  color: var(--warm);
+}
+.climbing {
+  animation: climb 2.4s ease-in-out infinite;
+}
+@keyframes climb {
+  50% {
+    box-shadow: 0 0 10px 2px color-mix(in srgb, var(--warm) 55%, transparent);
+  }
+}
+
+/* ── The last few lines ── */
+.lines {
+  flex: 1;
+  min-height: 96px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--bg-input);
+  font-family: var(--font-game);
+  font-size: 13px;
+  color: var(--text-main);
+  overflow-wrap: anywhere;
+}
+/* Two lines each at most: a room description would otherwise stretch the card. */
+.lines > div {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+
+/* ── Folded (phone) ── */
+.row {
+  width: 100%;
+  flex-direction: row;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.rowMain {
+  flex: 1;
+  min-width: 0;
+  display: block;
+}
+.rowTop {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+.row .name {
+  font-size: 16px;
+}
+.modeText {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+.rowDoing {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.rowBars {
+  display: flex;
+  gap: 4px;
+  margin-top: 6px;
+}
+.rowBars .bar {
+  flex: 1;
+  height: 4px;
+}
+
+/* ── Events ── */
+.feed {
+  padding: 14px 18px;
+  border: 1px solid var(--border-soft);
+  border-radius: 14px;
+  background: var(--bg-panel);
+}
+.feedTitle {
+  margin-bottom: 8px;
+  font-size: 15px;
+  color: var(--text-bright);
+}
+.event {
+  display: grid;
+  grid-template-columns: 84px 110px minmax(0, 1fr);
+  gap: 12px;
+  padding: 8px 0;
+  border-top: 1px solid var(--border-soft);
+}
+.eventWho {
+  font-weight: 600;
+  color: var(--text-bright);
+}
+
+@media (max-width: 768px) {
+  .page {
+    padding: max(16px, env(safe-area-inset-top)) 14px max(20px, env(safe-area-inset-bottom));
+  }
+  .cards {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+  .event {
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 2px 10px;
+  }
+  .event > :last-child {
+    grid-column: 1 / -1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mapPing,
+  .climbing {
+    animation: none;
+  }
+}

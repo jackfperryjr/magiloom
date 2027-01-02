@@ -392,6 +392,14 @@ interface DrAPI {
     onChanged?: (cb: () => void) => () => void
     setHold: (hold: boolean) => Promise<{ ok: boolean; error?: string; notice?: MaintenanceNotice | null }>
   }
+  // Mission control — WEB CLIENT ONLY. Follows every live character on the signed-in
+  // account over a read-only connection of its own. See components/control/.
+  control?: {
+    open: (onMessage: (m: import('./lib/missionControl').ControlMessage) => void) => {
+      avatar: (name: string) => Promise<{ src: string; crop?: import('./lib/avatar').AvatarCrop } | null>
+      close: () => void
+    }
+  }
   // L4NT3RN account — WEB CLIENT ONLY (the Electron preload omits it). Gate any
   // usage on `window.dr.account` being present. Signing in syncs a user's settings,
   // Lich profiles/custom scripts and avatars across their devices.
