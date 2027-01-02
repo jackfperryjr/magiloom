@@ -35,7 +35,7 @@ export function openControl(onMessage: (m: ControlMessage) => void): ControlHand
   let retry: ReturnType<typeof setTimeout> | undefined
   let wait = RETRY_MIN
   let nextId = 1
-  const pending = new Map<number, (v: unknown) => void>()
+  const pending = new Map<number, { resolve: (v: unknown) => void }>()
 
   const again = () => {
     if (closed) return
@@ -73,8 +73,10 @@ export function openControl(onMessage: (m: ControlMessage) => void): ControlHand
       }
       const a = msg.args ?? []
       if (msg.t === 'result' && typeof msg.id === 'number') {
-        pending.get(msg.id)?.(msg.ok ? msg.result : null)
+        const p = pending.get(msg.id)
+        if (!p) return
         pending.delete(msg.id)
+        p.resolve(msg.ok ? msg.result : null)
       } else if (msg.channel === 'control:snapshot') {
         onMessage({ type: 'snapshot', entries: a[0] as ControlEntry[], serverNow: typeof a[1] === 'number' ? a[1] : undefined })
       } else if (msg.channel === 'control:update') {
@@ -85,7 +87,7 @@ export function openControl(onMessage: (m: ControlMessage) => void): ControlHand
     }
     sock.onclose = () => {
       ws = null
-      for (const done of pending.values()) done(null)
+      for (const p of pending.values()) p.resolve(null)
       pending.clear()
       if (closed) return
       if (opened) {
@@ -110,7 +112,7 @@ export function openControl(onMessage: (m: ControlMessage) => void): ControlHand
           return
         }
         const id = nextId++
-        pending.set(id, v => resolve((v as ControlAvatar | null) ?? null))
+        pending.set(id, { resolve: v => resolve((v as ControlAvatar | null) ?? null) })
         ws.send(JSON.stringify({ t: 'invoke', id, channel: 'control:avatar', args: [name] }))
       }),
     close: () => {
