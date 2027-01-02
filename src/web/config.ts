@@ -138,6 +138,14 @@ export function setReplay(on: boolean): void {
   _replay = on
 }
 
+/** Mission control's gateway URL: follows the signed-in account, owns no session. */
+export function controlUrl(): string {
+  const params = new URLSearchParams({ control: '1', auth: authToken() })
+  const t = token()
+  if (t) params.set('token', t)
+  return `${serverBase()}/ws?${params.toString()}`
+}
+
 /** Full gateway URL: wss://host/ws?user=<device>&conn=<page>&batch=1&token=<token>[&auth=…][&watch=…][&replay=1].
  *  batch=1: this client understands game:dataBatch (the attach replay in one message). */
 export function wsUrl(): string {

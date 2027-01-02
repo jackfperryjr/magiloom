@@ -1,7 +1,8 @@
-import { useState, useEffect, useRef, useCallback } from 'react'
-import { useSetAtom, useAtomValue } from 'jotai'
+import { lazy, Suspense, useState, useEffect, useRef, useCallback } from 'react'
+import { useStore, useSetAtom, useAtomValue } from 'jotai'
 import { useGameConnection } from '../../hooks/useGameConnection'
 import { useIsMobile } from '../../hooks/useIsMobile'
+import { isInstalledApp, openControlTab } from '../../lib/controlWindow'
 import { useAutomapper } from '../../hooks/useAutomapper'
 import { useAmbientAudio } from '../../hooks/useAmbientAudio'
 import { GameOutput, setHighlights, setSendFn, setOutputBuffer, setPlayerName, setDisabledClasses } from '../game/GameOutput'
@@ -116,6 +117,8 @@ function renderPanel(id: PanelId) {
       return null
   }
 }
+
+const MissionControl = lazy(() => import('../control/MissionControl').then(m => ({ default: m.MissionControl })))
 
 export function GameLayout({
   charName,
@@ -398,6 +401,14 @@ export function GameLayout({
   const [showHighlights, setShowHighlights] = useState(false)
   const [showItems, setShowItems] = useState(false)
   const [showHoldings, setShowHoldings] = useState(false)
+  // Mission control: a tab of its own on a computer, over the game on a phone or in
+  // the installed app (where going to another page would drop this connection).
+  const [showControl, setShowControl] = useState(false)
+  const atoms = useStore()
+  const openControl = () => {
+    if (isMobile || isInstalledApp()) setShowControl(true)
+    else openControlTab(atoms.get(appearanceAtom))
+  }
   const [sidebarWidth, setSidebarWidth] = useState<number | null>(null)
   const [functionKeys, setFunctionKeys] = useState<Record<string, string>>({})
   const appendSystemLine = useSetAtom(appendSystemLineAtom)
@@ -629,6 +640,7 @@ export function GameLayout({
               onViewSession={onViewSession}
               onHighlights={() => setShowHighlights(true)}
               onHoldings={() => setShowHoldings(true)}
+              onControl={window.dr.control ? openControl : undefined}
               onSettings={onOpenSettings}
               onDisconnect={disconnect}
               onConnect={onRequestConnect}
@@ -660,6 +672,13 @@ export function GameLayout({
       {showHoldings && (
         <ErrorBoundary name="Holdings" variant="modal" onClose={() => setShowHoldings(false)}>
           <HoldingsWindow charName={charName} onClose={() => setShowHoldings(false)} />
+        </ErrorBoundary>
+      )}
+      {showControl && (
+        <ErrorBoundary name="Mission control" variant="modal" onClose={() => setShowControl(false)}>
+          <Suspense fallback={null}>
+            <MissionControl onClose={() => setShowControl(false)} />
+          </Suspense>
         </ErrorBoundary>
       )}
       <ErrorBoundary name="Notifications" variant="panel">

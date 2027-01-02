@@ -71,6 +71,9 @@ export function App(): React.JSX.Element {
               </a>
             ))}
           </div>
+          <a className="tab" href="../play/?control=1">
+            Mission control <small className="muted">(sign in)</small>
+          </a>
           <a className="tab" href="../play/">
             Play →
           </a>

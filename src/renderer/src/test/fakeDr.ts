@@ -19,6 +19,7 @@ const BASE: Tree = {
   account: undefined,
   actionPrompts: undefined,
   chargen: undefined,
+  control: undefined,
   maintenance: undefined,
   profileSync: undefined,
   rewards: undefined,
